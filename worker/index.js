@@ -294,6 +294,8 @@ export default {
       out = new HTMLRewriter().on('h1.wordmark', { element(el) { el.append(badge, { html: true }); } }).transform(out);
     }
     out.headers.set('cache-control', 'private, no-cache');
+    // The manual PDFs open in the app's own viewer, so they may be framed by this origin only.
+    if (p.startsWith('/manuals/')) { out.headers.set('x-frame-options', 'SAMEORIGIN'); out.headers.set('content-security-policy', "frame-ancestors 'self'"); }
     return out;
   },
 };

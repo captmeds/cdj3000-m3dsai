@@ -115,6 +115,8 @@
       <div class="header-meta">
         <span id="status" class="status-line" role="status">click or press a key to start</span>
         <button id="keys-toggle" class="meta-btn" type="button" aria-expanded="false" aria-controls="help" aria-label="How to play">HELP</button>
+        <button class="meta-btn manual-btn" type="button" data-manual="/manuals/CDJ-3000-manual.pdf" data-title="CDJ-3000 Manual">CDJ-3000 MANUAL</button>
+        <button class="meta-btn manual-btn" type="button" data-manual="/manuals/DJM-A9-manual.pdf" data-title="DJM-A9 Manual">DJM-A9 MANUAL</button>
       </div>
     </header>
 
@@ -128,6 +130,17 @@
           <button id="keys-close" class="meta-btn" type="button">CLOSE ✕</button>
         </div>
         <div id="help-body" class="help-body"></div>
+      </div>
+    </div>
+
+    <div id="manual" class="help manual" role="dialog" aria-modal="true" aria-labelledby="manual-title">
+      <div class="help-panel manual-panel">
+        <div class="help-head">
+          <div id="manual-title" class="help-title">MANUAL</div>
+          <a id="manual-newtab" class="meta-btn" href="#" target="_blank" rel="noopener" style="margin-left:auto;margin-right:8px">OPEN IN NEW TAB</a>
+          <button id="manual-close" class="meta-btn" type="button">CLOSE ✕</button>
+        </div>
+        <iframe id="manual-frame" class="manual-frame" title="Manual" src="about:blank"></iframe>
       </div>
     </div>
 

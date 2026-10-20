@@ -1303,3 +1303,22 @@ window.__cdj = {
   quality,
   state: () => rig.state(),
 };
+
+// Manual viewers: the header's manual buttons open the PDF in a modal; CLOSE, ESC or a
+// tap outside puts it away. The PDFs are behind the same login as the app.
+const manual = document.getElementById('manual');
+const manualFrame = document.getElementById('manual-frame');
+const setManual = (url, title) => {
+  if (!url) { manual.classList.remove('open'); manualFrame.src = 'about:blank'; return; }
+  document.getElementById('manual-title').textContent = title.toUpperCase();
+  document.getElementById('manual-newtab').href = url;
+  manualFrame.title = title;
+  manualFrame.src = url;
+  manual.classList.add('open');
+};
+for (const btn of document.querySelectorAll('.manual-btn')) {
+  btn.addEventListener('click', () => setManual(btn.dataset.manual, btn.dataset.title));
+}
+document.getElementById('manual-close').addEventListener('click', () => setManual(null));
+manual.addEventListener('click', (event) => { if (event.target === manual) setManual(null); });
+window.addEventListener('keydown', (event) => { if (event.key === 'Escape' && manual.classList.contains('open')) setManual(null); });
