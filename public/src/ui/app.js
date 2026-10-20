@@ -1401,6 +1401,17 @@ window.__cdj.rekordbox = rekordbox;
     }
   });
   folderInput.addEventListener('change', () => { rekordbox.useFileList(folderInput.files || []); show(); });
+  const usbInput = document.getElementById('rbx-usb-input');
+  const usbDone = (lib) => { info.textContent = `USB export: ${lib.tracks.length} tracks, ${rekordbox.matchedCount} audio files found. Open BROWSE on a deck to load them.`; };
+  const usbFail = (error) => { info.textContent = `USB export: ${error && error.message ? error.message : error}`; };
+  document.getElementById('rbx-usb').addEventListener('click', async () => {
+    if (typeof window.showDirectoryPicker === 'function') {
+      try { const lib = await rekordbox.pickExport(); if (lib) usbDone(lib); } catch (error) { if (!error || error.name !== 'AbortError') usbFail(error); }
+    } else usbInput.click();
+  });
+  usbInput.addEventListener('change', async () => {
+    try { usbDone(await rekordbox.importExportFileList(usbInput.files || [])); } catch (error) { usbFail(error); }
+  });
   document.getElementById('rbx-export').addEventListener('click', async () => {
     const xml = await rekordbox.exportXml(rig.decks);
     if (!xml) { info.textContent = 'Import a rekordbox XML first.'; return; }

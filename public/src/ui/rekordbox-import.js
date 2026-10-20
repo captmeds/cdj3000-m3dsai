@@ -1,5 +1,6 @@
 import { parseRekordboxXml, flattenPlaylists, matchFiles, mediaEntryFor, applyToDeck, captureFromDeck, exportRekordboxXml } from '../core/rekordbox.js';
 import { isSupportedAudioFile } from '../audio/library.js';
+import { libraryFromExport } from '../core/usb-export.js';
 
 /**
  * Browser side of the rekordbox import: the pickers, IndexedDB, and handing the
@@ -103,6 +104,52 @@ export class RekordboxImport {
         media.restoring = false;
       }
     }
+  }
+
+  /**
+   * R2: a rekordbox USB/SD export. `entries` is a list of `{ path, name, size, file|handle }`
+   * relative to the device root ("PIONEER/rekordbox/export.pdb", "Contents/…"). The
+   * database and the analysis files are read here, in the browser; nothing is uploaded.
+   */
+  async importExport(entries) {
+    const byPath = new Map(entries.map((e) => [e.path.replace(/^\/+/, '').toLowerCase(), e]));
+    const read = async (path) => {
+      const e = byPath.get(String(path).replace(/^\/+/, '').toLowerCase());
+      if (!e) return null;
+      const file = e.file || (e.handle && await e.handle.getFile());
+      return file ? new Uint8Array(await file.arrayBuffer()) : null;
+    };
+    const pdb = await read('PIONEER/rekordbox/export.pdb');
+    if (!pdb) throw new Error('No PIONEER/rekordbox/export.pdb on this device');
+    const library = await libraryFromExport(pdb, read);
+    this.setLibrary(library);
+    try { await idbSet('library', library); } catch { /* kept for this session */ }
+    this.useFiles(entries.filter((e) => isSupportedAudioFile(e.name, '')));
+    return library;
+  }
+
+  /** Chrome/Edge: pick the USB/SD root with showDirectoryPicker. */
+  async pickExport() {
+    if (typeof window.showDirectoryPicker !== 'function') return null;
+    const root = await window.showDirectoryPicker({ id: 'cdj-usb', mode: 'read' });
+    const list = [];
+    const walk = async (dir, prefix, depth) => {
+      if (depth > 8) return;
+      for await (const [name, handle] of dir.entries()) {
+        if (handle.kind === 'directory') await walk(handle, `${prefix}${name}/`, depth + 1);
+        else list.push({ path: `${prefix}${name}`, name, handle });
+      }
+    };
+    await walk(root, '', 0);
+    this.dirHandle = root;
+    try { await idbSet('dir', root); } catch { /* this session only */ }
+    return this.importExport(list);
+  }
+
+  /** Safari/Firefox: the files of an <input webkitdirectory> on the device root. */
+  importExportFileList(fileList) {
+    const list = [...fileList].map((f) => ({ path: (f.webkitRelativePath || f.name).split('/').slice(1).join('/') || f.name, name: f.name, size: f.size, file: f }));
+    return this.importExport(list);
   }
 
   /** Restore the library (and the folder handle, Chrome) saved by a previous visit. */
