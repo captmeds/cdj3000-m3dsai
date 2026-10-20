@@ -147,12 +147,24 @@ export class MixerPanel {
     this.buildMaster();
     this.buildUtility();
     this.buildPowerNote();
+    this.refreshPatch();
     // The master channel's CUE keys are the headphone sections' CUE A MASTER and CUE B
     // MASTER (the block diagram's names, p93): they put the master on that cue bus.
     this.masterCues = { A: this.phones.A.cueMaster, B: this.phones.B.cueMaster };
     this.utilityLevel = 0;
     this.utilityMenuIndex = 0;
     this.layoutFace();
+    this.refreshPatch();
+  }
+
+  /** Repaint the channel names after a rear-panel patch change. */
+  refreshPatch() {
+    (this.channelNames || []).forEach((nameEl, i) => {
+      const d = this.rig.decks.find((c) => c.mixerChannel === i);
+      if (nameEl) nameEl.textContent = d ? `DECK ${d.id}` : `CH${i + 1}`;
+      const strip = this.strips && this.strips[i];
+      if (strip && strip.patchButton) strip.patchButton.setLabel(d ? `◂ ${d.id}` : '◂ —');
+    });
   }
 
   buildStrip(channel, index) {
@@ -163,7 +175,9 @@ export class MixerPanel {
     const beatFxLed = el('div', 'strip-led');
     beatFxLed.title = 'BEAT FX - lit on the CH SELECT channel, blinking while the effect is applied';
     const head = el('div', 'channel-head');
-    head.append(el('div', 'channel-name', deck ? `DECK ${deck.id}` : `CH${index + 1}`), beatFxLed);
+    const nameEl = el('div', 'channel-name', deck ? `DECK ${deck.id}` : `CH${index + 1}`);
+    (this.channelNames ||= [])[index] = nameEl;
+    head.append(nameEl, beatFxLed);
     root.append(head);
 
     // Input selector switch (manual p24 item 1, p25 item 1): the positions the
@@ -1882,6 +1896,22 @@ export class MixerPanel {
     s('⌨ B', cx - 33, 95, 'micro'); s('RETURN', cx + 40, 95, 'micro'); s('⌨ A', cx - 37, 113, 'micro'); s('▯ USB', cx + 42, 113, 'micro'); s('✱', cx - 37, 128, 'micro');
     strip.sourceKnob = this.stepKnob(face, cx - 2, 110, 18, INPUT_SOURCES, () => channel.inputSource, (value) => channel.setInputSource(value));
     s(String(index + 1), cx - 34, 153, 'channel-no');
+    // Rear-panel patch (DJM-A9 p.10-11): which player is cabled into this channel.
+    // The real unit does this with cables; here a tap walks DECK A → DECK B, and a
+    // deck already on another channel moves (swapping with the one it displaces).
+    strip.patchButton = createButton({
+      label: '',
+      hint: 'rear-panel patch: cable deck A or B into this channel (p.10-11)',
+      onClick: () => {
+        const here = this.rig.decks.findIndex((d) => d.mixerChannel === index);
+        const next = this.rig.decks[(here + 1) % this.rig.decks.length];
+        this.rig.patchDeck(next.id, index);
+        this.refreshPatch();
+      },
+    });
+    strip.patchButton.root.classList.add('hw', 'patch-chip');
+    strip.patchButton.root.dataset.patchChannel = String(index);
+    put(strip.patchButton.root, cx + 6, 140, 54, 16);
     s('TRIM', cx, 159, 'label');
     knob(strip.trim, cx, 193, 20);
     s('−∞', cx - 24, 225, 'tiny'); s('+9', cx + 22, 225, 'tiny');

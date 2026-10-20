@@ -59,6 +59,25 @@ export class Rig {
     this.mixer.setBpm(this.masterDeck.bpm);
   }
 
+  /**
+   * Patch a player into a mixer channel (DJM-A9 rear panel CH1–CH4 inputs, p.10-11;
+   * input selector p.24): the deck moves to the channel; a deck already there swaps
+   * into the moved deck's old channel, as re-cabling two players would.
+   */
+  patchDeck(deckId, channelIndex) {
+    const deck = this.decks.find((d) => d.id === deckId);
+    if (!deck || !Number.isInteger(channelIndex) || !this.mixer.channels[channelIndex]) return null;
+    const other = this.decks.find((d) => d !== deck && d.mixerChannel === channelIndex);
+    if (other) other.mixerChannel = deck.mixerChannel;
+    deck.mixerChannel = channelIndex;
+    for (const d of this.decks) {
+      const ch = this.mixer.channels[d.mixerChannel];
+      if (ch) ch.source = `DECK ${d.id}`;
+    }
+    this.mixer.channels.forEach((ch, i) => { if (!this.decks.some((d) => d.mixerChannel === i)) ch.source = `CH${i + 1}`; });
+    return this.decks.map((d) => [d.id, d.mixerChannel]);
+  }
+
   get deckA() {
     return this.decks[0];
   }
