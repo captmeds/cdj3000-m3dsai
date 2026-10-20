@@ -54,9 +54,12 @@ export function createAudioPanel({ engine, rig, phonesOutput, mixerPanel, button
     if (typeof cfg.level === 'number') mixer.setHeadphoneLevel('A', cfg.level);
     if (typeof cfg.monoSplit === 'boolean') mixer.setMonoSplit('A', cfg.monoSplit);
     syncKnobs();
+    // MASTER pinned to a device (setSinkId with its id, not 'default'), so it no longer
+    // follows the OS output; missing at start -> default with a note, re-pinned on return.
     if (cfg.master && engine.masterOutputSupported()) {
       const outs = await engine.listOutputDevices().catch(() => []);
       if (outs.some((d) => d.deviceId === cfg.master)) await engine.setMasterOutput(cfg.master);
+      else state.lastNote = 'Pinned MASTER device not found: playing on the system default; it switches back when the device returns.';
     }
   }
   function syncKnobs() {
@@ -94,7 +97,7 @@ export function createAudioPanel({ engine, rig, phonesOutput, mixerPanel, button
     const note = q('note');
     const fill = async () => {
       const masterSel = q('master'); const phonesSel = q('phones');
-      masterSel.replaceChildren(new Option('System default (laptop speakers)', ''));
+      masterSel.replaceChildren(new Option('System default (follows the OS output, e.g. AirPods when macOS switches)', ''));
       phonesSel.replaceChildren(new Option('Same output as master', ''));
       // Some browsers leave enumerateDevices pending (no devices / no permission): give up after 1.5 s.
       const outs = await Promise.race([engine.listOutputDevices().catch(() => []), new Promise((r) => setTimeout(() => r([]), 1500))]);
@@ -103,7 +106,10 @@ export function createAudioPanel({ engine, rig, phonesOutput, mixerPanel, button
       masterSel.disabled = !engine.masterOutputSupported(); phonesSel.disabled = !engine.phonesOutputSupported();
       const btLabel = [masterSel, phonesSel].map((sel) => sel.selectedOptions[0] && sel.value ? sel.selectedOptions[0].textContent : '').find((l) => bluetoothNote(l));
       q('bt').textContent = bluetoothNote(btLabel); q('bt').hidden = !btLabel;
-      const msg = (state.lastNote ? `${state.lastNote} ` : '') + audioDeviceNote({ masterSupported: engine.masterOutputSupported(), phonesSupported: engine.phonesOutputSupported(), outputs: outs });
+      const same = masterSel.value && masterSel.value === phonesSel.value
+        ? 'MASTER and HEADPHONES are the same device: the cue and the master mix together there. Pick different devices, or use MONO SPLIT. ' : '';
+      const pin = masterSel.value ? '' : (engine.masterOutputSupported() ? 'Tip: pick a device under MASTER OUTPUT (e.g. MacBook Pro Speakers) to pin the master so it stops following the system output. ' : '');
+      const msg = same + (state.lastNote ? `${state.lastNote} ` : '') + pin + audioDeviceNote({ masterSupported: engine.masterOutputSupported(), phonesSupported: engine.phonesOutputSupported(), outputs: outs });
       note.textContent = msg; note.hidden = !msg;
       q('names').hidden = !navigator.mediaDevices?.getUserMedia || outs.every((d) => !/^Output \d+$/.test(d.label));
     };
