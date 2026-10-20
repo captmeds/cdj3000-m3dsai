@@ -17,6 +17,7 @@ import { QualityGovernor, useGovernor } from './quality.js';
 import { diagnostics } from '../core/diagnostics.js';
 import { attachDiagnostics } from './diagnostics-hud.js';
 import { ProLink } from '../core/prolink.js';
+import { MixRecorder } from '../audio/engine.js';
 import { MidiMapper, MIDI_MAP_ACTIONS } from '../core/midi-map.js';
 import { buildSettingsFile, parseSettingsFile, applySettingsFile, describeLoad, settingsFileName } from '../core/settings-file.js';
 
@@ -1381,6 +1382,37 @@ const phonesOutput = {
 };
 
 // MIDI CONTROLLER MAPPING (extra): learn screen, saved in the browser and as a file.
+// MIX RECORDING (extra): ● REC in the header records the master out to a file.
+const mixRecorder = new MixRecorder(engine);
+const recButton = document.getElementById('rec-toggle');
+const recLabel = () => {
+  if (!recButton) return;
+  const s = Math.floor(mixRecorder.elapsed());
+  recButton.textContent = mixRecorder.recording ? `■ STOP ${String(Math.floor(s / 3600)).padStart(1, '0')}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` : '● REC';
+  recButton.setAttribute('aria-pressed', mixRecorder.recording ? 'true' : 'false');
+  recButton.style.color = mixRecorder.recording ? '#ff4d4d' : '';
+};
+const recordToggle = async () => {
+  if (mixRecorder.recording) {
+    const result = await mixRecorder.stop();
+    recLabel();
+    if (result && result.blob.size) {
+      const stamp = new Date(); const pad = (n) => String(n).padStart(2, '0');
+      const name = `cdj3000-mix-${stamp.getFullYear()}${pad(stamp.getMonth() + 1)}${pad(stamp.getDate())}-${pad(stamp.getHours())}${pad(stamp.getMinutes())}.${result.extension}`;
+      const url = URL.createObjectURL(result.blob); const a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      setStatus(`recording saved: ${name} (${Math.round(result.seconds)} s)`);
+    }
+    return result;
+  }
+  if (!engine.ctx) await powerOn();
+  if (!mixRecorder.start()) { setStatus('recording is not supported in this browser'); return null; }
+  setStatus('recording the master output…'); recLabel();
+  return true;
+};
+if (recButton) recButton.addEventListener('click', () => { recordToggle(); });
+setInterval(() => { if (mixRecorder.recording) recLabel(); }, 250);
+
 // PRO DJ LINK between this page's tabs (extra): switched in MIXER SETTINGS -> EXTRA.
 const proLink = new ProLink(rig);
 rig.mixer.onProDjLink = (on) => { if (on) proLink.enable(); else proLink.disable(); invalidate(); };
@@ -1488,6 +1520,8 @@ window.__cdj = {
   settingsFile,
   midiMapper,
   proLink,
+  mixRecorder,
+  recordToggle,
   openMidiMapDialog,
   phonesOutput,
   midi: midiOut,

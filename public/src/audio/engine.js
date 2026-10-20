@@ -1639,3 +1639,85 @@ export function writeAnalysisCache(hash, track) {
     localStorage.setItem(`cdj:analysis:${hash}`, JSON.stringify(out));
   } catch { /* storage full or blocked: the analysis simply runs again next time */ }
 }
+
+// ---------------------------------------------------------------- mix recording (extra)
+
+/** The container a browser's MediaRecorder can write, best first: webm/opus (Chrome, Firefox), mp4/aac (Safari). */
+export function recordingMimeType() {
+  if (typeof MediaRecorder === 'undefined') return null;
+  for (const type of ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/ogg;codecs=opus']) {
+    if (typeof MediaRecorder.isTypeSupported !== 'function' || MediaRecorder.isTypeSupported(type)) return type;
+  }
+  return '';
+}
+
+/**
+ * Records what the MASTER OUT carries (after MASTER LEVEL, the limiter, MASTER OUT ATT. and
+ * MONO/STEREO) — not the headphones, booth or the test tone's booth path.
+ */
+export class MixRecorder {
+  constructor(engine) { this.engine = engine; this.recorder = null; this.chunks = []; this.startedAt = 0; this.mime = null; this.wav = null; }
+  /** MediaRecorder (webm/opus or mp4) where the browser has it, else a 16-bit WAV capture. */
+  get supported() { return Boolean(this.engine.ctx) && (recordingMimeType() !== null || typeof this.engine.ctx.createScriptProcessor === 'function'); }
+  get recording() { return Boolean((this.recorder && this.recorder.state === 'recording') || this.wav); }
+  elapsed(now = performance.now()) { return this.recording ? (now - this.startedAt) / 1000 : 0; }
+  start() {
+    if (this.recording) return true;
+    const ctx = this.engine.ctx;
+    if (!ctx || !this.supported) return false;
+    this.startedAt = performance.now();
+    if (recordingMimeType() !== null && typeof ctx.createMediaStreamDestination === 'function') {
+      if (!this.dest) { this.dest = ctx.createMediaStreamDestination(); this.engine.masterFormat.connect(this.dest); }
+      this.mime = recordingMimeType();
+      this.chunks = [];
+      this.recorder = new MediaRecorder(this.dest.stream, this.mime ? { mimeType: this.mime, audioBitsPerSecond: 256000 } : undefined);
+      this.recorder.ondataavailable = (event) => { if (event.data && event.data.size) this.chunks.push(event.data); };
+      this.recorder.start(1000);
+      return true;
+    }
+    // WAV fallback: a ScriptProcessor taps the master out and keeps 16-bit frames.
+    this.mime = 'audio/wav';
+    const node = ctx.createScriptProcessor(4096, 2, 2);
+    const mute = ctx.createGain(); mute.gain.value = 0;
+    const parts = [];
+    node.onaudioprocess = (event) => {
+      const l = event.inputBuffer.getChannelData(0); const r = event.inputBuffer.numberOfChannels > 1 ? event.inputBuffer.getChannelData(1) : l;
+      const out = new Int16Array(l.length * 2);
+      for (let i = 0; i < l.length; i += 1) { out[2 * i] = Math.max(-1, Math.min(1, l[i])) * 32767; out[2 * i + 1] = Math.max(-1, Math.min(1, r[i])) * 32767; }
+      parts.push(out);
+    };
+    this.engine.masterFormat.connect(node); node.connect(mute).connect(ctx.destination);
+    this.wav = { node, mute, parts, rate: ctx.sampleRate };
+    return true;
+  }
+  /** Stops and resolves with { blob, seconds, extension }. */
+  stop() {
+    if (!this.recording) return Promise.resolve(null);
+    const seconds = this.elapsed();
+    if (this.wav) {
+      const { node, mute, parts, rate } = this.wav; this.wav = null;
+      try { this.engine.masterFormat.disconnect(node); } catch {} node.disconnect(); mute.disconnect(); node.onaudioprocess = null;
+      return Promise.resolve({ blob: encodeWav(parts, rate), seconds, extension: 'wav' });
+    }
+    return new Promise((resolve) => {
+      this.recorder.onstop = () => {
+        const type = this.recorder.mimeType || this.mime || 'audio/webm';
+        const blob = new Blob(this.chunks, { type });
+        this.chunks = [];
+        resolve({ blob, seconds, extension: type.includes('mp4') ? 'm4a' : type.includes('ogg') ? 'ogg' : 'webm' });
+      };
+      this.recorder.stop();
+    });
+  }
+}
+
+/** Interleaved 16-bit stereo frames as a WAV file. */
+export function encodeWav(parts, rate) {
+  const samples = parts.reduce((n, p) => n + p.length, 0);
+  const header = new DataView(new ArrayBuffer(44));
+  const str = (o, t) => { for (let i = 0; i < t.length; i += 1) header.setUint8(o + i, t.charCodeAt(i)); };
+  str(0, 'RIFF'); header.setUint32(4, 36 + samples * 2, true); str(8, 'WAVE'); str(12, 'fmt ');
+  header.setUint32(16, 16, true); header.setUint16(20, 1, true); header.setUint16(22, 2, true); header.setUint32(24, rate, true);
+  header.setUint32(28, rate * 4, true); header.setUint16(32, 4, true); header.setUint16(34, 16, true); str(36, 'data'); header.setUint32(40, samples * 2, true);
+  return new Blob([header.buffer, ...parts], { type: 'audio/wav' });
+}
