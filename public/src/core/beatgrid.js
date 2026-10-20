@@ -451,12 +451,61 @@ export function gridFromParts(parts, fineHop, sampleRate, options = {}) {
   return gridFromEnvelopes(onsetDifference(join('coarse')), onsetDifference(join('fine')), fineHop, sampleRate, options);
 }
 
+/**
+ * BEAT SYNC precision pass (21 Oct 2026): the least-squares fit weighs every onset it
+ * keeps alike — hats, bass notes and the kick — and lands a few hundred ppm off (tens
+ * of ms over five minutes) with the downbeat a few ms out. This finishes it the way a
+ * grid is judged by ear: the period and offset, searched around the fit, that put the
+ * most onset strength on the grid lines (a comb over the fine onset envelope), from
+ * ±1000 ppm / ±12 ms down to 2 ppm / 0.1 ms. FINE_ONSET_LEAD is the envelope's timing
+ * against a transient's start, measured on synthetic kicks and clicks.
+ */
+export const FINE_ONSET_LEAD = 0.0072;
+export function combRefine(envelope, hopSeconds, fit) {
+  const n = envelope.length;
+  if (!(fit.period > 0) || n < 16) return fit;
+  const duration = n * hopSeconds;
+  const at = (t) => {
+    const x = t / hopSeconds; const i = Math.floor(x);
+    if (i < 0 || i + 1 >= n) return 0;
+    const a = Math.max(0, envelope[i]); const b = Math.max(0, envelope[i + 1]);
+    return a + (b - a) * (x - i);
+  };
+  const score = (period, offset) => {
+    let sum = 0;
+    for (let t = ((offset % period) + period) % period; t < duration; t += period) sum += at(t);
+    return sum;
+  };
+  let best = { period: fit.period, offset: fit.offset, score: score(fit.period, fit.offset) };
+  for (const [ppm, ppmStep, ms, msStep] of [[1000, 50, 12, 1], [60, 5, 1.5, 0.25], [6, 1, 0.3, 0.05]]) {
+    const centre = best;
+    for (let p = -ppm; p <= ppm; p += ppmStep) {
+      const period = centre.period * (1 + p * 1e-6);
+      for (let m = -ms; m <= ms; m += msStep) {
+        const offset = centre.offset + m / 1000;
+        const value = score(period, offset);
+        if (value > best.score) best = { period, offset, score: value };
+      }
+    }
+  }
+  // Produced music is almost always on a 0.01 BPM value (rekordbox's own resolution): a
+  // fit within 0.004 BPM of one is put on it, and the downbeat searched again there.
+  const snapped = Math.round((60 / best.period) * 100) / 100;
+  if (Math.abs(snapped - 60 / best.period) <= 0.004) {
+    const period = 60 / snapped; const centre = best.offset; best = { period, offset: centre, score: -Infinity };
+    for (let m = -1; m <= 1; m += 0.02) { const value = score(period, centre + m / 1000); if (value > best.score) best = { period, offset: centre + m / 1000, score: value }; }
+  }
+  const offset = best.offset + FINE_ONSET_LEAD;
+  return { ...fit, bpm: 60 / best.period, period: best.period, offset: ((offset % best.period) + best.period) % best.period };
+}
+
 /** The grid from the two onset envelopes (`GridStream`). */
 export function gridFromEnvelopes(envelope, fineEnvelope, fineHop, sampleRate, options = {}) {
   const tempo = tempoFromEnvelope(envelope, sampleRate, options);
   const peaks = onsetPeaks(fineEnvelope, fineHop / sampleRate, options);
   const coarse = estimateGridOffset(tempo.envelope, tempo.hopSeconds, tempo.bpm, options);
-  const refined = refineGrid(peaks, 60 / tempo.bpm, coarse.offset, options);
+  const fitted = refineGrid(peaks, 60 / tempo.bpm, coarse.offset, options);
+  const refined = options.comb === false ? fitted : combRefine(fineEnvelope, fineHop / sampleRate, fitted);
   return {
     bpm: refined.bpm,
     offset: refined.offset,

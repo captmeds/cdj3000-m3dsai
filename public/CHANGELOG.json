@@ -2,6 +2,22 @@
  "title": "m3DS ai DJ changelog",
  "entries": [
   {
+   "date": "2026-10-21 05:55 WIB",
+   "version": "0.0.52",
+   "title": "BEAT SYNC precision and headphone latency",
+   "added": [
+    "AUDIO > HEADPHONE LATENCY: shows the browser-reported output latency, auto-estimate for Bluetooth headphones, manual 0-300 ms slider, and an optional 'delay master to match' (off by default)."
+   ],
+   "changed": [
+    "SYNC now locks phase continuously on the audio clock (small tempo trims, snap on large errors) instead of only matching tempo.",
+    "Own-file beatgrid analysis refines BPM to 0.01 and the first beat to within about 1 ms."
+   ],
+   "fixed": [
+    "Synced decks drifting out of phase after jog nudges, hot cue jumps, loops and SYNC re-engage.",
+    "Deck position messages to the audio thread now compensate for message latency."
+   ]
+  },
+  {
    "date": "2026-10-21 05:45 WIB",
    "version": "0.0.51",
    "title": "Licence screen",

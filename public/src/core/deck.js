@@ -1431,6 +1431,9 @@ export class Deck {
   seek(seconds) {
     if (this.locked) return this.position;
     const target = clamp(seconds, 0, this.trackSeconds);
+    // Counted, so the audio engine sends every seek to the DSP, however small: a BEAT
+    // SYNC phase snap of a few ms is under the distance the engine reads as a jump.
+    this.seekCount = (this.seekCount || 0) + 1;
     return this.playhead.seek(target);
   }
 

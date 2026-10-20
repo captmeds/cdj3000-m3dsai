@@ -153,6 +153,22 @@ export class AudioEngine {
     catch (error) { return { ok: false, deviceId: null, error: `could not open that output (${error && error.name ? error.name : 'error'})` }; }
   }
 
+  /** Delay the master path to the speakers by `ms` (0-300), gliding over 80 ms. */
+  setMasterDelay(ms) {
+    if (!this.masterDelay) return 0;
+    const seconds = Math.max(0, Math.min(300, Number(ms) || 0)) / 1000;
+    const p = this.masterDelay.delayTime; const t = this.ctx.currentTime;
+    p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(seconds, t + 0.08);
+    this.masterDelayMs = seconds * 1000;
+    return this.masterDelayMs;
+  }
+
+  /** What the browser says about output latency, in ms (null where it does not say). */
+  latencyInfo() {
+    const ctx = this.ctx; const ms = (v) => (Number.isFinite(v) ? Math.round(v * 1000) : null);
+    return { output: ms(ctx && ctx.outputLatency), base: ms(ctx && ctx.baseLatency) };
+  }
+
   /** A short 440 Hz test tone on the master output or the headphones bus. */
   playTestTone(target = 'master', seconds = 0.7) {
     const ctx = this.ctx; if (!ctx) return false;
@@ -425,7 +441,13 @@ export class AudioEngine {
     this.balanceMerge.connect(this.masterGain).connect(this.masterLimiter);
     this.masterLimiter.connect(this.masterAtten).connect(this.masterFormat);
     this.masterLimiter.connect(this.masterSplit);
-    this.masterFormat.connect(ctx.destination);
+    // HEADPHONE LATENCY (AUDIO panel, off by default): headphones cannot be made earlier,
+    // so the only way to line a late (Bluetooth) headphone up with the speakers is to
+    // delay the speakers by the same amount. 0 = no delay. Recording taps masterFormat,
+    // before this, so a recording is never delayed.
+    this.masterDelay = ctx.createDelay(0.35);
+    this.masterDelay.delayTime.value = 0;
+    this.masterFormat.connect(this.masterDelay).connect(ctx.destination);
     // A browser exposes one output. Both headphone monitor sections and the
     // master monitor are summed into it, so each section's MIX knob decides what
     // you hear rather than where it goes.
@@ -898,7 +920,7 @@ export class AudioEngine {
       }
       entry.used = ++this.useCount;
       chain.seq += 1;
-      chain.node.port.postMessage({ type: 'select', id: want, seconds: deck.position, seq: chain.seq, ...entry.meta });
+      chain.node.port.postMessage({ type: 'select', id: want, seconds: deck.position, seq: chain.seq, ...entry.meta, at: now, speed: deck.playhead.effectiveRate });
       // Seeded at the deck's own rate: a playing deck (INSTANT DOUBLES) moves on from
       // here before the processor's first report comes back, and a seed at rest would
       // read that as drift and correct it.
@@ -1044,7 +1066,9 @@ export class AudioEngine {
       // slow drift both get corrected the same way: tell the DSP where the model is.
       const previous = this.lastPositions.get(deck.id);
       const expected = previous === undefined ? deck.position : previous + rate * dt;
-      if (this.loopDistance(deck.position, expected, around) > 0.05) {
+      const seeked = (deck.seekCount || 0) !== (chain.seekCount || 0);
+      chain.seekCount = deck.seekCount || 0;
+      if (seeked || this.loopDistance(deck.position, expected, around) > 0.05) {
         this.correctPosition(chain, deck, rate, now);
       } else {
         // A report is a snapshot the worklet posts every 32 render quanta (~90 ms),
@@ -1059,6 +1083,12 @@ export class AudioEngine {
           // so a count that climbs is the audio thread falling behind (or a clock bug).
           diagnostics.count('audio.driftCorrections');
           this.correctPosition(chain, deck, rate, now);
+        } else if (report && !loop && Math.abs(report.rate - rate) < 1e-9) {
+          // Where the sound is relative to the model, smoothed (BEAT SYNC phase lock):
+          // a speed change reaches the DSP a frame after the model counts it, so a
+          // bend leaves the sound a millisecond or so off the model, under DRIFT_LIMIT.
+          const offset = this.predictedPosition(report, now) - deck.position;
+          deck.audioOffset = Number.isFinite(deck.audioOffset) ? deck.audioOffset + (offset - deck.audioOffset) * 0.25 : offset;
         }
       }
       this.lastPositions.set(deck.id, deck.position);
@@ -1107,7 +1137,11 @@ export class AudioEngine {
     // A jump can land where no block is held yet: the blocks are worked out this frame.
     this.residencyAt = -Infinity;
     chain.seq += 1;
-    chain.node.port.postMessage({ type: 'position', seconds: deck.position, seq: chain.seq });
+    // `at` and `speed` let the processor move the head on by the time the message spent
+    // reaching the audio thread (BEAT SYNC precision pass): a seek lands where the model
+    // is when it is applied, not where it was when it was sent.
+    chain.node.port.postMessage({ type: 'position', seconds: deck.position, seq: chain.seq, at: now, speed: rate });
+    deck.audioOffset = 0;
     this.reports.set(deck.id, { seconds: deck.position, rate, at: now });
   }
 

@@ -26,6 +26,18 @@ import { clamp } from './units.js';
 export const UNMEASURED = Symbol('UNMEASURED');
 
 export const SYNC_FACTORS = [1, 2, 0.5];
+/**
+ * BEAT SYNC phase lock (precision pass, 21 Oct 2026). The hardware keeps a synced player's
+ * beats on the master's beats, not only its tempo (p.66): a nudge of the master, a hot
+ * cue, beat jump or loop on either deck is pulled back into phase. Small errors are
+ * removed by trimming the synced deck's speed (at most PHASE_TRIM_MAX, a correction
+ * time of PHASE_TRIM_SECONDS) so nothing is heard but a brief, tiny pitch change; an
+ * error over PHASE_SNAP_SECONDS (a jump) is closed at once with a crossfaded seek.
+ * The BPM shown and the tempo the deck reports are the synced tempo, untrimmed.
+ */
+export const PHASE_TRIM_MAX = 0.01;
+export const PHASE_TRIM_SECONDS = 0.25;
+export const PHASE_SNAP_SECONDS = 0.015;
 export function syncTarget(deck, master, prefer = null) {
   const half = deck.tempo.rangePercent;
   const fits = (factor) => {
@@ -256,7 +268,40 @@ export class Rig {
       deck.syncFactor = target.factor;
       const half = deck.tempo.rangePercent;
       if (Math.abs(deck.tempo.tempoPercent - target.percent) > 1e-6) deck.tempo.setSlider(target.percent / half);
+      this.lockPhase(deck, master, target.factor);
     }
+    for (const deck of this.decks) if ((!deck.sync || deck.master) && deck.playhead.syncTrim !== 1) deck.playhead.syncTrim = 1;
+  }
+
+  /** The synced deck's phase error to the master, in seconds of its own track (+ = behind). */
+  phaseError(deck, master, factor = deck.syncFactor || 1) {
+    // Where each deck is heard: the model plus the engine's measured DSP offset.
+    const heard = (d) => d.position + (Number.isFinite(d.audioOffset) ? clamp(d.audioOffset, -0.03, 0.03) : 0);
+    const phase = deck.grid.phase(heard(deck));
+    const scaled = master.grid.positionToBeat(heard(master)) * factor;
+    let delta = (scaled - Math.floor(scaled)) - phase;
+    if (delta > 0.5) delta -= 1;
+    if (delta < -0.5) delta += 1;
+    return delta * deck.grid.beatSeconds;
+  }
+
+  /** One frame of the phase lock (see PHASE_TRIM_MAX). */
+  lockPhase(deck, master, factor) {
+    const ph = deck.playhead;
+    const steady = (d) => d.playing && d.playhead.envelope >= 1 && d.playhead.direction > 0 && !d.playhead.scratching;
+    if (!steady(deck) || !steady(master) || deck.jogTouching) { ph.syncTrim = 1; return; }
+    const error = this.phaseError(deck, master, factor);
+    if (Math.abs(error) > PHASE_SNAP_SECONDS) {
+      // A loop that is not a whole number of beats would be re-snapped on every pass.
+      const loop = deck.loops.active ? deck.loops.lengthSeconds / deck.grid.beatSeconds : 0;
+      if (!loop || Math.abs(loop - Math.round(loop)) < 1e-3) {
+        ph.syncTrim = 1;
+        deck.seek(clamp(deck.position + error, 0, deck.trackSeconds));
+        return;
+      }
+    }
+    const rate = Math.max(1e-3, Math.abs(ph.baseRate || 1));
+    ph.syncTrim = 1 + clamp(error / (rate * PHASE_TRIM_SECONDS), -PHASE_TRIM_MAX, PHASE_TRIM_MAX);
   }
 
   /** Play/pause both decks together, the way a link cable would. */

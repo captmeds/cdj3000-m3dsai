@@ -79,7 +79,8 @@ export class Playhead {
       return this.scratchVelocity * this.direction;
     }
     const bendRatio = 1 + this.bend * this.bendPercent;
-    return this.baseRate * this.envelope * bendRatio * this.direction;
+    // syncTrim: BEAT SYNC's phase lock (Rig.updateSync), a few tenths of a percent at most.
+    return this.baseRate * this.envelope * bendRatio * this.direction * (this.syncTrim || 1);
   }
 
   /** True while audio should still be produced (playing or still braking). */

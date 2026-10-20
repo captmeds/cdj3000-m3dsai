@@ -240,7 +240,7 @@ class DeckProcessor extends AudioWorkletProcessor {
         this.fade = 0;
         this.monitorActive = false;
         this.monitorFade = 0;
-        this.position = this.wrap((message.seconds || 0) * this.trackRate);
+        this.position = this.wrap((message.seconds || 0) * this.trackRate + this.inFlight(message));
         this.resetGrains(this.position);
         this.seq = message.seq ?? this.seq;
         this.reportCountdown = 0;
@@ -264,7 +264,7 @@ class DeckProcessor extends AudioWorkletProcessor {
         break;
       }
       case 'position': {
-        this.jumpTo(this.wrap(message.seconds * this.trackRate));
+        this.jumpTo(this.wrap(message.seconds * this.trackRate + this.inFlight(message)));
         this.resetGrains(this.position);
         // Echoed on every report, so the host can tell a report taken after this
         // correction from one that was already in flight when it was sent.
@@ -289,6 +289,17 @@ class DeckProcessor extends AudioWorkletProcessor {
       default:
         break;
     }
+  }
+
+  /**
+   * Source frames the transport covered while a message was on its way: the host
+   * stamps it with the audio time it read (`at`) and the speed it was running at.
+   * Capped at 0.25 s so a stale message cannot throw the head far.
+   */
+  inFlight(message) {
+    if (!Number.isFinite(message.at) || !Number.isFinite(message.speed)) return 0;
+    const late = Math.min(0.25, Math.max(0, currentTime - message.at));
+    return late * sampleRate * message.speed * this.step;
   }
 
   /**

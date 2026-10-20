@@ -58,6 +58,22 @@ export function cueLeaks(rig) {
   return out;
 }
 
+/**
+ * HEADPHONE LATENCY estimate, in ms: how much later the headphones sound than the
+ * speakers. The browser reports the master device's latency (AudioContext.outputLatency,
+ * which includes Bluetooth on Chrome/macOS); a separate headphone device is played
+ * through a media element, whose latency no browser reports, so a Bluetooth headphone is
+ * taken at a typical 180 ms (AirPods measure 150-250 ms) plus ~20 ms for the element.
+ */
+export const BT_TYPICAL_MS = 180;
+export function estimateHeadphoneLatency({ phonesLabel = '', phonesSeparate = false, masterLabel = '', outputMs = null, baseMs = null }) {
+  if (!phonesSeparate) return 0;
+  const bt = (label) => Boolean(bluetoothNote(label));
+  const master = Number.isFinite(outputMs) && outputMs > 0 ? outputMs : (bt(masterLabel) ? BT_TYPICAL_MS : (Number.isFinite(baseMs) ? baseMs : 10));
+  const phones = (bt(phonesLabel) ? BT_TYPICAL_MS : (Number.isFinite(baseMs) ? baseMs : 10)) + 20;
+  return Math.max(0, Math.min(300, Math.round(phones - master)));
+}
+
 export function createAudioPanel({ engine, rig, phonesOutput, mixerPanel, button, phonesKey = 'cdj:phonesOutput', onDevicesChanged = null }) {
   const mixer = rig.mixer;
   const saved = readAudioConfig();
@@ -68,6 +84,7 @@ export function createAudioPanel({ engine, rig, phonesOutput, mixerPanel, button
     if (typeof cfg.mix === 'number') mixer.setHeadphoneMix('A', cfg.mix);
     if (typeof cfg.level === 'number') mixer.setHeadphoneLevel('A', cfg.level);
     if (typeof cfg.monoSplit === 'boolean') mixer.setMonoSplit('A', cfg.monoSplit);
+    if (cfg.delayMaster && engine.setMasterDelay) engine.setMasterDelay(cfg.latencyMs || 0);
     syncKnobs();
     // MASTER pinned to a device (setSinkId with its id, not 'default'), so it no longer
     // follows the OS output; missing at start -> default with a note, re-pinned on return.
@@ -101,6 +118,13 @@ export function createAudioPanel({ engine, rig, phonesOutput, mixerPanel, button
       <input type="range" min="0" max="1" step="0.01" data-k="level">
       <label class="ap-check"><input type="checkbox" data-k="split"> MONO SPLIT — cue in the left ear, master in the right (one headphone jack)</label>
       <div class="ap-note" data-k="leak" hidden></div>
+      <details class="ap-lat"><summary>HEADPHONE LATENCY</summary>
+        <p class="ap-small" style="margin:4px 0" data-k="latInfo"></p>
+        <label>HEADPHONES ARE LATE BY <b data-k="latVal">0 ms</b></label>
+        <div class="ap-row"><input type="range" min="0" max="300" step="5" data-k="lat" aria-label="Headphone latency in ms"><button type="button" data-k="latAuto">Auto estimate</button></div>
+        <label class="ap-check"><input type="checkbox" data-k="delayMaster"> Delay the speakers to match (off by default)</label>
+        <p class="ap-small" style="margin:4px 0">Headphones cannot be made to play earlier. The only way to line late (Bluetooth) headphones up with the speakers is to delay the speakers by the same amount — then everything on the speakers, including your jog, cue and play presses, sounds that much late. Use it for practice with Bluetooth headphones; for real cueing use wired or USB headphones and leave this off. Recordings are never delayed.</p>
+      </details>
       <details open><summary>How to cue</summary><p class="ap-small" style="margin:4px 0">CUE adds a channel to the headphones only; keep its channel fader down to keep it off the speakers.</p><ol>
         <li>Deck 1 plays on the speakers: its channel fader up.</li>
         <li>On deck 2's mixer channel press <b>CUE</b> (headphone button) and keep its channel fader <b>down</b>.</li>
@@ -147,6 +171,22 @@ export function createAudioPanel({ engine, rig, phonesOutput, mixerPanel, button
     q('mix').oninput = (e) => { mixer.setHeadphoneMix('A', Number(e.target.value)); syncKnobs(); writeAudioConfig({ mix: mixer.headphones.A.mix }); };
     q('level').oninput = (e) => { mixer.setHeadphoneLevel('A', Number(e.target.value)); syncKnobs(); writeAudioConfig({ level: mixer.headphones.A.level }); };
     q('split').onchange = (e) => { mixer.setMonoSplit('A', e.target.checked); writeAudioConfig({ monoSplit: mixer.headphones.A.monoSplit }); };
+    const lat = () => {
+      const cfg = readAudioConfig(); const ms = Math.max(0, Math.min(300, Number(cfg.latencyMs) || 0));
+      q('lat').value = ms; q('latVal').textContent = `${ms} ms`; q('delayMaster').checked = Boolean(cfg.delayMaster);
+      const info = engine.latencyInfo ? engine.latencyInfo() : { output: null, base: null };
+      q('latInfo').textContent = `Browser reports: master output latency ${info.output ?? 'not reported'}${info.output != null ? ' ms' : ''}, base ${info.base ?? 'not reported'}${info.base != null ? ' ms' : ''}.${engine.phonesDevice ? '' : ' Headphones are on the master device, so they are not late relative to it.'}`;
+    };
+    const applyLat = () => { const cfg = readAudioConfig(); engine.setMasterDelay(cfg.delayMaster ? cfg.latencyMs || 0 : 0); lat(); };
+    q('lat').oninput = (e) => { writeAudioConfig({ latencyMs: Number(e.target.value) }); applyLat(); };
+    q('delayMaster').onchange = (e) => { writeAudioConfig({ delayMaster: e.target.checked }); applyLat(); };
+    q('latAuto').onclick = () => {
+      const label = (sel) => (sel.selectedOptions[0] && sel.value ? sel.selectedOptions[0].textContent : '');
+      const info = engine.latencyInfo();
+      const ms = estimateHeadphoneLatency({ phonesLabel: label(q('phones')), phonesSeparate: Boolean(engine.phonesDevice), masterLabel: label(q('master')), outputMs: info.output, baseMs: info.base });
+      writeAudioConfig({ latencyMs: ms }); applyLat();
+    };
+    lat();
     box.querySelector('.ap-x').onclick = close;
     return box;
   }
