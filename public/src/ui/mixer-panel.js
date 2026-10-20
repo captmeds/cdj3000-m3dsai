@@ -1,4 +1,4 @@
-import { el, createButton, createFader, createKnob, createSlider, group, meterBar, setData, setText } from './controls.js';
+import { el, createButton, createFader, createKnob, createSlider, group, meterBar, setData, setText, midiHandle } from './controls.js';
 import { dragUp, isSideways, pointerFraction } from './orient.js';
 import { fitScale, isGesturing } from './fit.js';
 import { RedrawGate, invalidate, onScreen } from './redraw.js';
@@ -554,6 +554,20 @@ export class MixerPanel {
     const release = () => fx.releaseXpad();
     this.xpad.addEventListener('pointerup', release);
     this.xpad.addEventListener('pointercancel', release);
+    // MIDI MAP (browser extra): a fader or knob slides the X-PAD; it lets go when the control rests.
+    let xpadIdle = null;
+    let xpadNorm = 0.5;
+    midiHandle(this.xpad, {
+      kind: 'fader',
+      label: 'X-PAD',
+      get norm() { return xpadNorm; },
+      setNorm: (n) => {
+        xpadNorm = n;
+        if (this.soundCheckScreenOpen()) { this.settings.setSoundCheckXpad(n); return; }
+        fx.setXpad(n); fx.touchXpad();
+        clearTimeout(xpadIdle); xpadIdle = setTimeout(release, 400);
+      },
+    });
 
     // The screen's elements (manual p49): QUANTIZE, AUTO/TAP with the BPM, the
     // effect name, the beat/parameter with the time it works out to, the X-PAD
@@ -1885,6 +1899,7 @@ export class MixerPanel {
     this.timeFace = createKnob({ value: 0, min: 0, max: 1 });
     this.timeFace.root.classList.add('endless');
     knob(this.timeFace, 1068, 955, 24, 'endless');
+    this.timeFace.root.querySelector('.knob-dial').dataset.midiLabel = 'TIME';
     this.attachEndless(this.timeFace.root.querySelector('.knob-dial'), (steps) => this.timeTurn(steps));
     s('LEVEL / DEPTH', 1068, 1011, 'label');
     knob(this.fxLevel, 1068, 1047, 24);
@@ -2100,6 +2115,12 @@ export class MixerPanel {
       event.preventDefault();
       onSteps(-Math.sign(event.deltaY));
     }, { passive: false });
+    // MIDI MAP (browser extra): a relative encoder steps it.
+    midiHandle(dial, {
+      kind: 'rotary',
+      get label() { return dial.dataset.midiLabel || 'SELECTOR'; },
+      nudge: (steps) => onSteps(Math.sign(steps)),
+    });
   }
 
   /** A line of feedback on the Beat FX screen, for a key that has nothing to do here. */

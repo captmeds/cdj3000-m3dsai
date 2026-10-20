@@ -24,6 +24,7 @@ import { ProLink, makeLinkCode, normaliseLinkCode } from '../core/prolink.js';
 import { StreamRecorder } from '../audio/stream-recorder.js';
 import { openRecDialog } from './rec-dialog.js';
 import { MidiMapper, MIDI_MAP_ACTIONS } from '../core/midi-map.js';
+import { createMidiMapMode } from '../ui/midi-map-mode.js';
 import { buildSettingsFile, parseSettingsFile, applySettingsFile, describeLoad, settingsFileName } from '../core/settings-file.js';
 
 const AUDIO_ACCEPT = 'audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.oga,.opus,.webm,.aif,.aiff';
@@ -302,6 +303,9 @@ function build() {
   // one row, and the narrow fallback stacks them in the same order.
   const [leftDeck, rightDeck] = [...deckPanels.values()];
   stage.append(leftDeck.root, mixerPanel.root, rightDeck.root);
+  // MIDI MAP mode scopes (browser extra): binding ids are relative to these.
+  for (const [id, panel] of deckPanels) panel.root.dataset.midiScope = `deck${id}`;
+  mixerPanel.root.dataset.midiScope = 'mixer';
   // MIDI OUT (manual p57, p80): the model holds its settings whether or not a port
   // exists, and takes one if the browser offers it. Web MIDI is permission-gated and
   // absent in a headless browser, so a missing port is the honest state, not a fault.
@@ -311,9 +315,10 @@ function build() {
         // MIDI controller input (extra): every input port drives the rig through the mapper.
         const listen = () => {
           for (const input of access.inputs.values()) {
-            input.onmidimessage = (event) => { const r = midiMapper.handle(event.data); if (r) { midiMapLast = `${midiMapper.last} → ${r.action || r.learned}`; invalidate(); midiMapDialogRefresh(); } };
+            input.onmidimessage = (event) => { if (midiMapMode.handle(event.data, input.name)) { invalidate(); return; } if (midiMapMode.active) return; const r = midiMapper.handle(event.data); if (r) { midiMapLast = `${midiMapper.last} → ${r.action || r.learned}`; invalidate(); midiMapDialogRefresh(); } };
           }
           midiInputNames = [...access.inputs.values()].map((i) => i.name);
+          midiMapMode.setInputs(midiInputNames);
           midiMapDialogRefresh();
         };
         listen();
@@ -1475,6 +1480,8 @@ function promptLinkRelay() {
   return null;
 }
 const midiMapper = new MidiMapper(rig, { store: browserStore('cdj:midimap') });
+// Ableton-style MIDI MAP mode; its bindings win over the classic list mapping.
+const midiMapMode = createMidiMapMode({ store: browserStore('cdj:midilearn'), button: document.getElementById('midimap-toggle'), onInvalidate: () => invalidate(), openClassic: () => openMidiMapDialog() });
 let midiMapLast = '';
 let midiInputNames = [];
 let midiMapDialogRefresh = () => {};
@@ -1523,7 +1530,7 @@ const settingsFileNote = (message) => {
   return message;
 };
 const settingsFile = {
-  build: () => buildSettingsFile({ settings: mixerPanel.settings, beatFx: rig.mixer.beatFx, decks: settingsFileTargets() }),
+  build: () => ({ ...buildSettingsFile({ settings: mixerPanel.settings, beatFx: rig.mixer.beatFx, decks: settingsFileTargets() }), midiMap: midiMapMode.exportData() }),
   save() {
     const text = JSON.stringify(settingsFile.build(), null, 2);
     const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
@@ -1539,6 +1546,8 @@ const settingsFile = {
     if (!parsed.ok) return { ok: false, message: settingsFileNote(`FILE REFUSED: ${parsed.error}`) };
     const report = applySettingsFile(parsed.data, { settings: mixerPanel.settings, beatFx: rig.mixer.beatFx, decks: settingsFileTargets() });
     if (mixerPanel.refreshFractions) mixerPanel.refreshFractions();
+    // The MIDI MAP rides in the same file (browser extra); a bad one is skipped, not fatal.
+    try { const raw = JSON.parse(text).midiMap; if (raw) report.midiMap = midiMapMode.importData(raw).ok; } catch {}
     return { ok: true, report, message: settingsFileNote(describeLoad(report)) };
   },
   async loadFile(file) {
@@ -1575,6 +1584,7 @@ window.__cdj = {
   get mixerPanel() { return mixerPanel; },
   settingsFile,
   midiMapper,
+  midiMapMode,
   proLink,
   joinLinkRelay,
   mixRecorder,

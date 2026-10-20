@@ -16,6 +16,18 @@ export function el(tag, className, text) {
 }
 
 /**
+ * MIDI MAP mode (browser extra): every control the kit builds carries a small
+ * handle the mapper drives — press/release for buttons, a 0..1 value for knobs
+ * and faders, steps for rotaries and jogs — so a controller moves the same code a
+ * pointer does. `label` names the control for the binding key and the overlay.
+ */
+export function midiHandle(node, handle) {
+  node.__midi = handle;
+  node.classList.add('midi-mappable');
+  return node;
+}
+
+/**
  * Write a node's text only when it differs. The panels push the model into the face
  * every frame, and assigning `textContent` replaces the node's text child even when
  * the string is the same: a new node, a layout invalidation and garbage, per readout,
@@ -82,12 +94,15 @@ export function createButton({
     active = Boolean(on);
     root.classList.toggle('on', active);
   };
-  root.addEventListener('pointerdown', (event) => {
-    event.preventDefault();
-    root.setPointerCapture(event.pointerId);
+  const down = () => {
     if (toggle) setLed(!active);
     else setLed(true);
     if (onDown) onDown();
+  };
+  root.addEventListener('pointerdown', (event) => {
+    event.preventDefault();
+    root.setPointerCapture(event.pointerId);
+    down();
   });
   const release = (event) => {
     if (!active) return;
@@ -104,6 +119,13 @@ export function createButton({
     if (onUp) onUp();
   });
   if (color) root.style.setProperty('--led', color);
+  midiHandle(root, {
+    kind: 'button',
+    toggle,
+    get label() { return label || hint || ''; },
+    press: () => down(),
+    release: () => { release(); if (toggle && onClick) onClick(); },
+  });
   return { root, setLed, setLabel: (value) => setText(text, value), get led() { return active; } };
 }
 
@@ -180,6 +202,12 @@ export function createKnob({ label, value = 0, min = 0, max = 1, defaultValue, f
   }, { passive: false });
 
   set(value, false);
+  midiHandle(root, {
+    kind: 'knob',
+    label: label || '',
+    get norm() { return span === 0 ? 0 : (current - min) / span; },
+    setNorm: (n) => set(min + n * span),
+  });
   return { root, set: (next) => set(next, false), get value() { return current; } };
 }
 
@@ -267,6 +295,13 @@ export function createRotary({ label = 'SELECT', stepDegrees = 16, onTurn, onPre
   }, { passive: false });
 
   paint();
+  midiHandle(root, {
+    kind: 'rotary',
+    get label() { return caption.textContent || label; },
+    nudge: (steps) => turn(Math.sign(steps) * Math.min(8, Math.round(Math.abs(steps)) || 1)),
+    press: () => { if (onPress) onPress(); },
+    release: () => {},
+  });
   return {
     root,
     step: turn,
@@ -304,6 +339,12 @@ export function createFader({ value = 0, min = 0, max = 1, step, vertical = fals
   };
   input.addEventListener('input', () => set(input.value));
   paint();
+  midiHandle(root, {
+    kind: 'fader',
+    get label() { return caption.textContent || ''; },
+    get norm() { return max === min ? 0 : (current - min) / (max - min); },
+    setNorm: (n) => { const v = min + n * (max - min); input.value = String(v); set(input.value); },
+  });
   return {
     root,
     input,
@@ -396,5 +437,11 @@ export function createSlider({ className = '', axis = 'y', start, travel, min = 
   root.addEventListener('pointercancel', stop);
   root.addEventListener('dblclick', () => set(detent ?? (min + max) / 2, true));
   paint();
+  midiHandle(root, {
+    kind: 'fader',
+    label: legend || className.split(' ')[0] || 'slider',
+    get norm() { return (current - min) / span; },
+    setNorm: (n) => set(min + n * span, true),
+  });
   return { root, set: (next) => set(next, false), get value() { return current; } };
 }

@@ -2,6 +2,23 @@
  "title": "m3DS ai DJ changelog",
  "entries": [
   {
+   "date": "2026-10-21 06:40 WIB",
+   "version": "0.0.54",
+   "title": "MIDI MAP mode (Ableton-style)",
+   "added": [
+    "MIDI MAP button in the header: every knob, fader, button, jog, pad and FX control on both decks and the mixer lights up. Click one, move a control on your MIDI controller, and it is mapped. The binding shows on the control (e.g. CC 7 ch1).",
+    "Delete/Backspace or right-click clears a mapping; Esc or the MIDI MAP button leaves map mode.",
+    "Automatic type: notes become buttons, CCs become knobs/faders, relative encoders (1/127 or 63/65) are detected and drive the jogs and selectors, pitch bend drives faders in 14-bit.",
+    "Per-mapping MIN/MAX range, INVERT and absolute/relative mode in the MIDI MAP panel.",
+    "Soft takeover: a fader or knob on the controller does not move the on-screen one until it reaches its position, so nothing jumps.",
+    "Mappings are saved per controller, can be saved/loaded as a JSON file, and are included in the MY SETTINGS file."
+   ],
+   "changed": [
+    "The older list-style MIDI mapping stays available (LIST VIEW in the MIDI MAP panel); MIDI MAP bindings take priority over it."
+   ],
+   "fixed": []
+  },
+  {
    "date": "2026-10-21 06:05 WIB",
    "version": "0.0.53",
    "title": "WhatsApp number at sign-up",

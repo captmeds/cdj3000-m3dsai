@@ -1,4 +1,4 @@
-import { el, createButton, createKnob, createRotary, createSlider, setStyle } from './controls.js';
+import { el, createButton, createKnob, createRotary, createSlider, setStyle, midiHandle } from './controls.js';
 import { pointerFraction } from './orient.js';
 import { isGesturing } from './fit.js';
 import { RedrawGate, onScreen } from './redraw.js';
@@ -1227,6 +1227,18 @@ export class DeckPanel {
     };
     this.jog.addEventListener('pointerup', release);
     this.jog.addEventListener('pointercancel', release);
+    // MIDI MAP (browser extra): a relative encoder turns the platter, a note touches it.
+    midiHandle(this.jog, {
+      kind: 'jog',
+      label: 'JOG',
+      nudge: (ticks) => {
+        const turns = ticks / 128;
+        if (!this.deck.playing || this.deck.playhead.scratching) this.jogAngle += turns * Math.PI * 2;
+        this.deck.rotateJog(turns, { outer: !touching });
+      },
+      press: () => { touching = true; outer = false; this.jogTouchState = this.deck.touchJog({ outer: false }); },
+      release: () => release(),
+    });
   }
 
   /**
