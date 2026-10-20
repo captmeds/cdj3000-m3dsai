@@ -1605,8 +1605,8 @@ body.phone-portrait .audio-panel { top: 8px; right: 8px; }
 .help-menu { position: relative; flex: none; }
 .help-menu-list { position: absolute; right: 0; top: calc(100% + 4px); z-index: 9997; min-width: 190px; padding: 4px; background: #14171d; border: 1px solid var(--line); border-radius: 7px; box-shadow: 0 10px 30px rgba(0,0,0,.5); display: flex; flex-direction: column; }
 .help-menu-list[hidden] { display: none; }
-.help-menu-list [role="menuitem"] { min-height: 36px; padding: 0 12px; text-align: left; background: transparent; color: var(--text); border: 0; border-radius: 5px; font: 600 12px "Helvetica Neue", Arial, sans-serif; cursor: pointer; }
-.help-menu-list [role="menuitem"]:hover, .help-menu-list [role="menuitem"]:focus-visible { background: var(--panel-2); outline: none; color: var(--accent); }
+.help-menu-list [role="menuitem"], .help-menu-list [role="menuitemcheckbox"] { min-height: 36px; padding: 0 12px; text-align: left; background: transparent; color: var(--text); border: 0; border-radius: 5px; font: 600 12px "Helvetica Neue", Arial, sans-serif; cursor: pointer; }
+.help-menu-list [role^="menuitem"]:hover, .help-menu-list [role^="menuitem"]:focus-visible { background: var(--panel-2); outline: none; color: var(--accent); }
 .changelog-modal { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.6); }
 .changelog-modal .cl-panel { width: min(640px, 94vw); max-height: 86vh; display: flex; flex-direction: column; background: #14171d; color: #e6e9ef; border: 1px solid var(--line); border-radius: 8px; font: 13px/1.45 "Helvetica Neue", Arial, sans-serif; }
 .changelog-modal .cl-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); }
@@ -1614,3 +1614,26 @@ body.phone-portrait .audio-panel { top: 8px; right: 8px; }
 .changelog-modal .cl-body { overflow: auto; padding: 4px 14px 14px; }
 .changelog-modal h3 { margin: 14px 0 0; font-size: 14px; } .changelog-modal .cl-meta { color: var(--muted); font-size: 11px; }
 .changelog-modal h4 { margin: 8px 0 2px; font-size: 11px; letter-spacing: .08em; color: var(--accent); text-transform: uppercase; } .changelog-modal ul { margin: 0; padding-left: 18px; }
+
+/* Wallpaper (owner, 21 Oct 2026): a fixed cover-fit picture behind the rig under a dark
+   overlay (--wall-dim, default 0.66) so the controls stay readable. src/ui/wallpaper.js
+   sets --wall-img (WebP with JPEG fallback, 1280 px on small screens, 2560 px on large,
+   or the user's own picture from IndexedDB); class wallpaper-off = plain. */
+html:not(.wallpaper-off) body {
+  background:
+    linear-gradient(rgba(10, 9, 16, var(--wall-dim, 0.66)), rgba(10, 9, 16, var(--wall-dim, 0.66))),
+    var(--wall-img, none) center / cover no-repeat fixed,
+    #14121c;
+}
+@supports (-webkit-touch-callout: none) { html:not(.wallpaper-off) body { background-attachment: scroll; } }
+.wall-picker { position: fixed; top: 52px; right: 12px; z-index: 9998; width: min(420px, calc(100vw - 16px)); padding: 12px 14px; background: #14171d; color: #e6e9ef; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.5); font: 12px/1.4 "Helvetica Neue", Arial, sans-serif; }
+.wall-picker .wp-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.wall-picker .wp-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.wall-picker .wp-opt { position: relative; min-height: 90px; padding: 0; border: 2px solid var(--line); border-radius: 6px; background: #0b0d12 center / cover no-repeat; color: #fff; cursor: pointer; overflow: hidden; }
+.wall-picker .wp-opt span { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 6px; background: rgba(0,0,0,.65); font-weight: 700; font-size: 11px; text-align: left; }
+.wall-picker .wp-opt[aria-checked="true"] { border-color: var(--accent); }
+.wall-picker label { display: block; margin: 10px 0 4px; font-weight: 700; font-size: 11px; }
+.wall-picker input[type=range] { width: 100%; }
+.wall-picker .wp-close { min-width: 36px; min-height: 36px; background: var(--panel); color: inherit; border: 1px solid var(--line); border-radius: 5px; }
+.wall-picker .wp-small { color: var(--muted); font-size: 11px; margin-top: 6px; }
+body.phone-portrait .wall-picker { top: 8px; right: 8px; }

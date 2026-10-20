@@ -2,6 +2,19 @@
  "title": "m3DS ai DJ changelog",
  "entries": [
   {
+   "date": "2026-10-21 04:55 WIB",
+   "version": "0.0.48",
+   "title": "Wallpaper picker",
+   "added": [
+    "A wallpaper behind the decks and mixer, darkened so the controls stay readable; a smaller picture loads on phones.",
+    "HELP › Wallpaper opens a picker: None, Astronaut DJ (default), Club Crowd, or upload your own picture.",
+    "Your own picture is resized and kept only in this browser on this device; it is never uploaded.",
+    "DIM slider to make the wallpaper darker or lighter. Your choice is remembered."
+   ],
+   "changed": [],
+   "fixed": []
+  },
+  {
    "date": "2026-10-21 04:45 WIB",
    "version": "0.0.47",
    "title": "Help menu, changelog, UTILITY polish",

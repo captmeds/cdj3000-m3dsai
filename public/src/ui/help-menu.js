@@ -4,7 +4,7 @@
  * or a click outside closes it and returns focus to the button.
  */
 export function attachHelpMenu({ button, list }) {
-  const items = () => [...list.querySelectorAll('[role="menuitem"]')];
+  const items = () => [...list.querySelectorAll('[role="menuitem"],[role="menuitemcheckbox"]')];
   const setOpen = (open, focusFirst = false) => {
     list.hidden = !open; button.setAttribute('aria-expanded', String(open));
     if (open && focusFirst) items()[0]?.focus();
@@ -20,7 +20,7 @@ export function attachHelpMenu({ button, list }) {
     else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setOpen(false); button.focus(); }
     else if (e.key === 'Tab') setOpen(false);
   });
-  list.addEventListener('click', (e) => { if (e.target.closest('[role="menuitem"]')) setOpen(false); });
+  list.addEventListener('click', (e) => { if (e.target.closest('[role="menuitem"],[role="menuitemcheckbox"]')) setOpen(false); });
   document.addEventListener('pointerdown', (e) => { if (!list.hidden && !list.contains(e.target) && !button.contains(e.target)) setOpen(false); });
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !list.hidden) { setOpen(false); button.focus(); } });
   return { open: () => setOpen(true, true), close: () => setOpen(false), get isOpen() { return !list.hidden; } };
@@ -50,3 +50,4 @@ export async function openChangelog(fetchImpl = fetch) {
   catch { box.querySelector('.cl-body').textContent = 'Could not load the changelog.'; }
   return box;
 }
+
