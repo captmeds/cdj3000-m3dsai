@@ -418,6 +418,15 @@ export const SETTINGS_ITEMS = [
   },
   // Extras the owner asked for; neither the DJM-A9 nor the CDJ-3000 manual has them.
   {
+    key: 'phonesOutput',
+    menu: 'MIXER SETTINGS',
+    group: 'EXTRA',
+    label: 'HEADPHONES OUTPUT DEVICE (extra)',
+    page: 31,
+    kind: 'action',
+    note: 'browser extra: sends the headphones mix (CUE A/B, MIX, MONO SPLIT) to a second sound card or headset; the master stays on the default output. Needs setSinkId (Chrome/Edge/Firefox; not Safari)',
+  },
+  {
     key: 'faderStart',
     menu: 'MIXER SETTINGS',
     group: 'EXTRA',

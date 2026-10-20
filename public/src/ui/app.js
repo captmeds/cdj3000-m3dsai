@@ -285,6 +285,7 @@ function build() {
   });
   // MY SETTINGS SAVE TO FILE / LOAD FROM FILE (browser extra for the storage device,
   // DJM-A9 p79, p85-86; CDJ-3000 p.81-82).
+  mixerPanel.onPhonesOutput = () => { phonesOutput.open(); return null; };
   mixerPanel.onSettingsFile = (key) => settingsFile[key === 'my.saveFile' ? 'save' : 'pick']();
   // The rig's arrangement in DOM order as well as on the desk: a deck, the
   // mixer between the players, the other deck. The grid lays them out in that
@@ -366,6 +367,7 @@ async function powerOn() {
   }
   markPowered();
   engine.resume().catch(() => {});
+  phonesOutput.restore().catch(() => {});
   setStatus('rendering demo tracks…');
   // Each deck plays the moment its own track is ready: the tracks render one after the
   // other on the track worker, and deck 1 need not wait for deck 2's.
@@ -1311,6 +1313,60 @@ window.addEventListener('dragover', (event) => event.preventDefault());
 window.addEventListener('drop', (event) => event.preventDefault());
 requestAnimationFrame(frame);
 
+// HEADPHONES OUTPUT DEVICE (extra): a small picker over the page; the choice is kept in
+// localStorage and put back at power-on when the browser still lists that device.
+const PHONES_OUT_KEY = 'cdj:phonesOutput';
+const phonesOutputNote = (message) => {
+  if (mixerPanel) { mixerPanel.phonesOutputMessage = message; mixerPanel.refreshUtility(); }
+  return message;
+};
+const phonesOutput = {
+  async choose(deviceId, label = '') {
+    const result = await engine.setPhonesOutput(deviceId || null);
+    if (result.ok) {
+      try { localStorage.setItem(PHONES_OUT_KEY, result.deviceId || ''); } catch {}
+      phonesOutputNote(result.deviceId ? `HEADPHONES → ${label || 'selected device'} · master stays on the default output` : 'HEADPHONES → same output as master');
+    } else phonesOutputNote(`HEADPHONES OUTPUT: ${result.error}`);
+    return result;
+  },
+  async restore() {
+    let saved = '';
+    try { saved = localStorage.getItem(PHONES_OUT_KEY) || ''; } catch {}
+    if (!saved || !engine.phonesOutputSupported()) return null;
+    const devices = await engine.listOutputDevices().catch(() => []);
+    const hit = devices.find((d) => d.deviceId === saved);
+    return hit ? phonesOutput.choose(hit.deviceId, hit.label) : null;
+  },
+  async open() {
+    document.querySelector('.phones-out-dialog')?.remove();
+    const box = document.createElement('div');
+    box.className = 'phones-out-dialog';
+    box.style.cssText = 'position:fixed;inset:auto 0 0 0;margin:auto;top:0;width:min(420px,92vw);height:fit-content;background:#16181c;color:#e6e6e6;border:1px solid #444;border-radius:8px;padding:14px;z-index:9999;font:13px system-ui';
+    const title = document.createElement('div'); title.textContent = 'HEADPHONES OUTPUT DEVICE (browser extra)'; title.style.fontWeight = '600';
+    const note = document.createElement('div'); note.style.cssText = 'margin:6px 0;color:#9aa';
+    const select = document.createElement('select'); select.style.cssText = 'width:100%;margin:8px 0';
+    const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;justify-content:flex-end';
+    const mk = (text) => { const b = document.createElement('button'); b.textContent = text; return b; };
+    const ok = mk('USE'); const cancel = mk('CANCEL'); const allow = mk('SHOW DEVICE NAMES');
+    row.append(allow, cancel, ok); box.append(title, note, select, row); document.body.append(box);
+    const fill = async () => {
+      select.replaceChildren(new Option('Same output as master (default)', ''));
+      const devices = await engine.listOutputDevices().catch(() => []);
+      for (const d of devices) if (d.deviceId !== 'default') select.append(new Option(d.label, d.deviceId));
+      select.value = engine.phonesDevice || '';
+    };
+    if (!engine.phonesOutputSupported()) {
+      note.textContent = 'This browser cannot send audio to a chosen device (no setSinkId — Safari/iOS). The headphones mix stays on the default output with the master.';
+      select.disabled = true; ok.disabled = true; allow.disabled = true;
+    } else note.textContent = 'Pick the sound card or headset for CUE. The master stays on the default output. Names show after the browser grants device access.';
+    await fill();
+    allow.onclick = async () => { try { const st = await navigator.mediaDevices.getUserMedia({ audio: true }); st.getTracks().forEach((t) => t.stop()); } catch {} await fill(); };
+    cancel.onclick = () => box.remove();
+    ok.onclick = async () => { const opt = select.selectedOptions[0]; await phonesOutput.choose(select.value, opt ? opt.textContent : ''); box.remove(); };
+    return box;
+  },
+};
+
 const settingsFileTargets = () => [...deckPanels.entries()].map(([id, panel]) => ({ id, deck: rig.deck(id), panel }));
 const settingsFileNote = (message) => {
   if (mixerPanel) { mixerPanel.settingsFileMessage = message; mixerPanel.refreshUtility(); }
@@ -1368,6 +1424,7 @@ window.__cdj = {
   // the unit's (p80), so both are exposed the way the deck panels are.
   get mixerPanel() { return mixerPanel; },
   settingsFile,
+  phonesOutput,
   midi: midiOut,
   midiSettings,
   // The players' own senders, keyed by deck id (manual p.76), so a scripted check can

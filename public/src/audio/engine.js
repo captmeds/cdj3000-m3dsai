@@ -132,6 +132,59 @@ export class AudioEngine {
     });
   }
 
+  // ------------------------------------------------- headphones output device (extra)
+
+  /**
+   * Whether the headphone bus can go to its own output device: needs a media-stream
+   * destination and HTMLMediaElement.setSinkId (Chrome/Edge/Firefox; not Safari).
+   */
+  phonesOutputSupported() {
+    return typeof this.ctx?.createMediaStreamDestination === 'function'
+      && typeof HTMLMediaElement !== 'undefined' && typeof HTMLMediaElement.prototype.setSinkId === 'function';
+  }
+
+  /** The audio outputs the browser lists (labels may be blank until a device permission). */
+  async listOutputDevices() {
+    if (!navigator.mediaDevices?.enumerateDevices) return [];
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    return devices.filter((d) => d.kind === 'audiooutput').map((d, i) => ({ deviceId: d.deviceId, label: d.label || `Output ${i + 1}` }));
+  }
+
+  /**
+   * Send the headphone mix (CUE A/B with MIX, MONO SPLIT and CUE MASTER, as the
+   * mixer computes it) to `deviceId`, or back to the default output with null/''.
+   * The master stays on the default output. Returns { ok, deviceId, error }.
+   */
+  async setPhonesOutput(deviceId) {
+    const ctx = this.ctx;
+    if (!deviceId || deviceId === 'default-shared') {
+      if (this.phonesDevice) {
+        try { this.phonesBus.disconnect(); } catch {}
+        this.phonesBus.connect(ctx.destination);
+        if (this.phonesElement) { this.phonesElement.pause(); this.phonesElement.srcObject = null; }
+      }
+      this.phonesDevice = null;
+      return { ok: true, deviceId: null };
+    }
+    if (!this.phonesOutputSupported()) return { ok: false, deviceId: null, error: 'this browser cannot pick an output device (no setSinkId, e.g. Safari): headphones stay on the default output' };
+    try {
+      if (!this.phonesStream) this.phonesStream = ctx.createMediaStreamDestination();
+      if (!this.phonesElement) { this.phonesElement = new Audio(); this.phonesElement.autoplay = true; }
+      await this.phonesElement.setSinkId(deviceId);
+      this.phonesElement.srcObject = this.phonesStream.stream;
+      try { this.phonesBus.disconnect(); } catch {}
+      this.phonesBus.connect(this.phonesStream);
+      await this.phonesElement.play().catch(() => {});
+      this.phonesDevice = deviceId;
+      return { ok: true, deviceId };
+    } catch (error) {
+      try { this.phonesBus.disconnect(); } catch {}
+      this.phonesBus.connect(ctx.destination);
+      this.phonesDevice = null;
+      return { ok: false, deviceId: null, error: `could not open that output (${error && error.name ? error.name : 'error'}): headphones stay on the default output` };
+    }
+  }
+
   /**
    * Hand the mixer's settings model in. The panel owns the instance — it is the
    * screen's model — so it is attached rather than built here; until it is, the graph
@@ -353,9 +406,14 @@ export class AudioEngine {
     // A browser exposes one output. Both headphone monitor sections and the
     // master monitor are summed into it, so each section's MIX knob decides what
     // you hear rather than where it goes.
-    this.cueSumA.connect(this.cueGainA).connect(ctx.destination);
-    this.cueSumB.connect(this.cueGainB).connect(ctx.destination);
-    this.masterGain.connect(this.headphoneMaster).connect(ctx.destination);
+    // HEADPHONES OUT (browser extra): every headphone path ends at `phonesBus`, which
+    // goes to the default output until a separate device is picked (setPhonesOutput).
+    this.phonesBus = ctx.createGain();
+    this.phonesBus.connect(ctx.destination);
+    this.phonesDevice = null;
+    this.cueSumA.connect(this.cueGainA).connect(this.phonesBus);
+    this.cueSumB.connect(this.cueGainB).connect(this.phonesBus);
+    this.masterGain.connect(this.headphoneMaster).connect(this.phonesBus);
     this.masterGain.connect(this.cueMasterA).connect(this.cueSumA);
     this.masterGain.connect(this.cueMasterB).connect(this.cueSumB);
 
@@ -381,7 +439,7 @@ export class AudioEngine {
     this.masterSplitHalfL.connect(this.splitMaster);
     this.masterSplitHalfR.connect(this.splitMaster);
     this.splitMaster.connect(this.splitMerger, 0, 1);
-    this.splitMerger.connect(ctx.destination);
+    this.splitMerger.connect(this.phonesBus);
 
     // BOOTH LEVEL, the 2-band BOOTH EQ and the booth's own output switches sit on
     // the booth feed. A browser has no second output, so the feed reaches the one
@@ -991,7 +1049,7 @@ export class AudioEngine {
    * 100 ms, past the gain's own fade, so a feed is never cut while it is heard.
    * Every feed is built connected, so the first call for each settles it.
    */
-  gateOutput(node, heard) {
+  gateOutput(node, heard, target = this.ctx.destination) {
     let gate = this.outputGates.get(node);
     if (!gate) {
       gate = { connected: true, timer: null };
@@ -1001,7 +1059,7 @@ export class AudioEngine {
       clearTimeout(gate.timer);
       gate.timer = null;
       if (!gate.connected) {
-        node.connect(this.ctx.destination);
+        node.connect(target);
         gate.connected = true;
       }
       return;
@@ -1009,7 +1067,7 @@ export class AudioEngine {
     if (!gate.connected || gate.timer) return;
     gate.timer = setTimeout(() => {
       gate.timer = null;
-      node.disconnect(this.ctx.destination);
+      try { node.disconnect(target); } catch {}
       gate.connected = false;
     }, 100);
   }
@@ -1231,10 +1289,10 @@ export class AudioEngine {
     const touching = [...this.chains.values()].some((chain) => chain.monitor !== null);
     const cuedA = mixer.channels.some((channel) => channel.cueA) || mixer.cueMasterSend('A') > 0 || touching;
     const cuedB = mixer.channels.some((channel) => channel.cueB) || mixer.cueMasterSend('B') > 0;
-    this.gateOutput(this.cueGainA, !split.active && phonesA.cue > 0 && cuedA);
-    this.gateOutput(this.cueGainB, !split.active && phonesB.cue > 0 && cuedB);
-    this.gateOutput(this.headphoneMaster, !split.active && monitor.master > 0);
-    this.gateOutput(this.splitMerger, split.active);
+    this.gateOutput(this.cueGainA, !split.active && phonesA.cue > 0 && cuedA, this.phonesBus);
+    this.gateOutput(this.cueGainB, !split.active && phonesB.cue > 0 && cuedB, this.phonesBus);
+    this.gateOutput(this.headphoneMaster, !split.active && monitor.master > 0, this.phonesBus);
+    this.gateOutput(this.splitMerger, split.active, this.phonesBus);
     // CUE A MASTER / CUE B MASTER (manual p32): the master monitor signal joins
     // that section's cue bus, in front of the MIX and LEVEL law above.
     glide(this.cueMasterA.gain, mixer.cueMasterSend('A'), now, SMOOTH);
