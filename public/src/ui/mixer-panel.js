@@ -1843,8 +1843,13 @@ export class MixerPanel {
     });
     // CH SELECT's second row on the metal is MIC, CF.A, CF.B, MST: the model selects a
     // channel, the mic or the master (CHANNEL_BEAT_FX), so CF.A and CF.B say why not.
-    key(createButton({ label: 'CF.A', onClick: () => this.faceNote('CH SELECT CF.A: the crossfader-side send is not modelled; select a channel') }), 1030, 857, 38, 22, 'lit-key blue');
-    key(createButton({ label: 'CF.B', onClick: () => this.faceNote('CH SELECT CF.B: the crossfader-side send is not modelled; select a channel') }), 1077, 857, 38, 22, 'lit-key blue');
+    // CF.A and CF.B apply the effect to the channels assigned to that crossfader side (p47 item 10).
+    this.fxSideButtons = ['CF.A', 'CF.B'].map((side) => ({
+      channel: side,
+      button: createButton({ label: side, toggle: true, onClick: () => this.mixer.beatFx.setChannel(this.mixer.beatFx.channel === side ? 'MASTER' : side) }),
+    }));
+    key(this.fxSideButtons[0].button, 1030, 857, 38, 22, 'lit-key blue');
+    key(this.fxSideButtons[1].button, 1077, 857, 38, 22, 'lit-key blue');
     s('CH SELECT', 1068, 842, 'label');
 
     s('TIME', 1068, 918, 'label');
@@ -2361,7 +2366,7 @@ export class MixerPanel {
       for (const section of HEADPHONE_SECTIONS) strip.cues[section].setLed(strip.channel.isCued(section));
       // The channel's Beat FX indicator (manual p25 item 8): lit on the channel
       // CH SELECT picked, blinking while the effect is applied to it.
-      const state = fx.indicator(`CH${strip.channel.index + 1}`);
+      const state = this.mixer.beatFxChannelIndicator(strip.channel.index);
       strip.beatFxLed.classList.toggle('lit', state !== 'off');
       strip.beatFxLed.classList.toggle('blink', state === 'blink');
       // Input selector switch (manual p24, p25): which position is selected, and
@@ -2395,6 +2400,7 @@ export class MixerPanel {
     this.fxQuantize.setLed(fx.quantize);
     this.fxBandButtons.forEach(({ band, button }) => button.setLed(fx.frequencyBands[band.toLowerCase()]));
     this.fxChannelButtons.forEach(({ channel, button }) => button.setLed(fx.channel === channel));
+    (this.fxSideButtons || []).forEach(({ channel, button }) => button.setLed(fx.channel === channel));
     // SOUND COLOR FX (manual p38 item 3, p39): the selected button blinks, and the
     // section's status line says what is running or that it is off.
     this.colorFxButtons.forEach(({ type, button }) => {

@@ -1443,7 +1443,24 @@ export class Mixer {
    * section, so the tap is unity rather than a knob.
    */
   beatFxSendGain(index) {
-    return beatFxRouting(this.beatFx.channel).channelIndex === index ? 1 : 0;
+    return this.beatFxTapsChannel(index) ? 1 : 0;
+  }
+
+  /**
+   * True when CH SELECT applies the effect to this channel: its own position [1]-[4], or
+   * a crossfader side (CF.A / CF.B) the channel's CROSS FADER ASSIGN puts it on (p47 item 10).
+   */
+  beatFxTapsChannel(index) {
+    const routing = beatFxRouting(this.beatFx.channel);
+    if (routing.channelIndex === index) return true;
+    const channel = this.channels[index];
+    return Boolean(routing.side && channel && channel.crossfaderAssign === routing.side);
+  }
+
+  /** A channel's Beat FX indicator (p25): lit when CH SELECT reaches it, blinking while applied. */
+  beatFxChannelIndicator(index) {
+    if (!this.beatFxTapsChannel(index)) return 'off';
+    return this.beatFx.mix > 0 ? 'blink' : 'on';
   }
 
   /** The microphone's send: open while CH SELECT is on MIC (manual p47 item 10, p34-35). */
@@ -1490,7 +1507,7 @@ export class Mixer {
    * footnote 2).
    */
   beatFxDryGain(index) {
-    return beatFxRouting(this.beatFx.channel).channelIndex === index ? this.beatFxBalance : 1;
+    return this.beatFxTapsChannel(index) ? this.beatFxBalance : 1;
   }
 
   /** The master sum's own balance gain while CH SELECT is on MASTER (manual p47 item 10). */

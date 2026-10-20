@@ -388,6 +388,16 @@ export const CHANNEL_BEAT_FX = ['CH1', 'CH2', 'CH3', 'CH4', 'MIC', 'MASTER'];
 export const BEAT_FX_CHANNEL_SELECTS = ['CH1', 'CH2', 'CH3', 'CH4'];
 
 /**
+ * CH SELECT's crossfader sides (manual p47 item 10; MIDI chart R26 prints 1, 2, 3, 4,
+ * MIC, CF.A, CF.B, MST): the effect is applied to every channel the CROSS FADER ASSIGN
+ * switch puts on that side, tapped the way a single channel is (p56 footnotes 1-2).
+ */
+export const BEAT_FX_CROSSFADER_SELECTS = ['CF.A', 'CF.B'];
+
+/** Every CH SELECT position the section accepts. */
+export const BEAT_FX_SELECTS = [...CHANNEL_BEAT_FX, ...BEAT_FX_CROSSFADER_SELECTS];
+
+/**
  * Where the effect's send taps, per kind of CH SELECT position (manual p47 item
  * 10 and the two footnotes printed under the effect table on p56, verbatim):
  *
@@ -445,10 +455,22 @@ export const BEAT_FX_RETURN = 'master-sum';
  *    no CUE button of its own, so the footnote has nothing to apply to it.
  */
 export function beatFxRouting(channel = 'MASTER') {
-  const selected = CHANNEL_BEAT_FX.includes(channel) ? channel : 'MASTER';
+  const selected = BEAT_FX_SELECTS.includes(channel) ? channel : 'MASTER';
   const index = BEAT_FX_CHANNEL_SELECTS.indexOf(selected);
   const channelIndex = index === -1 ? null : index;
+  if (BEAT_FX_CROSSFADER_SELECTS.includes(selected)) {
+    return {
+      channel: selected,
+      channelIndex: null,
+      side: selected === 'CF.A' ? 'A' : 'B',
+      tap: BEAT_FX_TAP.CHANNEL,
+      returnTo: BEAT_FX_RETURN,
+      tapPreFader: true,
+      cueHearsEffect: false,
+    };
+  }
   return {
+    side: null,
     channel: selected,
     channelIndex,
     tap: channelIndex === null
@@ -841,7 +863,7 @@ export class BeatFx {
    * `beatFxRouting` holds what each position means (manual p56 footnotes 1-2).
    */
   setChannel(channel) {
-    if (!CHANNEL_BEAT_FX.includes(channel)) return this.channel;
+    if (!BEAT_FX_SELECTS.includes(channel)) return this.channel;
     this.channel = channel;
     return this.channel;
   }

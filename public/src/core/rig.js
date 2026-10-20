@@ -173,8 +173,40 @@ export class Rig {
   advance(dt) {
     for (const deck of this.decks) deck.advance(dt);
     this.updateSync();
-    this.mixer.setBpm(this.masterDeck.bpm);
+    const bpm = this.beatFxBpm();
+    if (bpm !== null) this.mixer.setBpm(bpm);
     return dt;
+  }
+
+  /**
+   * The tempo Beat FX AUTO measures (DJM-A9 p48 item 7, p49): the input sound of the path
+   * CH SELECT picked. CH1-CH4 hear the deck patched to that channel; CF.A/CF.B hear the
+   * loudest playing deck assigned to that side, MASTER the loudest playing deck; a path
+   * with nothing playing falls back to the sync master. MIC keeps the last value (null).
+   * The deck's current tempo is used (grid BPM × tempo), so a pitched deck reads true.
+   */
+  beatFxBpm() {
+    const mixer = this.mixer;
+    const select = mixer.beatFx.channel;
+    if (select === 'MIC') return null;
+    const deckOn = (index) => this.decks.find((deck) => deck.mixerChannel === index && deck.loaded) || null;
+    const match = /^CH([1-4])$/.exec(select);
+    if (match) {
+      const deck = deckOn(Number(match[1]) - 1);
+      return deck ? deck.bpm : null;
+    }
+    const side = select === 'CF.A' ? 'A' : select === 'CF.B' ? 'B' : null;
+    let best = null;
+    let loudest = 0;
+    mixer.channels.forEach((channel, index) => {
+      if (side && channel.crossfaderAssign !== side) return;
+      const deck = deckOn(index);
+      if (!deck || !deck.playing) return;
+      const level = mixer.channelLevel(index);
+      if (level > loudest) { loudest = level; best = deck; }
+    });
+    if (best) return best.bpm;
+    return this.masterDeck.loaded ? this.masterDeck.bpm : null;
   }
 
   state() {
