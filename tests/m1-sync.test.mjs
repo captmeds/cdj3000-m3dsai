@@ -1,0 +1,18 @@
+import { Rig } from '../public/src/core/rig.js';
+import assert from 'node:assert';
+const r = new Rig({});
+const [A,B]=r.decks;
+console.log('nothing loaded B:', r.pressSync('B'));
+console.log('master A:', r.pressSync('A'));
+globalThis.mk=(bpm)=>({duration:300,bpm,firstBeat:0,beats:null,title:'t',keySemitone:0});
+A.loadTrack(mk(128));
+console.log('B unloaded:', r.pressSync('B'));
+B.loadTrack(mk(100));
+console.log('range:', r.pressSync('B'), B.tempo.range);
+B.loadTrack(mk(125));
+let res=r.pressSync('B'); console.log('ok:', res, B.sync, B.bpm.toFixed(2));
+assert(res.on && B.sync && Math.abs(B.bpm-128)<0.1);
+res=r.pressSync('B'); assert(!res.on && !B.sync && !res.message);
+console.log('PASS');
+const r2=new Rig({}); r2.decks[1].loadTrack(mk(120)); console.log(r2.pressSync('B'));
+r2.decks[0].loadTrack(mk(135)); console.log(r2.pressSync('B'));

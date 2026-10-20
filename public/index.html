@@ -115,6 +115,7 @@
       <div class="header-meta">
         <span id="status" class="status-line" role="status">click or press a key to start</span>
         <button id="keys-toggle" class="meta-btn" type="button" aria-expanded="false" aria-controls="help" aria-label="How to play">HELP</button>
+        <button id="rbx-toggle" class="meta-btn" type="button" aria-controls="rbx">REKORDBOX</button>
         <button class="meta-btn manual-btn" type="button" data-manual="/manuals/CDJ-3000-manual.pdf" data-title="CDJ-3000 Manual">CDJ-3000 MANUAL</button>
         <button class="meta-btn manual-btn" type="button" data-manual="/manuals/DJM-A9-manual.pdf" data-title="DJM-A9 Manual">DJM-A9 MANUAL</button>
       </div>
@@ -130,6 +131,22 @@
           <button id="keys-close" class="meta-btn" type="button">CLOSE ✕</button>
         </div>
         <div id="help-body" class="help-body"></div>
+      </div>
+    </div>
+
+    <div id="rbx" class="help" role="dialog" aria-modal="true" aria-labelledby="rbx-title">
+      <div class="help-panel">
+        <div class="help-head">
+          <div id="rbx-title" class="help-title">REKORDBOX LIBRARY</div>
+          <button id="rbx-close" class="meta-btn" type="button" style="margin-left:auto">CLOSE ✕</button>
+        </div>
+        <div class="help-body">
+          <p id="rbx-status" class="help-intro"></p>
+          <p><label class="meta-btn" style="display:inline-block;cursor:pointer">1. CHOOSE REKORDBOX XML<input id="rbx-xml-input" type="file" accept=".xml,text/xml,application/xml" hidden></label></p>
+          <p><button id="rbx-folder" class="meta-btn" type="button">2. CHOOSE MUSIC FOLDER</button> <button id="rbx-reconnect" class="meta-btn" type="button" hidden>RECONNECT FOLDER</button>
+             <input id="rbx-folder-input" type="file" webkitdirectory directory multiple hidden></p>
+          <p class="help-note">Your music never leaves this computer: the files are read here, nothing is uploaded. Tracks, playlists, BPM, key, beatgrids, Hot Cues A–H, memory cues and loops come from the XML.</p>
+        </div>
       </div>
     </div>
 

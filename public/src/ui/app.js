@@ -1,3 +1,4 @@
+import { RekordboxImport } from './rekordbox-import.js';
 import { Rig } from '../core/rig.js';
 import { AudioEngine } from '../audio/engine.js';
 import { demoLibrary } from '../audio/demo-track.js';
@@ -27,6 +28,8 @@ const AUDIO_ACCEPT = 'audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.oga,.opus,.webm,.a
  * rows, so a `file-2` on deck A and a `file-2` on deck B are two different files.
  */
 const fileSources = new Map();
+// The rekordbox XML import (src/ui/rekordbox-import.js); created once the rig exists.
+let rekordbox = null;
 const fileKey = (deckId, entryId) => `${deckId}:${entryId}`;
 
 /**
@@ -193,9 +196,24 @@ function build() {
     // A row that came off a storage device is decoded when it is chosen, not when it is
     // listed (manual p.18, p.33): the loader above cannot decode inside a frame, so the
     // panel asks here for the file the row was read from and the decode path answers.
-    panel.onFileEntry = (entry) => {
-      const file = fileSources.get(fileKey(deck.id, entry.id));
-      return file ? loadFile(deck, panel, file, entry) : Promise.resolve(false);
+    panel.onFileEntry = async (entry) => {
+      let file = fileSources.get(fileKey(deck.id, entry.id));
+      // A rekordbox row reads its audio from the chosen music folder, then takes the
+      // collection's beatgrid, Hot Cues, memory cues and loops (rekordbox XML import).
+      if (!file && entry.rb) {
+        try { file = await rekordbox.fileFor(entry); } catch { file = null; }
+        if (!file) {
+          panel.note('FILE NOT FOUND - CHOOSE MUSIC FOLDER (REKORDBOX)');
+          setStatus(`deck ${deckNumber(deck.id)}: ${entry.name} — its file is not in the chosen music folder`);
+          return false;
+        }
+      }
+      if (!file) return false;
+      const ok = await loadFile(deck, panel, file, entry);
+      if (ok && entry.rb && rekordbox.apply(deck, entry)) {
+        panel.loadLabel.textContent = `${deck.grid.bpm.toFixed(2)} BPM REKORDBOX`;
+      }
+      return ok;
     };
     // DUPLICATION (manual p.76): the rig's players are its two decks, so a copy aimed at
     // ALL reaches the other deck, and one aimed at a number reaches the deck whose
@@ -1322,3 +1340,52 @@ for (const btn of document.querySelectorAll('.manual-btn')) {
 document.getElementById('manual-close').addEventListener('click', () => setManual(null));
 manual.addEventListener('click', (event) => { if (event.target === manual) setManual(null); });
 window.addEventListener('keydown', (event) => { if (event.key === 'Escape' && manual.classList.contains('open')) setManual(null); });
+
+// rekordbox XML import: header button, the XML and music-folder pickers, and the
+// library restored from IndexedDB on the next visit. Audio stays on this machine.
+rekordbox = new RekordboxImport({ rig, fileSources, fileKey, setStatus });
+window.__cdj.rekordbox = rekordbox;
+{
+  const sheet = document.getElementById('rbx');
+  const toggle = document.getElementById('rbx-toggle');
+  const info = document.getElementById('rbx-status');
+  const folderInput = document.getElementById('rbx-folder-input');
+  const show = () => {
+    const n = rekordbox.trackCount;
+    info.textContent = n === 0
+      ? 'No rekordbox library yet. In rekordbox: File > Export Collection in xml format, then choose that file here.'
+      : `${n} tracks in the library, ${rekordbox.matchedCount} found in your music folder. Open BROWSE on a deck to load them.`;
+    document.getElementById('rbx-reconnect').hidden = !(rekordbox.dirHandle && rekordbox.matchedCount === 0);
+  };
+  const setOpen = (open) => { sheet.classList.toggle('open', open); if (open) show(); };
+  toggle.addEventListener('click', () => setOpen(!sheet.classList.contains('open')));
+  document.getElementById('rbx-close').addEventListener('click', () => setOpen(false));
+  sheet.addEventListener('click', (event) => { if (event.target === sheet) setOpen(false); });
+  window.addEventListener('keydown', (event) => { if (event.key === 'Escape') setOpen(false); });
+  document.getElementById('rbx-xml-input').addEventListener('change', async (event) => {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    try {
+      const lib = await rekordbox.importXml(file);
+      setStatus(`rekordbox: ${lib.tracks.length} tracks imported`);
+    } catch (error) {
+      info.textContent = `Could not read that file: ${error.message}`;
+      return;
+    }
+    show();
+  });
+  document.getElementById('rbx-folder').addEventListener('click', async () => {
+    if (typeof window.showDirectoryPicker === 'function') {
+      try { await rekordbox.pickFolder(); } catch { /* picker cancelled */ }
+      show();
+    } else {
+      folderInput.click();
+    }
+  });
+  folderInput.addEventListener('change', () => { rekordbox.useFileList(folderInput.files || []); show(); });
+  document.getElementById('rbx-reconnect').addEventListener('click', async () => {
+    try { await rekordbox.reconnectFolder(); } catch { /* permission refused */ }
+    show();
+  });
+  rekordbox.restore().then((restored) => { if (restored) setStatus(`rekordbox: ${rekordbox.trackCount} tracks restored — choose your music folder to play them`); }).catch(() => {});
+}

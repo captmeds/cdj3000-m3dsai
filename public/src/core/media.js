@@ -1,3 +1,4 @@
+import { REKORDBOX_TRACK_LIMIT } from './rekordbox.js';
 import { clamp } from './units.js';
 import { isRelatedKey } from './tempo.js';
 import { isSupportedAudioFile } from '../audio/library.js';
@@ -669,7 +670,9 @@ export class MediaList {
    * (null) rather than replacing something.
    */
   push(entry = {}) {
-    if (this.entries.length >= MEDIA_LIST_LIMIT) return null;
+    // A rekordbox collection (src/core/rekordbox.js) is the library rekordbox prepared, not a
+    // set read off a device, so it lists up to its own bound; a deck's own files keep 100.
+    if (this.entries.length >= (entry.rb ? REKORDBOX_TRACK_LIMIT : MEDIA_LIST_LIMIT)) return null;
     const source = MEDIA_SOURCES.includes(entry.source) ? entry.source : 'file';
     const stored = {
       id: entry.id || `${source}-${this.counter++}`,
@@ -689,6 +692,12 @@ export class MediaList {
     if (Number.isFinite(entry.rating)) stored.rating = entry.rating;
     if (entry.color) stored.color = String(entry.color).toUpperCase();
     if (Array.isArray(entry.myTags) && entry.myTags.length > 0) stored.myTags = entry.myTags.map((tag) => String(tag).toUpperCase());
+    // rekordbox rows carry the collection id the deck applies the grid and cues from,
+    // and the INFO fields the collection supplies.
+    if (entry.rb) {
+      stored.rb = String(entry.rb);
+      for (const field of ['album', 'genre', 'comments']) if (entry[field]) stored[field] = String(entry[field]);
+    }
     this.entries.push(stored);
     return stored;
   }
@@ -704,6 +713,11 @@ export class MediaList {
     if (!track) return null;
     const existing = this.entries.find((entry) => entry.name === track.name && entry.artist === track.artist);
     if (existing) {
+      // A rekordbox row keeps rekordbox's BPM and key: they are the analysis it was prepared with.
+      if (existing.rb) {
+        if (Number.isFinite(track.duration)) existing.seconds = track.duration;
+        return existing;
+      }
       if (Number.isFinite(track.bpm)) existing.bpm = track.bpm;
       if (track.key) existing.key = track.key;
       if (Number.isFinite(track.duration)) existing.seconds = track.duration;
@@ -1209,7 +1223,8 @@ export class MediaList {
   libraryState() {
     return {
       tags: [...this.tags],
-      playlists: this.playlists.map((playlist) => ({
+      // An imported rekordbox playlist is restored from the import's own store, not this one.
+      playlists: this.playlists.filter((playlist) => !playlist.rb).map((playlist) => ({
         id: playlist.id,
         name: playlist.name,
         entryIds: [...playlist.entryIds],
