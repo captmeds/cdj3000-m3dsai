@@ -39,6 +39,12 @@ export class Playhead {
     this.scratching = false;
     this.scratchSecondsPerTurn = 1.8; // 206 mm platter ≈ one 33 rpm turn per 1.8 s
     this.jogRotation = 0;      // turns accumulated during the current frame
+    // Platter feel (X4): the record under the hand has a velocity (track seconds per
+    // second) that follows the hand through a short lag, set by JOG ADJUST's weight,
+    // so irregular pointer events do not stutter the scratch; letting go hands that
+    // velocity to the motor (platter inertia) instead of restarting from zero.
+    this.scratchVelocity = 0;
+    this.platterTension = 0.5;
     this.slipEnabled = false;
     this.slipping = false;
     this.slipPlaying = false; // was the transport running when the slip started?
@@ -70,7 +76,7 @@ export class Playhead {
   get effectiveRate() {
     if (this.scratching) {
       // A scratch follows the platter, so reverse playback reverses the jog too.
-      return (this.jogRotation !== 0 ? this.jogRotation * this.scratchSecondsPerTurn : 0) * this.direction;
+      return this.scratchVelocity * this.direction;
     }
     const bendRatio = 1 + this.bend * this.bendPercent;
     return this.baseRate * this.envelope * bendRatio * this.direction;
@@ -131,8 +137,15 @@ export class Playhead {
   }
 
   /** VINYL mode: a hand lands on the platter. */
+  /** The lag (s) the platter takes to follow the hand: a heavier JOG ADJUST is slower. */
+  get platterLag() {
+    return 0.012 + 0.04 * clamp(this.platterTension, 0, 1);
+  }
+
   jogTouch() {
     if (this.scratching) return false;
+    // The record is still turning when the hand lands; the lag brings it to the hand's speed.
+    this.scratchVelocity = (this.baseRate * this.envelope * (1 + this.bend * this.bendPercent));
     this.scratching = true;
     this.jogRotation = 0;
     this.beginSlip();
@@ -149,8 +162,13 @@ export class Playhead {
     this.scratching = false;
     this.jogRotation = 0;
     this.endSlip();
-    // The hand is off the record: playback comes back at the RELEASE speed.
-    this.envelope = this.spinTime <= 0 ? 1 : 0;
+    // The hand is off the record: the motor takes the platter from the speed the hand
+    // left it at (inertia) up to playing speed over the RELEASE time; with no RELEASE
+    // time it is at speed at once. A platter left spinning backwards starts from rest.
+    const handSpeed = this.baseRate > 0 ? this.scratchVelocity / this.baseRate : 0;
+    this.envelope = this.spinTime <= 0 ? 1 : clamp(handSpeed, 0, 1);
+    if (!this.playing && this.brakeTime > 0) this.envelope = clamp(handSpeed, 0, 1);
+    this.scratchVelocity = 0;
     return true;
   }
 
@@ -189,6 +207,13 @@ export class Playhead {
       this.slipPosition = clamp(this.slipPosition + slipRate * dt, 0, this.trackSeconds);
     }
 
+    if (this.scratching) {
+      // The hand's speed this frame, and the platter's lagged follow of it.
+      const hand = (this.jogRotation * this.scratchSecondsPerTurn) / dt;
+      const follow = 1 - Math.exp(-dt / this.platterLag);
+      this.scratchVelocity += (hand - this.scratchVelocity) * follow;
+      if (Math.abs(this.scratchVelocity) < 1e-4 && this.jogRotation === 0) this.scratchVelocity = 0;
+    }
     const rate = this.effectiveRate;
     this.position += rate * dt;
     this.jogRotation = 0;

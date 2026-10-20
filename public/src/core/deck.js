@@ -2061,6 +2061,7 @@ export class Deck {
   /** JOG ADJUST: platter weight, 0 (lightest) to 1 (heaviest) — mechanical only. */
   setJogTension(value) {
     this.jogTension = clamp(value, 0, 1);
+    this.playhead.platterTension = this.jogTension;
     return this.jogTension;
   }
 
