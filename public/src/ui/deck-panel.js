@@ -374,6 +374,26 @@ function asArray(value) {
   return Object.values(value);
 }
 
+/** Screen text in BAHASA INDONESIA (LANGUAGE, p.75): whole labels and common words the
+ *  LCD draws. Button names printed on the hardware stay as printed. */
+const ID_TEXT = new Map([
+  ['NO TRACK', 'TIDAK ADA LAGU'], ['TRACK', 'LAGU'], ['TRACKS', 'LAGU'], ['PLAYLIST', 'DAFTAR PUTAR'], ['PLAYLISTS', 'DAFTAR PUTAR'],
+  ['HISTORY', 'RIWAYAT'], ['SEARCH', 'CARI'], ['BROWSE', 'JELAJAH'], ['TAG LIST', 'DAFTAR TAG'], ['UTILITY', 'UTILITAS'],
+  ['ARTIST', 'ARTIS'], ['TITLE', 'JUDUL'], ['ALBUM', 'ALBUM'], ['GENRE', 'GENRE'], ['KEY', 'KUNCI'], ['TIME', 'WAKTU'], ['RATING', 'PERINGKAT'],
+  ['COMMENTS', 'KOMENTAR'], ['COLOR', 'WARNA'], ['FOLDER', 'FOLDER'], ['SETTINGS', 'PENGATURAN'], ['MY SETTINGS', 'PENGATURAN SAYA'],
+  ['LANGUAGE', 'BAHASA'], ['SCREEN SAVER', 'SCREEN SAVER'], ['AUTO STANDBY', 'SIAGA OTOMATIS'], ['VERSION No.', 'No. VERSI'],
+  ['ON', 'NYALA'], ['OFF', 'MATI'], ['LOADING', 'MEMUAT'], ['LOADED', 'DIMUAT'], ['CREATE PLAYLIST', 'BUAT DAFTAR PUTAR'], ['DELETE PLAYLIST', 'HAPUS DAFTAR PUTAR'],
+  ['REMAIN', 'SISA'], ['ELAPSED', 'BERJALAN'], ['MASTER', 'MASTER'], ['SYNC', 'SYNC'],
+]);
+const ID_WORDS = [[/\bTRACKS\b/g, 'LAGU'], [/\bTRACK\b/g, 'LAGU'], [/\bPLAYLISTS?\b/g, 'DAFTAR PUTAR'], [/\bNOT AVAILABLE DURING PLAYBACK\b/g, 'TIDAK TERSEDIA SAAT DIPUTAR'], [/\bSAVED\b/g, 'TERSIMPAN'], [/\bLOADED\b/g, 'DIMUAT'], [/\bNOTHING SAVED\b/g, 'BELUM ADA YANG DISIMPAN']];
+export function translateScreen(value, language) {
+  if (language !== 'BAHASA INDONESIA' || typeof value !== 'string') return value;
+  if (ID_TEXT.has(value)) return ID_TEXT.get(value);
+  let out = value;
+  for (const [re, to] of ID_WORDS) out = out.replace(re, to);
+  return out;
+}
+
 export class DeckPanel {
   constructor(deck, engine, { onFocus } = {}) {
     this.deck = deck;
@@ -410,6 +430,7 @@ export class DeckPanel {
     // panel holds which level of a list screen it has open, the way it holds which
     // screen is open.
     this.playlistLevel = 0;         // 0 the playlists, 1 the tracks in one (p.19, p.45)
+    this.playlistFolder = [];       // the rekordbox folder the playlist list stands in (p.35, p.45)
     this.filterText = '';           // the Track Filter's conditions (p.38)
     this.filterEditing = false;     // the Track Filter editing screen is open (p.39)
     this.filterTab = FILTER_TABS[0]; // the tab the editing screen shows (p.39)
@@ -580,6 +601,11 @@ export class DeckPanel {
     // under the filter's result list (p.39).
     if (this.screen === 'PLAYLIST' && this.playlistLevel === 1) {
       this.playlistLevel = 0;
+      return this.screen;
+    }
+    if (this.screen === 'PLAYLIST' && this.playlistFolder && this.playlistFolder.length) {
+      this.playlistFolder = this.playlistFolder.slice(0, -1);
+      this.cursor.PLAYLIST = 0;
       return this.screen;
     }
     if (this.screen === 'TRACK_FILTER' && this.filterEditing) {
@@ -1406,7 +1432,23 @@ export class DeckPanel {
 
   /** The model's playlists, in the shape the playlist screen draws. */
   playlists() {
-    return asArray(this.media && this.media.playlists).map((playlist, index) => this.normalisePlaylist(playlist, index));
+    const all = asArray(this.media && this.media.playlists).map((playlist, index) => ({ raw: playlist, item: this.normalisePlaylist(playlist, index) }));
+    // rekordbox folders are browse levels of their own (p.35, p.45): the list shows the
+    // folders and playlists inside the folder it stands in; a folder row opens a level.
+    const folder = this.playlistFolder || [];
+    const out = [];
+    const seen = new Set();
+    for (const { raw, item } of all) {
+      const path = raw && Array.isArray(raw.path) ? raw.path : null;
+      if (!path || path.length < 2) { if (folder.length === 0) out.push(item); continue; }
+      if (!folder.every((part, i) => path[i] === part) || path.length <= folder.length) continue;
+      if (path.length === folder.length + 1) { out.push({ ...item, label: path[path.length - 1] }); continue; }
+      const name = path[folder.length];
+      if (seen.has(name)) { out.find((r) => r.folder && r.label === name).count += 1; continue; }
+      seen.add(name);
+      out.push({ id: `folder:${[...folder, name].join('/')}`, name: [...folder, name].join(' / '), label: name, folder: true, count: 1, entries: [] });
+    }
+    return out;
   }
 
   /**
@@ -1936,7 +1978,7 @@ export class DeckPanel {
     const media = this.media;
     const playlists = this.playlists();
     const playlist = playlists[clamp(this.cursor.PLAYLIST, 0, Math.max(0, playlists.length - 1))];
-    if (!playlist) return false;
+    if (!playlist || playlist.folder) return false;
     const removed = typeof deck.removePlaylist === 'function' ? deck.removePlaylist(playlist.id)
       : (media && typeof media.removePlaylist === 'function' ? media.removePlaylist(playlist.id) : null);
     if (!removed) { this.note('PLAYLIST: not modelled'); return false; }
@@ -2070,6 +2112,12 @@ export class DeckPanel {
     if (cursor >= playlists.length) return this.createPlaylistFromPanel();
     const playlist = playlists[cursor];
     if (!playlist) return this.createPlaylistFromPanel();
+    if (playlist.folder) {
+      this.playlistFolder = [...(this.playlistFolder || []), playlist.label];
+      this.cursor.PLAYLIST = 0;
+      this.note(`FOLDER: ${playlist.name} (p.45)`);
+      return playlist.name;
+    }
     const opened = typeof this.deck.selectPlaylist === 'function' ? this.deck.selectPlaylist(playlist.id)
       : (this.media && typeof this.media.selectPlaylist === 'function' ? this.media.selectPlaylist(playlist.id) : null);
     if (!opened) { this.note('PLAYLIST: not modelled'); return null; }
@@ -3260,7 +3308,7 @@ export class DeckPanel {
         current: this.language || 'ENGLISH',
         factory: 'ENGLISH',
         apply: (index) => this.setLanguage(LANGUAGE_VALUES[index]),
-        note: 'sets the display language: ENGLISH or BAHASA INDONESIA, the languages of this app (the help follows it; the panel keeps the hardware\'s English button names) (p.75)',
+        note: 'sets the display language: ENGLISH or BAHASA INDONESIA, the languages of this app (the screen text and the help follow it; button names printed on the hardware stay as printed) (p.75)',
       },
       screenSaver,
       this.unmodelledItem('TOUCH DISPLAY CALIBRATION', [], null, 'the manual prints no value list for it: it is the calibration the screen runs when the [+] it draws is touched (p.75), and a browser tab has no calibration grid', 75),
@@ -4185,6 +4233,7 @@ export class DeckPanel {
     ctx.font = `${weight} ${size}px ${FONT}`;
     ctx.fillStyle = color;
     ctx.textAlign = align;
+    value = translateScreen(value, this.language);
     ctx.fillText(value, x, y);
     ctx.textAlign = 'left';
     return measure ? ctx.measureText(value).width : 0;
@@ -5151,8 +5200,8 @@ export class DeckPanel {
       const selected = index === cursor;
       this.box(ctx, row, { fill: selected ? C.select : C.panel, line: selected ? C.accent : C.line });
       this.text(ctx, String(index + 1), row.x + 8, y + 21, { size: 14, weight: 700, color: C.muted });
-      this.text(ctx, playlist.name, row.x + 40, y + 21, { size: 15, weight: 600 });
-      this.text(ctx, `${playlist.entries.length} TRACK${playlist.entries.length === 1 ? '' : 'S'}`, row.x + row.w - 12, y + 21, { size: 14, weight: 500, color: C.muted, align: 'right' });
+      this.text(ctx, playlist.folder ? `▸ ${playlist.label}` : (playlist.label || playlist.name), row.x + 40, y + 21, { size: 15, weight: 600 });
+      this.text(ctx, playlist.folder ? `FOLDER · ${playlist.count}` : `${playlist.entries.length} TRACK${playlist.entries.length === 1 ? '' : 'S'}`, row.x + row.w - 12, y + 21, { size: 14, weight: 500, color: C.muted, align: 'right' });
       this.region('row', row, { list: 'PLAYLIST', index });
     });
     // The two rows that build and delete a playlist (manual p.41, p.44, p.45).

@@ -297,6 +297,7 @@ function build() {
         if (output) {
           const port = { send: (data) => output.send(data), name: output.name };
           midiOut.setPort(port);
+          if (mixerPanel) mixerPanel.midiOut = midiOut;
           // OUTPUT ATT. is ignored while the player is under MIDI/HID control (CDJ-3000 p.77).
           for (const d of rig.decks) d.midiControlActive = true;
           for (const sender of playerMidi.values()) {

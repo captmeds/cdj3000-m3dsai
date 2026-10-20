@@ -130,6 +130,7 @@ export class MixerPanel {
     // The MIDI ON/OFF button is the one control of the USB/MIDI section a page can
     // have (manual p58), and this is the model it gates.
     this.midi = midi;
+    this.midiOut = null; // set by the page once a port arrives (src/ui/app.js)
     this.settings = new MixerSettings({ mixer, store: store ?? memoryStore(), midi });
     if (engine && typeof engine.attachSettings === 'function') engine.attachSettings(this.settings);
     this.root = el('section', 'mixer');
@@ -1704,7 +1705,14 @@ export class MixerPanel {
     key(this.midiButton, 200, 350, 42, 28, 'lit-key blue');
     this.midiButton.setLabel('—');
     s('START/STOP', 220, 398, 'tiny');
-    key(createButton({ label: '▶︎/■', onClick: () => this.faceNote('MIDI START/STOP: sent only with a MIDI port and MIDI ON (p57)') }), 200, 408, 42, 28, 'lit-key blue');
+    key(createButton({ label: '▶︎/■', onClick: () => {
+      // MIDI START/STOP (p58): Start and Stop alternately, sent even while MIDI is off.
+      const out = this.midiOut;
+      if (!out || !out.port) { this.faceNote('MIDI START/STOP: no MIDI port open (p58)'); return; }
+      this.midiStarted = !this.midiStarted;
+      if (this.midiStarted) out.start(); else out.stop();
+      this.faceNote(`MIDI ${this.midiStarted ? 'START' : 'STOP'} sent (p58)`);
+    } }), 200, 408, 42, 28, 'lit-key blue');
 
     // --------------------------------------------------------- SOUND COLOR FX
     s('SOUND COLOR FX', 220, 465, 'head');

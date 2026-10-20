@@ -1354,7 +1354,15 @@ export class AudioEngine {
    */
   gridState() {
     const channel = this.rig.mixer.beatFx.channel;
+    // CF.A / CF.B (p.47 item 10, p.49): the grid comes from a player on a channel
+    // assigned to that crossfader side, a playing one first.
+    const side = channel === 'CF.A' ? 'A' : channel === 'CF.B' ? 'B' : null;
+    const onSide = side ? this.rig.decks.filter((d) => {
+      const ch = this.rig.mixer.channels[d.mixerChannel];
+      return ch && ch.crossfaderAssign === side;
+    }) : [];
     const deck = this.rig.decks.find((candidate) => `CH${candidate.mixerChannel + 1}` === channel)
+      || onSide.find((d) => d.playing) || onSide[0]
       || this.rig.masterDeck;
     const available = Boolean(deck && deck.loaded && deck.playing
       && !deck.playhead.scratching && deck.playhead.direction >= 0);
