@@ -32,7 +32,7 @@ input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #3a3448;ba
 button{margin-top:18px;width:100%;padding:11px;border:0;border-radius:8px;background:#e8845a;color:#14121c;font-weight:700;font-size:15px;cursor:pointer}button:hover{background:#c96442}
 .err{background:#3b1d22;border:1px solid #7a2e3a;color:#ffb4bf;padding:9px 12px;border-radius:8px;font-size:14px;margin-bottom:6px}
 .alt{margin-top:16px;font-size:14px;color:#b9b3c7}a{color:#e8845a}.foot{margin-top:22px;padding-top:14px;border-top:1px solid #2e2939;font-size:12px;color:#8f889e}</style></head>
-<body><main class="card"><picture class="logo"><source type="image/webp" srcset="/brand/m3dsai-dj-logo-160.webp 1x, /brand/m3dsai-dj-logo-320.webp 2x"><img src="/brand/m3dsai-dj-logo-160.png" srcset="/brand/m3dsai-dj-logo-160.png 1x, /brand/m3dsai-dj-logo-320.png 2x" width="204" height="160" alt="M3DS AI DJ"></picture><div class="brand"><img src="/favicon.svg" width="32" height="32" alt="">m3DS <b>ai</b>&nbsp;DJ</div>${body}
+<body><main class="card"><picture class="logo"><source type="image/webp" srcset="/brand/m3dsai-dj-logo-160.webp 1x, /brand/m3dsai-dj-logo-320.webp 2x"><img src="/brand/m3dsai-dj-logo-160.png" srcset="/brand/m3dsai-dj-logo-160.png 1x, /brand/m3dsai-dj-logo-320.png 2x" width="204" height="160" alt="M3DS AI DJ"></picture><div class="brand"><img src="/favicon.svg" width="32" height="32" alt=""></div>${body}
 <div class="foot">Need help? Contact <a href="mailto:meds@m3dsai.com">meds@m3dsai.com</a></div></main></body></html>`;
   return new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8', ...SEC, ...extra } });
 }
