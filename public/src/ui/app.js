@@ -16,7 +16,7 @@ import { attachInvalidation, invalidate, drawCount } from './redraw.js';
 import { QualityGovernor, useGovernor } from './quality.js';
 import { diagnostics } from '../core/diagnostics.js';
 import { attachDiagnostics } from './diagnostics-hud.js';
-import { ProLink } from '../core/prolink.js';
+import { ProLink, makeLinkCode, normaliseLinkCode } from '../core/prolink.js';
 import { MixRecorder } from '../audio/engine.js';
 import { MidiMapper, MIDI_MAP_ACTIONS } from '../core/midi-map.js';
 import { buildSettingsFile, parseSettingsFile, applySettingsFile, describeLoad, settingsFileName } from '../core/settings-file.js';
@@ -289,6 +289,7 @@ function build() {
   // MY SETTINGS SAVE TO FILE / LOAD FROM FILE (browser extra for the storage device,
   // DJM-A9 p79, p85-86; CDJ-3000 p.81-82).
   mixerPanel.onMidiMapping = () => { openMidiMapDialog(); return null; };
+  mixerPanel.onProDjLinkRemote = () => promptLinkRelay();
   mixerPanel.onPhonesOutput = () => { phonesOutput.open(); return null; };
   mixerPanel.onSettingsFile = (key) => settingsFile[key === 'my.saveFile' ? 'save' : 'pick']();
   // The rig's arrangement in DOM order as well as on the desk: a deck, the
@@ -1418,6 +1419,26 @@ const proLink = new ProLink(rig);
 rig.mixer.onProDjLink = (on) => { if (on) proLink.enable(); else proLink.disable(); invalidate(); };
 setInterval(() => { if (proLink.enabled) { proLink.tick(); if (mixerPanel) mixerPanel.linkStatus = proLink.status(); } }, 50);
 window.addEventListener('pagehide', () => { if (proLink.enabled) proLink.disable(); });
+// PRO DJ LINK to other devices (extra): a link code typed on each device, through the Worker relay.
+function joinLinkRelay(room) {
+  if (!proLink.enabled) { rig.mixer.proDjLinkOn = true; proLink.enable(); }
+  if (!proLink.enabled) return false;
+  proLink.connectRelay(room);
+  proLink.relay.onstatus = () => { if (mixerPanel) mixerPanel.linkStatus = proLink.status(); invalidate(); };
+  invalidate();
+  return true;
+}
+function promptLinkRelay() {
+  const current = proLink.relay ? proLink.relay.room : '';
+  const suggestion = current && current !== 'me' ? current : makeLinkCode();
+  const text = window.prompt('PRO DJ LINK: OTHER DEVICES (extra)\nType the same 6-character link code on each device (signed in to this site).\nType ME to link only your own signed-in devices, or OFF to leave.', suggestion);
+  if (text == null) return null;
+  if (text.trim().toUpperCase() === 'OFF') { proLink.disconnectRelay(); if (mixerPanel) mixerPanel.linkStatus = proLink.status(); invalidate(); return null; }
+  const room = normaliseLinkCode(text);
+  if (!room) { window.alert('Link code must be 6 characters (letters A-Z without I/O, digits 2-9), or ME.'); return null; }
+  joinLinkRelay(room);
+  return null;
+}
 const midiMapper = new MidiMapper(rig, { store: browserStore('cdj:midimap') });
 let midiMapLast = '';
 let midiInputNames = [];
@@ -1520,6 +1541,7 @@ window.__cdj = {
   settingsFile,
   midiMapper,
   proLink,
+  joinLinkRelay,
   mixRecorder,
   recordToggle,
   openMidiMapDialog,

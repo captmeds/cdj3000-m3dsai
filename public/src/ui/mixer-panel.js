@@ -1207,6 +1207,7 @@ export class MixerPanel {
     if (key === 'owner.load') return settings.loadOwnerSetting();
     if (key === 'my.save') return settings.saveMySettings();
     if (key === 'my.load') return settings.loadMySettings();
+    if (key === 'proDjLinkRemote') return this.onProDjLinkRemote ? this.onProDjLinkRemote() : null;
     if (key === 'midiMapping') return this.onMidiMapping ? this.onMidiMapping() : null;
     if (key === 'phonesOutput') return this.onPhonesOutput ? this.onPhonesOutput() : null;
     if (key === 'my.saveFile' || key === 'my.loadFile') return this.onSettingsFile ? this.onSettingsFile(key) : null;
@@ -1265,7 +1266,7 @@ export class MixerPanel {
     // The status line is the manual's own two warnings: the LOCK (p78) and what the
     // screen is doing with the signal (p84, p87).
     const lines = [];
-    if (this.linkStatus && selected && selected.key === 'proDjLink') lines.push(this.linkStatus);
+    if (this.linkStatus && selected && (selected.key === 'proDjLink' || selected.key === 'proDjLinkRemote')) lines.push(this.linkStatus);
     if (this.phonesOutputMessage && selected && selected.key === 'phonesOutput') lines.push(this.phonesOutputMessage);
     if (this.settingsFileMessage && selected && (selected.key === 'my.saveFile' || selected.key === 'my.loadFile')) lines.push(this.settingsFileMessage);
     if (settings.locked) lines.push('LOCKED — MIXER SETTINGS cannot be changed (p78)');

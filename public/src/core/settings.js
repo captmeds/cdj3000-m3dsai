@@ -429,6 +429,15 @@ export const SETTINGS_ITEMS = [
     note: 'browser extra: links this page\u2019s tabs/windows on this computer as separate players (player numbers, link-wide tempo master, BEAT SYNC). Other computers are not linked',
   },
   {
+    key: 'proDjLinkRemote',
+    menu: 'MIXER SETTINGS',
+    group: 'EXTRA',
+    label: 'PRO DJ LINK: OTHER DEVICES (extra)',
+    page: 13,
+    kind: 'action',
+    note: 'browser extra: joins other computers/phones signed in to this site through the m3DS relay, by a 6-character link code entered on each device (or MY DEVICES for your own account). Turns PRO DJ LINK on. Up to 6 connections per link; nothing is stored',
+  },
+  {
     key: 'midiMapping',
     menu: 'MIXER SETTINGS',
     group: 'EXTRA',

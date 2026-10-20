@@ -1,4 +1,8 @@
 // Based on "CDJ-3000 In Browser", Copyright (c) 2026 Dinkum, MIT License (see public/LICENSE).
+export { LinkRoom, LinkBudget } from './link-room.js';
+import { LINK_LIMIT_TEXT, utcDay } from './link-room.js';
+// Per-isolate memo of a day whose relay budget is spent: refuse without touching a Durable Object.
+let linkLimitDay = null;
 const PUBLIC = new Set(['/brand/m3dsai-dj-logo-160.webp', '/brand/m3dsai-dj-logo-320.webp', '/brand/m3dsai-dj-logo-160.png', '/brand/m3dsai-dj-logo-320.png', '/brand/m3dsai-logo-160.webp', '/brand/m3dsai-logo-320.webp', '/brand/m3dsai-logo-160.png', '/brand/m3dsai-logo-320.png', '/icon-512.png', '/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png', '/robots.txt', '/LICENSE', '/og-image.png']);
 const COOKIE = '__Host-m3sess';
 const SESSION_TTL = 60 * 60 * 24 * 14;
@@ -279,6 +283,25 @@ export default {
     if (p.startsWith('/auth/')) return new Response('Not found', { status: 404 });
 
     const user = await currentUser(req, env);
+    // PRO DJ LINK relay (extra): signed-in, same-origin WebSocket upgrades only.
+    if (p === '/link/ws') {
+      if (!user) return new Response('Sign in required', { status: 401, headers: SEC });
+      if (verifyRequired(env) && !user.email_verified_at) return new Response(null, { status: 403, headers: SEC });
+      if (req.headers.get('origin') !== url.origin) return new Response('Bad origin', { status: 403, headers: SEC });
+      const room = url.searchParams.get('room') || '';
+      let name;
+      if (room === 'me') name = `user:${user.id}`;
+      else if (/^[A-HJ-NP-Z2-9]{6}$/.test(room)) name = `code:${room}`;
+      else return new Response('Bad link code', { status: 400, headers: SEC });
+      if (!env.LINK) return new Response('Link relay not enabled', { status: 503, headers: SEC });
+      const limited = linkLimitDay === utcDay();
+      // Plain GET = status probe the app makes after a refused connect (no Durable Object call).
+      if ((req.headers.get('upgrade') || '').toLowerCase() !== 'websocket') return new Response(JSON.stringify({ limited, message: limited ? LINK_LIMIT_TEXT : null }), { status: limited ? 503 : 200, headers: { 'content-type': 'application/json', ...SEC } });
+      if (limited) return new Response(LINK_LIMIT_TEXT, { status: 503, headers: SEC });
+      const res = await env.LINK.get(env.LINK.idFromName(name)).fetch(req);
+      if (res.status === 503 && res.headers.get('x-link-limit')) linkLimitDay = res.headers.get('x-link-limit');
+      return res;
+    }
     if (!user) {
       if (req.method === 'GET' && (req.headers.get('accept') || '').includes('text/html')) return Response.redirect(`${url.origin}/auth/login?next=${encodeURIComponent(p + url.search)}`, 302);
       return new Response(null, { status: 302, headers: { location: '/auth/login', ...SEC } });
