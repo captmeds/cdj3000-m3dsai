@@ -767,6 +767,7 @@ export class DeckPanel {
     this.display.addEventListener('pointerdown', (event) => {
       const { x, y } = at(event);
       this.noteInteraction();
+      this.lastPointer = { x, y };
       const region = this.regionAt(x, y);
       if (region) {
         this.activateRegion(region);
@@ -2824,6 +2825,15 @@ export class DeckPanel {
       case 'jump': this.deck.beatJump(region.payload); break;
       case 'keyshift': this.deck.setKeyShift(region.payload === 'reset' ? 0 : this.deck.tempo.keyShift + region.payload); break;
       case 'preview': this.browsePreview = !this.browsePreview; break;
+      // Touch Preview (manual p.40): touching a row's waveform monitors that track from
+      // the touched point in the headphones without loading it; the release stops it.
+      case 'previewwave': {
+        const { entry, box } = region.payload;
+        const fraction = clamp(((this.lastPointer ? this.lastPointer.x : box.x) - box.x) / box.w, 0, 1);
+        this.previewTouching = true;
+        if (this.onPreviewTouch) Promise.resolve(this.onPreviewTouch(entry, fraction)).catch(() => {});
+        break;
+      }
       case 'info': this.browseInfo = !this.browseInfo; break;
       // The browse screen's own font size (manual p.19 item 6).
       case 'fontsize': this.cycleBrowseFontSize(1); break;
@@ -2870,6 +2880,10 @@ export class DeckPanel {
   /** The finger lifted off a held control. */
   releaseRegion(region) {
     if (region.id === 'beatloop') this.deck.slipBeatLoopUp();
+    if (region.id === 'previewwave') {
+      this.previewTouching = false;
+      if (this.onPreviewRelease) this.onPreviewRelease();
+    }
     // [RESET] on the Track Filter editing screen is the manual's press and hold (p.39).
     if (region.id === 'resetfilter') this.resetFilterConditions();
   }
@@ -4844,7 +4858,7 @@ export class DeckPanel {
     }
     // The rows are the shared list: the same one the playlist, Tag List, History and
     // Track Filter screens draw (manual p.19–20).
-    this.drawTrackRows(ctx, entries, cursor, { list: 'BROWSE', columns: this.browseInfo, nameSize: this.browseFont });
+    this.drawTrackRows(ctx, entries, cursor, { list: 'BROWSE', columns: this.browseInfo && !this.browsePreview, nameSize: this.browseFont });
 
     // The LOAD LOCK state is shown where it applies, on the screen a load is made
     // from: with the setting on, another track cannot be loaded during playback
@@ -5002,6 +5016,25 @@ export class DeckPanel {
         this.text(ctx, entry.seconds ? formatPosition(entry.seconds) : '--', 760, y + 21, { size: 14, weight: 500, color: C.muted });
       }
       this.region('row', row, { list, index });
+      // [PREVIEW] on the browse screen shows each row's waveform in the track list (manual
+      // p.19 item 5, p.40 step 4); touching it is Touch Preview (step 5).
+      if (list === 'BROWSE' && this.browsePreview) {
+        const strip = { x: 400, y: y + 3, w: 310, h: rowHeight - 8 };
+        this.box(ctx, strip, { fill: '#05070b', line: C.line });
+        const peaks = this.previewPeaks ? this.previewPeaks(entry) : null;
+        if (peaks && peaks.length) {
+          ctx.fillStyle = C.accent;
+          const mid = strip.y + strip.h / 2;
+          for (let i = 0; i < strip.w; i += 2) {
+            const p = peaks[Math.floor((i / strip.w) * peaks.length)] || 0;
+            const h = Math.max(1, p * (strip.h - 2));
+            ctx.fillRect(strip.x + i, mid - h / 2, 1.5, h);
+          }
+        } else {
+          this.text(ctx, 'TOUCH TO PREVIEW', strip.x + 8, strip.y + 16, { size: 11, weight: 600, color: C.dim });
+        }
+        this.region('previewwave', strip, { entry, box: strip }, { hold: true });
+      }
     }
     return window;
   }

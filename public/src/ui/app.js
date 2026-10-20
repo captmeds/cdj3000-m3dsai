@@ -192,6 +192,11 @@ function build() {
       return rendered;
     });
     panel.onTrackInstalled = (target) => rememberTrack(target);
+    // Touch Preview (CDJ-3000 p.40): LINK CUE on the mixer picks this player, then a touch
+    // on a browse row's waveform plays that track in the headphones from the touched point.
+    panel.onPreviewTouch = (entry, fraction) => touchPreview.start(deck, panel, entry, fraction);
+    panel.onPreviewRelease = () => touchPreview.stop();
+    panel.previewPeaks = (entry) => touchPreview.peaksFor(deck, entry);
     panel.onPlayEmpty = (target) => holdPlay(target);
     // A row that came off a storage device is decoded when it is chosen, not when it is
     // listed (manual p.18, p.33): the loader above cannot decode inside a frame, so the
@@ -1389,3 +1394,73 @@ window.__cdj.rekordbox = rekordbox;
   });
   rekordbox.restore().then((restored) => { if (restored) setStatus(`rekordbox: ${rekordbox.trackCount} tracks restored — choose your music folder to play them`); }).catch(() => {});
 }
+
+/**
+ * Touch Preview (CDJ-3000 manual p.40): monitor a track before loading it. The track is
+ * decoded once (kept for the session, newest few only) and played from the touched point
+ * on the headphone bus, the path LINK CUE's Touch Cue uses; the deck's own transport is
+ * untouched, so it works while that deck is playing. Demo tracks are synthesised by the
+ * deck and have no file to preview.
+ */
+const touchPreview = {
+  cache: new Map(),
+  source: null,
+  key: (deck, entry) => `${deck.id}:${entry.id}`,
+  peaksFor(deck, entry) {
+    const hit = entry && this.cache.get(this.key(deck, entry));
+    return hit ? hit.peaks : null;
+  },
+  async fileFor(deck, entry) {
+    const listed = fileSources.get(fileKey(deck.id, entry.id));
+    if (listed) return listed;
+    if (entry.rb && rekordbox) return rekordbox.fileFor(entry);
+    return null;
+  },
+  async start(deck, panel, entry, fraction) {
+    this.stop();
+    if (!entry) return false;
+    if (!rig.mixer.linkCue.armedFor(deck.id)) {
+      panel.note('TOUCH PREVIEW: PRESS LINK CUE ON THE MIXER FOR THIS DECK (p.40)');
+      return false;
+    }
+    let hit = this.cache.get(this.key(deck, entry));
+    if (!hit) {
+      const file = await this.fileFor(deck, entry);
+      if (!file) { panel.note('TOUCH PREVIEW: NO FILE FOR THIS TRACK'); return false; }
+      if (file.size > 200 * 1048576) { panel.note('TOUCH PREVIEW: FILE TOO LARGE'); return false; }
+      await engine.init();
+      panel.note('TOUCH PREVIEW: READING…');
+      const buffer = await engine.ctx.decodeAudioData(await file.arrayBuffer());
+      const data = buffer.getChannelData(0);
+      const bins = 160;
+      const step = Math.max(1, Math.floor(data.length / bins));
+      const peaks = new Float32Array(bins);
+      for (let b = 0; b < bins; b += 1) {
+        let max = 0;
+        for (let i = b * step; i < Math.min(data.length, (b + 1) * step); i += 16) max = Math.max(max, Math.abs(data[i]));
+        peaks[b] = max;
+      }
+      hit = { buffer, peaks };
+      this.cache.set(this.key(deck, entry), hit);
+      while (this.cache.size > 6) this.cache.delete(this.cache.keys().next().value);
+      if (!panel.previewTouching) return false; // released while reading
+    }
+    engine.resume().catch(() => {});
+    const src = engine.ctx.createBufferSource();
+    src.buffer = hit.buffer;
+    src.connect(engine.cueSumA);
+    src.start(0, fraction * hit.buffer.duration);
+    this.source = src;
+    this.monitoring = { deck: deck.id, entry: entry.id, seconds: fraction * hit.buffer.duration };
+    return true;
+  },
+  stop() {
+    if (this.source) {
+      try { this.source.stop(); } catch { /* already stopped */ }
+      this.source.disconnect();
+    }
+    this.source = null;
+    this.monitoring = null;
+  },
+};
+window.__cdj.touchPreview = touchPreview;
