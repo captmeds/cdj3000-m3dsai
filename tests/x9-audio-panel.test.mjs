@@ -30,3 +30,15 @@ test('bluetooth latency note', () => {
   assert.match(bluetoothNote('JBL Bluetooth'), /Bluetooth/);
   assert.equal(bluetoothNote('MacBook Pro Speakers'), '');
 });
+
+import { cueLeaks } from '../public/src/ui/audio-panel.js';
+import { Rig } from '../public/src/core/rig.js';
+test('cue leak warning: cued + playing + fader up (and crossfader open) only', () => {
+  const r = new Rig(); const B = r.deck('B'); const ch = r.mixer.channels[B.mixerChannel];
+  Object.defineProperty(B, 'playing', { get: () => true, configurable: true });
+  ch.setCueFor('A', true); ch.setFader(1); assert.deepEqual(cueLeaks(r), ['DECK 2']);
+  ch.setFader(0); assert.deepEqual(cueLeaks(r), []);
+  ch.setFader(1); ch.setCrossfaderAssign('A'); r.mixer.setCrossfader(1); assert.deepEqual(cueLeaks(r), []);
+  r.mixer.setCrossfader(0); assert.deepEqual(cueLeaks(r), ['DECK 2']);
+  ch.setCueFor('A', false); assert.deepEqual(cueLeaks(r), []);
+});

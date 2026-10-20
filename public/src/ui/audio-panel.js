@@ -43,6 +43,21 @@ export function deviceChangeAction({ saved, active, outputs }) {
   return null;
 }
 
+/**
+ * Cued decks whose channel still reaches the master: CUE only ADDS a channel to the
+ * headphones (DJM p.31); the channel fader (and crossfader) decide the speakers.
+ */
+export function cueLeaks(rig) {
+  const m = rig.mixer; const out = [];
+  rig.decks.forEach((deck, i) => {
+    const ch = m.channels[deck.mixerChannel];
+    if (!ch || !(ch.cueA || ch.cueB) || !deck.playing) return;
+    const xf = ch.crossfaderAssign === 'A' ? m.crossfader < 0.98 : ch.crossfaderAssign === 'B' ? m.crossfader > -0.98 : true;
+    if (ch.fader > 0.02 && xf) out.push(`DECK ${i + 1}`);
+  });
+  return out;
+}
+
 export function createAudioPanel({ engine, rig, phonesOutput, mixerPanel, button, phonesKey = 'cdj:phonesOutput', onDevicesChanged = null }) {
   const mixer = rig.mixer;
   const saved = readAudioConfig();
@@ -85,7 +100,8 @@ export function createAudioPanel({ engine, rig, phonesOutput, mixerPanel, button
       <label>HEADPHONES LEVEL</label>
       <input type="range" min="0" max="1" step="0.01" data-k="level">
       <label class="ap-check"><input type="checkbox" data-k="split"> MONO SPLIT — cue in the left ear, master in the right (one headphone jack)</label>
-      <details open><summary>How to cue</summary><ol>
+      <div class="ap-note" data-k="leak" hidden></div>
+      <details open><summary>How to cue</summary><p class="ap-small" style="margin:4px 0">CUE adds a channel to the headphones only; keep its channel fader down to keep it off the speakers.</p><ol>
         <li>Deck 1 plays on the speakers: its channel fader up.</li>
         <li>On deck 2's mixer channel press <b>CUE</b> (headphone button) and keep its channel fader <b>down</b>.</li>
         <li>Play deck 2: you hear it only in the headphones. Match it, then bring its fader up.</li>
@@ -118,6 +134,12 @@ export function createAudioPanel({ engine, rig, phonesOutput, mixerPanel, button
     q('master').onchange = async (e) => { const r = await engine.setMasterOutput(e.target.value); if (r.ok) { writeAudioConfig({ master: r.deviceId || '' }); state.lastNote = ''; await fill(); } else { note.textContent = r.error; note.hidden = false; } };
     q('phones').onchange = async (e) => { const opt = e.target.selectedOptions[0]; const r = await phonesOutput.choose(e.target.value, opt ? opt.textContent : ''); if (!r.ok) { note.textContent = r.error; note.hidden = false; } else { state.lastNote = ''; await fill(); } };
     q('refresh').onclick = () => fill();
+    const leakTick = () => {
+      if (!box.isConnected) { clearInterval(state.leakTimer); return; }
+      const l = cueLeaks(rig); q('leak').hidden = !l.length;
+      q('leak').textContent = l.length ? `${l.join(' and ')} ${l.length > 1 ? 'are' : 'is'} cued but the channel fader is up, so it is also on the speakers. Pull that fader down to hear it in the headphones only.` : '';
+    };
+    clearInterval(state.leakTimer); state.leakTimer = setInterval(leakTick, 300); leakTick();
     state.refill = fill;
     q('testMaster').onclick = () => engine.playTestTone('master');
     q('testPhones').onclick = () => engine.playTestTone('phones');
