@@ -16,3 +16,17 @@ test('device note: Safari, single output, several outputs', () => {
   assert.match(audioDeviceNote({ masterSupported: true, phonesSupported: true, outputs: [{ deviceId: 'default' }, { deviceId: 'a' }] }), /Only one output.*MONO SPLIT/);
   assert.equal(audioDeviceNote({ masterSupported: true, phonesSupported: true, outputs: [{ deviceId: 'a' }, { deviceId: 'b' }] }), '');
 });
+
+import { deviceChangeAction, bluetoothNote } from '../public/src/ui/audio-panel.js';
+test('device change: drop vanished choice, restore when it returns', () => {
+  const outs = [{ deviceId: 'spk' }];
+  assert.equal(deviceChangeAction({ saved: 'pods', active: 'pods', outputs: outs }), 'drop');
+  assert.equal(deviceChangeAction({ saved: 'pods', active: null, outputs: [...outs, { deviceId: 'pods' }] }), 'restore');
+  assert.equal(deviceChangeAction({ saved: '', active: null, outputs: outs }), null);
+  assert.equal(deviceChangeAction({ saved: 'pods', active: 'pods', outputs: [{ deviceId: 'pods' }] }), null);
+});
+test('bluetooth latency note', () => {
+  assert.match(bluetoothNote('AirPods Max'), /150–300 ms/);
+  assert.match(bluetoothNote('JBL Bluetooth'), /Bluetooth/);
+  assert.equal(bluetoothNote('MacBook Pro Speakers'), '');
+});

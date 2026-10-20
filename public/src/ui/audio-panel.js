@@ -24,10 +24,29 @@ export function audioDeviceNote({ masterSupported, phonesSupported, outputs }) {
   return '';
 }
 
-export function createAudioPanel({ engine, rig, phonesOutput, mixerPanel, button }) {
+/** Bluetooth headphones add latency the browser cannot remove. */
+export function bluetoothNote(label) {
+  return /airpods|bluetooth|beats|buds|\bbt\b|wh-1000|bose/i.test(String(label || ''))
+    ? 'Bluetooth headphones add about 150–300 ms delay: fine for listening, but cueing and beatmatching will lag. Wired or USB headphones are better for cueing.'
+    : '';
+}
+
+/**
+ * Decide what to do after the device list changed: `saved` is the chosen id, `active`
+ * the id in use now (null = default). Returns 'drop' (chosen device gone -> default),
+ * 'restore' (it came back -> reselect) or null.
+ */
+export function deviceChangeAction({ saved, active, outputs }) {
+  const present = (id) => outputs.some((d) => d.deviceId === id);
+  if (active && !present(active)) return 'drop';
+  if (saved && !active && present(saved)) return 'restore';
+  return null;
+}
+
+export function createAudioPanel({ engine, rig, phonesOutput, mixerPanel, button, phonesKey = 'cdj:phonesOutput', onDevicesChanged = null }) {
   const mixer = rig.mixer;
   const saved = readAudioConfig();
-  const state = { open: false, box: null };
+  const state = { open: false, box: null, refill: null, lastNote: '' };
 
   async function restore() {
     const cfg = readAudioConfig();
@@ -56,7 +75,8 @@ export function createAudioPanel({ engine, rig, phonesOutput, mixerPanel, button
       <div class="ap-row"><select data-k="master"></select><button type="button" data-k="testMaster">Test</button></div>
       <label>HEADPHONES (CUE)</label>
       <div class="ap-row"><select data-k="phones"></select><button type="button" data-k="testPhones">Test</button></div>
-      <div class="ap-row"><button type="button" data-k="names">Show device names</button><span class="ap-small">Browsers hide device names until you allow microphone access once. Nothing is recorded.</span></div>
+      <div class="ap-note ap-bt" data-k="bt" hidden></div>
+      <div class="ap-row"><button type="button" data-k="refresh">Refresh devices</button><button type="button" data-k="names">Show device names</button><span class="ap-small">Browsers hide device names until you allow microphone access once. Nothing is recorded.</span></div>
       <label>HEADPHONES MIX <span class="ap-small">CUE ⟷ MASTER (DJM p.31)</span></label>
       <input type="range" min="0" max="1" step="0.01" data-k="mix">
       <label>HEADPHONES LEVEL</label>
@@ -81,14 +101,18 @@ export function createAudioPanel({ engine, rig, phonesOutput, mixerPanel, button
       for (const d of outs) if (d.deviceId !== 'default') { masterSel.append(new Option(d.label, d.deviceId)); phonesSel.append(new Option(d.label, d.deviceId)); }
       masterSel.value = engine.masterDevice || ''; phonesSel.value = engine.phonesDevice || '';
       masterSel.disabled = !engine.masterOutputSupported(); phonesSel.disabled = !engine.phonesOutputSupported();
-      const msg = audioDeviceNote({ masterSupported: engine.masterOutputSupported(), phonesSupported: engine.phonesOutputSupported(), outputs: outs });
+      const btLabel = [masterSel, phonesSel].map((sel) => sel.selectedOptions[0] && sel.value ? sel.selectedOptions[0].textContent : '').find((l) => bluetoothNote(l));
+      q('bt').textContent = bluetoothNote(btLabel); q('bt').hidden = !btLabel;
+      const msg = (state.lastNote ? `${state.lastNote} ` : '') + audioDeviceNote({ masterSupported: engine.masterOutputSupported(), phonesSupported: engine.phonesOutputSupported(), outputs: outs });
       note.textContent = msg; note.hidden = !msg;
       q('names').hidden = !navigator.mediaDevices?.getUserMedia || outs.every((d) => !/^Output \d+$/.test(d.label));
     };
     q('mix').value = mixer.headphones.A.mix; q('level').value = mixer.headphones.A.level; q('split').checked = mixer.headphones.A.monoSplit;
     await fill();
-    q('master').onchange = async (e) => { const r = await engine.setMasterOutput(e.target.value); if (r.ok) writeAudioConfig({ master: r.deviceId || '' }); else { note.textContent = r.error; note.hidden = false; } };
-    q('phones').onchange = async (e) => { const opt = e.target.selectedOptions[0]; const r = await phonesOutput.choose(e.target.value, opt ? opt.textContent : ''); if (!r.ok) { note.textContent = r.error; note.hidden = false; } };
+    q('master').onchange = async (e) => { const r = await engine.setMasterOutput(e.target.value); if (r.ok) { writeAudioConfig({ master: r.deviceId || '' }); state.lastNote = ''; await fill(); } else { note.textContent = r.error; note.hidden = false; } };
+    q('phones').onchange = async (e) => { const opt = e.target.selectedOptions[0]; const r = await phonesOutput.choose(e.target.value, opt ? opt.textContent : ''); if (!r.ok) { note.textContent = r.error; note.hidden = false; } else { state.lastNote = ''; await fill(); } };
+    q('refresh').onclick = () => fill();
+    state.refill = fill;
     q('testMaster').onclick = () => engine.playTestTone('master');
     q('testPhones').onclick = () => engine.playTestTone('phones');
     q('names').onclick = async () => { try { const st = await navigator.mediaDevices.getUserMedia({ audio: true }); st.getTracks().forEach((t) => t.stop()); } catch { /* declined */ } await fill(); };
@@ -98,9 +122,29 @@ export function createAudioPanel({ engine, rig, phonesOutput, mixerPanel, button
     box.querySelector('.ap-x').onclick = close;
     return box;
   }
-  function close() { if (state.box) state.box.remove(); state.box = null; state.open = false; if (button) button.setAttribute('aria-expanded', 'false'); }
+  /**
+   * Devices plugged in or out after the page loaded (AirPods connected later): re-list,
+   * drop a vanished choice to the default output with a note, and reselect it when it returns.
+   */
+  async function devicesChanged() {
+    const outs = await engine.listOutputDevices().catch(() => []);
+    const cfg = readAudioConfig();
+    let savedPhones = ''; try { savedPhones = localStorage.getItem(phonesKey) || ''; } catch { /* none */ }
+    const m = deviceChangeAction({ saved: cfg.master, active: engine.masterDevice, outputs: outs });
+    if (m === 'drop') { await engine.setMasterOutput(''); state.lastNote = 'MASTER device disconnected: back on the system default; it switches back when the device returns.'; }
+    if (m === 'restore' && engine.masterOutputSupported()) { const r = await engine.setMasterOutput(cfg.master); if (r.ok) state.lastNote = 'MASTER device is back.'; }
+    const p = deviceChangeAction({ saved: savedPhones, active: engine.phonesDevice, outputs: outs });
+    if (p === 'drop') { await engine.setPhonesOutput(null); state.lastNote = 'HEADPHONES device disconnected: headphones are on the master output; they switch back when the device returns.'; }
+    if (p === 'restore' && engine.phonesOutputSupported()) { const hit = outs.find((d) => d.deviceId === savedPhones); const r = await engine.setPhonesOutput(savedPhones); if (r.ok) state.lastNote = `HEADPHONES back on ${hit ? hit.label : 'the chosen device'}.`; }
+    if (state.refill) await state.refill();
+    if (onDevicesChanged) onDevicesChanged(state.lastNote);
+    return { master: m, phones: p };
+  }
+  if (typeof navigator !== 'undefined' && navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', () => { devicesChanged(); });
+
+  function close() { state.refill = null; if (state.box) state.box.remove(); state.box = null; state.open = false; if (button) button.setAttribute('aria-expanded', 'false'); }
   function toggle() { return state.open ? (close(), null) : open(); }
   if (button) button.addEventListener('click', toggle);
   void saved;
-  return { open, close, toggle, restore, get isOpen() { return state.open; } };
+  return { open, close, toggle, restore, devicesChanged, get isOpen() { return state.open; } };
 }

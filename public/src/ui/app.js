@@ -16,7 +16,7 @@ import { attachInvalidation, invalidate, drawCount } from './redraw.js';
 import { QualityGovernor, useGovernor } from './quality.js';
 import { diagnostics } from '../core/diagnostics.js';
 import { attachDiagnostics } from './diagnostics-hud.js';
-import { createAudioPanel } from './audio-panel.js';
+import { createAudioPanel, bluetoothNote } from './audio-panel.js';
 import { ProLink, makeLinkCode, normaliseLinkCode } from '../core/prolink.js';
 import { MixRecorder } from '../audio/engine.js';
 import { MidiMapper, MIDI_MAP_ACTIONS } from '../core/midi-map.js';
@@ -1364,8 +1364,8 @@ const phonesOutput = {
     const select = document.createElement('select'); select.style.cssText = 'width:100%;margin:8px 0';
     const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;justify-content:flex-end';
     const mk = (text) => { const b = document.createElement('button'); b.textContent = text; return b; };
-    const ok = mk('USE'); const cancel = mk('CANCEL'); const allow = mk('SHOW DEVICE NAMES');
-    row.append(allow, cancel, ok); box.append(title, note, select, row); document.body.append(box);
+    const ok = mk('USE'); const cancel = mk('CANCEL'); const allow = mk('SHOW DEVICE NAMES'); const refresh = mk('REFRESH DEVICES');
+    row.append(refresh, allow, cancel, ok); box.append(title, note, select, row); document.body.append(box);
     const fill = async () => {
       select.replaceChildren(new Option('Same output as master (default)', ''));
       const devices = await engine.listOutputDevices().catch(() => []);
@@ -1377,6 +1377,9 @@ const phonesOutput = {
       select.disabled = true; ok.disabled = true; allow.disabled = true;
     } else note.textContent = 'Pick the sound card or headset for CUE. The master stays on the default output. Names show after the browser grants device access.';
     await fill();
+    refresh.onclick = () => fill();
+    phonesOutput.refill = () => (box.isConnected ? fill() : null);
+    select.onchange = () => { const bt = bluetoothNote(select.selectedOptions[0] ? select.selectedOptions[0].textContent : ''); if (bt) note.textContent = bt; };
     allow.onclick = async () => { try { const st = await navigator.mediaDevices.getUserMedia({ audio: true }); st.getTracks().forEach((t) => t.stop()); } catch {} await fill(); };
     cancel.onclick = () => box.remove();
     ok.onclick = async () => { const opt = select.selectedOptions[0]; await phonesOutput.choose(select.value, opt ? opt.textContent : ''); box.remove(); };
@@ -1415,7 +1418,8 @@ const recordToggle = async () => {
 };
 if (recButton) recButton.addEventListener('click', () => { recordToggle(); });
 // AUDIO (extra): master/headphones devices, test tones, headphones MIX/LEVEL/MONO SPLIT.
-const audioPanel = createAudioPanel({ engine, rig, phonesOutput, mixerPanel: () => mixerPanel, button: document.getElementById('audio-toggle') });
+const audioPanel = createAudioPanel({ engine, rig, phonesOutput, mixerPanel: () => mixerPanel, button: document.getElementById('audio-toggle'), phonesKey: PHONES_OUT_KEY,
+  onDevicesChanged: (message) => { if (phonesOutput.refill) phonesOutput.refill(); if (message) phonesOutputNote(message); } });
 globalThis.__cdjAudioPanel = audioPanel;
 setInterval(() => { if (mixRecorder.recording) recLabel(); }, 250);
 
