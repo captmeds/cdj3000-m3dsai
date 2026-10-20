@@ -343,6 +343,12 @@ export function applyToDeck(deck, track) {
       deck.track.rekordboxGrid = grid;
     }
   }
+  // The KEY readout (p.23) and KEY SYNC (p.69) read rekordbox's key, not our analysis.
+  if (deck.track && track.key && track.key !== '--') {
+    deck.track.key = track.key;
+    const m = /^(\d{1,2})([AB])$/.exec(track.key);
+    if (m) deck.track.keySemitone = (7 * Number(m[1]) + (m[2] === 'A' ? 1 : 4)) % 12;
+  }
   const cues = deck.cues;
   if (cues) {
     cues.clearAll();

@@ -83,6 +83,7 @@ t('apply to a loaded deck: grid, hot cues, memory, loops', () => {
   assert.equal(deck.grid.bpm, 124); assert.equal(deck.grid.offset, 0.12);
   assert.equal(deck.cues.at(0), 31.088); assert.ok(deck.cues.isLoop(1)); assert.equal(deck.cues.at(7), 250);
   assert.equal(deck.cues.memory.length, 2); assert.equal(deck.cuePoint, 0.12);
+  assert.equal(deck.track.key, '8A'); assert.equal(deck.track.keySemitone, 9);
   // sync still works on the imported grid
   const b = rig.decks[1]; b.loadTrack({ duration: 300, bpm: 126, gridOffset: 0, name: 'b', artist: 'b', keySemitone: 0 });
   rig.setMaster('B');

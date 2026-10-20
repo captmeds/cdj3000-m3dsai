@@ -80,13 +80,50 @@ export class Rig {
     if (!target) return null;
     this.masterDeckId = id;
     for (const deck of this.decks) deck.setMaster(deck.id === id);
+    this.masterTrack = target.track;
+    this.masterWasPlaying = target.playing;
     return target;
   }
 
-  /** MASTER button: a deck that is already master is left alone (it cannot unsync itself). */
+  /**
+   * MASTER button (manual p.67, "Changing the sync master"): pressed on another player it
+   * makes that player the sync master; pressed on the sync master it hands the role to
+   * another player — a playing one first, else any with a track. With no other player to
+   * take it, the master stays where it is.
+   */
   pressMaster(id) {
-    if (this.masterDeckId === id) return this.masterDeck;
+    if (this.masterDeckId === id) return this.handOverMaster() || this.masterDeck;
     return this.setMaster(id);
+  }
+
+  /** The player that takes over the sync master role, or null when none can (p.67). */
+  masterSuccessor({ playingOnly = false } = {}) {
+    const others = this.decks.filter((deck) => deck.id !== this.masterDeckId && deck.loaded);
+    return others.find((deck) => deck.playing) || (playingOnly ? null : others[0]) || null;
+  }
+
+  handOverMaster(options) {
+    const next = this.masterSuccessor(options);
+    return next ? this.setMaster(next.id) : null;
+  }
+
+  /**
+   * The automatic changes p.67 lists: the sync master's track changes, or its playback is
+   * paused, while another player is playing — the playing player becomes the master.
+   */
+  updateMaster() {
+    const master = this.masterDeck;
+    const track = master.track;
+    const changed = this.masterTrack !== undefined && track !== this.masterTrack;
+    const paused = Boolean(this.masterWasPlaying) && !master.playing;
+    if ((changed || paused) && this.handOverMaster({ playingOnly: true })) {
+      this.masterTrack = this.masterDeck.track;
+      this.masterWasPlaying = this.masterDeck.playing;
+      return true;
+    }
+    this.masterTrack = track;
+    this.masterWasPlaying = master.playing;
+    return false;
   }
 
   /**
@@ -205,6 +242,7 @@ export class Rig {
 
   advance(dt) {
     for (const deck of this.decks) deck.advance(dt);
+    this.updateMaster();
     this.updateSync();
     const bpm = this.beatFxBpm();
     if (bpm !== null) this.mixer.setBpm(bpm);
