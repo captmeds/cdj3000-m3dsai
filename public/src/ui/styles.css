@@ -1637,3 +1637,18 @@ html:not(.wallpaper-off) body {
 .wall-picker .wp-close { min-width: 36px; min-height: 36px; background: var(--panel); color: inherit; border: 1px solid var(--line); border-radius: 5px; }
 .wall-picker .wp-small { color: var(--muted); font-size: 11px; margin-top: 6px; }
 body.phone-portrait .wall-picker { top: 8px; right: 8px; }
+
+/* ● REC setup dialog (extra). */
+.rec-dialog { position: fixed; top: 52px; left: 50%; transform: translateX(-50%); z-index: 9998; width: min(440px, calc(100vw - 16px)); padding: 12px 14px; background: #14171d; color: #e6e9ef; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.5); font: 12px/1.4 "Helvetica Neue", Arial, sans-serif; }
+.rec-dialog .rd-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.rec-dialog fieldset { border: 1px solid var(--line); border-radius: 6px; padding: 8px; display: grid; grid-template-columns: auto 1fr auto; gap: 6px 8px; align-items: center; }
+.rec-dialog fieldset label:nth-of-type(2) + select { grid-column: 2; }
+.rec-dialog legend { font-weight: 700; font-size: 11px; padding: 0 4px; }
+.rec-dialog select, .rec-dialog input[type=text] { min-height: 36px; background: #0b0d12; color: inherit; border: 1px solid var(--line); border-radius: 5px; padding: 0 6px; font: inherit; }
+.rec-dialog select:disabled { opacity: .45; }
+.rec-dialog .rd-l { display: grid; gap: 4px; margin: 10px 0; font-weight: 700; font-size: 11px; }
+.rec-dialog .rd-where { margin: 6px 0 10px; }
+.rec-dialog .rd-small { color: var(--muted); font-size: 11px; }
+.rec-dialog button { min-height: 36px; background: var(--panel); color: inherit; border: 1px solid var(--line); border-radius: 5px; padding: 0 10px; font: inherit; cursor: pointer; }
+.rec-dialog .rd-close { min-width: 36px; padding: 0; }
+.rec-dialog .rd-start { width: 100%; background: #b3122a; border-color: #ff4d4d; font-weight: 700; letter-spacing: .06em; }

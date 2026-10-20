@@ -20,7 +20,8 @@ import { createAudioPanel, bluetoothNote } from './audio-panel.js';
 import { attachHelpMenu, openChangelog } from './help-menu.js';
 import { createWallpaper } from './wallpaper.js';
 import { ProLink, makeLinkCode, normaliseLinkCode } from '../core/prolink.js';
-import { MixRecorder } from '../audio/engine.js';
+import { StreamRecorder } from '../audio/stream-recorder.js';
+import { openRecDialog } from './rec-dialog.js';
 import { MidiMapper, MIDI_MAP_ACTIONS } from '../core/midi-map.js';
 import { buildSettingsFile, parseSettingsFile, applySettingsFile, describeLoad, settingsFileName } from '../core/settings-file.js';
 
@@ -1392,7 +1393,7 @@ const phonesOutput = {
 
 // MIDI CONTROLLER MAPPING (extra): learn screen, saved in the browser and as a file.
 // MIX RECORDING (extra): ● REC in the header records the master out to a file.
-const mixRecorder = new MixRecorder(engine);
+const mixRecorder = new StreamRecorder(engine);
 const recButton = document.getElementById('rec-toggle');
 const recLabel = () => {
   if (!recButton) return;
@@ -1401,23 +1402,33 @@ const recLabel = () => {
   recButton.setAttribute('aria-pressed', mixRecorder.recording ? 'true' : 'false');
   recButton.style.color = mixRecorder.recording ? '#ff4d4d' : '';
 };
-const recordToggle = async () => {
-  if (mixRecorder.recording) {
-    const result = await mixRecorder.stop();
-    recLabel();
-    if (result && result.blob.size) {
-      const stamp = new Date(); const pad = (n) => String(n).padStart(2, '0');
-      const name = `cdj3000-mix-${stamp.getFullYear()}${pad(stamp.getMonth() + 1)}${pad(stamp.getDate())}-${pad(stamp.getHours())}${pad(stamp.getMinutes())}.${result.extension}`;
-      const url = URL.createObjectURL(result.blob); const a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
-      setStatus(`recording saved: ${name} (${Math.round(result.seconds)} s)`);
-    }
-    return result;
-  }
+const startRecording = async (setup, options = {}) => {
   if (!engine.ctx) await powerOn();
-  if (!mixRecorder.start()) { setStatus('recording is not supported in this browser'); return null; }
-  setStatus('recording the master output…'); recLabel();
+  let ok = false;
+  try { ok = await mixRecorder.start(setup, options); } catch (error) { console.warn('recording', error); }
+  if (!ok) { setStatus('recording is not supported in this browser'); return false; }
+  setStatus(`recording the master output (${setup.format === 'mp3' ? `MP3 ${setup.bitrate} kbps` : `WAV ${setup.bits}-bit ${setup.rate / 1000} kHz`})${options.handle ? ' straight to disk' : ''}…`); recLabel();
   return true;
+};
+const stopRecording = async () => {
+  recButton && (recButton.textContent = '■ SAVING…');
+  const result = await mixRecorder.stop();
+  recLabel();
+  if (!result) return null;
+  if (result.blob && result.blob.size) {
+    const url = URL.createObjectURL(result.blob); const a = document.createElement('a'); a.href = url; a.download = result.name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+  setStatus(result.error ? `recording problem: ${result.error}` : `recording saved: ${result.name} (${Math.round(result.seconds)} s${result.blob ? ', downloaded' : ''})`);
+  return result;
+};
+/** ● REC: opens the setup dialog; while recording, stops and saves. */
+const recordToggle = async (setup = null, options = {}) => {
+  if (mixRecorder.recording) return stopRecording();
+  if (mixRecorder.state !== 'idle') return null;
+  if (setup) return startRecording(setup, options);
+  openRecDialog({ onStart: startRecording });
+  return 'dialog';
 };
 if (recButton) recButton.addEventListener('click', () => { recordToggle(); });
 // AUDIO (extra): master/headphones devices, test tones, headphones MIX/LEVEL/MONO SPLIT.
@@ -1567,6 +1578,8 @@ window.__cdj = {
   joinLinkRelay,
   mixRecorder,
   recordToggle,
+  startRecording,
+  stopRecording,
   audioPanel,
   openMidiMapDialog,
   phonesOutput,

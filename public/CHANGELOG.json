@@ -2,6 +2,21 @@
  "title": "m3DS ai DJ changelog",
  "entries": [
   {
+   "date": "2026-10-21 05:05 WIB",
+   "version": "0.0.49",
+   "title": "Mix recording setup",
+   "added": [
+    "● REC opens a setup dialog first: MP3 (320/256/192 kbps) or WAV (16/24-bit, 44.1/48 kHz), and a file name (default cdj3000-mix-date-time in WIB).",
+    "Chrome/Edge: Choose save location… writes the recording straight to that file while you record, so a long WAV does not fill memory.",
+    "Safari/Firefox: the dialog says the file will download to your Downloads folder when you stop.",
+    "MP3 is encoded on the device in the background (open-source MIT encoder, nothing is uploaded). Your last choices are remembered."
+   ],
+   "changed": [
+    "Recordings are now MP3 or WAV instead of the browser's WebM/Opus."
+   ],
+   "fixed": []
+  },
+  {
    "date": "2026-10-21 04:55 WIB",
    "version": "0.0.48",
    "title": "Wallpaper picker",
