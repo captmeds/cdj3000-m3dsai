@@ -109,10 +109,10 @@ async function sendVerification(env, origin, user) {
   const link = `${origin}/auth/verify?token=${tok}`;
   const name = esc(user.full_name || '');
   return sendMail(env, user.id, 'verify', {
-    from: env.MAIL_FROM || 'm3DS ai DJ <noreply@m3dsai.com>', reply_to: 'meds@m3dsai.com', to: [user.email],
+    from: 'm3DS ai DJ <noreply@m3dsai.com>', reply_to: 'meds@m3dsai.com', to: [user.email],
     subject: 'Verify your email for m3DS ai DJ',
-    text: `Hi ${user.full_name || ''},\n\nPlease confirm your email to start using m3DS ai DJ:\n${link}\n\nThis link works once and expires in 24 hours. If you didn't sign up, ignore this email.\n\nNeed help? meds@m3dsai.com`,
-    html: `<p>Hi ${name},</p><p>Please confirm your email to start using m3DS ai DJ:</p><p><a href="${link}" style="background:#e8845a;color:#14121c;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold">Verify my email</a></p><p style="color:#666;font-size:13px">Or paste this link: ${link}<br>It works once and expires in 24 hours. If you didn't sign up, ignore this email.</p><p style="color:#666;font-size:13px">Need help? <a href="mailto:meds@m3dsai.com">meds@m3dsai.com</a></p>`,
+    text: `Hi ${user.full_name || ''},\n\nPlease confirm your email to start using m3DS ai DJ:\n${link}\n\nThis link works once and expires in 24 hours. If you didn't sign up, ignore this email.\n\nNeed help? Reply to this email or write to meds@m3dsai.com\n\n- m3DS ai DJ, cdj3000.m3dsai.com`,
+    html: `<p>Hi ${name},</p><p>Please confirm your email to start using m3DS ai DJ:</p><p><a href="${link}" style="background:#e8845a;color:#14121c;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold">Verify my email</a></p><p style="color:#666;font-size:13px">Or paste this link: ${link}<br>It works once and expires in 24 hours. If you didn't sign up, ignore this email.</p><p style="color:#666;font-size:13px">Need help? Reply to this email or write to meds@m3dsai.com</p>`,
   });
 }
 function checkEmailPage(email, note = '', status = 200) {
@@ -143,10 +143,10 @@ async function sendReset(env, origin, user) {
   await env.DB.prepare('INSERT INTO reset_tokens (token_hash, user_id, expires_at) VALUES (?, ?, ?)').bind(await sha(tok), user.id, now + RESET_TTL).run();
   const link = `${origin}/auth/reset?token=${tok}`;
   return sendMail(env, user.id, 'reset', {
-    from: env.MAIL_FROM || 'm3DS ai DJ <noreply@m3dsai.com>', reply_to: 'meds@m3dsai.com', to: [user.email],
+    from: 'm3DS ai DJ <noreply@m3dsai.com>', reply_to: 'meds@m3dsai.com', to: [user.email],
     subject: 'Reset your m3DS ai DJ password',
-    text: `Hi ${user.full_name || ''},\n\nSomeone asked to reset the password for your m3DS ai DJ account. To choose a new one, open:\n${link}\n\nThis link works once and expires in 30 minutes. If it wasn't you, ignore this email; your password stays the same.\n\nNeed help? meds@m3dsai.com`,
-    html: `<p>Hi ${esc(user.full_name || '')},</p><p>Someone asked to reset the password for your m3DS ai DJ account.</p><p><a href="${link}" style="background:#e8845a;color:#14121c;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold">Choose a new password</a></p><p style="color:#666;font-size:13px">Or paste this link: ${link}<br>It works once and expires in 30 minutes. If it wasn't you, ignore this email.</p><p style="color:#666;font-size:13px">Need help? <a href="mailto:meds@m3dsai.com">meds@m3dsai.com</a></p>`,
+    text: `Hi ${user.full_name || ''},\n\nSomeone asked to reset the password for your m3DS ai DJ account. To choose a new one, open:\n${link}\n\nThis link works once and expires in 30 minutes. If it wasn't you, ignore this email; your password stays the same.\n\nNeed help? Reply to this email or write to meds@m3dsai.com\n\n- m3DS ai DJ, cdj3000.m3dsai.com`,
+    html: `<p>Hi ${esc(user.full_name || '')},</p><p>Someone asked to reset the password for your m3DS ai DJ account.</p><p><a href="${link}" style="background:#e8845a;color:#14121c;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold">Choose a new password</a></p><p style="color:#666;font-size:13px">Or paste this link: ${link}<br>It works once and expires in 30 minutes. If it wasn't you, ignore this email.</p><p style="color:#666;font-size:13px">Need help? Reply to this email or write to meds@m3dsai.com</p>`,
   });
 }
 
