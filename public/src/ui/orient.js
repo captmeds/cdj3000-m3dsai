@@ -59,7 +59,8 @@ export function attachOrientation(shell) {
     const height = window.innerHeight;
     document.documentElement.style.setProperty('--sideways-length', `${Math.max(width, height)}px`);
     document.documentElement.style.setProperty('--sideways-short', `${Math.min(width, height)}px`);
-    const next = height > width && width <= PHONE_PORTRAIT_MAX;
+    // Upright phones now get the one-unit switcher (src/ui/mobile.js) instead of the turn.
+    const next = false && height > width && width <= PHONE_PORTRAIT_MAX;
     if (next === sideways) return;
     sideways = next;
     shell.classList.toggle('sideways', sideways);

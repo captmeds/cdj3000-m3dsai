@@ -625,6 +625,10 @@ export class AudioEngine {
   async loadDemo(deckId, spec) {
     await this.init();
     const started = performance.now();
+    // A render takes a moment: a track the player loads meanwhile (another row, the
+    // TRACKS sheet) wins, and the late demo is dropped instead of replacing it.
+    const deckAtStart = this.rig.deck(deckId);
+    const trackAtStart = deckAtStart ? deckAtStart.track : null;
     const id = this.nextPcmId++;
     const result = await this.loader.renderDemo(id, {
       sampleRate: this.ctx.sampleRate,
@@ -634,6 +638,7 @@ export class AudioEngine {
       artist: spec.artist,
       keySemitone: spec.keySemitone,
     });
+    if (deckAtStart && deckAtStart.track && deckAtStart.track !== trackAtStart) return deckAtStart.track;
     const entry = this.wholeEntry(id, result);
     const track = this.installTrack(deckId, result.rendered, result.analysis, entry);
     diagnostics.log('info', 'load.demo', { deck: deckId, name: track.name, ms: Math.round(performance.now() - started) });

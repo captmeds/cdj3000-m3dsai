@@ -11,6 +11,7 @@ import { MidiSettings, MidiOut, PlayerMidi } from '../core/midi.js';
 import { el } from './controls.js';
 import { attachOrientation } from './orient.js';
 import { attachFit, isGesturing } from './fit.js';
+import { attachMobile } from './mobile.js';
 import { attachInvalidation, invalidate, drawCount } from './redraw.js';
 import { QualityGovernor, useGovernor } from './quality.js';
 import { diagnostics } from '../core/diagnostics.js';
@@ -1262,7 +1263,9 @@ attachInvalidation(window);
 // A phone held upright turns the rig instead of stacking it: the whole page is
 // drawn rotated a quarter turn (body.sideways), and the reader turns the phone.
 attachOrientation(document.body);
-attachViewSwitch(attachFit(document.getElementById('stage'), { onView: markView }));
+const fit = attachFit(document.getElementById('stage'), { onView: markView });
+attachViewSwitch(fit);
+const mobile = attachMobile({ rig, deckPanels, fit, viewPart, setFocus });
 settleThumb();
 window.addEventListener('resize', settleThumb);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(settleThumb);
@@ -1305,6 +1308,7 @@ requestAnimationFrame(frame);
 
 // Everything the deck panels talk to, exposed for scripted checks.
 window.__cdj = {
+  mobile,
   rig,
   engine,
   deckPanels,
