@@ -1,5 +1,5 @@
 // Based on "CDJ-3000 In Browser", Copyright (c) 2026 Dinkum, MIT License (see public/LICENSE).
-const PUBLIC = new Set(['/brand/m3dsai-logo-160.webp', '/brand/m3dsai-logo-320.webp', '/brand/m3dsai-logo-160.png', '/brand/m3dsai-logo-320.png', '/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png', '/robots.txt', '/LICENSE', '/og-image.png']);
+const PUBLIC = new Set(['/brand/m3dsai-dj-logo-160.webp', '/brand/m3dsai-dj-logo-320.webp', '/brand/m3dsai-dj-logo-160.png', '/brand/m3dsai-dj-logo-320.png', '/brand/m3dsai-logo-160.webp', '/brand/m3dsai-logo-320.webp', '/brand/m3dsai-logo-160.png', '/brand/m3dsai-logo-320.png', '/icon-512.png', '/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png', '/robots.txt', '/LICENSE', '/og-image.png']);
 const COOKIE = '__Host-m3sess';
 const SESSION_TTL = 60 * 60 * 24 * 14;
 const ITER = 100000;
@@ -25,14 +25,14 @@ const SEC = { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 
 function page(title, body, status = 200, extra = {}) {
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · m3DS ai DJ</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#14121c"><meta name="robots" content="noindex">
 <style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 50% 0%,#211c2b 0%,#14121c 60%);color:#eaf2ff;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;padding:24px}
-.logo{display:block;text-align:center;margin:0 auto 18px}.logo img{display:inline-block;max-width:100%;height:auto;border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.45)}.card{width:100%;max-width:400px;background:#1c1926;border:1px solid #2e2939;border-radius:14px;padding:28px}
+.logo{display:block;text-align:center;margin:0 auto 18px}.logo img{display:inline-block;max-width:100%;height:auto;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))}.card{width:100%;max-width:400px;background:#1c1926;border:1px solid #2e2939;border-radius:14px;padding:28px}
 .brand{display:flex;justify-content:center;align-items:center;gap:10px;font-weight:700;font-size:20px;margin-bottom:6px}.brand b{color:#e8845a}
 h1{font-size:18px;margin:14px 0 16px}label{display:block;font-size:13px;color:#b9b3c7;margin:12px 0 4px}
 input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #3a3448;background:#14121c;color:#fff;font-size:15px}input:focus{outline:2px solid #e8845a;border-color:transparent}
 button{margin-top:18px;width:100%;padding:11px;border:0;border-radius:8px;background:#e8845a;color:#14121c;font-weight:700;font-size:15px;cursor:pointer}button:hover{background:#c96442}
 .err{background:#3b1d22;border:1px solid #7a2e3a;color:#ffb4bf;padding:9px 12px;border-radius:8px;font-size:14px;margin-bottom:6px}
 .alt{margin-top:16px;font-size:14px;color:#b9b3c7}a{color:#e8845a}.foot{margin-top:22px;padding-top:14px;border-top:1px solid #2e2939;font-size:12px;color:#8f889e}</style></head>
-<body><main class="card"><picture class="logo"><source type="image/webp" srcset="/brand/m3dsai-logo-160.webp 1x, /brand/m3dsai-logo-320.webp 2x"><img src="/brand/m3dsai-logo-160.png" srcset="/brand/m3dsai-logo-160.png 1x, /brand/m3dsai-logo-320.png 2x" width="210" height="160" alt="M3DS AI"></picture><div class="brand"><img src="/favicon.svg" width="32" height="32" alt="">m3DS <b>ai</b>&nbsp;DJ</div>${body}
+<body><main class="card"><picture class="logo"><source type="image/webp" srcset="/brand/m3dsai-dj-logo-160.webp 1x, /brand/m3dsai-dj-logo-320.webp 2x"><img src="/brand/m3dsai-dj-logo-160.png" srcset="/brand/m3dsai-dj-logo-160.png 1x, /brand/m3dsai-dj-logo-320.png 2x" width="204" height="160" alt="M3DS AI DJ"></picture><div class="brand"><img src="/favicon.svg" width="32" height="32" alt="">m3DS <b>ai</b>&nbsp;DJ</div>${body}
 <div class="foot">Need help? Contact <a href="mailto:meds@m3dsai.com">meds@m3dsai.com</a></div></main></body></html>`;
   return new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8', ...SEC, ...extra } });
 }
