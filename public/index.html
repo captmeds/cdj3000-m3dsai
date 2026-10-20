@@ -6,37 +6,37 @@
     <!-- The page's own version, mirrored from version.json: the INFO screen's VERSION No.
          row shows what a page can truthfully know about itself (manual p.77). -->
     <meta name="app-version" content="0.0.21" />
-    <title>CDJ-3000 In Browser — two CDJ-3000s and a DJM-A9</title>
-    <meta name="description" content="Two Pioneer DJ CDJ-3000 decks and a DJM-A9 mixer, emulated in your browser. Load your own tracks and mix with beat sync, hot cues, loops, slip, vinyl scratch, master tempo, Beat FX and Sound Color FX. Nothing to install." />
+    <title>m3DS ai DJ — two decks and a mixer in your browser</title>
+    <meta name="description" content="m3DS ai DJ: two CDJ-style decks and a mixer, emulated in your browser. Load your own tracks and mix with beat sync, hot cues, loops, slip, vinyl scratch, master tempo, Beat FX and Sound Color FX. Nothing to install." />
     <link rel="canonical" href="https://cdj3000.m3dsai.com/" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
-    <meta name="theme-color" content="#05070c" />
+    <meta name="theme-color" content="#14121c" />
     <meta name="color-scheme" content="dark" />
-    <meta name="application-name" content="CDJ-3000 In Browser" />
-    <meta name="apple-mobile-web-app-title" content="CDJ-3000" />
+    <meta name="application-name" content="m3DS ai DJ" />
+    <meta name="apple-mobile-web-app-title" content="m3DS ai DJ" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="./favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="manifest" href="./site.webmanifest" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="CDJ-3000 In Browser" />
-    <meta property="og:title" content="CDJ-3000 In Browser — two CDJ-3000s and a DJM-A9 in a tab" />
-    <meta property="og:description" content="Two CDJ-3000 decks and a DJM-A9 mixer, with your own tracks, beat sync, hot cues, loops and effects. Runs in the browser." />
+    <meta property="og:site_name" content="m3DS ai DJ" />
+    <meta property="og:title" content="m3DS ai DJ — two decks and a mixer in your browser in a tab" />
+    <meta property="og:description" content="Two decks and a mixer, with your own tracks, beat sync, hot cues, loops and effects. Runs in the browser." />
     <meta property="og:url" content="https://cdj3000.m3dsai.com/" />
     <meta property="og:image" content="https://cdj3000.m3dsai.com/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Two CDJ-3000 decks either side of a DJM-A9 mixer, drawn in the browser" />
+    <meta property="og:image:alt" content="m3DS ai DJ: two decks either side of a mixer" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="CDJ-3000 In Browser" />
-    <meta name="twitter:description" content="Two CDJ-3000 decks and a DJM-A9 mixer, emulated in your browser." />
+    <meta name="twitter:title" content="m3DS ai DJ" />
+    <meta name="twitter:description" content="Two decks and a mixer, emulated in your browser." />
     <meta name="twitter:image" content="https://cdj3000.m3dsai.com/og-image.png" />
     <!-- Structured data for search engines: the page is a web application. -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
         "@type": "WebApplication",
-        "name": "CDJ-3000 In Browser",
+        "name": "m3DS ai DJ",
         "url": "https://cdj3000.m3dsai.com/",
         "description": "Two CDJ-3000 decks and a DJM-A9 mixer emulated in a browser tab: transport and cue, vinyl scratch and pitch bend, tempo ranges, master tempo and key shift, hot cues, loops, beat jump, slip, reverse, beat sync, and the mixer's channel strip, crossfader, Beat FX and Sound Color FX.",
         "applicationCategory": "MultimediaApplication",
@@ -101,7 +101,7 @@
   </head>
   <body>
     <header class="app-header">
-      <h1 class="wordmark">CDJ-3000 <span>× 2 · DJM-A9</span></h1>
+      <h1 class="wordmark"><img src="./favicon.svg" alt="" width="18" height="18" style="vertical-align:-4px;margin-right:6px">m3DS <span style="color:var(--accent)">ai</span> <span>DJ</span></h1>
       <!-- Which part of the rig the screen frames (src/ui/fit.js showView). Choosing a
            deck also points the keyboard at it (data-deck). -->
       <nav id="view-switch" class="view-switch" aria-label="View">
@@ -139,5 +139,5 @@
 
     <!-- data-cfasync="false": Cloudflare's Rocket Loader rewrites and defers scripts it
          does not recognise; the rig's module must load as a plain ES module. -->
-    <script type="module" data-cfasync="false" src="./src/ui/app.js"></script></body>
+    <script type="module" data-cfasync="false" src="./src/ui/app.js"></script><footer class="m3-credit" style="position:fixed;left:0;right:0;bottom:0;z-index:50;padding:3px 10px;font:11px/1.4 system-ui,sans-serif;color:#9ca3af;background:rgba(20,18,28,.85);text-align:center;pointer-events:auto">Based on <a href="https://cdj.floatdown.stream/" style="color:#e8845a" rel="noopener">CDJ-3000 In Browser</a> by Dinkum (<a href="./LICENSE" style="color:#e8845a">MIT</a>) · Support: <a href="mailto:meds@m3dsai.com" style="color:#e8845a">meds@m3dsai.com</a> · <a href="/auth/logout" style="color:#9ca3af">Sign out</a></footer></body>
 </html>

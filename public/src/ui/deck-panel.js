@@ -665,7 +665,7 @@ export class DeckPanel {
     this.buildJog(face);
     this.buildTempoSection(face);
     face.append(
-      silk('Pioneer Dj', 545, 1421, 'logo'),
+      silk('m3DS ai', 545, 1421, 'logo'),
       silk('MULTI PLAYER', 900, 1459, 'model-small'),
       silk('CDJ-3000', 1017, 1459, 'model'),
     );
@@ -695,7 +695,7 @@ export class DeckPanel {
    * its top edge, the SOURCE indicator above them, and the 9-inch touch display.
    */
   buildHousing(face) {
-    face.append(silk('rekordbox', 246, 44, 'rekordbox'), silk('— UTILITY', 842, 48, 'small'));
+    face.append(silk('m3DS ai', 246, 44, 'rekordbox'), silk('— UTILITY', 842, 48, 'small'));
     // 25: the SOURCE indicator, lit in the device's colour (p.15, p.18).
     this.sourceLamp = place(el('div', 'source-lamp'), 484, 30, 118, 5);
     face.append(this.sourceLamp);
@@ -5173,7 +5173,7 @@ export class DeckPanel {
     const bank = banks[cursor] || null;
     this.drawListHeader(ctx, 'HOT CUE BANK', `${banks.length} BANK${banks.length === 1 ? '' : 'S'} · A TOUCH OR A PRESS OF THE SELECTOR SETS ONE ON A TO H (p.42)`);
     if (banks.length === 0) {
-      this.text(ctx, 'NO HOT CUE BANKS ON THIS DEVICE — THEY ARE PREPARED IN rekordbox (p.42)', 24, 116, { size: 15, weight: 500, color: C.dim });
+      this.text(ctx, 'NO HOT CUE BANKS ON THIS DEVICE — THEY ARE PREPARED IN LIBRARY SOFTWARE (p.42)', 24, 116, { size: 15, weight: 500, color: C.dim });
     }
     const rowHeight = 30;
     const top = 92;
@@ -5193,7 +5193,7 @@ export class DeckPanel {
       this.region('row', row, { list: 'HOT_CUE_BANK', index });
     }
     this.drawHotCueBankCues(ctx, { x: 470, y: 58, w: 470, h: 366 }, bank);
-    this.drawListFooter(ctx, 'BANKS ARE EDITED IN rekordbox — THE UNIT CANNOT EDIT THEM (p.42) · TURN TO MOVE, TOUCH A BANK TWICE OR PRESS THE SELECTOR TO SET IT');
+    this.drawListFooter(ctx, 'BANKS ARE EDITED IN LIBRARY SOFTWARE — THE UNIT CANNOT EDIT THEM (p.42) · TURN TO MOVE, TOUCH A BANK TWICE OR PRESS THE SELECTOR TO SET IT');
     this.drawListSelector(ctx);
   }
 

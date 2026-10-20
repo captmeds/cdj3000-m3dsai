@@ -1633,7 +1633,7 @@ export class MixerPanel {
     const rule = (x, y, w, h = 2) => put(el('div', 'silk-rule'), x, y, w, h);
 
     put(el('div', 'chassis'), 0, 0, 1200, 1248);
-    s('Pioneer Dj', 552, 36, 'logo');
+    s('m3DS ai', 552, 36, 'logo');
     s('USB', 145, 40, 'label');
     s('⌨ A', 78, 57, 'small');
     s('⌨ B', 215, 57, 'small');

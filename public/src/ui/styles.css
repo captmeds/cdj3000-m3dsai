@@ -1,12 +1,12 @@
 :root {
-  --bg: #05070c;
+  --bg: #14121c;
   --panel: #10151f;
   --panel-2: #161c28;
   --line: #232c40;
   --text: #eaf2ff;
   --muted: #7f90ad;
-  --accent: #00e07a;
-  --accent-2: #ff9b21;
+  --accent: #e8845a;
+  --accent-2: #c96442;
   --danger: #ff3b5c;
   color-scheme: dark;
 }
@@ -17,7 +17,7 @@
 
 body {
   margin: 0;
-  background: radial-gradient(120% 90% at 50% 0%, #0b1018 0%, var(--bg) 60%);
+  background: radial-gradient(120% 90% at 50% 0%, #211c2b 0%, var(--bg) 60%);
   color: var(--text);
   font-family: "Helvetica Neue", Arial, sans-serif;
   /* The page is an app shell: exactly one window tall, and it never scrolls

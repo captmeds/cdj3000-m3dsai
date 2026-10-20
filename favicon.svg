@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- The CDJ-3000's jog wheel from above: the platter's rim, the blue jog display in
-       its centre and the white position mark the display turns with. -->
-  <rect width="64" height="64" rx="14" fill="#0b0d12"/>
-  <circle cx="32" cy="32" r="26" fill="#1b1d22" stroke="#9aa0a8" stroke-width="3"/>
-  <circle cx="32" cy="32" r="13" fill="#2f9bff"/>
-  <circle cx="32" cy="32" r="7.5" fill="#0a0b0e"/>
-  <circle cx="44.5" cy="19.5" r="3.2" fill="#ffffff"/>
-</svg>
