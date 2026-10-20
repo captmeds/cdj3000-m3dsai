@@ -1,5 +1,5 @@
 // Based on "CDJ-3000 In Browser", Copyright (c) 2026 Dinkum, MIT License (see public/LICENSE).
-const PUBLIC = new Set(['/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png', '/robots.txt', '/LICENSE', '/og-image.png']);
+const PUBLIC = new Set(['/brand/m3dsai-logo-160.webp', '/brand/m3dsai-logo-320.webp', '/brand/m3dsai-logo-160.png', '/brand/m3dsai-logo-320.png', '/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png', '/robots.txt', '/LICENSE', '/og-image.png']);
 const COOKIE = '__Host-m3sess';
 const SESSION_TTL = 60 * 60 * 24 * 14;
 const ITER = 100000;
@@ -25,23 +25,23 @@ const SEC = { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 
 function page(title, body, status = 200, extra = {}) {
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · m3DS ai DJ</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#14121c"><meta name="robots" content="noindex">
 <style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 50% 0%,#211c2b 0%,#14121c 60%);color:#eaf2ff;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;padding:24px}
-.card{width:100%;max-width:400px;background:#1c1926;border:1px solid #2e2939;border-radius:14px;padding:28px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;margin-bottom:6px}.brand b{color:#e8845a}
+.logo{display:block;text-align:center;margin:0 auto 18px}.logo img{display:inline-block;max-width:100%;height:auto;border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.45)}.card{width:100%;max-width:400px;background:#1c1926;border:1px solid #2e2939;border-radius:14px;padding:28px}
+.brand{display:flex;justify-content:center;align-items:center;gap:10px;font-weight:700;font-size:20px;margin-bottom:6px}.brand b{color:#e8845a}
 h1{font-size:18px;margin:14px 0 16px}label{display:block;font-size:13px;color:#b9b3c7;margin:12px 0 4px}
 input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #3a3448;background:#14121c;color:#fff;font-size:15px}input:focus{outline:2px solid #e8845a;border-color:transparent}
 button{margin-top:18px;width:100%;padding:11px;border:0;border-radius:8px;background:#e8845a;color:#14121c;font-weight:700;font-size:15px;cursor:pointer}button:hover{background:#c96442}
 .err{background:#3b1d22;border:1px solid #7a2e3a;color:#ffb4bf;padding:9px 12px;border-radius:8px;font-size:14px;margin-bottom:6px}
 .alt{margin-top:16px;font-size:14px;color:#b9b3c7}a{color:#e8845a}.foot{margin-top:22px;padding-top:14px;border-top:1px solid #2e2939;font-size:12px;color:#8f889e}</style></head>
-<body><main class="card"><div class="brand"><img src="/favicon.svg" width="32" height="32" alt="">m3DS <b>ai</b>&nbsp;DJ</div>${body}
+<body><main class="card"><picture class="logo"><source type="image/webp" srcset="/brand/m3dsai-logo-160.webp 1x, /brand/m3dsai-logo-320.webp 2x"><img src="/brand/m3dsai-logo-160.png" srcset="/brand/m3dsai-logo-160.png 1x, /brand/m3dsai-logo-320.png 2x" width="210" height="160" alt="M3DS AI"></picture><div class="brand"><img src="/favicon.svg" width="32" height="32" alt="">m3DS <b>ai</b>&nbsp;DJ</div>${body}
 <div class="foot">Need help? Contact <a href="mailto:meds@m3dsai.com">meds@m3dsai.com</a></div></main></body></html>`;
   return new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8', ...SEC, ...extra } });
 }
 const nextParam = (n) => (typeof n === 'string' && n.startsWith('/') && !n.startsWith('//') && !n.startsWith('/auth/') ? n : '/');
-function loginForm(err = '', email = '', next = '/') {
+function loginForm(err = '', email = '', next = '/', resetOn = false) {
   return page('Sign in', `<h1>Sign in</h1>${err ? `<div class="err">${esc(err)}</div>` : ''}<form method="post" action="/auth/login"><input type="hidden" name="next" value="${esc(next)}">
 <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="254" value="${esc(email)}">
 <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="200">
-<button type="submit">Sign in</button></form><div class="alt">New here? <a href="/auth/register">Create an account</a></div>`, err ? 400 : 200);
+<button type="submit">Sign in</button></form><div class="alt">${resetOn ? '<a href="/auth/forgot">Forgot password?</a>' : 'Forgot password? Contact <a href="mailto:meds@m3dsai.com">meds@m3dsai.com</a>'}</div><div class="alt">New here? <a href="/auth/register">Create an account</a></div>`, err ? 400 : 200);
 }
 function registerForm(err = '', v = {}) {
   return page('Create account', `<h1>Create your account</h1>${err ? `<div class="err">${esc(err)}</div>` : ''}<form method="post" action="/auth/register">
@@ -120,6 +120,36 @@ function checkEmailPage(email, note = '', status = 200) {
 <form method="post" action="/auth/check-email"><button type="submit">Resend verification email</button></form><div class="alt">Wrong address? <a href="/auth/logout">Sign out</a> and register again.</div>`, status);
 }
 
+const RESET_TTL = 30 * 60;
+const resetEnabled = (env) => mailReady(env) || env.REQUIRE_RESET === '1';
+const SAME_FORGOT = 'If an account exists for that email, we have sent a password reset link. It expires in 30 minutes. Check your spam folder too.';
+function forgotForm(note = '', status = 200) {
+  return page('Reset password', `<h1>Reset your password</h1>${note ? `<div class="err" style="background:#1f2a1f;border-color:#3d6b3d;color:#cfe9cf">${esc(note)}</div>` : ''}<form method="post" action="/auth/forgot"><label for="email">Email</label><input id="email" name="email" type="email" required maxlength="254" autocomplete="email"><button type="submit">Send reset link</button></form><div class="alt"><a href="/auth/login">Back to sign in</a></div>`, status);
+}
+function resetForm(tok, err = '') {
+  return page('Choose a new password', `<h1>Choose a new password</h1>${err ? `<div class="err">${esc(err)}</div>` : ''}<form method="post" action="/auth/reset"><input type="hidden" name="token" value="${esc(tok)}"><label for="password">New password (min 10 characters)</label><input id="password" name="password" type="password" required minlength="10" maxlength="200" autocomplete="new-password"><button type="submit">Set new password</button></form>`, err ? 400 : 200);
+}
+const resetBad = () => page('Link not valid', '<h1>This reset link is not valid</h1><p>It may have been used already or expired. You can request a new one.</p><div class="alt"><a href="/auth/forgot">Request a new link</a></div>', 400);
+async function resetRow(env, tok) {
+  if (!/^[A-Za-z0-9_-]{30,64}$/.test(tok || '')) return null;
+  const row = await env.DB.prepare('SELECT token_hash, user_id, expires_at, used_at FROM reset_tokens WHERE token_hash = ?').bind(await sha(tok)).first();
+  if (!row || row.used_at || row.expires_at < Math.floor(Date.now() / 1000)) return null;
+  return row;
+}
+async function sendReset(env, origin, user) {
+  const tok = urlTok();
+  const now = Math.floor(Date.now() / 1000);
+  await env.DB.prepare('UPDATE reset_tokens SET used_at = ? WHERE user_id = ? AND used_at IS NULL').bind(now, user.id).run();
+  await env.DB.prepare('INSERT INTO reset_tokens (token_hash, user_id, expires_at) VALUES (?, ?, ?)').bind(await sha(tok), user.id, now + RESET_TTL).run();
+  const link = `${origin}/auth/reset?token=${tok}`;
+  return sendMail(env, user.id, 'reset', {
+    from: env.MAIL_FROM || 'm3DS ai DJ <noreply@m3dsai.com>', reply_to: 'meds@m3dsai.com', to: [user.email],
+    subject: 'Reset your m3DS ai DJ password',
+    text: `Hi ${user.full_name || ''},\n\nSomeone asked to reset the password for your m3DS ai DJ account. To choose a new one, open:\n${link}\n\nThis link works once and expires in 30 minutes. If it wasn't you, ignore this email; your password stays the same.\n\nNeed help? meds@m3dsai.com`,
+    html: `<p>Hi ${esc(user.full_name || '')},</p><p>Someone asked to reset the password for your m3DS ai DJ account.</p><p><a href="${link}" style="background:#e8845a;color:#14121c;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold">Choose a new password</a></p><p style="color:#666;font-size:13px">Or paste this link: ${link}<br>It works once and expires in 30 minutes. If it wasn't you, ignore this email.</p><p style="color:#666;font-size:13px">Need help? <a href="mailto:meds@m3dsai.com">meds@m3dsai.com</a></p>`,
+  });
+}
+
 async function pushToCrm(env, user) {
   const log = (status, detail) => env.DB.prepare('INSERT INTO crm_push_log (user_id, status, detail) VALUES (?, ?, ?)').bind(user.id, status, String(detail).slice(0, 500)).run();
   try {
@@ -145,7 +175,7 @@ export default {
     if (PUBLIC.has(p)) return env.ASSETS.fetch(req);
 
     if (p === '/auth/login') {
-      if (req.method === 'GET') return loginForm('', '', nextParam(url.searchParams.get('next')));
+      if (req.method === 'GET') return loginForm('', '', nextParam(url.searchParams.get('next')), resetEnabled(env));
       if (req.method !== 'POST' || !sameOrigin(req, url)) return new Response('Forbidden', { status: 403 });
       if (await limited(env, `login:${ip}`, 10, 900)) return page('Slow down', '<h1>Too many attempts</h1><p>Please wait 15 minutes and try again.</p>', 429);
       const f = await req.formData();
@@ -154,7 +184,7 @@ export default {
       const next = nextParam(String(f.get('next') || '/'));
       const u = await env.DB.prepare('SELECT id, pw_hash, pw_salt, pw_iter, email_verified_at FROM users WHERE email = ?').bind(email).first();
       const ok = u ? safeEq(await pbkdf2(pw, u.pw_salt, u.pw_iter), u.pw_hash) : (await pbkdf2(pw, 'AAAAAAAAAAAAAAAAAAAAAA==', ITER), false);
-      if (!ok) return loginForm('Email or password is incorrect.', email, next);
+      if (!ok) return loginForm('Email or password is incorrect.', email, next, resetEnabled(env));
       if (verifyRequired(env) && !u.email_verified_at) return startSession(env, u.id, '/auth/check-email');
       return startSession(env, u.id, next);
     }
@@ -207,6 +237,39 @@ export default {
         return checkEmailPage(me.email, ok ? 'A new verification email is on its way.' : 'We could not send the email right now. Please try again later or contact meds@m3dsai.com.');
       }
       return checkEmailPage(me.email);
+    }
+    if (p === '/auth/forgot') {
+      if (!resetEnabled(env)) return page('Reset password', '<h1>Forgot your password?</h1><p>Email <a href="mailto:meds@m3dsai.com">meds@m3dsai.com</a> from the address you registered with and we will help you get back in.</p><div class="alt"><a href="/auth/login">Back to sign in</a></div>');
+      if (req.method === 'GET') return forgotForm();
+      if (req.method !== 'POST' || !sameOrigin(req, url)) return new Response('Forbidden', { status: 403 });
+      const f = await req.formData();
+      const email = String(f.get('email') || '').trim().toLowerCase().slice(0, 254);
+      if (await limited(env, `forgotip:${ip}`, 5, 3600)) return forgotForm('Too many requests. Please wait an hour and try again.', 429);
+      if (email && !(await limited(env, `forgot:${await sha(email)}`, 3, 3600))) {
+        const u = await env.DB.prepare('SELECT id, email, full_name FROM users WHERE email = ?').bind(email).first();
+        if (u) ctx.waitUntil(sendReset(env, url.origin, u));
+      }
+      return forgotForm(SAME_FORGOT);
+    }
+    if (p === '/auth/reset') {
+      if (await limited(env, `reset:${ip}`, 20, 900)) return page('Slow down', '<h1>Too many attempts</h1><p>Please try again later.</p>', 429);
+      if (req.method === 'GET') { const tok = url.searchParams.get('token') || ''; return (await resetRow(env, tok)) ? resetForm(tok) : resetBad(); }
+      if (req.method !== 'POST' || !sameOrigin(req, url)) return new Response('Forbidden', { status: 403 });
+      const f = await req.formData();
+      const tok = String(f.get('token') || ''); const pw = String(f.get('password') || '');
+      const row = await resetRow(env, tok);
+      if (!row) return resetBad();
+      if (pw.length < 10 || pw.length > 200) return resetForm(tok, 'Password must be 10–200 characters.');
+      const now = Math.floor(Date.now() / 1000);
+      const upd = await env.DB.prepare('UPDATE reset_tokens SET used_at = ? WHERE token_hash = ? AND used_at IS NULL').bind(now, row.token_hash).run();
+      if (!upd.meta || upd.meta.changes !== 1) return resetBad();
+      const salt = b64(rand(16));
+      await env.DB.batch([
+        env.DB.prepare('UPDATE users SET pw_hash = ?, pw_salt = ?, pw_iter = ? WHERE id = ?').bind(await pbkdf2(pw, salt, ITER), salt, ITER, row.user_id),
+        env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(row.user_id),
+        env.DB.prepare('UPDATE reset_tokens SET used_at = ? WHERE user_id = ? AND used_at IS NULL').bind(now, row.user_id),
+      ]);
+      return page('Password updated', '<h1>Password updated</h1><p>Your password has been changed and you have been signed out everywhere. Sign in with your new password.</p><form method="get" action="/auth/login"><button type="submit">Sign in</button></form>', 200, { 'set-cookie': `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0` });
     }
     if (p === '/auth/me') {
       const me = await currentUser(req, env);
