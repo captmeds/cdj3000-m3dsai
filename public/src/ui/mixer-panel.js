@@ -1207,6 +1207,7 @@ export class MixerPanel {
     if (key === 'owner.load') return settings.loadOwnerSetting();
     if (key === 'my.save') return settings.saveMySettings();
     if (key === 'my.load') return settings.loadMySettings();
+    if (key === 'my.saveFile' || key === 'my.loadFile') return this.onSettingsFile ? this.onSettingsFile(key) : null;
     if (key === 'my.storeBeatFxSetting') {
       fx.storeSetting();
       this.refreshFractions();
@@ -1262,6 +1263,7 @@ export class MixerPanel {
     // The status line is the manual's own two warnings: the LOCK (p78) and what the
     // screen is doing with the signal (p84, p87).
     const lines = [];
+    if (this.settingsFileMessage && selected && (selected.key === 'my.saveFile' || selected.key === 'my.loadFile')) lines.push(this.settingsFileMessage);
     if (settings.locked) lines.push('LOCKED — MIXER SETTINGS cannot be changed (p78)');
     if (selected?.emulable === false) lines.push(selected.reason);
     else if (selected?.note) lines.push(selected.note);

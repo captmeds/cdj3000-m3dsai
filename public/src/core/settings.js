@@ -476,6 +476,26 @@ export const SETTINGS_ITEMS = [
     kind: 'action',
     note: 'saves the current MY SETTINGS to a storage device (p79, p85)',
   },
+  // Browser extra: the page has no storage device, so these two download / read a JSON
+  // file standing in for one (p79, p85-86). The SAVE/LOAD above keep using the page's storage.
+  {
+    key: 'my.saveFile',
+    menu: 'MY SETTINGS',
+    group: '',
+    label: 'SAVE TO FILE (extra)',
+    page: 85,
+    kind: 'action',
+    note: 'browser extra: downloads MY SETTINGS, the stored Beat FX setting and both decks\u2019 MY SETTINGS as a .json file (stands in for the storage device, p85)',
+  },
+  {
+    key: 'my.loadFile',
+    menu: 'MY SETTINGS',
+    group: '',
+    label: 'LOAD FROM FILE (extra)',
+    page: 86,
+    kind: 'action',
+    note: 'browser extra: picks a saved .json MY SETTINGS file and calls it up; bad files are refused (stands in for the storage device, p86)',
+  },
   {
     key: 'my.loadBeatFxSetting',
     menu: 'MY SETTINGS',

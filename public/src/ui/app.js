@@ -16,6 +16,7 @@ import { attachInvalidation, invalidate, drawCount } from './redraw.js';
 import { QualityGovernor, useGovernor } from './quality.js';
 import { diagnostics } from '../core/diagnostics.js';
 import { attachDiagnostics } from './diagnostics-hud.js';
+import { buildSettingsFile, parseSettingsFile, applySettingsFile, describeLoad, settingsFileName } from '../core/settings-file.js';
 
 const AUDIO_ACCEPT = 'audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.oga,.opus,.webm,.aif,.aiff';
 
@@ -282,6 +283,9 @@ function build() {
     store: browserStore('cdj:mixer:settings'),
     midi: midiSettings,
   });
+  // MY SETTINGS SAVE TO FILE / LOAD FROM FILE (browser extra for the storage device,
+  // DJM-A9 p79, p85-86; CDJ-3000 p.81-82).
+  mixerPanel.onSettingsFile = (key) => settingsFile[key === 'my.saveFile' ? 'save' : 'pick']();
   // The rig's arrangement in DOM order as well as on the desk: a deck, the
   // mixer between the players, the other deck. The grid lays them out in that
   // one row, and the narrow fallback stacks them in the same order.
@@ -1307,6 +1311,44 @@ window.addEventListener('dragover', (event) => event.preventDefault());
 window.addEventListener('drop', (event) => event.preventDefault());
 requestAnimationFrame(frame);
 
+const settingsFileTargets = () => [...deckPanels.entries()].map(([id, panel]) => ({ id, deck: rig.deck(id), panel }));
+const settingsFileNote = (message) => {
+  if (mixerPanel) { mixerPanel.settingsFileMessage = message; mixerPanel.refreshUtility(); }
+  return message;
+};
+const settingsFile = {
+  build: () => buildSettingsFile({ settings: mixerPanel.settings, beatFx: rig.mixer.beatFx, decks: settingsFileTargets() }),
+  save() {
+    const text = JSON.stringify(settingsFile.build(), null, 2);
+    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url; link.download = settingsFileName();
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    settingsFileNote(`MY SETTINGS SAVED TO FILE ${link.download}`);
+    return text;
+  },
+  loadText(text) {
+    const parsed = parseSettingsFile(text);
+    if (!parsed.ok) return { ok: false, message: settingsFileNote(`FILE REFUSED: ${parsed.error}`) };
+    const report = applySettingsFile(parsed.data, { settings: mixerPanel.settings, beatFx: rig.mixer.beatFx, decks: settingsFileTargets() });
+    if (mixerPanel.refreshFractions) mixerPanel.refreshFractions();
+    return { ok: true, report, message: settingsFileNote(describeLoad(report)) };
+  },
+  async loadFile(file) {
+    if (!file) return { ok: false, message: settingsFileNote('NO FILE CHOSEN') };
+    if (file.size > 256 * 1024) return { ok: false, message: settingsFileNote('FILE REFUSED: FILE IS TOO LARGE FOR A MY SETTINGS FILE') };
+    return settingsFile.loadText(await file.text());
+  },
+  pick() {
+    const input = document.createElement('input');
+    input.type = 'file'; input.accept = '.json,application/json';
+    input.addEventListener('change', () => { settingsFile.loadFile(input.files && input.files[0]); });
+    input.click();
+    return null;
+  },
+};
+
 // Everything the deck panels talk to, exposed for scripted checks.
 window.__cdj = {
   mobile,
@@ -1325,6 +1367,7 @@ window.__cdj = {
   // The mixer panel owns the settings model (manual p75-p88) and the MIDI section is
   // the unit's (p80), so both are exposed the way the deck panels are.
   get mixerPanel() { return mixerPanel; },
+  settingsFile,
   midi: midiOut,
   midiSettings,
   // The players' own senders, keyed by deck id (manual p.76), so a scripted check can
