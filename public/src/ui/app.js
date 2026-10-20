@@ -1082,15 +1082,68 @@ function handleKeyUp(event) {
   if (key === 'enter') { if (panel) panel.selectorUp(); }
 }
 
-function buildHelp() {
-  const panel = document.querySelector('#help .help-panel');
-  const list = el('div', 'help-grid');
-  for (const [keys, description] of DOCUMENTED_KEYS) {
-    const row = el('div', 'help-row');
-    row.append(el('kbd', 'help-key', keys), el('span', 'help-text', description));
-    list.append(row);
+// Help copy (EN / Bahasa Indonesia) lives in /help.json, shaped { en, id }. The chosen
+// language is remembered in localStorage and defaults to the browser's language.
+const HELP_LANG_KEY = 'm3ds.help.lang';
+let helpCopy = null;
+function helpLang() {
+  try { const saved = localStorage.getItem(HELP_LANG_KEY); if (saved === 'en' || saved === 'id') return saved; } catch {}
+  const langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
+  return langs.some((l) => /^(id|in)\b/i.test(l)) && /^(id|in)\b/i.test(langs[0]) ? 'id' : 'en';
+}
+function renderHelp(lang) {
+  const copy = helpCopy && helpCopy[lang];
+  if (!copy) return;
+  document.getElementById('help-title').textContent = copy.title;
+  const body = document.getElementById('help-body');
+  body.replaceChildren();
+  body.setAttribute('lang', lang);
+  body.append(el('p', 'help-intro', copy.intro));
+  const steps = el('ul', 'help-steps');
+  for (const section of copy.sections) {
+    const li = el('li', 'help-section');
+    li.dataset.section = section.id;
+    li.append(el('b', '', section.heading));
+    for (const line of section.body) li.append(el('div', 'help-line', line));
+    if (section.tip) li.append(el('div', 'help-tip', section.tip));
+    steps.append(li);
   }
-  panel.append(list);
+  body.append(steps);
+  const kb = copy.keyboard;
+  body.append(el('div', 'help-title', kb.heading), el('p', 'help-note', kb.note));
+  for (const group of kb.groups) {
+    body.append(el('div', 'help-group', group.heading));
+    const list = el('div', 'help-grid');
+    for (const item of group.items) {
+      const row = el('div', 'help-row');
+      row.append(el('kbd', 'help-key', item.key), el('span', 'help-text', item.action));
+      list.append(row);
+    }
+    body.append(list);
+  }
+  for (const b of document.querySelectorAll('#help .help-lang [data-lang]')) b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+}
+function buildHelp() {
+  for (const b of document.querySelectorAll('#help .help-lang [data-lang]')) {
+    b.addEventListener('click', (event) => {
+      event.stopPropagation();
+      try { localStorage.setItem(HELP_LANG_KEY, b.dataset.lang); } catch {}
+      renderHelp(b.dataset.lang);
+    });
+  }
+  fetch(new URL('../../help.json', import.meta.url), { credentials: 'same-origin' })
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+    .then((copy) => { helpCopy = copy; renderHelp(helpLang()); })
+    .catch(() => {
+      // Fall back to the rig's own key list if the copy can't load.
+      const list = el('div', 'help-grid');
+      for (const [keys, description] of DOCUMENTED_KEYS) {
+        const row = el('div', 'help-row');
+        row.append(el('kbd', 'help-key', keys), el('span', 'help-text', description));
+        list.append(row);
+      }
+      document.getElementById('help-body').append(list);
+    });
 }
 
 /**

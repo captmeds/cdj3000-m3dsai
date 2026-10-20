@@ -1,3 +1,4 @@
+// Based on "CDJ-3000 In Browser", Copyright (c) 2026 Dinkum, MIT License (see public/LICENSE).
 const PUBLIC = new Set(['/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png', '/robots.txt', '/LICENSE', '/og-image.png']);
 const COOKIE = '__Host-m3sess';
 const SESSION_TTL = 60 * 60 * 24 * 14;
@@ -32,7 +33,7 @@ button{margin-top:18px;width:100%;padding:11px;border:0;border-radius:8px;backgr
 .err{background:#3b1d22;border:1px solid #7a2e3a;color:#ffb4bf;padding:9px 12px;border-radius:8px;font-size:14px;margin-bottom:6px}
 .alt{margin-top:16px;font-size:14px;color:#b9b3c7}a{color:#e8845a}.foot{margin-top:22px;padding-top:14px;border-top:1px solid #2e2939;font-size:12px;color:#8f889e}</style></head>
 <body><main class="card"><div class="brand"><img src="/favicon.svg" width="32" height="32" alt="">m3DS <b>ai</b>&nbsp;DJ</div>${body}
-<div class="foot">Need help? Contact <a href="mailto:meds@m3dsai.com">meds@m3dsai.com</a><br>Based on <a href="https://cdj.floatdown.stream/" rel="noopener">CDJ-3000 In Browser</a> by Dinkum (<a href="/LICENSE">MIT</a>)</div></main></body></html>`;
+<div class="foot">Need help? Contact <a href="mailto:meds@m3dsai.com">meds@m3dsai.com</a></div></main></body></html>`;
   return new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8', ...SEC, ...extra } });
 }
 const nextParam = (n) => (typeof n === 'string' && n.startsWith('/') && !n.startsWith('//') && !n.startsWith('/auth/') ? n : '/');
@@ -68,7 +69,7 @@ function cookieOf(req) {
 }
 async function currentUser(req, env) {
   const tok = cookieOf(req); if (!tok) return null;
-  const row = await env.DB.prepare('SELECT u.id, u.email, u.full_name, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ?').bind(await sha(tok)).first();
+  const row = await env.DB.prepare('SELECT u.id, u.email, u.full_name, u.email_verified_at, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ?').bind(await sha(tok)).first();
   if (!row || row.expires_at < Math.floor(Date.now() / 1000)) return null;
   return row;
 }
@@ -78,6 +79,46 @@ async function startSession(env, userId, location) {
   return new Response(null, { status: 303, headers: { location, ...SEC, 'set-cookie': `${COOKIE}=${tok}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${SESSION_TTL}` } });
 }
 const sameOrigin = (req, url) => { const o = req.headers.get('origin'); return !o || o === url.origin; };
+
+
+const VERIFY_TTL = 60 * 60 * 24;
+const mailReady = (env) => Boolean(env.MAIL_RELAY_URL && env.MAIL_RELAY_SECRET);
+const verifyRequired = (env) => mailReady(env) || env.REQUIRE_VERIFY === '1';
+const urlTok = () => b64(rand(32)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+async function sendMail(env, userId, kind, msg) {
+  const log = (status, detail) => env.DB.prepare('INSERT INTO mail_log (user_id, kind, status, detail) VALUES (?, ?, ?, ?)').bind(userId, kind, status, String(detail ?? '').slice(0, 300)).run();
+  if (!mailReady(env)) { console.log('mail skipped: relay not configured'); await log('skipped', 'relay not configured'); return false; }
+  try {
+    // Same signed relay protocol the m3DSai OS CRM uses for its mailcow adapter (src/email-provider.js).
+    const body = JSON.stringify({ workspaceId: env.MAIL_WORKSPACE_ID || 'cdj3000', idempotencyKey: `${kind}:${userId}:${Date.now()}`, message: msg });
+    const ts = String(Math.floor(Date.now() / 1000));
+    const key = await crypto.subtle.importKey('raw', enc.encode(env.MAIL_RELAY_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const sig = hex(await crypto.subtle.sign('HMAC', key, enc.encode(`${ts}.${body}`)));
+    const res = await fetch(env.MAIL_RELAY_URL, { method: 'POST', redirect: 'manual', headers: { 'content-type': 'application/json', 'x-mail-timestamp': ts, 'x-mail-signature': sig }, body });
+    const t = await res.text();
+    await log(res.ok ? 'sent' : 'failed', `${res.status} ${t.slice(0, 200)}`);
+    if (!res.ok) console.error('mail failed', res.status);
+    return res.ok;
+  } catch (e) { console.error('mail error', e?.message); await log('error', e?.message); return false; }
+}
+async function sendVerification(env, origin, user) {
+  const tok = urlTok();
+  await env.DB.prepare('UPDATE verify_tokens SET used_at = ? WHERE user_id = ? AND used_at IS NULL').bind(Math.floor(Date.now() / 1000), user.id).run();
+  await env.DB.prepare('INSERT INTO verify_tokens (token_hash, user_id, expires_at) VALUES (?, ?, ?)').bind(await sha(tok), user.id, Math.floor(Date.now() / 1000) + VERIFY_TTL).run();
+  const link = `${origin}/auth/verify?token=${tok}`;
+  const name = esc(user.full_name || '');
+  return sendMail(env, user.id, 'verify', {
+    from: env.MAIL_FROM || 'm3DS ai DJ <noreply@m3dsai.com>', reply_to: 'meds@m3dsai.com', to: [user.email],
+    subject: 'Verify your email for m3DS ai DJ',
+    text: `Hi ${user.full_name || ''},\n\nPlease confirm your email to start using m3DS ai DJ:\n${link}\n\nThis link works once and expires in 24 hours. If you didn't sign up, ignore this email.\n\nNeed help? meds@m3dsai.com`,
+    html: `<p>Hi ${name},</p><p>Please confirm your email to start using m3DS ai DJ:</p><p><a href="${link}" style="background:#e8845a;color:#14121c;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold">Verify my email</a></p><p style="color:#666;font-size:13px">Or paste this link: ${link}<br>It works once and expires in 24 hours. If you didn't sign up, ignore this email.</p><p style="color:#666;font-size:13px">Need help? <a href="mailto:meds@m3dsai.com">meds@m3dsai.com</a></p>`,
+  });
+}
+function checkEmailPage(email, note = '', status = 200) {
+  return page('Check your email', `<h1>Check your email</h1>${note ? `<div class="err" style="background:#1f2a1f;border-color:#3d6b3d;color:#cfe9cf">${esc(note)}</div>` : ''}<p>We sent a verification link to <b>${esc(email)}</b>. Open it to activate your account. The link expires in 24 hours.</p>
+<form method="post" action="/auth/check-email"><button type="submit">Resend verification email</button></form><div class="alt">Wrong address? <a href="/auth/logout">Sign out</a> and register again.</div>`, status);
+}
 
 async function pushToCrm(env, user) {
   const log = (status, detail) => env.DB.prepare('INSERT INTO crm_push_log (user_id, status, detail) VALUES (?, ?, ?)').bind(user.id, status, String(detail).slice(0, 500)).run();
@@ -111,9 +152,10 @@ export default {
       const email = String(f.get('email') || '').trim().toLowerCase().slice(0, 254);
       const pw = String(f.get('password') || '').slice(0, 200);
       const next = nextParam(String(f.get('next') || '/'));
-      const u = await env.DB.prepare('SELECT id, pw_hash, pw_salt, pw_iter FROM users WHERE email = ?').bind(email).first();
+      const u = await env.DB.prepare('SELECT id, pw_hash, pw_salt, pw_iter, email_verified_at FROM users WHERE email = ?').bind(email).first();
       const ok = u ? safeEq(await pbkdf2(pw, u.pw_salt, u.pw_iter), u.pw_hash) : (await pbkdf2(pw, 'AAAAAAAAAAAAAAAAAAAAAA==', ITER), false);
       if (!ok) return loginForm('Email or password is incorrect.', email, next);
+      if (verifyRequired(env) && !u.email_verified_at) return startSession(env, u.id, '/auth/check-email');
       return startSession(env, u.id, next);
     }
     if (p === '/auth/register') {
@@ -124,7 +166,7 @@ export default {
       const v = { full_name: String(f.get('full_name') || '').trim().replace(/\s+/g, ' '), email: String(f.get('email') || '').trim().toLowerCase(), phone: String(f.get('phone') || '').trim() };
       const pw = String(f.get('password') || '');
       if (v.full_name.length < 2 || v.full_name.length > 120 || /[<>]/.test(v.full_name)) return registerForm('Please enter your full name (2–120 characters).', v);
-      if (v.email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.email)) return registerForm('Please enter a valid email address.', v);
+      if (v.email.length > 254 || !/^[^\s@<>"'`]+@[^\s@<>"'`]+\.[^\s@<>"'`]{2,}$/.test(v.email)) return registerForm('Please enter a valid email address.', v);
       if (v.phone && !/^\+?[0-9 ()\-.]{6,32}$/.test(v.phone)) return registerForm('Phone can only contain digits, spaces and + ( ) - .', v);
       if (pw.length < 10 || pw.length > 200) return registerForm('Password must be 10–200 characters.', v);
       if (await env.DB.prepare('SELECT 1 FROM users WHERE email = ?').bind(v.email).first()) return registerForm('That email is already registered. Please sign in.', v);
@@ -132,12 +174,44 @@ export default {
       const user = { id: `usr_${crypto.randomUUID()}`, ...v };
       await env.DB.prepare('INSERT INTO users (id, email, full_name, phone, pw_hash, pw_salt, pw_iter) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(user.id, v.email, v.full_name, v.phone || null, await pbkdf2(pw, salt, ITER), salt, ITER).run();
       ctx.waitUntil(pushToCrm(env, user));
+      if (verifyRequired(env)) { ctx.waitUntil(sendVerification(env, url.origin, user)); return startSession(env, user.id, '/auth/check-email'); }
       return startSession(env, user.id, '/');
     }
     if (p === '/auth/logout') {
       const tok = cookieOf(req);
       if (tok) await env.DB.prepare('DELETE FROM sessions WHERE id_hash = ?').bind(await sha(tok)).run();
       return new Response(null, { status: 303, headers: { location: '/auth/login', ...SEC, 'set-cookie': `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0` } });
+    }
+
+    if (p === '/auth/verify') {
+      const tok = url.searchParams.get('token') || '';
+      const bad = () => page('Link not valid', '<h1>This link is not valid</h1><p>It may have been used already or expired. Sign in to request a new one.</p><div class="alt"><a href="/auth/login">Sign in</a></div>', 400);
+      if (!/^[A-Za-z0-9_-]{30,64}$/.test(tok)) return bad();
+      if (await limited(env, `verify:${ip}`, 20, 900)) return page('Slow down', '<h1>Too many attempts</h1><p>Please try again later.</p>', 429);
+      const now = Math.floor(Date.now() / 1000);
+      const row = await env.DB.prepare('SELECT user_id, expires_at, used_at FROM verify_tokens WHERE token_hash = ?').bind(await sha(tok)).first();
+      if (!row || row.used_at || row.expires_at < now) return bad();
+      const upd = await env.DB.prepare('UPDATE verify_tokens SET used_at = ? WHERE token_hash = ? AND used_at IS NULL').bind(now, await sha(tok)).run();
+      if (!upd.meta || upd.meta.changes !== 1) return bad();
+      await env.DB.prepare("UPDATE users SET email_verified_at = COALESCE(email_verified_at, CURRENT_TIMESTAMP) WHERE id = ?").bind(row.user_id).run();
+      return page('Email verified', '<h1>Email verified</h1><p>Your account is active. You can now use m3DS ai DJ.</p><form method="get" action="/"><button type="submit">Open m3DS ai DJ</button></form><div class="alt">Not signed in on this device? <a href="/auth/login">Sign in</a></div>');
+    }
+    if (p === '/auth/check-email') {
+      const me = await currentUser(req, env);
+      if (!me) return Response.redirect(`${url.origin}/auth/login`, 302);
+      if (me.email_verified_at || !verifyRequired(env)) return Response.redirect(`${url.origin}/`, 302);
+      if (req.method === 'POST') {
+        if (!sameOrigin(req, url)) return new Response('Forbidden', { status: 403 });
+        if (await limited(env, `resend:${me.id}`, 3, 3600) || await limited(env, `resendip:${ip}`, 10, 3600)) return checkEmailPage(me.email, 'Resend limit reached. Please wait an hour and check your spam folder.', 429);
+        const ok = await sendVerification(env, url.origin, me);
+        return checkEmailPage(me.email, ok ? 'A new verification email is on its way.' : 'We could not send the email right now. Please try again later or contact meds@m3dsai.com.');
+      }
+      return checkEmailPage(me.email);
+    }
+    if (p === '/auth/me') {
+      const me = await currentUser(req, env);
+      if (!me) return new Response(JSON.stringify({ signedIn: false }), { status: 401, headers: { 'content-type': 'application/json', ...SEC } });
+      return new Response(JSON.stringify({ signedIn: true, email: me.email, verified: Boolean(me.email_verified_at) }), { headers: { 'content-type': 'application/json', ...SEC } });
     }
     if (p.startsWith('/auth/')) return new Response('Not found', { status: 404 });
 
@@ -146,8 +220,16 @@ export default {
       if (req.method === 'GET' && (req.headers.get('accept') || '').includes('text/html')) return Response.redirect(`${url.origin}/auth/login?next=${encodeURIComponent(p + url.search)}`, 302);
       return new Response(null, { status: 302, headers: { location: '/auth/login', ...SEC } });
     }
+    if (verifyRequired(env) && !user.email_verified_at) {
+      if (req.method === 'GET' && (req.headers.get('accept') || '').includes('text/html')) return Response.redirect(`${url.origin}/auth/check-email`, 302);
+      return new Response(null, { status: 403, headers: SEC });
+    }
     const res = await env.ASSETS.fetch(req);
-    const out = new Response(res.body, res);
+    let out = new Response(res.body, res);
+    if ((res.headers.get('content-type') || '').includes('text/html')) {
+      const badge = `<span class="m3-user" style="margin-left:12px;font-size:11px;font-weight:400;letter-spacing:.02em;color:#b9b3c7;white-space:nowrap">${esc(user.email)} · <a href="/auth/logout" style="color:#e8845a">Sign out</a></span>`;
+      out = new HTMLRewriter().on('h1.wordmark', { element(el) { el.append(badge, { html: true }); } }).transform(out);
+    }
     out.headers.set('cache-control', 'private, no-cache');
     return out;
   },

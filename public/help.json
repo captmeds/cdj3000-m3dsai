@@ -1,0 +1,688 @@
+{
+  "en": {
+    "title": "How to use your M3DS CDJ3000",
+    "intro": "Welcome! Here's everything you need to start mixing in a minute or two.",
+    "sections": [
+      {
+        "id": "start",
+        "heading": "Getting started",
+        "body": [
+          "Press a deck's green PLAY/PAUSE. The first press switches the rig on.",
+          "The deck plays as soon as its track is ready.",
+          "Each deck boots with a demo track and every fader is up, so you hear it straight away."
+        ],
+        "tip": "On an iPhone, turn the volume up. The silent switch does not mute the rig."
+      },
+      {
+        "id": "music",
+        "heading": "Your music",
+        "body": [
+          "Press a deck's USB port or SD slot (left of its screen) to pick files.",
+          "Or just drop files on a deck.",
+          "One file loads and plays. Several files go onto the deck's list for BROWSE, where the demo tracks are too."
+        ]
+      },
+      {
+        "id": "controls",
+        "heading": "Controls",
+        "body": [
+          "Press keys.",
+          "Drag knobs up and down.",
+          "Slide faders along their slots.",
+          "Turn the jog wheel with a finger. Its top scratches in VINYL mode, and its dimpled rim bends the pitch."
+        ],
+        "tip": "The deck's screen is a touch screen, so tap away."
+      },
+      {
+        "id": "mixing",
+        "heading": "Mixing",
+        "body": [
+          "The two decks play through channels 1 and 2.",
+          "The crossfader blends between them.",
+          "CUE sends a channel to the headphone bus. This page plays that through the same output."
+        ]
+      },
+      {
+        "id": "zoom",
+        "heading": "Zoom",
+        "body": [
+          "On a computer, DECK 1, MIXER and DECK 2 in the header frame one unit. ALL shows the whole rig.",
+          "Pinch with two fingers (or ctrl + scroll) to get closer.",
+          "Drag the metal to move around.",
+          "Double tap the metal to fit the whole rig again."
+        ],
+        "tip": "On a phone held upright, the rig turns sideways. Just turn your phone with it."
+      },
+      {
+        "id": "mixer",
+        "heading": "Mixer settings",
+        "body": [
+          "Hold QUANTIZE/UTILITY on the mixer.",
+          "Move with TIME or BEAT ◀︎ ▶︎.",
+          "Enter with TAP.",
+          "Go back with AUTO/TAP."
+        ]
+      }
+    ],
+    "keyboard": {
+      "heading": "Keyboard shortcuts",
+      "note": "Shortcuts work on the focused deck. Press TAB to switch decks.",
+      "cols": [
+        "Key",
+        "What it does"
+      ],
+      "groups": [
+        {
+          "heading": "Playback",
+          "items": [
+            {
+              "key": "SPACE",
+              "action": "Play / pause"
+            },
+            {
+              "key": "V",
+              "action": "Slip"
+            },
+            {
+              "key": "R",
+              "action": "Reverse (hold)"
+            },
+            {
+              "key": "S",
+              "action": "Slip reverse (hold)"
+            },
+            {
+              "key": "- / =",
+              "action": "Search (hold to wind, frame search while paused)"
+            },
+            {
+              "key": "PAGE UP / DOWN",
+              "action": "Track search (turn the platter while holding it for super fast track search)"
+            },
+            {
+              "key": "P",
+              "action": "Play mode (single / continue)"
+            },
+            {
+              "key": "T",
+              "action": "Jog mode (vinyl / CDJ)"
+            },
+            {
+              "key": "TAB",
+              "action": "Focus the other deck"
+            }
+          ]
+        },
+        {
+          "heading": "Cues & loops",
+          "items": [
+            {
+              "key": "C",
+              "action": "Cue (hold for the cue sampler)"
+            },
+            {
+              "key": "1–8",
+              "action": "Hot cues A–H"
+            },
+            {
+              "key": "D",
+              "action": "Call / delete (hold it with a hot cue pad to delete that pad)"
+            },
+            {
+              "key": "B / N",
+              "action": "Loop in / loop out"
+            },
+            {
+              "key": "⇧ + 4 / 8",
+              "action": "4 beat / 8 beat loop"
+            },
+            {
+              "key": "M",
+              "action": "Reloop / exit"
+            },
+            {
+              "key": "Q",
+              "action": "Start auto loop"
+            },
+            {
+              "key": "E",
+              "action": "Cycle auto loop length"
+            },
+            {
+              "key": "← / →",
+              "action": "Beat jump"
+            },
+            {
+              "key": "⇧ + ← / →",
+              "action": "Beat jump size"
+            },
+            {
+              "key": "⇧ + L",
+              "action": "Auto cue"
+            },
+            {
+              "key": "O",
+              "action": "Cycle the auto cue level"
+            }
+          ]
+        },
+        {
+          "heading": "Tempo & sync",
+          "items": [
+            {
+              "key": "⇧ + ↑ / ↓",
+              "action": "Vinyl speed adjust"
+            },
+            {
+              "key": "↑ / ↓",
+              "action": "Tempo fader"
+            },
+            {
+              "key": "K",
+              "action": "Master tempo"
+            },
+            {
+              "key": "Y / U",
+              "action": "Beat sync / master"
+            },
+            {
+              "key": "⇧ + Y",
+              "action": "Instant doubles from the master"
+            },
+            {
+              "key": "Z",
+              "action": "Tempo reset"
+            }
+          ]
+        },
+        {
+          "heading": "Mixer & monitoring",
+          "items": [
+            {
+              "key": "A / G",
+              "action": "Crossfader left / right"
+            },
+            {
+              "key": "H",
+              "action": "Headphone cue on the focused channel"
+            },
+            {
+              "key": "9",
+              "action": "Hear the BOOTH output on this output (the booth terminals are on the rear)"
+            },
+            {
+              "key": "0",
+              "action": "Hear the DIGITAL MASTER OUT feed on this output"
+            }
+          ]
+        },
+        {
+          "heading": "Browsing",
+          "items": [
+            {
+              "key": ", / .",
+              "action": "Turn the rotary selector"
+            },
+            {
+              "key": "ENTER",
+              "action": "Press the rotary selector (hold it to switch zoom / grid adjust, to jump by letter on a list, or to page the [SOURCE] list)"
+            },
+            {
+              "key": "⇧ + ENTER",
+              "action": "Hold the rotary selector (zoom / grid adjust, alphabet jump, page jump)"
+            },
+            {
+              "key": "ESC",
+              "action": "Back"
+            },
+            {
+              "key": "⇧ + ESC",
+              "action": "Top level of the hierarchy"
+            },
+            {
+              "key": "I",
+              "action": "Browse"
+            },
+            {
+              "key": "⇧ + I",
+              "action": "Source"
+            },
+            {
+              "key": "W",
+              "action": "Playlist"
+            },
+            {
+              "key": "⇧ + W",
+              "action": "Tag list"
+            },
+            {
+              "key": "X",
+              "action": "History"
+            },
+            {
+              "key": "⇧ + X",
+              "action": "Track filter"
+            },
+            {
+              "key": "⇧ + S",
+              "action": "Shortcut"
+            },
+            {
+              "key": "F",
+              "action": "Tag track / remove the highlighted track"
+            },
+            {
+              "key": "⇧ + F",
+              "action": "Create a playlist (converts the tag list on that screen)"
+            },
+            {
+              "key": "⇧ + PAGE UP / DOWN",
+              "action": "Page jump"
+            }
+          ]
+        },
+        {
+          "heading": "Grid",
+          "items": [
+            {
+              "key": "⇧ + T",
+              "action": "Tap the grid tempo"
+            },
+            {
+              "key": "J",
+              "action": "Shift grid (apply the grid adjustment)"
+            },
+            {
+              "key": "⇧ + J",
+              "action": "Snap grid to the cue point"
+            },
+            {
+              "key": "⇧ + , / .",
+              "action": "Move the grid by half a beat"
+            },
+            {
+              "key": "⇧ + Z",
+              "action": "Reset the grid"
+            }
+          ]
+        },
+        {
+          "heading": "Display & settings",
+          "items": [
+            {
+              "key": "L",
+              "action": "Time mode (remaining / elapsed)"
+            },
+            {
+              "key": "⇧ + K",
+              "action": "Load lock"
+            },
+            {
+              "key": "⇧ + H",
+              "action": "Hot cue auto load"
+            },
+            {
+              "key": "⇧ + O",
+              "action": "Slip flashing"
+            },
+            {
+              "key": "⇧ + G",
+              "action": "Jog ring brightness"
+            },
+            {
+              "key": "[ / ]",
+              "action": "LCD brightness"
+            },
+            {
+              "key": "⇧ + U",
+              "action": "Utility"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "id": {
+    "title": "Cara pakai M3DS CDJ3000 kamu",
+    "intro": "Selamat datang! Ini semua yang kamu perlukan untuk mulai nge-mix dalam satu-dua menit.",
+    "sections": [
+      {
+        "id": "start",
+        "heading": "Mulai",
+        "body": [
+          "Tekan tombol hijau PLAY/PAUSE di salah satu deck. Tekanan pertama menyalakan rig.",
+          "Deck langsung main begitu lagunya siap.",
+          "Setiap deck menyala dengan lagu demo dan semua fader sudah naik, jadi kamu langsung bisa dengar."
+        ],
+        "tip": "Di iPhone, besarkan volumenya. Tombol silent tidak membisukan rig."
+      },
+      {
+        "id": "music",
+        "heading": "Musik kamu",
+        "body": [
+          "Tekan port USB atau slot SD di deck (sebelah kiri layarnya) untuk memilih file.",
+          "Atau cukup seret dan lepas file ke deck.",
+          "Satu file langsung dimuat dan diputar. Beberapa file masuk ke daftar deck untuk BROWSE, tempat lagu demo juga berada."
+        ]
+      },
+      {
+        "id": "controls",
+        "heading": "Kontrol",
+        "body": [
+          "Tekan tombol.",
+          "Geser knob ke atas dan ke bawah.",
+          "Geser fader di sepanjang jalurnya.",
+          "Putar jog wheel dengan jari. Bagian atasnya untuk scratch di mode VINYL, dan pinggirannya yang bergerigi untuk menggeser pitch."
+        ],
+        "tip": "Layar deck adalah layar sentuh, jadi tap saja."
+      },
+      {
+        "id": "mixing",
+        "heading": "Mixing",
+        "body": [
+          "Kedua deck diputar lewat channel 1 dan 2.",
+          "Crossfader memadukan keduanya.",
+          "CUE mengirim channel ke jalur headphone. Halaman ini memutarnya lewat output yang sama."
+        ]
+      },
+      {
+        "id": "zoom",
+        "heading": "Zoom",
+        "body": [
+          "Di komputer, DECK 1, MIXER dan DECK 2 di header menampilkan satu unit. ALL menampilkan seluruh rig.",
+          "Cubit dengan dua jari (atau ctrl + scroll) untuk memperbesar.",
+          "Seret bagian metal untuk bergeser.",
+          "Ketuk dua kali bagian metal untuk menampilkan seluruh rig lagi."
+        ],
+        "tip": "Kalau HP dipegang tegak, rig akan miring ke samping. Putar saja HP kamu mengikutinya."
+      },
+      {
+        "id": "mixer",
+        "heading": "Pengaturan mixer",
+        "body": [
+          "Tahan QUANTIZE/UTILITY di mixer.",
+          "Pindah dengan TIME atau BEAT ◀︎ ▶︎.",
+          "Masuk dengan TAP.",
+          "Kembali dengan AUTO/TAP."
+        ]
+      }
+    ],
+    "keyboard": {
+      "heading": "Shortcut keyboard",
+      "note": "Shortcut berlaku untuk deck yang sedang fokus. Tekan TAB untuk pindah deck.",
+      "cols": [
+        "Tombol",
+        "Fungsinya"
+      ],
+      "groups": [
+        {
+          "heading": "Pemutaran",
+          "items": [
+            {
+              "key": "SPACE",
+              "action": "Play / pause"
+            },
+            {
+              "key": "V",
+              "action": "Slip"
+            },
+            {
+              "key": "R",
+              "action": "Reverse (tahan)"
+            },
+            {
+              "key": "S",
+              "action": "Slip reverse (tahan)"
+            },
+            {
+              "key": "- / =",
+              "action": "Search (tahan untuk menggulung, frame search saat pause)"
+            },
+            {
+              "key": "PAGE UP / DOWN",
+              "action": "Track search (putar platter sambil menahannya untuk track search super cepat)"
+            },
+            {
+              "key": "P",
+              "action": "Mode play (single / continue)"
+            },
+            {
+              "key": "T",
+              "action": "Mode jog (vinyl / CDJ)"
+            },
+            {
+              "key": "TAB",
+              "action": "Pindah fokus ke deck satunya"
+            }
+          ]
+        },
+        {
+          "heading": "Cue & loop",
+          "items": [
+            {
+              "key": "C",
+              "action": "Cue (tahan untuk cue sampler)"
+            },
+            {
+              "key": "1–8",
+              "action": "Hot cue A–H"
+            },
+            {
+              "key": "D",
+              "action": "Call / delete (tahan bersama pad hot cue untuk menghapus pad itu)"
+            },
+            {
+              "key": "B / N",
+              "action": "Loop in / loop out"
+            },
+            {
+              "key": "⇧ + 4 / 8",
+              "action": "Loop 4 beat / 8 beat"
+            },
+            {
+              "key": "M",
+              "action": "Reloop / exit"
+            },
+            {
+              "key": "Q",
+              "action": "Mulai auto loop"
+            },
+            {
+              "key": "E",
+              "action": "Ganti-ganti panjang auto loop"
+            },
+            {
+              "key": "← / →",
+              "action": "Beat jump"
+            },
+            {
+              "key": "⇧ + ← / →",
+              "action": "Ukuran beat jump"
+            },
+            {
+              "key": "⇧ + L",
+              "action": "Auto cue"
+            },
+            {
+              "key": "O",
+              "action": "Ganti-ganti level auto cue"
+            }
+          ]
+        },
+        {
+          "heading": "Tempo & sync",
+          "items": [
+            {
+              "key": "⇧ + ↑ / ↓",
+              "action": "Atur kecepatan vinyl"
+            },
+            {
+              "key": "↑ / ↓",
+              "action": "Fader tempo"
+            },
+            {
+              "key": "K",
+              "action": "Master tempo"
+            },
+            {
+              "key": "Y / U",
+              "action": "Beat sync / master"
+            },
+            {
+              "key": "⇧ + Y",
+              "action": "Instant doubles dari master"
+            },
+            {
+              "key": "Z",
+              "action": "Reset tempo"
+            }
+          ]
+        },
+        {
+          "heading": "Mixer & monitoring",
+          "items": [
+            {
+              "key": "A / G",
+              "action": "Crossfader ke kiri / kanan"
+            },
+            {
+              "key": "H",
+              "action": "Cue headphone di channel yang sedang fokus"
+            },
+            {
+              "key": "9",
+              "action": "Dengarkan output BOOTH lewat output ini (terminal booth ada di bagian belakang)"
+            },
+            {
+              "key": "0",
+              "action": "Dengarkan sinyal DIGITAL MASTER OUT lewat output ini"
+            }
+          ]
+        },
+        {
+          "heading": "Browsing",
+          "items": [
+            {
+              "key": ", / .",
+              "action": "Putar rotary selector"
+            },
+            {
+              "key": "ENTER",
+              "action": "Tekan rotary selector (tahan untuk ganti zoom / grid adjust, lompat per huruf di daftar, atau ganti halaman daftar [SOURCE])"
+            },
+            {
+              "key": "⇧ + ENTER",
+              "action": "Tahan rotary selector (zoom / grid adjust, lompat alfabet, lompat halaman)"
+            },
+            {
+              "key": "ESC",
+              "action": "Kembali"
+            },
+            {
+              "key": "⇧ + ESC",
+              "action": "Ke level paling atas"
+            },
+            {
+              "key": "I",
+              "action": "Browse"
+            },
+            {
+              "key": "⇧ + I",
+              "action": "Source"
+            },
+            {
+              "key": "W",
+              "action": "Playlist"
+            },
+            {
+              "key": "⇧ + W",
+              "action": "Tag list"
+            },
+            {
+              "key": "X",
+              "action": "History"
+            },
+            {
+              "key": "⇧ + X",
+              "action": "Track filter"
+            },
+            {
+              "key": "⇧ + S",
+              "action": "Shortcut"
+            },
+            {
+              "key": "F",
+              "action": "Tag lagu / hapus lagu yang disorot"
+            },
+            {
+              "key": "⇧ + F",
+              "action": "Buat playlist (mengubah tag list di layar itu)"
+            },
+            {
+              "key": "⇧ + PAGE UP / DOWN",
+              "action": "Lompat halaman"
+            }
+          ]
+        },
+        {
+          "heading": "Grid",
+          "items": [
+            {
+              "key": "⇧ + T",
+              "action": "Tap tempo grid"
+            },
+            {
+              "key": "J",
+              "action": "Geser grid (terapkan penyesuaian grid)"
+            },
+            {
+              "key": "⇧ + J",
+              "action": "Tempelkan grid ke titik cue"
+            },
+            {
+              "key": "⇧ + , / .",
+              "action": "Geser grid setengah beat"
+            },
+            {
+              "key": "⇧ + Z",
+              "action": "Reset grid"
+            }
+          ]
+        },
+        {
+          "heading": "Tampilan & pengaturan",
+          "items": [
+            {
+              "key": "L",
+              "action": "Mode waktu (sisa / berjalan)"
+            },
+            {
+              "key": "⇧ + K",
+              "action": "Load lock"
+            },
+            {
+              "key": "⇧ + H",
+              "action": "Hot cue auto load"
+            },
+            {
+              "key": "⇧ + O",
+              "action": "Slip flashing"
+            },
+            {
+              "key": "⇧ + G",
+              "action": "Kecerahan jog ring"
+            },
+            {
+              "key": "[ / ]",
+              "action": "Kecerahan LCD"
+            },
+            {
+              "key": "⇧ + U",
+              "action": "Utility"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

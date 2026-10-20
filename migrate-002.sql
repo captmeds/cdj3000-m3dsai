@@ -1,0 +1,4 @@
+ALTER TABLE users ADD COLUMN email_verified_at TEXT;
+CREATE TABLE IF NOT EXISTS verify_tokens (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, expires_at INTEGER NOT NULL, used_at INTEGER, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE INDEX IF NOT EXISTS verify_tokens_user ON verify_tokens(user_id);
+CREATE TABLE IF NOT EXISTS mail_log (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT, kind TEXT, status TEXT NOT NULL, detail TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);

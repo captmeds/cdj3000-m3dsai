@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- Based on "CDJ-3000 In Browser", Copyright (c) 2026 Dinkum, MIT License (see /LICENSE). -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -123,21 +124,14 @@
       <div class="help-panel">
         <div class="help-head">
           <div id="help-title" class="help-title">HOW TO PLAY</div>
+          <div class="help-lang" role="group" aria-label="Language"><button type="button" class="meta-btn" data-lang="en" aria-pressed="false">EN</button><button type="button" class="meta-btn" data-lang="id" aria-pressed="false">Bahasa Indonesia</button></div>
           <button id="keys-close" class="meta-btn" type="button">CLOSE ✕</button>
         </div>
-        <ul class="help-steps">
-          <li><b>Start:</b> press a deck's green <b>PLAY/PAUSE</b>: the first press switches the rig on and the deck plays as soon as its track is ready. Each deck boots with a demo track and every fader is up, so you hear it straight away. On an iPhone, turn the volume up; the silent switch does not mute the rig.</li>
-          <li><b>Your music:</b> press a deck's <b>USB port</b> or <b>SD slot</b> (left of its screen) to pick files, or drop files on a deck. One file loads and plays; several go onto the deck's list for BROWSE, where the demo tracks are too.</li>
-          <li><b>Controls:</b> press keys; drag knobs up and down; slide faders along their slots; turn the jog wheel with a finger (its top scratches in VINYL mode, its dimpled rim bends the pitch). The deck's screen is a touch screen.</li>
-          <li><b>Mixing:</b> the two decks play through channels 1 and 2. The crossfader blends between them; <b>CUE</b> sends a channel to the headphone bus, which this page plays through the same output.</li>
-          <li><b>Zoom:</b> on a computer, <b>DECK 1</b>, <b>MIXER</b> and <b>DECK 2</b> in the header frame one unit and <b>ALL</b> shows the whole rig. Pinch with two fingers (or ctrl + scroll) to get closer, drag the metal to move around, double tap the metal to fit the whole rig again. On a phone held upright the rig turns sideways: turn the phone with it.</li>
-          <li><b>Mixer settings:</b> hold <b>QUANTIZE/UTILITY</b> on the mixer; move with TIME or BEAT ◀︎ ▶︎, enter with TAP, back with AUTO/TAP.</li>
-        </ul>
-        <div class="help-title">KEYBOARD — the focused deck (TAB switches)</div>
+        <div id="help-body" class="help-body"></div>
       </div>
     </div>
 
     <!-- data-cfasync="false": Cloudflare's Rocket Loader rewrites and defers scripts it
          does not recognise; the rig's module must load as a plain ES module. -->
-    <script type="module" data-cfasync="false" src="./src/ui/app.js"></script><footer class="m3-credit" style="position:fixed;left:0;right:0;bottom:0;z-index:50;padding:3px 10px;font:11px/1.4 system-ui,sans-serif;color:#9ca3af;background:rgba(20,18,28,.85);text-align:center;pointer-events:auto">Based on <a href="https://cdj.floatdown.stream/" style="color:#e8845a" rel="noopener">CDJ-3000 In Browser</a> by Dinkum (<a href="./LICENSE" style="color:#e8845a">MIT</a>) · Support: <a href="mailto:meds@m3dsai.com" style="color:#e8845a">meds@m3dsai.com</a> · <a href="/auth/logout" style="color:#9ca3af">Sign out</a></footer></body>
+    <script type="module" data-cfasync="false" src="./src/ui/app.js"></script><footer class="m3-credit" style="position:fixed;left:0;right:0;bottom:0;z-index:50;padding:3px 10px;font:11px/1.4 system-ui,sans-serif;color:#9ca3af;background:rgba(20,18,28,.85);text-align:center;pointer-events:auto">Support: <a href="mailto:meds@m3dsai.com" style="color:#e8845a">meds@m3dsai.com</a> · <a href="/auth/logout" style="color:#9ca3af">Sign out</a></footer></body>
 </html>
