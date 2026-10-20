@@ -17,6 +17,7 @@ import { QualityGovernor, useGovernor } from './quality.js';
 import { diagnostics } from '../core/diagnostics.js';
 import { attachDiagnostics } from './diagnostics-hud.js';
 import { createAudioPanel, bluetoothNote } from './audio-panel.js';
+import { attachHelpMenu, openChangelog } from './help-menu.js';
 import { ProLink, makeLinkCode, normaliseLinkCode } from '../core/prolink.js';
 import { MixRecorder } from '../audio/engine.js';
 import { MidiMapper, MIDI_MAP_ACTIONS } from '../core/midi-map.js';
@@ -1305,7 +1306,8 @@ const setHelpOpen = (open) => {
 keysToggle.addEventListener('click', () => setHelpOpen(!help.classList.contains('open')));
 document.getElementById('keys-close').addEventListener('click', () => setHelpOpen(false));
 help.addEventListener('click', (event) => { if (event.target === help) setHelpOpen(false); });
-window.addEventListener('keydown', (event) => { if (event.key === 'Escape') setHelpOpen(false); });
+// Capture phase: the rig's own key handling must not swallow Escape while the sheet is up.
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && help.classList.contains('open')) setHelpOpen(false); }, true);
 // A browser will only start an audio context inside a gesture, and the page has
 // no power button: the first click or key press anywhere is that gesture. Each
 // listener removes both as soon as one fires, so the rig wakes exactly once.
@@ -1426,6 +1428,17 @@ setInterval(() => { if (mixRecorder.recording) recLabel(); }, 250);
 // PRO DJ LINK between this page's tabs (extra): switched in MIXER SETTINGS -> EXTRA.
 const proLink = new ProLink(rig);
 rig.mixer.onProDjLink = (on) => { if (on) proLink.enable(); else proLink.disable(); invalidate(); };
+// ON AIR DISPLAY (CDJ p.76): each deck's screen knows whether its DJM channel is on air
+// (channel fader up and the crossfader open for its side).
+setInterval(() => {
+  const m = rig.mixer;
+  for (const [id, panel] of deckPanels) {
+    const deck = rig.deck(id); const ch = deck && m.channels[deck.mixerChannel];
+    const xf = !ch ? false : ch.crossfaderAssign === 'A' ? m.crossfader < 0.98 : ch.crossfaderAssign === 'B' ? m.crossfader > -0.98 : true;
+    const on = Boolean(ch && deck.loaded && ch.fader > 0.02 && xf);
+    if (panel.onAir !== on) { panel.onAir = on; invalidate(); }
+  }
+}, 100);
 setInterval(() => { if (proLink.enabled) { proLink.tick(); if (mixerPanel) mixerPanel.linkStatus = proLink.status(); } }, 50);
 window.addEventListener('pagehide', () => { if (proLink.enabled) proLink.disable(); });
 // PRO DJ LINK to other devices (extra): a link code typed on each device, through the Worker relay.
@@ -1586,6 +1599,9 @@ const setManual = (url, title) => {
 for (const btn of document.querySelectorAll('.manual-btn')) {
   btn.addEventListener('click', () => setManual(btn.dataset.manual, btn.dataset.title));
 }
+const helpMenu = attachHelpMenu({ button: document.getElementById('help-menu-btn'), list: document.getElementById('help-menu-list') });
+document.getElementById('changelog-btn').addEventListener('click', () => { openChangelog(); });
+window.__cdj.helpMenu = helpMenu;
 document.getElementById('manual-close').addEventListener('click', () => setManual(null));
 manual.addEventListener('click', (event) => { if (event.target === manual) setManual(null); });
 window.addEventListener('keydown', (event) => { if (event.key === 'Escape' && manual.classList.contains('open')) setManual(null); });

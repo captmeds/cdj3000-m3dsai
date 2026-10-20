@@ -216,6 +216,7 @@ const PANEL_SETTINGS = {
   lcdBrightness: LCD_BRIGHTNESS_VALUES,
   jogLcdBrightness: LCD_BRIGHTNESS_VALUES,
   screenSaver: SCREEN_SAVER_VALUES,
+  onAirDisplay: ['OFF', 'ON'],
 };
 
 const PANEL_SETTING_LABELS = {
@@ -225,6 +226,7 @@ const PANEL_SETTING_LABELS = {
   lcdBrightness: 'LCD BRIGHTNESS',
   jogLcdBrightness: 'JOG LCD BRIGHTNESS',
   screenSaver: 'SCREEN SAVER',
+  onAirDisplay: 'ON AIR DISPLAY',
 };
 
 // The name a playlist gets when the model does not name it itself (manual p.45).
@@ -450,6 +452,11 @@ export class DeckPanel {
     // change what is painted and nothing musical, so they sit with the panel's
     // other drawing state rather than in the deck model.
     this.slipFlashing = 'ON';       // p.76
+    // ON AIR DISPLAY (p.76): with an On Air Display mixer connected, the screen shows
+    // when this player's channel is on air. The rig's DJM-A9 is that mixer: the app sets
+    // `onAir` from the channel fader and crossfader (app.js), ON draws the red frame.
+    this.onAirDisplay = 'ON';
+    this.onAir = false;
     this.jogRingBrightness = '2';   // p.76
     this.jogRingIndicator = 'ON';   // p.76
     this.lcdBrightness = '3';       // p.75
@@ -3331,7 +3338,7 @@ export class DeckPanel {
   indicatorItems() {
     return [
       this.panelSettingItem('slipFlashing', { slipFlashing: 'ON' }, 76),
-      this.unmodelledItem('ON AIR DISPLAY', ['OFF', 'ON'], 'ON', 'it reports to a PRO DJ LINK mixer, and this rig has no network', 76),
+      this.panelSettingItem('onAirDisplay', { onAirDisplay: 'ON' }, 76),
       this.panelSettingItem('jogRingBrightness', { jogRingBrightness: '2' }, 76),
       this.panelSettingItem('jogRingIndicator', { jogRingIndicator: 'ON' }, 76),
     ];
@@ -4310,6 +4317,10 @@ export class DeckPanel {
     // Alphabet Jump draws over whichever list it was turned on from (manual p.37),
     // and the two brightness settings dim the finished screen (p.75).
     if (this.alphabetOn) this.drawAlphabetStrip(ctx);
+    // ON AIR DISPLAY (p.76): a red frame round the screen while the channel is on air.
+    if (this.onAirDisplay === 'ON' && this.onAir) {
+      ctx.save(); ctx.strokeStyle = '#e0261b'; ctx.lineWidth = 8; ctx.strokeRect(4, 4, SCREEN_W - 8, SCREEN_H - 8); ctx.restore();
+    }
     this.drawBrightness(ctx, this.lcdBrightness);
     this.drawScreenSaver(ctx);
   }

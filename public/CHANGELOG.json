@@ -1,0 +1,389 @@
+{
+ "title": "m3DS ai DJ changelog",
+ "entries": [
+  {
+   "date": "2026-10-21 04:45 WIB",
+   "version": "0.0.47",
+   "title": "Help menu, changelog, UTILITY polish",
+   "added": [
+    "HELP is now a menu: Help, CDJ-3000 Manual, DJM-A9 Manual and this Changelog.",
+    "ON AIR DISPLAY (CDJ-3000 p.76) now works: the deck screen gets a red frame while its mixer channel is on air (fader up, crossfader open)."
+   ],
+   "changed": [
+    "The two manual buttons moved from the top bar into the HELP menu; the top bar is less crowded."
+   ],
+   "fixed": []
+  },
+  {
+   "date": "2026-10-21 04:31 WIB",
+   "version": "0.0.46",
+   "title": "Cue warning",
+   "added": [
+    "AUDIO panel warns when a deck is cued but its channel fader is up (it is then on the speakers too).",
+    "How-to-cue hint: CUE adds a channel to the headphones only; keep its fader down to keep it off the speakers."
+   ],
+   "changed": [],
+   "fixed": []
+  },
+  {
+   "date": "2026-10-21 04:28 WIB",
+   "version": "0.0.45",
+   "title": "Pin the master output",
+   "added": [
+    "MASTER OUTPUT can be pinned to one device (e.g. MacBook Pro Speakers) so it no longer follows the system output when headphones connect.",
+    "Warning when MASTER and HEADPHONES are set to the same device."
+   ],
+   "changed": [],
+   "fixed": []
+  },
+  {
+   "date": "2026-10-21 04:24 WIB",
+   "version": "0.0.44",
+   "title": "Audio devices that come and go",
+   "added": [
+    "Device lists refresh when headphones are connected or removed (e.g. AirPods connected after opening the page), plus a Refresh devices button.",
+    "Bluetooth latency note for AirPods and other Bluetooth headphones."
+   ],
+   "changed": [
+    "If a chosen output disappears, sound falls back to the default output with a note, and switches back when the device returns."
+   ],
+   "fixed": []
+  },
+  {
+   "date": "2026-10-21 04:20 WIB",
+   "version": "0.0.43",
+   "title": "AUDIO settings",
+   "added": [
+    "AUDIO button in the top bar: master and headphones output devices, test tones, headphones MIX, LEVEL and MONO SPLIT (DJM-A9 p.31), and a short guide to cueing. Choices are remembered."
+   ],
+   "changed": [],
+   "fixed": []
+  },
+  {
+   "date": "2026-10-21 04:15 WIB",
+   "version": "0.0.42",
+   "title": "Top bar and deck MENU",
+   "added": [],
+   "changed": [
+    "Top bar is one evenly spaced row with larger tap targets."
+   ],
+   "fixed": [
+    "Deck MENU/UTILITY: turning the rotary selector now moves through the categories (CDJ-3000 p.73).",
+    "BACK steps up one level in UTILITY; MENU closes it from any level."
+   ]
+  },
+  {
+   "date": "2026-10-21 03:52 WIB",
+   "version": "0.0.41",
+   "title": "PRO DJ LINK between devices",
+   "added": [
+    "Link this page on several signed-in computers or phones with a 6-character link code (or MY DEVICES): player numbers, tempo master and BEAT SYNC across devices (browser extra; CDJ-3000 p.13, p.66-67)."
+   ],
+   "changed": [],
+   "fixed": []
+  },
+  {
+   "date": "2026-10-21 03:29 WIB",
+   "version": "0.0.40",
+   "title": "Mix recording",
+   "added": [
+    "REC button records the master output to a file you can download, with elapsed time."
+   ],
+   "changed": [],
+   "fixed": []
+  },
+  {
+   "date": "2026-10-21 03:26 WIB",
+   "version": null,
+   "title": "Effects sound",
+   "added": [],
+   "changed": [
+    "Sound Color FILTER is a steeper, more resonant sweep; Beat FX LEVEL/DEPTH blends without a volume dip (DJM-A9 p.48)."
+   ],
+   "fixed": []
+  },
+  {
+   "date": "2026-10-21 03:24 WIB",
+   "version": null,
+   "title": "PRO DJ LINK between tabs",
+   "added": [
+    "Tabs of this page on one computer link as separate players with a shared tempo master and BEAT SYNC (CDJ-3000 p.66-67)."
+   ],
+   "changed": [],
+   "fixed": []
+  },
+  {
+   "date": "2026-10-21 03:20 WIB",
+   "version": null,
+   "title": "MIDI controller mapping",
+   "added": [
+    "Map a USB MIDI controller to decks and mixer with a learn screen; save and load mappings (browser extra)."
+   ],
+   "changed": [],
+   "fixed": []
+  },
+  {
+   "date": "2026-10-21 03:17 WIB",
+   "version": null,
+   "title": "Jog wheel feel",
+   "added": [],
+   "changed": [
+    "Jog wheel scratching follows the hand one-to-one with platter weight; vinyl start/stop follows VINYL SPEED ADJUST (CDJ-3000 p.50, p.74)."
+   ],
+   "fixed": []
+  },
+  {
+   "date": "2026-10-21 03:10 WIB",
+   "version": null,
+   "title": "RGB waveforms",
+   "added": [
+    "WAVEFORM COLOR RGB: rekordbox-style coloured low/mid/high waveforms on the overview and zoomed wave."
+   ],
+   "changed": [],
+   "fixed": []
+  },
+  {
+   "date": "2026-10-21 03:09 WIB",
+   "version": null,
+   "title": "Track analysis",
+   "added": [
+    "Your own audio files get BPM, beatgrid and key (Camelot and musical) detected and remembered, for SYNC, quantize and the KEY display."
+   ],
+   "changed": [],
+   "fixed": []
+  },
+  {
+   "date": "2026-10-21 03:05 WIB",
+   "version": null,
+   "title": "Headphones output",
+   "added": [
+    "HEADPHONES OUTPUT DEVICE: send the headphone mix to a second sound card or headset (Chrome/Edge)."
+   ],
+   "changed": [],
+   "fixed": []
+  },
+  {
+   "date": "2026-10-21 02:57 WIB",
+   "version": null,
+   "title": "Fader start",
+   "added": [
+    "FADER START and CROSSFADER START (extra, off by default): opening a fader plays the deck from its cue point, closing it returns to the cue."
+   ],
+   "changed": [],
+   "fixed": []
+  },
+  {
+   "date": "2026-10-21 02:55 WIB",
+   "version": null,
+   "title": "MY SETTINGS files",
+   "added": [
+    "Save MY SETTINGS to a file and load them back, including Beat FX settings (DJM-A9 p.85-86, CDJ-3000 p.81-82)."
+   ],
+   "changed": [],
+   "fixed": []
+  },
+  {
+   "date": "2026-10-21 02:51 WIB",
+   "version": null,
+   "title": "Beat FX AUTO BPM",
+   "added": [],
+   "changed": [],
+   "fixed": [
+    "AUTO BPM follows the deck feeding the CH SELECT channel and blinks outside 70-180 BPM (DJM-A9 p.48-51)."
+   ]
+  },
+  {
+   "date": "2026-10-21 01:16 WIB",
+   "version": null,
+   "title": "rekordbox USB/SD",
+   "added": [
+    "Read rekordbox USB/SD exports directly in the browser."
+   ],
+   "changed": [],
+   "fixed": []
+  },
+  {
+   "date": "2026-10-21 01:12 WIB",
+   "version": "0.0.28",
+   "title": "rekordbox export",
+   "added": [
+    "Export cue and hot cue edits back to rekordbox XML."
+   ],
+   "changed": [],
+   "fixed": []
+  },
+  {
+   "date": "2026-10-21 01:08 WIB",
+   "version": null,
+   "title": "Playlists, language, Beat FX",
+   "added": [
+    "rekordbox playlist folders in BROWSE (CDJ-3000 p.35, p.45).",
+    "LANGUAGE BAHASA INDONESIA translates the screen (CDJ-3000 p.75)."
+   ],
+   "changed": [
+    "Beat FX on CF.A/CF.B quantizes to a player on that crossfader side (DJM-A9 p.49)."
+   ],
+   "fixed": []
+  },
+  {
+   "date": "2026-10-21 01:01 WIB",
+   "version": null,
+   "title": "Mobile layout",
+   "added": [
+    "Phone layout: Deck 1 / Mixer / Deck 2 switcher with swipe, TRACKS sheet with Load to Deck 1/2."
+   ],
+   "changed": [],
+   "fixed": []
+  },
+  {
+   "date": "2026-10-21 00:45 WIB",
+   "version": "0.0.26",
+   "title": "CH3/CH4",
+   "added": [
+    "Patch the decks to mixer channels 1-4 (DJM-A9 p.10-11)."
+   ],
+   "changed": [],
+   "fixed": []
+  },
+  {
+   "date": "2026-10-21 00:42 WIB",
+   "version": "0.0.23",
+   "title": "UTILITY details",
+   "added": [],
+   "changed": [
+    "OUTPUT ATT. ignored under MIDI control (CDJ-3000 p.77)."
+   ],
+   "fixed": []
+  },
+  {
+   "date": "2026-10-21 00:40 WIB",
+   "version": "0.0.22",
+   "title": "UTILITY items",
+   "added": [
+    "LANGUAGE, OUTPUT ATT., HISTORY NAME, LICENSE and the screen saver rule (CDJ-3000 p.75-77)."
+   ],
+   "changed": [],
+   "fixed": []
+  },
+  {
+   "date": "2026-10-21 00:37 WIB",
+   "version": null,
+   "title": "Touch Preview",
+   "added": [
+    "Touch Preview on browse rows plays from the touched point in the headphones (CDJ-3000 p.40)."
+   ],
+   "changed": [],
+   "fixed": []
+  },
+  {
+   "date": "2026-10-21 00:33 WIB",
+   "version": null,
+   "title": "Power management",
+   "added": [
+    "DJM POWER MANAGEMENT: off mode after 20 minutes without audio, WAKE UP returns (DJM-A9 p.77, p.84)."
+   ],
+   "changed": [],
+   "fixed": []
+  },
+  {
+   "date": "2026-10-21 00:30 WIB",
+   "version": null,
+   "title": "Sync master handover",
+   "added": [
+    "Sync master hands over automatically as on the CDJ (CDJ-3000 p.67); rekordbox key on the KEY readout."
+   ],
+   "changed": [],
+   "fixed": []
+  },
+  {
+   "date": "2026-10-21 00:26 WIB",
+   "version": null,
+   "title": "Half/double sync",
+   "added": [
+    "BEAT SYNC at half and double tempo; hot cue colours and names (CDJ-3000 p.58, p.66)."
+   ],
+   "changed": [],
+   "fixed": []
+  },
+  {
+   "date": "2026-10-21 00:24 WIB",
+   "version": null,
+   "title": "Beat FX channel select",
+   "added": [
+    "Beat FX CH SELECT CF.A/CF.B routing with indicators (DJM-A9 p.48)."
+   ],
+   "changed": [],
+   "fixed": []
+  },
+  {
+   "date": "2026-10-21 00:19 WIB",
+   "version": null,
+   "title": "rekordbox XML import",
+   "added": [
+    "Import your rekordbox library (XML): tracks, playlists, grids, hot cues, memory cues and loops."
+   ],
+   "changed": [],
+   "fixed": []
+  },
+  {
+   "date": "2026-10-21 00:06 WIB",
+   "version": null,
+   "title": "Emails",
+   "added": [],
+   "changed": [],
+   "fixed": [
+    "Account emails come from m3DS ai DJ <noreply@m3dsai.com> with clean text and HTML."
+   ]
+  },
+  {
+   "date": "2026-10-21 00:04 WIB",
+   "version": null,
+   "title": "Manuals",
+   "added": [
+    "CDJ-3000 and DJM-A9 manuals readable inside the app (signed-in users)."
+   ],
+   "changed": [],
+   "fixed": []
+  },
+  {
+   "date": "2026-10-20 23:56 WIB",
+   "version": null,
+   "title": "Sync messages",
+   "added": [
+    "On-screen messages explain when SYNC cannot engage, and a How to beatmatch help page (EN/ID)."
+   ],
+   "changed": [],
+   "fixed": []
+  },
+  {
+   "date": "2026-10-20 23:49 WIB",
+   "version": null,
+   "title": "Sign-up",
+   "added": [
+    "New sign-ups are connected to the M3DS AI customer list."
+   ],
+   "changed": [],
+   "fixed": []
+  },
+  {
+   "date": "2026-10-20 22:04 WIB",
+   "version": null,
+   "title": "Accounts",
+   "added": [
+    "Accounts with email verification and password reset; your email and Sign out in the header; help in English and Bahasa Indonesia."
+   ],
+   "changed": [],
+   "fixed": []
+  },
+  {
+   "date": "2026-10-20 21:31 WIB",
+   "version": null,
+   "title": "m3DS ai DJ",
+   "added": [
+    "The rig rebranded as m3DS ai DJ with sign-in and a support contact."
+   ],
+   "changed": [],
+   "fixed": []
+  }
+ ]
+}

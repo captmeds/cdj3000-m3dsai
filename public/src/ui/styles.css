@@ -1600,3 +1600,17 @@ body.phone-portrait .audio-panel { top: 8px; right: 8px; }
   body:not(.phone-portrait):not(.sideways) .app-header .meta-btn { padding: 0 5px; letter-spacing: 0.02em; }
   body:not(.phone-portrait):not(.sideways) .app-header { gap: 4px; padding: 0 8px; }
 }
+
+/* HELP menu + changelog */
+.help-menu { position: relative; flex: none; }
+.help-menu-list { position: absolute; right: 0; top: calc(100% + 4px); z-index: 9997; min-width: 190px; padding: 4px; background: #14171d; border: 1px solid var(--line); border-radius: 7px; box-shadow: 0 10px 30px rgba(0,0,0,.5); display: flex; flex-direction: column; }
+.help-menu-list[hidden] { display: none; }
+.help-menu-list [role="menuitem"] { min-height: 36px; padding: 0 12px; text-align: left; background: transparent; color: var(--text); border: 0; border-radius: 5px; font: 600 12px "Helvetica Neue", Arial, sans-serif; cursor: pointer; }
+.help-menu-list [role="menuitem"]:hover, .help-menu-list [role="menuitem"]:focus-visible { background: var(--panel-2); outline: none; color: var(--accent); }
+.changelog-modal { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.6); }
+.changelog-modal .cl-panel { width: min(640px, 94vw); max-height: 86vh; display: flex; flex-direction: column; background: #14171d; color: #e6e9ef; border: 1px solid var(--line); border-radius: 8px; font: 13px/1.45 "Helvetica Neue", Arial, sans-serif; }
+.changelog-modal .cl-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.changelog-modal .cl-close { min-width: 36px; min-height: 36px; background: var(--panel); color: inherit; border: 1px solid var(--line); border-radius: 5px; }
+.changelog-modal .cl-body { overflow: auto; padding: 4px 14px 14px; }
+.changelog-modal h3 { margin: 14px 0 0; font-size: 14px; } .changelog-modal .cl-meta { color: var(--muted); font-size: 11px; }
+.changelog-modal h4 { margin: 8px 0 2px; font-size: 11px; letter-spacing: .08em; color: var(--accent); text-transform: uppercase; } .changelog-modal ul { margin: 0; padding-left: 18px; }
