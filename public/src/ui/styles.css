@@ -1667,3 +1667,6 @@ body.phone-portrait .wall-picker { top: 8px; right: 8px; }
 .midi-map-panel .mmp-opts { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 6px 0; }
 .midi-map-panel .mmp-opts input[type=number] { width: 48px; }
 .midi-map-panel .mmp-tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+/* HELP menu manual links (official AlphaTheta pages) look like the other items. */
+.help-menu-list a.manual-link { display:flex; align-items:center; color:inherit; text-decoration:none; }
+.about-body p { margin: 8px 0; } .about-disclaimer { font-size: 12px; opacity: .85; }

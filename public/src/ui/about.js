@@ -1,0 +1,29 @@
+/**
+ * HELP › About (M3DS AI): who makes DJPRO3000, the trademark disclaimer, and where the
+ * licences of the third-party code it ships with are listed.
+ */
+export const DISCLAIMER = "CDJ, DJM and rekordbox are trademarks of AlphaTheta Corporation (Pioneer DJ). DJPRO3000 is an independent M3DS AI product and is not affiliated with, endorsed or sponsored by them.";
+export function aboutHtml(version = '') {
+  return `<div class="cl-panel"><div class="cl-head"><b>ABOUT</b><button type="button" class="cl-close" aria-label="Close">✕</button></div><div class="cl-body about-body">`
+    + `<h3>DJPRO3000</h3><p>${version ? `Version ${version} · ` : ''}An M3DS AI product. © 2026 M3DS AI.</p>`
+    + `<p class="about-disclaimer">${DISCLAIMER}</p>`
+    + `<p>Hardware manuals: <a href="https://support.alphatheta.com/en-us/articles/4404617347865" target="_blank" rel="noopener noreferrer">CDJ-3000</a> · <a href="https://support.alphatheta.com/en-us/articles/15916598774553" target="_blank" rel="noopener noreferrer">DJM-A9</a> (official AlphaTheta downloads).</p>`
+    + `<p><a id="about-notices" href="/THIRD-PARTY-NOTICES.md" target="_blank" rel="noopener">Third-party notices</a> · <a href="/LICENSE.txt" target="_blank" rel="noopener">Licence</a> · <a href="https://m3dsai.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="https://m3dsai.com/terms-of-service" target="_blank" rel="noopener">Terms</a></p>`
+    + `<p>Support: <a href="mailto:meds@m3dsai.com">meds@m3dsai.com</a></p></div></div>`;
+}
+export async function openAbout(fetchImpl = fetch) {
+  document.querySelector('.about-modal')?.remove();
+  let version = '';
+  try { version = (await (await fetchImpl('/version.json', { cache: 'no-cache' })).json()).version || ''; } catch {}
+  const box = document.createElement('div');
+  box.className = 'changelog-modal about-modal'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'About DJPRO3000');
+  box.innerHTML = aboutHtml(version);
+  document.body.append(box);
+  const close = () => { box.remove(); window.removeEventListener('keydown', onKey); };
+  const onKey = (e) => { if (e.key === 'Escape') close(); };
+  window.addEventListener('keydown', onKey);
+  box.addEventListener('click', (e) => { if (e.target === box) close(); });
+  box.querySelector('.cl-close').onclick = close; box.querySelector('.cl-close').focus();
+  return box;
+}
+export function attachAbout(btn) { btn?.addEventListener('click', () => openAbout()); }

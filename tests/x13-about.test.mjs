@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { DISCLAIMER, aboutHtml } from '../public/src/ui/about.js';
+const D = 'CDJ, DJM and rekordbox are trademarks of AlphaTheta Corporation (Pioneer DJ). DJPRO3000 is an independent M3DS AI product and is not affiliated with, endorsed or sponsored by them.';
+assert.equal(DISCLAIMER, D);
+const h = aboutHtml('1.2.3'); assert.ok(h.includes(D) && h.includes('/THIRD-PARTY-NOTICES.md') && h.includes('M3DS AI'));
+const idx = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+assert.ok(idx.includes(D) && !idx.includes('m3DS ai DJ') && !idx.includes('/manuals/'));
+const v = JSON.parse(readFileSync(new URL('../public/version.json', import.meta.url), 'utf8')); assert.equal(v.owner, 'M3DS AI');
+const n = readFileSync(new URL('../public/THIRD-PARTY-NOTICES.md', import.meta.url), 'utf8');
+for (const k of ['MPL-2.0', 'unmodified', 'LGPL-2.1', 'mpg123', 'flac-decoder', 'to be confirmed']) assert.ok(n.includes(k), k);
+const w = readFileSync(new URL('../worker/index.js', import.meta.url), 'utf8');
+assert.ok(!w.includes('m3DS ai DJ') && w.includes("from: 'DJPRO3000 <noreply@m3dsai.com>'"));
+assert.ok(/user && !user\.phone/.test(w), 'server blocks accounts without a number');
+const mf = JSON.parse(readFileSync(new URL('../public/site.webmanifest', import.meta.url), 'utf8')); assert.equal(mf.name, 'DJPRO3000');
+console.log('x12 about/notices/rename ok');

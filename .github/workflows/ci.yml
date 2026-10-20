@@ -36,6 +36,11 @@ jobs:
           key: pw-${{ runner.os }}-1.48.0
       - name: Install WebKit (Chromium tests use the runner's Google Chrome)
         run: python -m playwright install --with-deps webkit
+      - name: Start the Worker locally for auth tests (wrangler dev --local, no secrets)
+        run: |
+          for f in schema.sql migrate-002.sql migrate-003.sql; do npx -y wrangler@4.86.0 d1 execute cdj3000-users --local --file $f > /dev/null 2>&1 || true; done
+          nohup npx -y wrangler@4.86.0 dev --local --port 8797 > wrangler-dev.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:8797/healthz && break; sleep 2; done
       - name: Browser tests (Chromium + WebKit)
         run: |
           sudo mkdir -p /workspace/cdj-mobile /workspace/cdjw/fixtures && sudo chown -R $USER /workspace

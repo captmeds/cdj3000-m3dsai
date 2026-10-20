@@ -1,6 +1,21 @@
 {
- "title": "m3DS ai DJ changelog",
+ "title": "DJPRO3000 changelog",
  "entries": [
+  {
+   "date": "2026-10-21 06:50 WIB",
+   "version": "0.0.55",
+   "title": "DJPRO3000: new name, disclaimer, notices, WhatsApp number required",
+   "added": [
+    "HELP › About: who makes DJPRO3000, the trademark disclaimer, and links to Third-party notices, Licence, Privacy and Terms.",
+    "THIRD-PARTY-NOTICES.md listing mediabunny (MPL-2.0, shipped unmodified), mpg123-decoder (bundles LGPL-2.1 mpg123), flac-decoder (licence to be confirmed) and audiobox (MIT)."
+   ],
+   "changed": [
+    "The app is now called DJPRO3000 everywhere you see it: page title, header, sign-in, sign-up and verify pages, emails, app install name and footer.",
+    "Footer and About now carry the full disclaimer: CDJ, DJM and rekordbox are trademarks of AlphaTheta Corporation (Pioneer DJ). DJPRO3000 is an independent M3DS AI product and is not affiliated with, endorsed or sponsored by them.",
+    "HELP › CDJ-3000 Manual and DJM-A9 Manual now open the official AlphaTheta download pages; the PDFs are no longer hosted here.",
+    "A WhatsApp number is now required for every account. Accounts without one are taken to a page to add it before the app opens (you can still sign out). No codes are sent by WhatsApp; verification and password resets stay on email."
+   ]
+  },
   {
    "date": "2026-10-21 06:40 WIB",
    "version": "0.0.54",

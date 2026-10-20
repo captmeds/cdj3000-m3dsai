@@ -19,7 +19,9 @@ with sync_playwright() as p:
       pg.keyboard.press('Escape'); r['escCloses']=not pg.locator('#help-menu-list').is_visible() and pg.evaluate("document.activeElement.id")=='help-menu-btn'
       btn.click(); pg.locator('#keys-toggle').click(); r['helpSheet']=pg.evaluate("document.getElementById('help').classList.contains('open')"); pg.keyboard.press('Escape'); pg.wait_for_timeout(200); r['helpEsc']=not pg.evaluate("document.getElementById('help').classList.contains('open')")
       if not r['helpEsc']: pg.locator('#keys-close').click()
-      btn.click(); pg.locator('.manual-btn').first.click(); pg.wait_for_timeout(300); r['manual']=pg.evaluate("document.getElementById('manual').classList.contains('open')"); pg.keyboard.press('Escape')
+      hrefs=pg.eval_on_selector_all('.manual-link', "els=>els.map(e=>e.href+'|'+e.target)"); r['manual']=len(hrefs)==2 and all(h.startswith('https://support.alphatheta.com/') and h.endswith('|_blank') for h in hrefs)
+      btn.click(); pg.locator('#about-btn').click(); pg.wait_for_selector('.about-modal'); t=pg.inner_text('.about-modal'); r['about']=('DJPRO3000 is an independent M3DS AI product' in t) and pg.get_attribute('#about-notices','href')=='/THIRD-PARTY-NOTICES.md'; pg.keyboard.press('Escape'); r['aboutClosed']=pg.locator('.about-modal').count()==0
+      r['footer']='DJPRO3000 is an independent M3DS AI product' in pg.inner_text('footer') and 'DJPRO3000' in pg.title()
       btn.click(); pg.locator('#changelog-btn').click(); pg.wait_for_selector('.cl-entry'); r['changelog']=pg.locator('.cl-entry').count()
       pg.screenshot(path=f'/workspace/cdj-mobile/changelog-{name}-{w}.png'); pg.keyboard.press('Escape'); r['clClosed']=pg.locator('.changelog-modal').count()==0
       print(name,w,r,errs[:2]); ctx.close()

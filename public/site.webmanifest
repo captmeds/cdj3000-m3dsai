@@ -1,7 +1,7 @@
 {
-  "name": "m3DS ai DJ",
-  "short_name": "m3DS DJ",
-  "description": "Two decks and a mixer in the browser, by M3DS AI. Based on CDJ-3000 In Browser by Dinkum (MIT).",
+  "name": "DJPRO3000",
+  "short_name": "DJPRO3000",
+  "description": "Two decks and a mixer in the browser, by M3DS AI.",
   "start_url": "./",
   "display": "fullscreen",
   "orientation": "landscape",

@@ -1,5 +1,5 @@
 /**
- * HELP menu (owner request): Help, CDJ-3000 Manual, DJM-A9 Manual, Changelog.
+ * HELP menu (owner request): Help, CDJ-3000 / DJM-A9 manuals (official AlphaTheta links), Changelog, Wallpaper, About.
  * A menu button: click/tap or Enter/Space/ArrowDown opens it, arrow keys move, Escape
  * or a click outside closes it and returns focus to the button.
  */

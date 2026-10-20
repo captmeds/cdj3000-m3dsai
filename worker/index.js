@@ -1,4 +1,4 @@
-// Based on "CDJ-3000 In Browser", Copyright (c) 2026 Dinkum, MIT License (see public/LICENSE).
+// DJPRO3000, (c) 2026 M3DS AI. Portions derived from "CDJ-3000 In Browser", Copyright (c) 2026 Dinkum, MIT License (see public/LICENSE).
 export { LinkRoom, LinkBudget } from './link-room.js';
 import { LINK_LIMIT_TEXT, utcDay } from './link-room.js';
 import { normalizePhone, phoneFields } from './phone.js';
@@ -28,7 +28,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const SEC = { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'same-origin' };
 
 function page(title, body, status = 200, extra = {}) {
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · m3DS ai DJ</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#14121c"><meta name="robots" content="noindex">
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · DJPRO3000</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#14121c"><meta name="robots" content="noindex">
 <style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 50% 0%,#211c2b 0%,#14121c 60%);color:#eaf2ff;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;padding:24px}
 .logo{display:block;text-align:center;margin:0 auto 18px}.logo img{display:inline-block;max-width:100%;height:auto;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))}.card{width:100%;max-width:400px;background:#1c1926;border:1px solid #2e2939;border-radius:14px;padding:28px}
 .brand{display:flex;justify-content:center;align-items:center;gap:10px;font-weight:700;font-size:20px;margin-bottom:6px}.brand b{color:#e8845a}
@@ -37,8 +37,8 @@ input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #3a3448;ba
 button{margin-top:18px;width:100%;padding:11px;border:0;border-radius:8px;background:#e8845a;color:#14121c;font-weight:700;font-size:15px;cursor:pointer}button:hover{background:#c96442}
 .err{background:#3b1d22;border:1px solid #7a2e3a;color:#ffb4bf;padding:9px 12px;border-radius:8px;font-size:14px;margin-bottom:6px}
 .alt{margin-top:16px;font-size:14px;color:#b9b3c7}a{color:#e8845a}.foot{margin-top:22px;padding-top:14px;border-top:1px solid #2e2939;font-size:12px;color:#8f889e}</style></head>
-<body><main class="card"><picture class="logo"><source type="image/webp" srcset="/brand/m3dsai-dj-logo-160.webp 1x, /brand/m3dsai-dj-logo-320.webp 2x"><img src="/brand/m3dsai-dj-logo-160.png" srcset="/brand/m3dsai-dj-logo-160.png 1x, /brand/m3dsai-dj-logo-320.png 2x" width="204" height="160" alt="M3DS AI DJ"></picture><div class="brand"><img src="/favicon.svg" width="32" height="32" alt=""></div>${body}
-<div class="foot">Need help? Contact <a href="mailto:meds@m3dsai.com">meds@m3dsai.com</a></div><div class="foot m3-disclaimer" style="font-size:10px;opacity:.8;margin-top:4px">Not affiliated with Pioneer DJ · <a href="https://m3dsai.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="https://m3dsai.com/terms-of-service" target="_blank" rel="noopener">Terms</a></div></main></body></html>`;
+<body><main class="card"><picture class="logo"><source type="image/webp" srcset="/brand/m3dsai-dj-logo-160.webp 1x, /brand/m3dsai-dj-logo-320.webp 2x"><img src="/brand/m3dsai-dj-logo-160.png" srcset="/brand/m3dsai-dj-logo-160.png 1x, /brand/m3dsai-dj-logo-320.png 2x" width="204" height="160" alt="DJPRO3000"></picture><div class="brand"><img src="/favicon.svg" width="32" height="32" alt=""></div>${body}
+<div class="foot">Need help? Contact <a href="mailto:meds@m3dsai.com">meds@m3dsai.com</a></div><div class="foot m3-disclaimer" style="font-size:10px;opacity:.8;margin-top:4px">CDJ, DJM and rekordbox are trademarks of AlphaTheta Corporation (Pioneer DJ). DJPRO3000 is an independent M3DS AI product and is not affiliated with, endorsed or sponsored by them.<br><a href="https://m3dsai.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="https://m3dsai.com/terms-of-service" target="_blank" rel="noopener">Terms</a></div></main></body></html>`;
   return new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8', ...SEC, ...extra } });
 }
 const nextParam = (n) => (typeof n === 'string' && n.startsWith('/') && !n.startsWith('//') && !n.startsWith('/auth/') ? n : '/');
@@ -118,10 +118,10 @@ async function sendVerification(env, origin, user) {
   const link = `${origin}/auth/verify?token=${tok}`;
   const name = esc(user.full_name || '');
   return sendMail(env, user.id, 'verify', {
-    from: 'm3DS ai DJ <noreply@m3dsai.com>', reply_to: 'meds@m3dsai.com', to: [user.email],
-    subject: 'Verify your email for m3DS ai DJ',
-    text: `Hi ${user.full_name || ''},\n\nPlease confirm your email to start using m3DS ai DJ:\n${link}\n\nThis link works once and expires in 24 hours. If you didn't sign up, ignore this email.\n\nNeed help? Reply to this email or write to meds@m3dsai.com\n\n- m3DS ai DJ, cdj3000.m3dsai.com`,
-    html: `<p>Hi ${name},</p><p>Please confirm your email to start using m3DS ai DJ:</p><p><a href="${link}" style="background:#e8845a;color:#14121c;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold">Verify my email</a></p><p style="color:#666;font-size:13px">Or paste this link: ${link}<br>It works once and expires in 24 hours. If you didn't sign up, ignore this email.</p><p style="color:#666;font-size:13px">Need help? Reply to this email or write to meds@m3dsai.com</p>`,
+    from: 'DJPRO3000 <noreply@m3dsai.com>', reply_to: 'meds@m3dsai.com', to: [user.email],
+    subject: 'Verify your email for DJPRO3000',
+    text: `Hi ${user.full_name || ''},\n\nPlease confirm your email to start using DJPRO3000:\n${link}\n\nThis link works once and expires in 24 hours. If you didn't sign up, ignore this email.\n\nNeed help? Reply to this email or write to meds@m3dsai.com\n\n- DJPRO3000, cdj3000.m3dsai.com`,
+    html: `<p>Hi ${name},</p><p>Please confirm your email to start using DJPRO3000:</p><p><a href="${link}" style="background:#e8845a;color:#14121c;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold">Verify my email</a></p><p style="color:#666;font-size:13px">Or paste this link: ${link}<br>It works once and expires in 24 hours. If you didn't sign up, ignore this email.</p><p style="color:#666;font-size:13px">Need help? Reply to this email or write to meds@m3dsai.com</p>`,
   });
 }
 function checkEmailPage(email, note = '', status = 200) {
@@ -152,10 +152,10 @@ async function sendReset(env, origin, user) {
   await env.DB.prepare('INSERT INTO reset_tokens (token_hash, user_id, expires_at) VALUES (?, ?, ?)').bind(await sha(tok), user.id, now + RESET_TTL).run();
   const link = `${origin}/auth/reset?token=${tok}`;
   return sendMail(env, user.id, 'reset', {
-    from: 'm3DS ai DJ <noreply@m3dsai.com>', reply_to: 'meds@m3dsai.com', to: [user.email],
-    subject: 'Reset your m3DS ai DJ password',
-    text: `Hi ${user.full_name || ''},\n\nSomeone asked to reset the password for your m3DS ai DJ account. To choose a new one, open:\n${link}\n\nThis link works once and expires in 30 minutes. If it wasn't you, ignore this email; your password stays the same.\n\nNeed help? Reply to this email or write to meds@m3dsai.com\n\n- m3DS ai DJ, cdj3000.m3dsai.com`,
-    html: `<p>Hi ${esc(user.full_name || '')},</p><p>Someone asked to reset the password for your m3DS ai DJ account.</p><p><a href="${link}" style="background:#e8845a;color:#14121c;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold">Choose a new password</a></p><p style="color:#666;font-size:13px">Or paste this link: ${link}<br>It works once and expires in 30 minutes. If it wasn't you, ignore this email.</p><p style="color:#666;font-size:13px">Need help? Reply to this email or write to meds@m3dsai.com</p>`,
+    from: 'DJPRO3000 <noreply@m3dsai.com>', reply_to: 'meds@m3dsai.com', to: [user.email],
+    subject: 'Reset your DJPRO3000 password',
+    text: `Hi ${user.full_name || ''},\n\nSomeone asked to reset the password for your DJPRO3000 account. To choose a new one, open:\n${link}\n\nThis link works once and expires in 30 minutes. If it wasn't you, ignore this email; your password stays the same.\n\nNeed help? Reply to this email or write to meds@m3dsai.com\n\n- DJPRO3000, cdj3000.m3dsai.com`,
+    html: `<p>Hi ${esc(user.full_name || '')},</p><p>Someone asked to reset the password for your DJPRO3000 account.</p><p><a href="${link}" style="background:#e8845a;color:#14121c;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold">Choose a new password</a></p><p style="color:#666;font-size:13px">Or paste this link: ${link}<br>It works once and expires in 30 minutes. If it wasn't you, ignore this email.</p><p style="color:#666;font-size:13px">Need help? Reply to this email or write to meds@m3dsai.com</p>`,
   });
 }
 
@@ -183,6 +183,9 @@ export default {
     const ip = req.headers.get('cf-connecting-ip') || 'unknown';
     if (PUBLIC.has(p)) return env.ASSETS.fetch(req);
 
+    // The Pioneer DJ manuals are no longer hosted here; old links go to the official AlphaTheta pages.
+    if (p.startsWith('/manuals/')) return new Response(null, { status: 301, headers: { location: /DJM/i.test(p) ? 'https://support.alphatheta.com/en-us/articles/15916598774553' : 'https://support.alphatheta.com/en-us/articles/4404617347865', ...SEC } });
+    if (p === '/THIRD-PARTY-NOTICES.md') { const r = await env.ASSETS.fetch(req); const o = new Response(r.body, r); o.headers.set('content-type', 'text/plain; charset=utf-8'); return o; }
     // Uptime check (Uptime Kuma): 200 'ok', nothing else, no session read.
     if (p === '/healthz' && (req.method === 'GET' || req.method === 'HEAD')) return new Response(req.method === 'HEAD' ? null : 'ok', { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
     if (p === '/auth/login') {
@@ -193,10 +196,11 @@ export default {
       const email = String(f.get('email') || '').trim().toLowerCase().slice(0, 254);
       const pw = String(f.get('password') || '').slice(0, 200);
       const next = nextParam(String(f.get('next') || '/'));
-      const u = await env.DB.prepare('SELECT id, pw_hash, pw_salt, pw_iter, email_verified_at, created_at FROM users WHERE email = ?').bind(email).first();
+      const u = await env.DB.prepare('SELECT id, pw_hash, pw_salt, pw_iter, email_verified_at, created_at, phone FROM users WHERE email = ?').bind(email).first();
       const ok = u ? safeEq(await pbkdf2(pw, u.pw_salt, u.pw_iter), u.pw_hash) : (await pbkdf2(pw, 'AAAAAAAAAAAAAAAAAAAAAA==', ITER), false);
       if (!ok) return loginForm('Email or password is incorrect.', email, next, resetEnabled(env));
       if (verifyRequired(env) && !isVerified(u)) return startSession(env, u.id, '/auth/check-email');
+      if (!u.phone) return startSession(env, u.id, '/auth/phone');
       return startSession(env, u.id, next);
     }
     if (p === '/auth/register') {
@@ -236,7 +240,7 @@ export default {
       const upd = await env.DB.prepare('UPDATE verify_tokens SET used_at = ? WHERE token_hash = ? AND used_at IS NULL').bind(now, await sha(tok)).run();
       if (!upd.meta || upd.meta.changes !== 1) return bad();
       await env.DB.prepare("UPDATE users SET email_verified_at = COALESCE(email_verified_at, CURRENT_TIMESTAMP) WHERE id = ?").bind(row.user_id).run();
-      return page('Email verified', '<h1>Email verified</h1><p>Your account is active. You can now use m3DS ai DJ.</p><form method="get" action="/"><button type="submit">Open m3DS ai DJ</button></form><div class="alt">Not signed in on this device? <a href="/auth/login">Sign in</a></div>');
+      return page('Email verified', '<h1>Email verified</h1><p>Your account is active. You can now use DJPRO3000.</p><form method="get" action="/"><button type="submit">Open DJPRO3000</button></form><div class="alt">Not signed in on this device? <a href="/auth/login">Sign in</a></div>');
     }
     if (p === '/auth/check-email') {
       const me = await currentUser(req, env);
@@ -283,12 +287,13 @@ export default {
       ]);
       return page('Password updated', '<h1>Password updated</h1><p>Your password has been changed and you have been signed out everywhere. Sign in with your new password.</p><form method="get" action="/auth/login"><button type="submit">Sign in</button></form>', 200, { 'set-cookie': `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0` });
     }
-    // Existing accounts without a WhatsApp number add one here (prompted once in the app, dismissible).
-    // Future: a WhatsApp OTP step (verifyChannel 'whatsapp') plugs in after save; not built (needs owner OK, per-message cost).
+    // WhatsApp number is mandatory (owner, 21 Oct 2026): an account without one is held here and the
+    // app (and every asset/API) is blocked on the server until a valid number is saved. No codes are
+    // ever sent by WhatsApp; verification and password resets stay on email.
     if (p === '/auth/phone') {
       const me = await currentUser(req, env);
       if (!me) return new Response(null, { status: 302, headers: { location: '/auth/login', ...SEC } });
-      const form = (err = '', v = {}) => page('WhatsApp number', `<h1>Add your WhatsApp number</h1>${err ? `<div class="err">${esc(err)}</div>` : ''}<form method="post" action="/auth/phone">${phoneFields(v, !!err)}<button type="submit">Save</button></form><div class="alt"><a href="/">Not now</a></div>`, err ? 400 : 200);
+      const form = (err = '', v = {}) => page('WhatsApp number', `<h1>Add your WhatsApp number</h1>${err ? `<div class="err">${esc(err)}</div>` : ''}<form method="post" action="/auth/phone">${phoneFields(v, !!err)}<button type="submit">Save and continue</button></form><p class="alt" style="font-size:12px">A WhatsApp number is required to use DJPRO3000. We never send codes by WhatsApp; verification and password resets stay on email.</p><div class="alt"><a href="/auth/logout">Sign out</a></div>`, err ? 400 : 200);
       if (req.method === 'GET') return form('', me.phone ? { phone: me.phone, phone_cc: 'other' } : {});
       if (req.method !== 'POST' || !sameOrigin(req, url)) return new Response('Forbidden', { status: 403 });
       if (await limited(env, `phone:${me.id}`, 10, 3600)) return page('Slow down', '<h1>Too many attempts</h1><p>Please try again later.</p>', 429);
@@ -311,6 +316,7 @@ export default {
     if (p === '/link/ws') {
       if (!user) return new Response('Sign in required', { status: 401, headers: SEC });
       if (verifyRequired(env) && !isVerified(user)) return new Response(null, { status: 403, headers: SEC });
+      if (!user.phone) return new Response(null, { status: 403, headers: SEC });
       if (req.headers.get('origin') !== url.origin) return new Response('Bad origin', { status: 403, headers: SEC });
       const room = url.searchParams.get('room') || '';
       let name;
@@ -325,6 +331,10 @@ export default {
       const res = await env.LINK.get(env.LINK.idFromName(name)).fetch(req);
       if (res.status === 503 && res.headers.get('x-link-limit')) linkLimitDay = res.headers.get('x-link-limit');
       return res;
+    }
+    if (user && !user.phone && !(verifyRequired(env) && !isVerified(user))) {
+      if (req.method === 'GET' && (req.headers.get('accept') || '').includes('text/html')) return Response.redirect(`${url.origin}/auth/phone`, 302);
+      return new Response(JSON.stringify({ error: 'phone_required', location: '/auth/phone' }), { status: 403, headers: { 'content-type': 'application/json', ...SEC } });
     }
     if (!user) {
       if (req.method === 'GET' && (req.headers.get('accept') || '').includes('text/html')) return Response.redirect(`${url.origin}/auth/login?next=${encodeURIComponent(p + url.search)}`, 302);
@@ -341,8 +351,6 @@ export default {
       out = new HTMLRewriter().on('h1.wordmark', { element(el) { el.append(badge, { html: true }); } }).transform(out);
     }
     out.headers.set('cache-control', 'private, no-cache');
-    // The manual PDFs open in the app's own viewer, so they may be framed by this origin only.
-    if (p.startsWith('/manuals/')) { out.headers.set('x-frame-options', 'SAMEORIGIN'); out.headers.set('content-security-policy', "frame-ancestors 'self'"); }
     return out;
   },
 };

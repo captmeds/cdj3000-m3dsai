@@ -88,7 +88,7 @@ export function renderDemoTrack({
   bars = 32,
   seed = 1,
   name = 'DEMO TRACK',
-  artist = 'CDJ IN BROWSER',
+  artist = 'DJPRO3000',
   keySemitone = 0,
 } = {}) {
   const beat = 60 / bpm;

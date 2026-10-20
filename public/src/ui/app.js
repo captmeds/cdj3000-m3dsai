@@ -1609,7 +1609,7 @@ window.__cdj = {
   state: () => rig.state(),
 };
 
-// Manual viewers: the header's manual buttons open the PDF in a modal; CLOSE, ESC or a
+// Manual viewer (legacy): the HELP menu now links to the official AlphaTheta downloads instead of serving PDFs; CLOSE, ESC or a
 // tap outside puts it away. The PDFs are behind the same login as the app.
 const manual = document.getElementById('manual');
 const manualFrame = document.getElementById('manual-frame');
@@ -1774,3 +1774,6 @@ const touchPreview = {
 };
 window.__cdj.touchPreview = touchPreview;
 setTimeout(() => maybePromptPhone(), 1500);
+
+// HELP › About: disclaimer, ownership and third-party notices.
+import('./about.js').then(({ attachAbout }) => attachAbout(document.getElementById('about-btn')));
