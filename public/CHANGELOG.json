@@ -2,6 +2,17 @@
  "title": "m3DS ai DJ changelog",
  "entries": [
   {
+   "date": "2026-10-21 05:40 WIB",
+   "version": "0.0.50",
+   "title": "Footer: disclaimer, Privacy Policy and Terms",
+   "added": [
+    "A small footer on every page, including sign-in and sign-up: 'Not affiliated with Pioneer DJ', with Privacy Policy and Terms links.",
+    "The sign-up form says that signing up means agreeing to the Terms and Privacy Policy."
+   ],
+   "changed": [],
+   "fixed": []
+  },
+  {
    "date": "2026-10-21 05:05 WIB",
    "version": "0.0.49",
    "title": "Mix recording setup",

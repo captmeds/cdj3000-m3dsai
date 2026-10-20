@@ -37,7 +37,7 @@ button{margin-top:18px;width:100%;padding:11px;border:0;border-radius:8px;backgr
 .err{background:#3b1d22;border:1px solid #7a2e3a;color:#ffb4bf;padding:9px 12px;border-radius:8px;font-size:14px;margin-bottom:6px}
 .alt{margin-top:16px;font-size:14px;color:#b9b3c7}a{color:#e8845a}.foot{margin-top:22px;padding-top:14px;border-top:1px solid #2e2939;font-size:12px;color:#8f889e}</style></head>
 <body><main class="card"><picture class="logo"><source type="image/webp" srcset="/brand/m3dsai-dj-logo-160.webp 1x, /brand/m3dsai-dj-logo-320.webp 2x"><img src="/brand/m3dsai-dj-logo-160.png" srcset="/brand/m3dsai-dj-logo-160.png 1x, /brand/m3dsai-dj-logo-320.png 2x" width="204" height="160" alt="M3DS AI DJ"></picture><div class="brand"><img src="/favicon.svg" width="32" height="32" alt=""></div>${body}
-<div class="foot">Need help? Contact <a href="mailto:meds@m3dsai.com">meds@m3dsai.com</a></div></main></body></html>`;
+<div class="foot">Need help? Contact <a href="mailto:meds@m3dsai.com">meds@m3dsai.com</a></div><div class="foot m3-disclaimer" style="font-size:10px;opacity:.8;margin-top:4px">Not affiliated with Pioneer DJ · <a href="https://m3dsai.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="https://m3dsai.com/terms-of-service" target="_blank" rel="noopener">Terms</a></div></main></body></html>`;
   return new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8', ...SEC, ...extra } });
 }
 const nextParam = (n) => (typeof n === 'string' && n.startsWith('/') && !n.startsWith('//') && !n.startsWith('/auth/') ? n : '/');
@@ -53,7 +53,7 @@ function registerForm(err = '', v = {}) {
 <label for="email">Email *</label><input id="email" name="email" type="email" required maxlength="254" autocomplete="email" value="${esc(v.email)}">
 <label for="phone">Phone (optional)</label><input id="phone" name="phone" type="tel" maxlength="32" autocomplete="tel" value="${esc(v.phone)}">
 <label for="password">Password * (min 10 characters)</label><input id="password" name="password" type="password" required minlength="10" maxlength="200" autocomplete="new-password">
-<button type="submit">Create account</button></form><div class="alt">Already registered? <a href="/auth/login">Sign in</a></div>`, err ? 400 : 200);
+<p class="alt" style="font-size:12px">By signing up you agree to the <a href="https://m3dsai.com/terms-of-service" target="_blank" rel="noopener">Terms</a> and <a href="https://m3dsai.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>.</p><button type="submit">Create account</button></form><div class="alt">Already registered? <a href="/auth/login">Sign in</a></div>`, err ? 400 : 200);
 }
 
 async function limited(env, key, max, windowSec) {
@@ -73,7 +73,7 @@ function cookieOf(req) {
 }
 async function currentUser(req, env) {
   const tok = cookieOf(req); if (!tok) return null;
-  const row = await env.DB.prepare('SELECT u.id, u.email, u.full_name, u.email_verified_at, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ?').bind(await sha(tok)).first();
+  const row = await env.DB.prepare('SELECT u.id, u.email, u.full_name, u.email_verified_at, u.created_at, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ?').bind(await sha(tok)).first();
   if (!row || row.expires_at < Math.floor(Date.now() / 1000)) return null;
   return row;
 }
@@ -88,6 +88,10 @@ const sameOrigin = (req, url) => { const o = req.headers.get('origin'); return !
 const VERIFY_TTL = 60 * 60 * 24;
 const mailReady = (env) => Boolean(env.MAIL_RELAY_URL && env.MAIL_RELAY_SECRET);
 const verifyRequired = (env) => mailReady(env) || env.REQUIRE_VERIFY === '1';
+// Accounts created before verification was switched on (owner, 21 Oct 2026 05:37 WIB)
+// are grandfathered: they keep signing in without a verification step. D1 CURRENT_TIMESTAMP is UTC.
+const VERIFY_CUTOFF_UTC = '2026-10-20 22:45:00';
+const isVerified = (u) => Boolean(u && (u.email_verified_at || (u.created_at && String(u.created_at) < VERIFY_CUTOFF_UTC)));
 const urlTok = () => b64(rand(32)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 async function sendMail(env, userId, kind, msg) {
@@ -178,6 +182,8 @@ export default {
     const ip = req.headers.get('cf-connecting-ip') || 'unknown';
     if (PUBLIC.has(p)) return env.ASSETS.fetch(req);
 
+    // Uptime check (Uptime Kuma): 200 'ok', nothing else, no session read.
+    if (p === '/healthz' && (req.method === 'GET' || req.method === 'HEAD')) return new Response(req.method === 'HEAD' ? null : 'ok', { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
     if (p === '/auth/login') {
       if (req.method === 'GET') return loginForm('', '', nextParam(url.searchParams.get('next')), resetEnabled(env));
       if (req.method !== 'POST' || !sameOrigin(req, url)) return new Response('Forbidden', { status: 403 });
@@ -186,10 +192,10 @@ export default {
       const email = String(f.get('email') || '').trim().toLowerCase().slice(0, 254);
       const pw = String(f.get('password') || '').slice(0, 200);
       const next = nextParam(String(f.get('next') || '/'));
-      const u = await env.DB.prepare('SELECT id, pw_hash, pw_salt, pw_iter, email_verified_at FROM users WHERE email = ?').bind(email).first();
+      const u = await env.DB.prepare('SELECT id, pw_hash, pw_salt, pw_iter, email_verified_at, created_at FROM users WHERE email = ?').bind(email).first();
       const ok = u ? safeEq(await pbkdf2(pw, u.pw_salt, u.pw_iter), u.pw_hash) : (await pbkdf2(pw, 'AAAAAAAAAAAAAAAAAAAAAA==', ITER), false);
       if (!ok) return loginForm('Email or password is incorrect.', email, next, resetEnabled(env));
-      if (verifyRequired(env) && !u.email_verified_at) return startSession(env, u.id, '/auth/check-email');
+      if (verifyRequired(env) && !isVerified(u)) return startSession(env, u.id, '/auth/check-email');
       return startSession(env, u.id, next);
     }
     if (p === '/auth/register') {
@@ -233,7 +239,7 @@ export default {
     if (p === '/auth/check-email') {
       const me = await currentUser(req, env);
       if (!me) return Response.redirect(`${url.origin}/auth/login`, 302);
-      if (me.email_verified_at || !verifyRequired(env)) return Response.redirect(`${url.origin}/`, 302);
+      if (isVerified(me) || !verifyRequired(env)) return Response.redirect(`${url.origin}/`, 302);
       if (req.method === 'POST') {
         if (!sameOrigin(req, url)) return new Response('Forbidden', { status: 403 });
         if (await limited(env, `resend:${me.id}`, 3, 3600) || await limited(env, `resendip:${ip}`, 10, 3600)) return checkEmailPage(me.email, 'Resend limit reached. Please wait an hour and check your spam folder.', 429);
@@ -278,7 +284,7 @@ export default {
     if (p === '/auth/me') {
       const me = await currentUser(req, env);
       if (!me) return new Response(JSON.stringify({ signedIn: false }), { status: 401, headers: { 'content-type': 'application/json', ...SEC } });
-      return new Response(JSON.stringify({ signedIn: true, email: me.email, verified: Boolean(me.email_verified_at) }), { headers: { 'content-type': 'application/json', ...SEC } });
+      return new Response(JSON.stringify({ signedIn: true, email: me.email, verified: isVerified(me) }), { headers: { 'content-type': 'application/json', ...SEC } });
     }
     if (p.startsWith('/auth/')) return new Response('Not found', { status: 404 });
 
@@ -286,7 +292,7 @@ export default {
     // PRO DJ LINK relay (extra): signed-in, same-origin WebSocket upgrades only.
     if (p === '/link/ws') {
       if (!user) return new Response('Sign in required', { status: 401, headers: SEC });
-      if (verifyRequired(env) && !user.email_verified_at) return new Response(null, { status: 403, headers: SEC });
+      if (verifyRequired(env) && !isVerified(user)) return new Response(null, { status: 403, headers: SEC });
       if (req.headers.get('origin') !== url.origin) return new Response('Bad origin', { status: 403, headers: SEC });
       const room = url.searchParams.get('room') || '';
       let name;
@@ -306,7 +312,7 @@ export default {
       if (req.method === 'GET' && (req.headers.get('accept') || '').includes('text/html')) return Response.redirect(`${url.origin}/auth/login?next=${encodeURIComponent(p + url.search)}`, 302);
       return new Response(null, { status: 302, headers: { location: '/auth/login', ...SEC } });
     }
-    if (verifyRequired(env) && !user.email_verified_at) {
+    if (verifyRequired(env) && !isVerified(user)) {
       if (req.method === 'GET' && (req.headers.get('accept') || '').includes('text/html')) return Response.redirect(`${url.origin}/auth/check-email`, 302);
       return new Response(null, { status: 403, headers: SEC });
     }
