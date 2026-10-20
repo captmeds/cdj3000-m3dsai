@@ -2,6 +2,16 @@
  "title": "m3DS ai DJ changelog",
  "entries": [
   {
+   "date": "2026-10-21 05:45 WIB",
+   "version": "0.0.51",
+   "title": "Licence screen",
+   "added": [],
+   "changed": [
+    "Removed licence screen from INFO."
+   ],
+   "fixed": []
+  },
+  {
    "date": "2026-10-21 05:40 WIB",
    "version": "0.0.50",
    "title": "Footer: disclaimer, Privacy Policy and Terms",

@@ -211,7 +211,7 @@ export const UNIT_INFO_FIELDS = [
   ['VERSION No.', 'version'],
   ['IP ADDRESS', 'address'],
   ['SERIAL No.', 'serial'],
-  ['LICENSE', 'license'],
+  // LICENSE row removed from INFO (owner, 21 Oct 2026); the MIT notice ships as /LICENSE and /LICENSE.txt.
 ];
 
 /**
