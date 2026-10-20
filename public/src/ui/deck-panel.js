@@ -156,7 +156,7 @@ const UTILITY_NOTES = [
   'DISPLAY (LCD): the two brightnesses and the screen saver are live; LANGUAGE and TOUCH DISPLAY CALIBRATION print no value list.',
   'DISPLAY (INDICATOR) (p.76): the slip blink and the jog ring are live; ON AIR DISPLAY needs a mixer this rig has not got.',
   'PRO DJ LINK: PLAYER No., DUPLICATION and MIDI CHANNEL are held; the rig has no network, and none carries the dagger.',
-  'SYSTEM: DEFAULT and AUTO STANDBY are live; OUTPUT ATT. and HISTORY NAME need hardware the rig has not got.',
+  'SYSTEM: DEFAULT, AUTO STANDBY, OUTPUT ATT. and HISTORY NAME are live.',
   'INFO (p.77): read only, and showing what this page can truthfully know about itself.',
 ];
 

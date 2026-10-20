@@ -1142,7 +1142,7 @@ export class AudioEngine {
       // position with nothing plugged into it leaves the channel silent, and the
       // meter, which taps after the colour FX, reads that silence.
       // The CDJ's OUTPUT ATT. (CDJ-3000 p.77) sits ahead of the mixer's TRIM.
-      const att = deck && Number.isFinite(deck.outputAttDb) ? 10 ** (deck.outputAttDb / 20) : 1;
+      const att = deck && !deck.midiControlActive && Number.isFinite(deck.outputAttDb) ? 10 ** (deck.outputAttDb / 20) : 1;
       glide(chain.trim.gain, channel.trimGain * channel.inputSourceGain * att, now, SMOOTH);
       glide(chain.low.gain, channel.eq.low, now, SMOOTH);
       glide(chain.mid.gain, channel.eq.mid, now, SMOOTH);
