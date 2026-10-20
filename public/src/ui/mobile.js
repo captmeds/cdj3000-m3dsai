@@ -20,13 +20,12 @@ export function attachMobile({ rig, deckPanels, fit, viewPart, setFocus }) {
     if (name !== 'mixer') setFocus(name);
     fit.showView(viewPart(name));
   };
-  const apply = () => {
+  function apply() {
     const portrait = isPhonePortrait();
     document.body.classList.toggle('phone-portrait', portrait);
     if (portrait) requestAnimationFrame(() => show(current));
-  };
-  window.addEventListener('resize', apply);
-  window.addEventListener('orientationchange', apply);
+  }
+  for (const type of ['resize', 'orientationchange']) window.addEventListener(type, apply);
   for (const button of document.querySelectorAll('.view-switch [data-view]')) {
     button.addEventListener('click', () => { if (ORDER.includes(button.dataset.view)) current = button.dataset.view; });
   }

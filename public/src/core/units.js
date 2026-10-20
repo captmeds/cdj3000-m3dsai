@@ -1,93 +1,61 @@
 /**
- * Unit conversions shared by the deck, the mixer and the UI.
- * Everything in this app is either seconds (audio time), beats (musical time)
- * or normalised control positions (-1..1 or 0..1). Conversions live here so the
- * deck model and the audio engine cannot disagree about what a beat is.
+ * DJPRO3000 units and display formats. (c) 2026 M3DS AI.
+ * Clean-room M3DS AI module (S1): written from the displays the CDJ-3000 / DJM-A9
+ * manuals describe and from recorded behaviour (tests/fixtures/units-golden.json),
+ * not from earlier code. Non-finite input is treated as 0 by every formatter.
  */
-
 export const SECONDS_PER_MINUTE = 60;
-
-/** The deck's time display counts down ([REMAIN]) or up (manual p.23). */
+/** Time display modes the player's TIME MODE button cycles through. */
 export const TIME_MODES = ['REMAIN', 'ELAPSED'];
 
-export function clamp(value, lo, hi) {
-  return value < lo ? lo : value > hi ? hi : value;
-}
+const finite = (n) => (Number.isFinite(n) ? n : 0);
+const two = (n) => String(n).padStart(2, '0');
 
-export function bpmToBeatSeconds(bpm) {
-  return SECONDS_PER_MINUTE / bpm;
-}
+/** Keep a value inside [lo, hi]; hi wins if the range is inverted. NaN passes through. */
+export const clamp = (value, lo, hi) => Math.min(hi, Math.max(lo, value));
 
-export function beatsToSeconds(beats, bpm) {
-  return beats * bpmToBeatSeconds(bpm);
-}
+export const bpmToBeatSeconds = (bpm) => SECONDS_PER_MINUTE / bpm;
+export const beatsToSeconds = (beats, bpm) => (beats * SECONDS_PER_MINUTE) / bpm;
+export const secondsToBeats = (seconds, bpm) => (seconds * bpm) / SECONDS_PER_MINUTE;
 
-export function secondsToBeats(seconds, bpm) {
-  return seconds / bpmToBeatSeconds(bpm);
-}
+/** Decibels to linear gain; -Infinity dB is silence. */
+export const dbToGain = (db) => (db === -Infinity ? 0 : 10 ** (db / 20));
+/** Linear gain to decibels, floored at -120 dB for silence and below. */
+export const gainToDb = (gain) => (gain > 0 ? Math.max(-120, 20 * Math.log10(gain)) : Number.isNaN(gain) ? NaN : -120);
 
-export function dbToGain(db) {
-  return Math.pow(10, db / 20);
-}
+export const semitonesToRatio = (semitones) => 2 ** (semitones / 12);
 
-export function gainToDb(gain) {
-  return 20 * Math.log10(Math.max(gain, 1e-6));
-}
-
-export function semitonesToRatio(semitones) {
-  return Math.pow(2, semitones / 12);
-}
-
-/** Round onto a control's grid. QUANTIZE snaps in beat values, so it needs this. */
+/** Round to the nearest multiple of `step` (no-op for a step of 0 or less). */
 export function snapToStep(value, step) {
-  return step > 0 ? Math.round(value / step) * step : value;
+  if (!(step > 0)) return value;
+  const snapped = Math.round(value / step) * step;
+  return Number(snapped.toFixed(12)) || 0;
 }
 
-/** Format a track position the way the deck display does: `m:ss.d`. */
+/** Elapsed position, M:SS.t; tenths are cut, not rounded, the way the counter ticks. */
 export function formatPosition(seconds) {
-  const safe = Math.max(0, seconds);
-  const minutes = Math.floor(safe / 60);
-  const rest = safe - minutes * 60;
-  const whole = Math.floor(rest);
-  const tenths = Math.floor((rest - whole) * 10);
-  return `${minutes}:${String(whole).padStart(2, '0')}.${tenths}`;
+  const tenths = Math.floor(Math.max(0, finite(seconds)) * 10 + 1e-9);
+  const whole = Math.floor(tenths / 10);
+  return `${Math.floor(whole / 60)}:${two(whole % 60)}.${tenths % 10}`;
 }
 
-/** Format remaining time as `-m:ss` (the deck's default display mode). */
+/** Remaining time, -M:SS; any part of a second still to play counts as a full second. */
 export function formatRemaining(seconds) {
-  // Round up to the whole second before splitting, or a track 59.99 s from its
-  // end reads "-0:60" instead of "-1:00".
-  const safe = Math.max(0, Math.ceil(seconds));
-  const minutes = Math.floor(safe / 60);
-  const secs = safe - minutes * 60;
-  return `-${minutes}:${String(secs).padStart(2, '0')}`;
+  const whole = Math.ceil(Math.max(0, finite(seconds)) - 1e-9);
+  return `-${Math.floor(whole / 60)}:${two(whole % 60)}`;
 }
 
-/** The time readout for the selected TIME MODE. */
-export function formatTime(seconds, mode = 'REMAIN') {
-  return mode === 'ELAPSED' ? formatPosition(seconds) : formatRemaining(seconds);
-}
+/** The time readout for a TIME MODE: REMAIN shows the remaining form, ELAPSED the position. */
+export const formatTime = (seconds, mode = 'REMAIN') => (mode === 'ELAPSED' ? formatPosition(seconds) : formatRemaining(seconds));
 
-/**
- * The Waveform screen's time display (manual p.23 item 18: "minutes, seconds, msec"):
- * two-digit minutes, seconds and milliseconds, as the unit prints it — 02:35.350. The
- * REMAIN label beside it says which clock it is, so the value itself carries no sign.
- */
+/** MM:SS.mmm with milliseconds cut. */
 export function formatClock(seconds) {
-  const millis = Math.floor(Math.max(0, seconds) * 1000 + 1e-6);
-  const minutes = Math.floor(millis / 60000);
-  const secs = Math.floor((millis % 60000) / 1000);
-  return `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${String(millis % 1000).padStart(3, '0')}`;
+  const ms = Math.floor(Math.max(0, finite(seconds)) * 1000 + 1e-6);
+  const whole = Math.floor(ms / 1000);
+  return `${two(Math.floor(whole / 60))}:${two(whole % 60)}.${String(ms % 1000).padStart(3, '0')}`;
 }
 
-export function formatTempoPercent(percent) {
-  return `${percent >= 0 ? '+' : '-'}${Math.abs(percent).toFixed(2)}%`;
-}
-
-export function formatBpm(bpm) {
-  return bpm.toFixed(2);
-}
-
-export function formatSeconds(seconds, places = 3) {
-  return seconds.toFixed(places);
-}
+/** Tempo as a signed percent with two decimals: +0.00%, -3.20%. */
+export const formatTempoPercent = (percent) => { const p = finite(percent); return `${p < 0 ? '-' : '+'}${Math.abs(p).toFixed(2)}%`; };
+export const formatBpm = (bpm) => finite(bpm).toFixed(2);
+export const formatSeconds = (seconds, places = 3) => finite(seconds).toFixed(places);

@@ -2,6 +2,15 @@
  "title": "DJPRO3000 changelog",
  "entries": [
   {
+   "date": "2026-10-21 08:20 WIB",
+   "version": "0.0.58",
+   "title": "Own code, stage 1: core utilities rewritten by M3DS AI",
+   "changed": [
+    "Time, tempo and BPM readouts, beat jump, canvas redraw timing, microphone capture, audio parameter helpers and phone orientation helpers are now new M3DS AI code, written from the hardware behaviour and our own tests.",
+    "The elapsed-time counter now shows the right tenth of a second on very long tracks."
+   ]
+  },
+  {
    "date": "2026-10-21 07:10 WIB",
    "version": "0.0.57",
    "title": "DJM-A9: MIDI clock, Multi I/O, Bluetooth and LAN made active",

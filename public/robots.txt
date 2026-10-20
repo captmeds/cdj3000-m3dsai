@@ -1,6 +1,6 @@
+# DJPRO3000 by M3DS AI
 User-agent: *
-Allow: /
-Disallow: /references/
 Disallow: /tests/
-
+Disallow: /references/
+Allow: /
 Sitemap: https://cdj3000.m3dsai.com/sitemap.xml

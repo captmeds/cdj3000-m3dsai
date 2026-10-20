@@ -1,5 +1,6 @@
 import { parseRekordboxXml, flattenPlaylists, matchFiles, mediaEntryFor, applyToDeck, captureFromDeck, exportRekordboxXml } from '../core/rekordbox.js';
-import { isSupportedAudioFile } from '../audio/library.js';
+import * as audioLibrary from '../audio/library.js';
+const isAudioName = (name, type) => audioLibrary.isSupportedAudioFile(name, type);
 import { libraryFromExport } from '../core/usb-export.js';
 
 /**
@@ -124,7 +125,7 @@ export class RekordboxImport {
     const library = await libraryFromExport(pdb, read);
     this.setLibrary(library);
     try { await idbSet('library', library); } catch { /* kept for this session */ }
-    this.useFiles(entries.filter((e) => isSupportedAudioFile(e.name, '')));
+    this.useFiles(entries.filter((e) => isAudioName(e.name, '')));
     return library;
   }
 
@@ -187,7 +188,7 @@ export class RekordboxImport {
     const walk = async (dir, prefix) => {
       for await (const [name, handle] of dir.entries()) {
         if (handle.kind === 'directory') await walk(handle, `${prefix}${name}/`);
-        else if (isSupportedAudioFile(name, '')) {
+        else if (isAudioName(name, '')) {
           let size = null;
           try { size = (await handle.getFile()).size; } catch { size = null; }
           list.push({ path: `${prefix}${name}`, name, size, handle });
@@ -201,7 +202,7 @@ export class RekordboxImport {
   /** Safari/Firefox: the files of an <input webkitdirectory>. */
   useFileList(fileList) {
     const list = [...fileList]
-      .filter((f) => isSupportedAudioFile(f.name, f.type))
+      .filter((f) => isAudioName(f.name, f.type))
       .map((f) => ({ path: (f.webkitRelativePath || f.name).split('/').slice(1).join('/') || f.name, name: f.name, size: f.size, file: f }));
     return this.useFiles(list);
   }
