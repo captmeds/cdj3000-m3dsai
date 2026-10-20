@@ -142,7 +142,17 @@ export class MidiMapper {
       if (this.onLearn) this.onLearn(action, key);
       return { learned: action, key };
     }
-    const action = ACTION_BY_ID.get(this.map[key]);
+    let action = ACTION_BY_ID.get(this.map[key]);
+    // UTILITY > MIDI CHANNEL (CDJ-3000 p.76): a deck set to another channel answers the
+    // default layout on that channel (deck 1 normally ch 1, deck 2 ch 2).
+    if (!action && this.rig && Array.isArray(this.rig.decks)) {
+      const [type, ch, num] = key.split(':');
+      this.rig.decks.forEach((deck, i) => {
+        if (action || String(deck.midiChannel || '') !== ch) return;
+        const hit = ACTION_BY_ID.get(this.map[`${type}:${i + 1}:${num}`]);
+        if (hit && hit.id.startsWith(`deck${deck.id}.`)) action = hit;
+      });
+    }
     if (!action) return null;
     if (action.kind === 'button') {
       if (status === 0xb0) { if (value > 0) action.press(this.rig); else if (action.release) action.release(this.rig); }

@@ -2,6 +2,22 @@
  "title": "DJPRO3000 changelog",
  "entries": [
   {
+   "date": "2026-10-21 06:55 WIB",
+   "version": "0.0.56",
+   "title": "MENU press/hold, PRO DJ LINK and MIDI in UTILITY",
+   "added": [
+    "MENU works like the CDJ-3000: a short press opens the recently played list (HISTORY), press and hold for about 1 second opens UTILITY, and MENU closes UTILITY from any level. Works with mouse, touch and a mapped MIDI note (holding the note counts as holding the button).",
+    "UTILITY › PRO DJ LINK › PLAYER No. (AUTO/1–6) is now the number the player uses on the browser link; a clash with another linked player is shown in the link status.",
+    "DUPLICATION now also copies the settings to linked players in other tabs and on your other devices; a player that is playing refuses, as on the unit.",
+    "MIDI CHANNEL now also sets the channel the classic MIDI mapping listens on for that deck, as well as the channel the player's MIDI output sends on.",
+    "New UTILITY rows: LINK (BROWSER) OFF/TABS/MY DEVICES, and MIDI MAP (EXTRA) to turn MIDI MAP on from the deck."
+   ],
+   "changed": [
+    "PRO DJ LINK items stay out of MY SETTINGS, because the manual does not mark them with a dagger."
+   ],
+   "fixed": []
+  },
+  {
    "date": "2026-10-21 06:50 WIB",
    "version": "0.0.55",
    "title": "DJPRO3000: new name, disclaimer, notices, WhatsApp number required",

@@ -30,3 +30,4 @@ t('relative jog CC bends a playing deck', () => { const { rig, mm } = setup(); r
 t('every action has a handler', () => { for (const a of MIDI_MAP_ACTIONS) assert.ok(a.kind === 'button' ? typeof a.press === 'function' : typeof a.value === 'function', a.id); });
 t('clock/sysex/other messages are ignored', () => { const { mm } = setup(); assert.equal(mm.handle([0xf8]), null); assert.equal(mm.handle([0xe0, 0, 64]), null); });
 console.log(`PASS ${n} tests`);
+t('MIDI CHANNEL (p.76): deck 1 set to ch 5 answers the default layout on ch 5', () => { const { rig, mm } = setup(); rig.deck('A').setMidiChannel('5'); mm.handle([0x94, 0, 127]); assert.equal(rig.deck('A').playing, true); });

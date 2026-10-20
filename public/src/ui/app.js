@@ -244,8 +244,12 @@ function build() {
     panel.onDuplicate = (source, value) => {
       const wanted = String(value || '').replace('PLAYER ', '');
       const target = rig.decks.find((candidate) => candidate !== source && (value === 'ALL' || candidate.playerLabel === wanted));
-      if (!target) return null;
-      return source.duplicateSettingsTo(target) ? `PLAYER ${target.playerLabel}` : 'REFUSED';
+      // Linked players (other tabs, other devices through the relay) get the copy over PRO DJ LINK.
+      const remote = proLink && proLink.enabled && !source.playing ? proLink.duplicate(source, value === 'ALL' ? 'ALL' : wanted, source.settingsSnapshot()) : 0;
+      if (!target) return remote ? `${remote} LINKED PLAYER${remote === 1 ? '' : 'S'}` : null;
+      const local = source.duplicateSettingsTo(target);
+      if (!local) return 'REFUSED';
+      return `PLAYER ${target.playerLabel}${remote ? ` + ${remote} LINKED` : ''}`;
     };
     // What the INFO screen can truthfully report about this page (manual p.77): the
     // version the page carries, the address it was served from and the licence this rig
@@ -1459,6 +1463,20 @@ setInterval(() => {
 }, 100);
 setInterval(() => { if (proLink.enabled) { proLink.tick(); if (mixerPanel) mixerPanel.linkStatus = proLink.status(); } }, 50);
 window.addEventListener('pagehide', () => { if (proLink.enabled) proLink.disable(); });
+// UTILITY > PRO DJ LINK on each deck (CDJ-3000 p.76, pp.71-72): LINK and MIDI MAP rows.
+for (const panel of deckPanels.values()) {
+  panel.onLinkState = () => (!proLink.enabled ? 'OFF' : (proLink.relay && proLink.relay.room === 'me' ? 'MY DEVICES' : 'TABS'));
+  panel.onLinkSet = (value) => {
+    if (value === 'OFF') { if (proLink.relay) proLink.disconnectRelay(); rig.mixer.proDjLinkOn = false; proLink.disable(); }
+    else if (value === 'TABS') { if (proLink.relay) proLink.disconnectRelay(); if (!proLink.enabled) { rig.mixer.proDjLinkOn = true; proLink.enable(); } }
+    else joinLinkRelay('me');
+    if (mixerPanel) mixerPanel.linkStatus = proLink.status(); invalidate();
+    return proLink.status();
+  };
+  panel.onMidiMapState = () => midiMapMode.active;
+  panel.onMidiMapSet = (on) => midiMapMode.setActive(on);
+}
+proLink.onDuplicated = (deck, from) => { const panel = deckPanels.get(deck.id); if (panel) panel.note(`DUPLICATION: SETTINGS RECEIVED FROM PLAYER ${from} (p.76)`); invalidate(); };
 // PRO DJ LINK to other devices (extra): a link code typed on each device, through the Worker relay.
 function joinLinkRelay(room) {
   if (!proLink.enabled) { rig.mixer.proDjLinkOn = true; proLink.enable(); }

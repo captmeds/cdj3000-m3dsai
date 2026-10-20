@@ -1,7 +1,7 @@
 import { el, createButton, createKnob, createRotary, createSlider, setStyle, midiHandle } from './controls.js';
 import { pointerFraction } from './orient.js';
 import { isGesturing } from './fit.js';
-import { RedrawGate, onScreen } from './redraw.js';
+import { RedrawGate, onScreen, invalidate } from './redraw.js';
 import { renderRatio } from './quality.js';
 import { BAND_COLORS } from '../core/waveform.js';
 import { HOT_CUE_COLOR_SETTINGS, HOT_CUE_SLOTS, HOT_CUE_COLORS } from '../core/hotcues.js';
@@ -58,6 +58,8 @@ const ZOOM_STEP = 1.25;
  *  (manual p.53), the rotary selector's Zoom/Grid Adjust switch (p.22) and
  *  INSTANT DOUBLES on BEAT SYNC (p.67). */
 const HOLD_MS = 500;
+/** MENU/UTILITY press and hold that opens UTILITY (CDJ-3000 p.73: "press and hold for over 1 second"). */
+const MENU_HOLD_MS = 1000;
 
 /** SEARCH (manual p.47). A tap is the model's documented step; a hold winds. The
  *  manual gives no wind rate, so it is a panel constant rather than a quoted one. */
@@ -756,7 +758,9 @@ export class DeckPanel {
       playlist: this.hw({ label: 'PLAY LIST', className: 'screen-key blue', onClick: () => this.openScreen('PLAYLIST') }, 556, 60, 98, 27),
       search: this.hw({ label: 'SEARCH', className: 'screen-key blue', onClick: () => this.openSearchScreen() }, 675, 60, 98, 27),
     };
-    this.utilityButton = this.hw({ label: 'MENU', className: 'screen-key', onClick: () => this.utilityButtonPress() }, 794, 60, 97, 27);
+    // MENU/UTILITY (p.36, p.73): a short press lists recently played tracks (HISTORY), a
+    // press held for about a second opens UTILITY. A MIDI note held does the same.
+    this.utilityButton = this.hw({ label: 'MENU', className: 'screen-key', onDown: () => this.menuDown(), onUp: () => this.menuUp() }, 794, 60, 97, 27);
 
     this.display = el('canvas', 'display-canvas');
     this.display.width = SCREEN_W;
@@ -3213,6 +3217,34 @@ export class DeckPanel {
    * press the [MENU/UTILITY] button. The deletion menu is displayed." Every other screen
    * keeps the button it has always had.
    */
+  menuDown() {
+    clearTimeout(this.menuTimer);
+    this.menuHeld = false;
+    this.menuTimer = setTimeout(() => { this.menuHeld = true; this.menuHold(); invalidate(); }, MENU_HOLD_MS);
+  }
+
+  menuUp() {
+    clearTimeout(this.menuTimer); this.menuTimer = null;
+    if (this.menuHeld) { this.menuHeld = false; return this.screen; }
+    return this.menuShortPress();
+  }
+
+  /** Held: UTILITY opens (p.73); held again on UTILITY, it closes. */
+  menuHold() {
+    if (this.screen === 'UTILITY') { this.utilityLevel = 0; this.back(); }
+    else this.openScreen('UTILITY');
+    return this.screen;
+  }
+
+  /** Short press (p.36): recently played (HISTORY); on UTILITY it closes from any level;
+   *  on HISTORY it is the list's own deletion menu (p.41). */
+  menuShortPress() {
+    if (this.screen === 'UTILITY') { this.utilityLevel = 0; this.back(); return this.screen; }
+    if (this.screen === 'HISTORY') return this.historyMenuPress();
+    this.openScreen('HISTORY');
+    return this.screen;
+  }
+
   utilityButtonPress() {
     if (this.screen === 'HISTORY') return this.historyMenuPress();
     // MENU/UTILITY closes the screen from any level (BACK is the one that steps up a level).
@@ -3393,7 +3425,25 @@ export class DeckPanel {
         current: this.midiChannel(),
         factory: '1',
         apply: (index) => this.setMidiChannel(MIDI_CHANNELS[index]),
-        note: 'the channel this player\'s own MIDI output sends on, in CONTROL MODE (p.76, pp.71, 72)',
+        note: 'the channel this player\'s own MIDI output sends on, in CONTROL MODE (p.76, pp.71, 72), and the channel the classic MIDI mapping listens on for this deck',
+      },
+      {
+        label: 'LINK (BROWSER)',
+        page: 76,
+        values: ['OFF', 'TABS', 'MY DEVICES'],
+        current: this.onLinkState ? this.onLinkState() : 'OFF',
+        factory: 'OFF',
+        apply: (index) => { const v = ['OFF', 'TABS', 'MY DEVICES'][index]; const s = this.onLinkSet ? this.onLinkSet(v) : null; this.note(s ? `LINK: ${s}` : 'LINK: not available'); return v; },
+        note: 'browser stand-in for the LINK port (p.17, p.76): TABS links tabs on this computer, MY DEVICES your other signed-in devices through the M3DS AI relay; there is no Ethernet PRO DJ LINK in a browser',
+      },
+      {
+        label: 'MIDI MAP (EXTRA)',
+        page: 71,
+        values: ['OFF', 'ON'],
+        current: this.onMidiMapState && this.onMidiMapState() ? 'ON' : 'OFF',
+        factory: 'OFF',
+        apply: (index) => { if (this.onMidiMapSet) this.onMidiMapSet(index === 1); this.note(index === 1 ? 'MIDI MAP ON: CLICK A CONTROL, MOVE ONE ON YOUR CONTROLLER (Esc leaves)' : 'MIDI MAP OFF'); return index; },
+        note: 'CONTROL MODE (pp.71-72) is a USB MIDI/HID link to DJ software; in a browser the nearest is a MIDI controller driving this rig through MIDI MAP. HID needs the hardware',
       },
     ];
   }

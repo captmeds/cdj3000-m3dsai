@@ -10,7 +10,8 @@ def run(pg, idx):
         bb=loc.bounding_box(); pg.mouse.click(bb['x']+bb['width']/2, bb['y']+bb['height']/2); pg.wait_for_timeout(250)
     log=[]
     menu=scope.locator('button.screen-key', has_text='MENU').first
-    click(menu); log.append(('MENU',st()))
+    # MENU held ~1 s opens UTILITY (CDJ-3000 p.73); a short press is HISTORY (p.36).
+    mb=menu.bounding_box(); pg.mouse.move(mb['x']+mb['width']/2, mb['y']+mb['height']/2); pg.mouse.down(); pg.wait_for_timeout(1150); pg.mouse.up(); pg.wait_for_timeout(250); log.append(('MENU',st()))
     sel=scope.locator('.rotary-dial').first; bb=sel.bounding_box(); pg.mouse.move(bb['x']+bb['width']/2, bb['y']+bb['height']/2)
     pg.mouse.wheel(0,100); pg.wait_for_timeout(250); log.append(('turn',st()))
     click(sel); log.append(('push',st()))

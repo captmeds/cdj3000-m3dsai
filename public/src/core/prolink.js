@@ -104,7 +104,29 @@ export class ProLink {
   /** Player number of a local deck (1-6), or null while not linked. */
   playerNumber(deck) {
     if (this.slot === null) return null;
+    // UTILITY > PRO DJ LINK > PLAYER No. (CDJ-3000 p.76): a fixed number 1-6 is what the
+    // player answers to on the link; AUTO takes the next free one.
+    const fixed = deck && /^[1-6]$/.test(String(deck.playerNumber)) ? Number(deck.playerNumber) : null;
+    if (fixed) return fixed;
     return this.slot * 2 + this.rig.decks.indexOf(deck) + 1;
+  }
+
+  /** Player numbers used by more than one linked player (the unit shows a conflict). */
+  conflicts() {
+    const all = [...this.rig.decks.map((d) => this.playerNumber(d)), ...[...this.peers.values()].flatMap((p) => p.decks.map((d) => d.player))].filter((n) => n != null);
+    return [...new Set(all.filter((n, i) => all.indexOf(n) !== i))];
+  }
+
+  /**
+   * DUPLICATION over the link (CDJ-3000 p.76): the daggered settings go to the linked
+   * players `to` names ('ALL' or a number). A receiving player that is playing refuses,
+   * as the unit does. `onDuplicate(deck, snapshot)` applies it on the receiving side.
+   */
+  duplicate(fromDeck, to, snapshot) {
+    if (!this.enabled) return 0;
+    const targets = [...this.peers.values()].flatMap((p) => p.decks.map((d) => d.player)).filter((n) => to === 'ALL' || String(n) === String(to));
+    if (targets.length) this.send({ t: 'dup', from: this.playerNumber(fromDeck), to: String(to), snapshot });
+    return targets.length;
   }
 
   enable(channel = this.channel || (typeof BroadcastChannel === 'function' ? new BroadcastChannel(PROLINK_CHANNEL) : null)) {
@@ -159,6 +181,16 @@ export class ProLink {
     const known = this.peers.get(msg.tab);
     if (via === 'relay' && known && known.via === 'tab' && this.now() - known.at < STALE_MS) return;
     if (msg.t === 'bye') { this.peers.delete(msg.tab); if (this.master && this.master.tab === msg.tab) this.claimMaster(this.rig.masterDeck); return; }
+    if (msg.t === 'dup') {
+      if (!msg.snapshot || typeof msg.snapshot !== 'object') return;
+      for (const deck of this.rig.decks) {
+        if (msg.to !== 'ALL' && String(this.playerNumber(deck)) !== msg.to) continue;
+        if (deck.playing || typeof deck.applySettings !== 'function') { this.lastDuplication = { from: msg.from, refused: true }; continue; }
+        deck.applySettings(msg.snapshot); this.lastDuplication = { from: msg.from, player: this.playerNumber(deck) };
+        if (this.onDuplicated) this.onDuplicated(deck, msg.from);
+      }
+      return;
+    }
     if (msg.t === 'hello') { this.announceMaster(); this.broadcastState(true); return; }
     if (msg.t === 'master') {
       if (!this.master || msg.claimedAt > this.master.claimedAt || (msg.claimedAt === this.master.claimedAt && msg.tab > this.master.tab)) this.master = { tab: msg.tab, player: msg.player, claimedAt: msg.claimedAt };
@@ -237,6 +269,7 @@ export class ProLink {
     const players = [...this.rig.decks.map((d) => this.playerNumber(d)), ...[...this.peers.values()].flatMap((p) => p.decks.map((d) => d.player))].sort();
     const m = this.master ? `MASTER = PLAYER ${this.master.player}${this.master.tab === this.id ? ' (this tab)' : ''}` : 'no master';
     const r = this.relay ? ` · RELAY ${this.relay.room === 'me' ? 'MY DEVICES' : this.relay.room} ${this.relay.state.toUpperCase()}${this.relay.state === 'open' && this.relay.rttMs != null ? ` ${Math.round(this.relay.rttMs)}ms` : ''}${this.relay.message ? ` (${this.relay.message}; tabs on this computer stay linked)` : ''}` : '';
-    return `LINKED: players ${players.join(', ')} · ${m}${r}`;
+    const c = this.conflicts();
+    return `LINKED: players ${players.join(', ')}${c.length ? ` · PLAYER No. CONFLICT ${c.join(', ')} (set PLAYER No. to AUTO or another number)` : ''} · ${m}${r}`;
   }
 }
