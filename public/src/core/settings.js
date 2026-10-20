@@ -24,7 +24,7 @@ import { memoryStore } from './media.js';
  * Items that already live on the mixer or on the Beat FX section are bound to them
  * rather than copied: `syncFrom(mixer)` reads them and `applyTo(mixer)` writes them,
  * so there is one source of truth for a value like MASTER OUT: ATT. The items with no
- * other home (BALANCE, the DIGITAL MASTER OUT group, AUTO STANDBY, LOCK, the
+ * other home (BALANCE, the DIGITAL MASTER OUT group, POWER MANAGEMENT, LOCK, the
  * BRIGHTNESS group, SOUND CHECK and the GENERAL SETTINGS group) hold their values here.
  *
  * Persistence is an injected store shaped `{ read(key), write(key, value) }` with an
@@ -36,17 +36,20 @@ import { memoryStore } from './media.js';
 /** The four UTILITY menus, in the order the manual prints them (p76, p79, p83, p84). */
 export const UTILITY_MENUS = ['MIXER SETTINGS', 'MY SETTINGS', 'GENERAL SETTINGS', 'SOUND CHECK'];
 
-/** MIXER SETTINGS → AUTO STANDBY (manual p78, p84), factory ON. */
+/**
+ * MIXER SETTINGS → POWER MANAGEMENT (DJM-A9 manual p.77 table, p.84), OFF / ON*, factory
+ * ON. The setting key stays `autoStandby` so settings saved by earlier versions still load.
+ */
 export const AUTO_STANDBY_SETTINGS = ['OFF', 'ON'];
 
 /**
- * AUTO STANDBY's own time, the only one the manual prints: "When [AUTO STANDBY] is set
- * to [ON], the unit enters standby mode after 10 hours without ..." (p84) - without
- * audio signals into the channels and without a PRO DJ LINK connection. The CDJ-3000's
- * own AUTO STANDBY is four hours (CDJ-3000 p78), so the two units differ and this is
- * the mixer's.
+ * POWER MANAGEMENT's time, printed on p.84: "When [POWER MANAGEMENT] is set to [ON], the
+ * unit enters Off mode after 20 minutes without being used in the following ways. – No
+ * audio signals are input to the channels on the unit. – There is no PRO DJ LINK
+ * connection." [QUANTIZE/UTILITY (WAKE UP)] exits Off mode (p.47 item 6, p.84).
  */
-export const AUTO_STANDBY_SECONDS = 10 * 60 * 60;
+export const POWER_MANAGEMENT_SECONDS = 20 * 60;
+export const AUTO_STANDBY_SECONDS = POWER_MANAGEMENT_SECONDS;
 
 /**
  * The dim step ahead of Off mode. The manual prints one threshold, not two: it
@@ -417,8 +420,8 @@ export const SETTINGS_ITEMS = [
     key: 'autoStandby',
     menu: 'MIXER SETTINGS',
     group: '',
-    label: 'AUTO STANDBY',
-    page: 78,
+    label: 'POWER MANAGEMENT',
+    page: 77,
     kind: 'enum',
     options: AUTO_STANDBY_SETTINGS,
     factory: 'ON',
@@ -856,7 +859,7 @@ export class MixerSettings {
     // here, and with it they are the section's (manual p80).
     midi = null,
     // The two standby thresholds are constructor options so a caller can drive the
-    // timer without waiting ten hours for it; the defaults are the manual's own.
+    // timer without waiting 20 minutes for it; the defaults are the manual's own.
     standbySeconds = AUTO_STANDBY_SECONDS,
     dimSeconds = STANDBY_DIM_SECONDS,
   } = {}) {
@@ -1153,10 +1156,10 @@ export class MixerSettings {
   // ------------------------------------------------------------------ standby
 
   /**
-   * AUTO STANDBY (manual p78, p84). The manual: "When [AUTO STANDBY] is set to [ON],
-   * the unit enters standby mode after 10 hours without ..." - no audio signals input
+   * POWER MANAGEMENT (manual p78, p84). The manual: "When [POWER MANAGEMENT] is set to [ON],
+   * the unit enters standby mode after 20 minutes without ..." - no audio signals input
    * to the channels and no PRO DJ LINK connection - and the QUANTIZE/UTILITY (WAKE UP)
-   * button exits it. The ten hours is the manual's; the step ahead of it that dims the
+   * button exits it. The 20 minutes is the manual's; the step ahead of it that dims the
    * panel is the model's. The model
    * takes the measured input level as its first condition and dims ahead of Off mode,
    * which is the one threshold the manual does not print.

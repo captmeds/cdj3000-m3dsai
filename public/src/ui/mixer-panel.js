@@ -110,7 +110,7 @@ const UTILITY_HOLD_MS = 450;
  * The panel also owns the UTILITY screen's model (`MixerSettings`), because the
  * screen is where the manual puts those items (p74-88) and because three of them are
  * the panel's own presentation: BRIGHTNESS DISPLAY and INDICATOR drive its brightness
- * through the stylesheet's variables, AUTO STANDBY dims and then sleeps it, and
+ * through the stylesheet's variables, POWER MANAGEMENT dims and then sleeps it, and
  * the rest are the settings the mixer and the audio graph read. The model is handed to
  * the engine (`AudioEngine.attachSettings`) for the items that are audio — BALANCE, the
  * DIGITAL MASTER OUT reference level and SOUND CHECK.
@@ -1095,7 +1095,7 @@ export class MixerPanel {
     const resetRow = el('div', 'fx-row');
     resetRow.append(this.utilityResetButton.root, this.utilityResetChoice);
 
-    // The panel's AUTO STANDBY state is not part of the screen: the dim step and
+    // The panel's POWER MANAGEMENT state is not part of the screen: the dim step and
     // Off mode are the panel's own, and the line has to be readable while the screen is
     // closed (manual p78, p84). It is built as its own group in `buildPowerNote`.
     screen.append(menuRow, headRow, this.utilityItems, controlRow, this.utilityReadout, resetRow, this.utilityStatus);
@@ -1105,13 +1105,13 @@ export class MixerPanel {
   }
 
   /**
-   * The panel's AUTO STANDBY line (manual p78, p84): whether the timer is on, how
+   * The panel's POWER MANAGEMENT line (manual p78, p84): whether the timer is on, how
    * long the panel has been idle and when it sleeps, and the manual's own warning when
    * the item is OFF. It sits outside the UTILITY screen so it stays readable while the
    * screen is closed, which is when the timer is doing its work.
    */
   buildPowerNote() {
-    const power = group('AUTO STANDBY', 'standby-note-group');
+    const power = group('POWER MANAGEMENT', 'standby-note-group');
     this.powerNote = el('div', 'loop-status', '');
     power.append(this.powerNote);
     return power;
@@ -1251,7 +1251,7 @@ export class MixerPanel {
     if (selected?.emulable === false) lines.push(selected.reason);
     else if (selected?.note) lines.push(selected.note);
     if (settings.menu === 'SOUND CHECK') lines.push(soundCheckLine(settings));
-    if (settings.get('autoStandby') === 'OFF') lines.push('AUTO STANDBY OFF — power consumption may increase (p84)');
+    if (settings.get('autoStandby') === 'OFF') lines.push('POWER MANAGEMENT OFF — power consumption may increase (p84)');
     setText(this.utilityStatus, lines.join(' · '));
     return this.utilityReadout.textContent;
   }
@@ -2351,7 +2351,7 @@ export class MixerPanel {
   render() {
     const mixer = this.mixer;
     const fx = mixer.beatFx;
-    // AUTO STANDBY (manual p78, p84) runs on the rig's own clock — the animation
+    // POWER MANAGEMENT (manual p78, p84) runs on the rig's own clock — the animation
     // frame — and the channel meters are the "audio signals input to the channels" the
     // manual names, so a playing deck keeps the panel awake and silence lets it dim and
     // then sleep. Any operation resets the timer from the root's own listener.
@@ -2533,21 +2533,21 @@ function soundCheckLine(settings) {
 }
 
 /**
- * The AUTO STANDBY line (manual p78, p84). The manual prints the item as AUTO
- * STANDBY, factory ON, and one rule for it: the unit enters standby after ten hours
+ * The POWER MANAGEMENT line (manual p78, p84). The manual prints the item as AUTO
+ * STANDBY, factory ON, and one rule for it: the unit enters standby after 20 minutes
  * without channel audio or a PRO DJ LINK connection. It prints no figure for a display
- * dim step, and the ten hours this countdown runs to is the manual's (p84)
+ * dim step, and the 20 minutes this countdown runs to is the manual's (p84)
  * timer, not a printed figure — so the line says which is which. The item's printed
- * name is AUTO STANDBY; the model calls it AUTO STANDBY.
+ * name is POWER MANAGEMENT; the model calls it POWER MANAGEMENT.
  */
 function powerNote(settings) {
-  if (settings.get('autoStandby') === 'OFF') return 'AUTO STANDBY OFF — the panel never dims or sleeps (the model’s timer; the manual’s item is AUTO STANDBY, p78)';
+  if (settings.get('autoStandby') === 'OFF') return 'POWER MANAGEMENT OFF — the unit never enters Off mode; power consumption may increase (p84)';
   if (settings.standbyState === 'off') return 'OFF MODE — press QUANTIZE/UTILITY (WAKE UP) or any control to wake the panel (p47 item 6)';
   const left = Math.round(settings.standbySecondsLeft);
   const minutes = Math.floor(left / 60);
   const seconds = String(left % 60).padStart(2, '0');
-  if (settings.standbyState === 'dim') return `AUTO STANDBY — dimmed after ${Math.round(settings.standby.dimSeconds)}s idle · off mode in ${minutes}:${seconds} (the rig’s own countdown; the manual prints no dim figure)`;
-  return `AUTO STANDBY ON — any operation restarts the timer · off mode in ${minutes}:${seconds} without channel audio · the manual’s AUTO STANDBY figure is ten hours (p84), this countdown is the rig’s own`;
+  if (settings.standbyState === 'dim') return `POWER MANAGEMENT — dimmed after ${Math.round(settings.standby.dimSeconds)}s idle · Off mode in ${minutes}:${seconds} (the dim step is the rig's own; the manual prints none)`;
+  return `POWER MANAGEMENT ON — Off mode in ${minutes}:${seconds} without channel audio (20 minutes, p84) · any operation restarts the timer`;
 }
 
 /**
