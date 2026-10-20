@@ -1401,6 +1401,16 @@ window.__cdj.rekordbox = rekordbox;
     }
   });
   folderInput.addEventListener('change', () => { rekordbox.useFileList(folderInput.files || []); show(); });
+  document.getElementById('rbx-export').addEventListener('click', async () => {
+    const xml = await rekordbox.exportXml(rig.decks);
+    if (!xml) { info.textContent = 'Import a rekordbox XML first.'; return; }
+    const url = URL.createObjectURL(new Blob([xml], { type: 'application/xml' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = 'rekordbox-m3dsai.xml';
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    info.textContent = `Exported ${rekordbox.trackCount} tracks with their cues as rekordbox-m3dsai.xml.`;
+  });
   document.getElementById('rbx-reconnect').addEventListener('click', async () => {
     try { await rekordbox.reconnectFolder(); } catch { /* permission refused */ }
     show();

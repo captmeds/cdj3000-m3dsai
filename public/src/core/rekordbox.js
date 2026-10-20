@@ -368,3 +368,94 @@ export function applyToDeck(deck, track) {
   if (track.memory.length > 0 && 'cuePoint' in deck) deck.cuePoint = track.memory[0].at;
   return true;
 }
+
+// ------------------------------------------------------------------ R3: export back
+
+/** Hex colour "#rrggbb" to rekordbox's Red/Green/Blue attributes. */
+function rgbAttrs(hex) {
+  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(String(hex || ''));
+  return m ? { Red: parseInt(m[1], 16), Green: parseInt(m[2], 16), Blue: parseInt(m[3], 16) } : null;
+}
+
+function escapeXml(value) {
+  return String(value ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+}
+
+function attrString(attrs) {
+  return Object.entries(attrs)
+    .filter(([, v]) => v !== undefined && v !== null && v !== '')
+    .map(([k, v]) => ` ${k}="${escapeXml(v)}"`).join('');
+}
+
+const seconds3 = (x) => Number(x).toFixed(3);
+
+/**
+ * Copy the deck's Hot Cues (A–H, with names and colours) and memory cues/loops back
+ * onto a library track — the edits made on the player (p.56–58) — so they can be
+ * exported. Returns the track.
+ */
+export function captureFromDeck(track, deck) {
+  const cues = deck && deck.cues;
+  if (!track || !cues) return track;
+  const names = cues.names || [];
+  const colors = cues.colors || [];
+  track.hotCues = HOT_CUE_LETTERS.map((_, i) => {
+    const v = cues.values[i];
+    if (v === null || v === undefined) return null;
+    const loop = typeof v === 'object' ? { in: v.in, out: v.out } : null;
+    return { at: loop ? loop.in : v, loop, name: names[i] || '', color: colors[i] || null };
+  });
+  track.memory = (cues.memory || []).map((m) => ({ at: m.at, loop: m.loop ? { in: m.loop.in, out: m.loop.out } : null, name: m.name || '', color: null }));
+  track.edited = true;
+  return track;
+}
+
+function positionMark(cue, num) {
+  const attrs = { Name: cue.name || '', Type: cue.loop ? 4 : 0, Start: seconds3(cue.at) };
+  if (cue.loop) attrs.End = seconds3(cue.loop.out);
+  attrs.Num = num;
+  const rgb = num >= 0 ? rgbAttrs(cue.color) : null;
+  // rekordbox writes Name on every mark, empty or not.
+  return `      <POSITION_MARK Name="${escapeXml(attrs.Name)}"${attrString({ ...attrs, Name: undefined })}${rgb ? attrString(rgb) : ''}/>\n`;
+}
+
+const STARS_TO_RATING = [0, 51, 102, 153, 204, 255];
+
+function trackXml(t) {
+  const attrs = {
+    TrackID: t.id, Name: t.name, Artist: t.artist, Album: t.album, Genre: t.genre, Kind: t.kind,
+    Size: t.size, TotalTime: t.seconds ? Math.round(t.seconds) : undefined,
+    AverageBpm: t.bpm ? Number(t.bpm).toFixed(2) : undefined, Comments: t.comments,
+    Rating: Number.isFinite(t.rating) ? STARS_TO_RATING[Math.max(0, Math.min(5, t.rating))] : undefined,
+    Location: t.location, Tonality: t.tonality, MyTag: (t.myTags || []).join(', ') || undefined,
+  };
+  let body = '';
+  for (const tempo of t.tempos || []) {
+    body += `      <TEMPO${attrString({ Inizio: seconds3(tempo.inizio), Bpm: Number(tempo.bpm).toFixed(2), Metro: tempo.metro, Battito: tempo.battito })}/>\n`;
+  }
+  for (const m of t.memory || []) body += positionMark(m, -1);
+  (t.hotCues || []).forEach((c, i) => { if (c) body += positionMark(c, i); });
+  return body ? `    <TRACK${attrString(attrs)}>\n${body}    </TRACK>\n` : `    <TRACK${attrString(attrs)}/>\n`;
+}
+
+function nodeXml(node, depth) {
+  const pad = '  '.repeat(depth);
+  if (node.type === 'playlist') {
+    const ids = node.trackIds || [];
+    return `${pad}<NODE Name="${escapeXml(node.name)}" Type="1" KeyType="0" Entries="${ids.length}">\n${ids.map((id) => `${pad}  <TRACK Key="${escapeXml(id)}"/>\n`).join('')}${pad}</NODE>\n`;
+  }
+  const kidsList = node.children || [];
+  return `${pad}<NODE Type="0" Name="${escapeXml(node.name || 'ROOT')}" Count="${kidsList.length}">\n${kidsList.map((k) => nodeXml(k, depth + 1)).join('')}${pad}</NODE>\n`;
+}
+
+/** The library as a DJ_PLAYLISTS document rekordbox can import (File > Import > rekordbox xml). */
+export function exportRekordboxXml(library, { company = 'm3DS ai', name = 'cdj3000-m3dsai', version = '' } = {}) {
+  const tracks = library && library.tracks ? library.tracks : [];
+  const tree = library && library.tree ? library.tree : { type: 'folder', name: 'ROOT', children: [] };
+  return '<?xml version="1.0" encoding="UTF-8"?>\n'
+    + '<DJ_PLAYLISTS Version="1.0.0">\n'
+    + `  <PRODUCT${attrString({ Name: name, Version: version, Company: company })}/>\n`
+    + `  <COLLECTION Entries="${tracks.length}">\n${tracks.map(trackXml).join('')}  </COLLECTION>\n`
+    + `  <PLAYLISTS>\n${nodeXml({ ...tree, name: 'ROOT' }, 2)}  </PLAYLISTS>\n`
+    + '</DJ_PLAYLISTS>\n';
+}

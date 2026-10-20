@@ -1,4 +1,4 @@
-import { parseRekordboxXml, flattenPlaylists, matchFiles, mediaEntryFor, applyToDeck } from '../core/rekordbox.js';
+import { parseRekordboxXml, flattenPlaylists, matchFiles, mediaEntryFor, applyToDeck, captureFromDeck, exportRekordboxXml } from '../core/rekordbox.js';
 import { isSupportedAudioFile } from '../audio/library.js';
 
 /**
@@ -175,7 +175,25 @@ export class RekordboxImport {
 
   /** After the audio is loaded: the rekordbox grid and cues replace the analysed ones. */
   apply(deck, entry) {
+    this.capture(deck);
     const track = entry && entry.rb ? this.track(entry.rb) : null;
+    deck.rbTrackId = track ? track.id : null;
     return track ? applyToDeck(deck, track) : false;
+  }
+
+  /** Keep the cue edits made on a deck holding a rekordbox track (R3). */
+  capture(deck) {
+    const track = deck && deck.rbTrackId ? this.track(deck.rbTrackId) : null;
+    if (!track || !deck.track) return false;
+    captureFromDeck(track, deck);
+    return true;
+  }
+
+  /** The library, with the decks' cue edits, as rekordbox XML (File > Import in rekordbox). */
+  async exportXml(decks = []) {
+    if (!this.library) return null;
+    for (const deck of decks) this.capture(deck);
+    try { await idbSet('library', this.library); } catch { /* exported anyway */ }
+    return exportRekordboxXml(this.library);
   }
 }

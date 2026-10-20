@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <!-- The page's own version, mirrored from version.json: the INFO screen's VERSION No.
          row shows what a page can truthfully know about itself (manual p.77). -->
-    <meta name="app-version" content="0.0.27" />
+    <meta name="app-version" content="0.0.28" />
     <title>m3DS ai DJ — two decks and a mixer in your browser</title>
     <meta name="description" content="m3DS ai DJ: two CDJ-style decks and a mixer, emulated in your browser. Load your own tracks and mix with beat sync, hot cues, loops, slip, vinyl scratch, master tempo, Beat FX and Sound Color FX. Nothing to install." />
     <link rel="canonical" href="https://cdj3000.m3dsai.com/" />
@@ -150,6 +150,7 @@
           <p><label class="meta-btn" style="display:inline-block;cursor:pointer">1. CHOOSE REKORDBOX XML<input id="rbx-xml-input" type="file" accept=".xml,text/xml,application/xml" hidden></label></p>
           <p><button id="rbx-folder" class="meta-btn" type="button">2. CHOOSE MUSIC FOLDER</button> <button id="rbx-reconnect" class="meta-btn" type="button" hidden>RECONNECT FOLDER</button>
              <input id="rbx-folder-input" type="file" webkitdirectory directory multiple hidden></p>
+          <p><button id="rbx-export" class="meta-btn" type="button">3. EXPORT CUES AS REKORDBOX XML</button> <span class="help-intro">Hot Cues (names, colours, loops) and memory cues edited here, for rekordbox: File › Import › rekordbox xml.</span></p>
           <p class="help-note">Your music never leaves this computer: the files are read here, nothing is uploaded. Tracks, playlists, BPM, key, beatgrids, Hot Cues A–H, memory cues and loops come from the XML.</p>
         </div>
       </div>
