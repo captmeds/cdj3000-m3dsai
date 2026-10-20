@@ -189,6 +189,14 @@ const JOG_RING_WARN_SECONDS = 30;
 /** SCREEN SAVER (p.75) starts "after more than five minutes without use when no
  *  track is loaded". */
 const SCREEN_SAVER_MS = 5 * 60 * 1000;
+/** SCREEN SAVER's second rule (p.75): 100 minutes without use during pause, cue standby or at the end of a track. */
+const SCREEN_SAVER_LOADED_MS = 100 * 60 * 1000;
+/** UTILITY > DISPLAY (LCD) > LANGUAGE (p.75): the panel's languages, the ones the help is written in. */
+const LANGUAGE_VALUES = ['ENGLISH', 'BAHASA INDONESIA'];
+/** UTILITY > SYSTEM > OUTPUT ATT. (p.77): −12dB, −9dB, −6dB, −3dB, 0dB*. */
+const OUTPUT_ATT_VALUES = ['−12dB', '−9dB', '−6dB', '−3dB', '0dB'];
+/** HISTORY NAME holds up to 32 characters (p.77). */
+const HISTORY_NAME_MAX = 32;
 
 /** How bright the jog ring's illumination is drawn at each JOG RING BRIGHTNESS
  *  (p.76): OFF leaves the platter edge unlit, 1 is dim, 2 is the factory full. */
@@ -3239,13 +3247,21 @@ export class DeckPanel {
     // panel counts its five minutes without use with no track loaded, and does not count the
     // hundred minutes the manual also gives for pause, cue standby and the end of a track.
     const screenSaver = this.panelSettingItem('screenSaver', { screenSaver: 'ON' }, 75);
-    screenSaver.note = 'the panel counts the five minutes without use with no track loaded; the hundred minutes the manual also gives for pause, cue standby and the end of a track is not modelled, so a loaded track never starts the saver (p.75)';
+    screenSaver.note = 'starts after 5 minutes without use with no track loaded, or 100 minutes without use during pause, cue standby or at the end of a track; using the unit cancels it (p.75)';
     return [
       ...['lcdBrightness', 'jogLcdBrightness'].map((name) => this.panelSettingItem(name, {
         lcdBrightness: '3',
         jogLcdBrightness: '3',
       }, 75)),
-      this.unmodelledItem('LANGUAGE', [], null, 'the manual prints no value list for it, only "Sets the display language" (p.75), so this rig marks the row unsourced rather than choosing a language for it', 75),
+      {
+        label: 'LANGUAGE',
+        page: 75,
+        values: [...LANGUAGE_VALUES],
+        current: this.language || 'ENGLISH',
+        factory: 'ENGLISH',
+        apply: (index) => this.setLanguage(LANGUAGE_VALUES[index]),
+        note: 'sets the display language: ENGLISH or BAHASA INDONESIA, the languages of this app (the help follows it; the panel keeps the hardware\'s English button names) (p.75)',
+      },
       screenSaver,
       this.unmodelledItem('TOUCH DISPLAY CALIBRATION', [], null, 'the manual prints no value list for it: it is the calibration the screen runs when the [+] it draws is touched (p.75), and a browser tab has no calibration grid', 75),
     ];
@@ -3318,7 +3334,16 @@ export class DeckPanel {
   infoItems() {
     const rows = typeof this.deck.unitInfoRows === 'function' ? this.deck.unitInfoRows() : [];
     if (rows.length === 0) return [this.unmodelledItem('INFO', ['--'], null, 'the model holds no unit information', 77)];
-    return rows.map((row) => ({
+    return rows.map((row) => row.label === 'LICENSE' ? {
+      label: row.label,
+      page: 77,
+      values: [row.value],
+      current: row.value,
+      factory: null,
+      readOnly: true,
+      note: 'opens the licence text (p.77)',
+      apply: () => { window.open('/LICENSE', '_blank', 'noopener'); },
+    } : ({
       label: row.label,
       page: 77,
       values: [row.value],
@@ -3349,6 +3374,33 @@ export class DeckPanel {
       unsourced: values.length === 0,
       apply: () => this.note(`${label}: ${why}`),
     };
+  }
+
+  /** LANGUAGE (p.75): the panel's language, handed to the app so the help follows it. */
+  setLanguage(value) {
+    if (!LANGUAGE_VALUES.includes(value)) return this.language;
+    this.language = value;
+    if (this.onLanguage) this.onLanguage(value === 'BAHASA INDONESIA' ? 'id' : 'en');
+    return this.language;
+  }
+
+  /** HISTORY NAME (p.77): up to 32 characters; a new name restarts the list number at 001. */
+  editHistoryName(name = null) {
+    let value = name;
+    if (value === null && typeof window !== 'undefined' && typeof window.prompt === 'function') {
+      value = window.prompt('HISTORY NAME (up to 32 characters)', this.historyName || 'HISTORY');
+    }
+    if (value === null || value === undefined) return this.historyName;
+    const clean = String(value).replace(/[^\x20-\x7e]/g, '').trim().slice(0, HISTORY_NAME_MAX);
+    if (!clean) return this.historyName;
+    if (clean !== this.historyName) this.historyNumber = 1;
+    this.historyName = clean;
+    this.note(`HISTORY NAME: ${this.historyLabel()}`);
+    return this.historyName;
+  }
+
+  historyLabel() {
+    return `${this.historyName || 'HISTORY'} ${String(this.historyNumber || 1).padStart(3, '0')}`;
   }
 
   /** One utility row for a setting the panel holds itself. */
@@ -3427,8 +3479,25 @@ export class DeckPanel {
         apply: (index) => this.setAutoStandby(AUTO_STANDBY_SETTINGS[index]),
         note: 'the deck counts four hours without use with nothing loaded; a page cannot switch the machine off, and the manual\'s other conditions belong to a physical unit (p.77, p.78)',
       },
-      this.unmodelledItem('OUTPUT ATT.', ['−12dB', '−9dB', '−6dB', '−3dB', '0dB'], '0dB', 'the rig has no output stage to attenuate', 77),
-      this.unmodelledItem('HISTORY NAME', [], null, 'the manual prints no value list for it, only the rule that the name holds up to 32 characters and that changing it resets the History number to 001 (p.77); the rig names its History lists itself', 77),
+      {
+        label: 'OUTPUT ATT.',
+        page: 77,
+        values: [...OUTPUT_ATT_VALUES],
+        current: OUTPUT_ATT_VALUES[OUTPUT_ATT_VALUES.indexOf(`${this.deck.outputAttDb === 0 ? '0' : '−' + Math.abs(this.deck.outputAttDb || 0)}dB`)] || '0dB',
+        factory: '0dB',
+        apply: (index) => { this.deck.outputAttDb = -Number(OUTPUT_ATT_VALUES[index].replace(/[^\d]/g, '')); this.note(`OUTPUT ATT. ${OUTPUT_ATT_VALUES[index]}`); },
+        note: 'attenuates this player\'s output into the mixer; the manual\'s "invalid when DJ software is in use" is not modelled (p.77)',
+      },
+      {
+        label: 'HISTORY NAME',
+        page: 77,
+        values: [],
+        current: this.historyName || 'HISTORY',
+        factory: null,
+        action: true,
+        apply: () => this.editHistoryName(),
+        note: 'up to 32 characters; changing it resets the number after the name to 001 (p.77)',
+      },
       {
         label: 'DEFAULT',
         page: 77,
@@ -3894,7 +3963,8 @@ export class DeckPanel {
     const master = this.getMasterDeck ? this.getMasterDeck() : null;
     const ingest = deck.ingest;
     const message = this.message && now < this.messageUntil ? this.message : '';
-    const saver = this.screenSaver === 'ON' && !deck.track && now - this.lastInteraction >= SCREEN_SAVER_MS;
+    const idleFor = now - this.lastInteraction;
+    const saver = this.screenSaver === 'ON' && ((!deck.track && idleFor >= SCREEN_SAVER_MS) || (deck.track && !deck.playing && idleFor >= SCREEN_SAVER_LOADED_MS));
     return `${deck.position}|${deck.playing}|${deck.bpm}|${deck.track ? deck.track.pcmId || deck.track.name : ''}|`
       + `${this.meterMode === 'PHASE' && master && master !== deck ? master.position : ''}|`
       + `${ingest ? `${ingest.state}:${ingest.read}` : ''}|${deck.media && deck.media.entries ? deck.media.entries.length : 0}|${message}|${saver}`;
@@ -5139,7 +5209,7 @@ export class DeckPanel {
    */
   drawHistoryScreen(ctx) {
     const entries = this.browseEntries();
-    this.drawListHeader(ctx, 'HISTORY', `${entries.length} TRACKS · NEWEST FIRST (p.41)`);
+    this.drawListHeader(ctx, 'HISTORY', `${this.historyLabel()} · ${entries.length} TRACKS · NEWEST FIRST (p.41)`);
     if (entries.length === 0) {
       this.text(ctx, 'NOTHING PLAYED YET — A HISTORY RECORDS TRACKS PLAYED FOR ABOUT A MINUTE (p.41)', 24, 116, { size: 15, weight: 500, color: C.dim });
     }

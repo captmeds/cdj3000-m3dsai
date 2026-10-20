@@ -192,6 +192,12 @@ function build() {
       return rendered;
     });
     panel.onTrackInstalled = (target) => rememberTrack(target);
+    // UTILITY > LANGUAGE (p.75) drives the help's language.
+    panel.onLanguage = (lang) => {
+      try { localStorage.setItem(HELP_LANG_KEY, lang); } catch {}
+      renderHelp(lang);
+    };
+    panel.language = helpLang() === 'id' ? 'BAHASA INDONESIA' : 'ENGLISH';
     // Touch Preview (CDJ-3000 p.40): LINK CUE on the mixer picks this player, then a touch
     // on a browse row's waveform plays that track in the headphones from the touched point.
     panel.onPreviewTouch = (entry, fraction) => touchPreview.start(deck, panel, entry, fraction);
