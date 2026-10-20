@@ -888,6 +888,10 @@ export class Mixer {
     this.channels = [];
     for (let i = 0; i < channels; i += 1) this.channels.push(new MixerChannel({ index: i }));
     this.crossfader = 0;              // -1 = full A, 1 = full B
+    // Fader start / crossfader start: an extra, NOT in the DJM-A9 or CDJ-3000 manuals
+    // (owner request). Off by default; the rig acts on it (Rig.updateFaderStart).
+    this.faderStart = false;
+    this.crossfaderStart = false;
     this.crossfaderCurve = 'gradual';
     this.eqCurve = 'ISOLATOR';
     this.masterLevel = 0.8;

@@ -266,10 +266,52 @@ export class Rig {
     for (const deck of this.decks) deck.advance(dt);
     this.updateMaster();
     this.updateSync();
+    this.updateFaderStart();
     const bpm = this.beatFxBpm();
     if (bpm === UNMEASURED) this.mixer.beatFx.setUnmeasured();
     else if (bpm !== null) this.mixer.setBpm(bpm);
     return dt;
+  }
+
+  /**
+   * Fader start / crossfader start (extra, not in either manual; owner request; off by
+   * default). Per mixer channel, whichever deck is patched to it (M6 patch aware):
+   * - FADER START: the channel fader leaving 0 plays the deck from its cue point; the
+   *   fader reaching 0 again returns a playing deck to its cue point and pauses (back cue).
+   * - CROSSFADER START: the same for a channel assigned A or B when the crossfader opens
+   *   or fully closes that side (THRU channels are not affected).
+   * The first call only records the positions, so turning the option on does not fire.
+   */
+  updateFaderStart() {
+    const mixer = this.mixer;
+    if (!this.faderStartPrev) this.faderStartPrev = [];
+    mixer.channels.forEach((channel, index) => {
+      const faderOpen = channel.fader > 0;
+      const xfOpen = channel.crossfaderAssign === 'THRU' ? null : mixer.gainForChannel(index) > 0;
+      const prev = this.faderStartPrev[index];
+      this.faderStartPrev[index] = { faderOpen, xfOpen };
+      if (!prev) return;
+      let open = null;
+      if (mixer.faderStart && prev.faderOpen !== faderOpen) open = faderOpen;
+      if (mixer.crossfaderStart && xfOpen !== null && prev.xfOpen !== null && prev.xfOpen !== xfOpen) open = xfOpen;
+      if (open === null) return;
+      // With both on, the deck only starts once both paths are open.
+      if (open && mixer.faderStart && !faderOpen) return;
+      if (open && mixer.crossfaderStart && xfOpen === false) return;
+      const deck = this.decks.find((d) => d.mixerChannel === index && d.loaded);
+      if (!deck || deck.locked) return;
+      if (open) {
+        if (deck.playing) return;
+        deck.seek(deck.cuePoint);
+        deck.play();
+        this.lastFaderStart = { deck: deck.id, channel: index + 1, action: 'start' };
+      } else if (deck.playing) {
+        deck.seek(deck.cuePoint);
+        deck.pause();
+        deck.seek(deck.cuePoint);
+        this.lastFaderStart = { deck: deck.id, channel: index + 1, action: 'back-cue' };
+      }
+    });
   }
 
   /**

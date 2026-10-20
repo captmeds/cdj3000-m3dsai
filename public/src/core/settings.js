@@ -416,6 +416,29 @@ export const SETTINGS_ITEMS = [
     options: ['LOCKED', 'UNLOCKED'],
     factory: 'LOCKED',
   },
+  // Extras the owner asked for; neither the DJM-A9 nor the CDJ-3000 manual has them.
+  {
+    key: 'faderStart',
+    menu: 'MIXER SETTINGS',
+    group: 'EXTRA',
+    label: 'FADER START (not in manual)',
+    page: 77,
+    kind: 'enum',
+    options: ['OFF', 'ON'],
+    factory: 'OFF',
+    note: 'extra, not in the manuals: channel fader up plays the deck on that channel from its cue point, fader down returns it to the cue point',
+  },
+  {
+    key: 'crossfaderStart',
+    menu: 'MIXER SETTINGS',
+    group: 'EXTRA',
+    label: 'CROSSFADER START (not in manual)',
+    page: 77,
+    kind: 'enum',
+    options: ['OFF', 'ON'],
+    factory: 'OFF',
+    note: 'extra, not in the manuals: opening the crossfader to a channel\u2019s side plays its deck from the cue point, closing it fully returns it to the cue point',
+  },
   {
     key: 'autoStandby',
     menu: 'MIXER SETTINGS',
@@ -828,6 +851,14 @@ const BINDINGS = {
   // NONE is a third position rather than a state: it leaves the headphones settings
   // alone when MY SETTINGS are imported (p79), so a read reports the split the section
   // is actually in and a write is skipped for it (`applyTo`).
+  faderStart: {
+    read: (mixer) => (mixer.faderStart ? 'ON' : 'OFF'),
+    write: (mixer, value) => { mixer.faderStart = value === 'ON'; },
+  },
+  crossfaderStart: {
+    read: (mixer) => (mixer.crossfaderStart ? 'ON' : 'OFF'),
+    write: (mixer, value) => { mixer.crossfaderStart = value === 'ON'; },
+  },
   'my.headphonesA': {
     read: (mixer) => (mixer.headphones.A.monoSplit ? 'MONO SPLIT' : 'STEREO'),
     write: (mixer, value) => mixer.setMonoSplit('A', value === 'MONO SPLIT'),
