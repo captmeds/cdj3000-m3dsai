@@ -36,30 +36,31 @@ t('channel Beat FX indicators follow CF side: lit, blinking while applied (p25)'
 });
 t('AUTO BPM follows CH SELECT (p48 item 7)', () => {
   const { rig, A, B, fx } = setup();
+  A.play(); B.play();
   fx.setChannel('CH2'); rig.advance(0); assert.equal(fx.bpm, 100);
   fx.setChannel('CH1'); rig.advance(0); assert.equal(fx.bpm, 128);
   // pitched deck reads its current tempo
   A.tempo.setSlider(0.5); rig.advance(0); assert.ok(Math.abs(fx.bpm - A.bpm) < 1e-9 && fx.bpm > 128);
-  A.tempo.setSlider(0);
+  A.tempo.setSlider(0); A.pause(); B.pause();
   // CF.B: the playing deck on side B
   fx.setChannel('CF.B'); B.play(); rig.advance(0); assert.equal(fx.bpm, 100);
   // MIC keeps the last value
   fx.setChannel('MIC'); A.play(); rig.advance(0); assert.equal(fx.bpm, 100);
 });
-t('MASTER uses the loudest playing deck, else the sync master', () => {
+t('MASTER uses the loudest playing deck, else blinks (nothing to measure)', () => {
   const { rig, A, B, mixer, fx } = setup();
-  fx.setChannel('MASTER'); rig.advance(0); assert.equal(fx.bpm, 128); // nothing playing: master deck A
+  fx.setChannel('MASTER'); rig.advance(0); assert.equal(fx.bpmBlinking, true); // nothing playing: nothing to measure
   B.play(); rig.advance(0); assert.equal(fx.bpm, 100);
   A.play(); mixer.channels[1].setFader?.(0.1); rig.advance(0);
   assert.ok([100, 128].includes(Math.round(fx.bpm)));
 });
 t('AUTO blinks outside 70-180 and keeps the last measured value (p49)', () => {
   const { rig, A, fx } = setup();
-  fx.setChannel('CH1'); rig.advance(0); assert.equal(fx.bpmBlinking, false);
-  A.loadTrack(mk(60)); rig.advance(0);
+  fx.setChannel('CH1'); A.play(); rig.advance(0); assert.equal(fx.bpmBlinking, false);
+  A.loadTrack(mk(60)); A.play(); rig.advance(0);
   assert.equal(fx.bpmBlinking, true); assert.equal(fx.bpm, 128);
-  A.loadTrack(mk(190)); rig.advance(0); assert.equal(fx.bpmBlinking, true);
-  A.loadTrack(mk(175)); rig.advance(0); assert.equal(fx.bpmBlinking, false); assert.equal(fx.bpm, 175);
+  A.loadTrack(mk(190)); A.play(); rig.advance(0); assert.equal(fx.bpmBlinking, true);
+  A.loadTrack(mk(175)); A.play(); rig.advance(0); assert.equal(fx.bpmBlinking, false); assert.equal(fx.bpm, 175);
   assert.deepEqual(AUTO_BPM_RANGE, { min: 70, max: 180 });
 });
 console.log(`PASS ${n} tests`);

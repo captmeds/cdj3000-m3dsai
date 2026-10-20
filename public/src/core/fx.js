@@ -624,6 +624,12 @@ export class BeatFx {
   }
 
   /** AUTO/TAP button (manual p48 item 7). */
+  /** AUTO has no input sound to measure (manual p49): keep the last value and blink. */
+  setUnmeasured() {
+    this.autoMeasured = false;
+    return this.measuredBpm;
+  }
+
   setBpmMode(mode) {
     const named = String(mode).toUpperCase();
     if (BPM_MODES.includes(named)) this.bpmMode = named;

@@ -22,6 +22,9 @@ import { clamp } from './units.js';
  * fits, so a sync does not flip between ×1 and ×2 as the master moves.
  * Returns { factor, percent } or null when no factor fits.
  */
+/** beatFxBpm(): the selected path carries no sound AUTO could measure (p49). */
+export const UNMEASURED = Symbol('UNMEASURED');
+
 export const SYNC_FACTORS = [1, 2, 0.5];
 export function syncTarget(deck, master, prefer = null) {
   const half = deck.tempo.rangePercent;
@@ -264,39 +267,45 @@ export class Rig {
     this.updateMaster();
     this.updateSync();
     const bpm = this.beatFxBpm();
-    if (bpm !== null) this.mixer.setBpm(bpm);
+    if (bpm === UNMEASURED) this.mixer.beatFx.setUnmeasured();
+    else if (bpm !== null) this.mixer.setBpm(bpm);
     return dt;
   }
 
   /**
-   * The tempo Beat FX AUTO measures (DJM-A9 p48 item 7, p49): the input sound of the path
-   * CH SELECT picked. CH1-CH4 hear the deck patched to that channel; CF.A/CF.B hear the
-   * loudest playing deck assigned to that side, MASTER the loudest playing deck; a path
-   * with nothing playing falls back to the sync master. MIC keeps the last value (null).
-   * The deck's current tempo is used (grid BPM × tempo), so a pitched deck reads true.
+   * The tempo Beat FX AUTO measures (DJM-A9 p48 item 7, p49, p51): the input sound of the
+   * path CH SELECT picked. CH1-CH4 hear the deck patched to that channel (M6 patch aware);
+   * CF.A/CF.B hear the playing decks on the channels assigned to that crossfader side
+   * (loudest first); MASTER hears the master mix, i.e. the loudest playing deck that is
+   * actually reaching the master. The deck's current playing tempo is used (grid BPM x
+   * TEMPO, so a pitched or synced deck reads true). A path with no playing deck has no
+   * sound to measure, so the result is UNMEASURED and the readout blinks (p49).
+   * MIC returns null: the browser mic's tempo is not analysed, the last value is kept.
    */
   beatFxBpm() {
     const mixer = this.mixer;
     const select = mixer.beatFx.channel;
     if (select === 'MIC') return null;
     const deckOn = (index) => this.decks.find((deck) => deck.mixerChannel === index && deck.loaded) || null;
+    const sounding = (deck) => deck && deck.playing && Number.isFinite(deck.bpm) && deck.bpm > 0;
     const match = /^CH([1-4])$/.exec(select);
     if (match) {
       const deck = deckOn(Number(match[1]) - 1);
-      return deck ? deck.bpm : null;
+      return sounding(deck) ? deck.bpm : UNMEASURED;
     }
     const side = select === 'CF.A' ? 'A' : select === 'CF.B' ? 'B' : null;
     let best = null;
-    let loudest = 0;
+    let loudest = -1;
     mixer.channels.forEach((channel, index) => {
       if (side && channel.crossfaderAssign !== side) return;
       const deck = deckOn(index);
-      if (!deck || !deck.playing) return;
+      if (!sounding(deck)) return;
+      // CF.A/CF.B tap the channel ahead of its fader; MASTER only hears what reaches the mix.
       const level = mixer.channelLevel(index);
+      if (!side && level <= 0) return;
       if (level > loudest) { loudest = level; best = deck; }
     });
-    if (best) return best.bpm;
-    return this.masterDeck.loaded ? this.masterDeck.bpm : null;
+    return best ? best.bpm : UNMEASURED;
   }
 
   state() {
