@@ -14,6 +14,33 @@ import { clamp } from './units.js';
  * it is a property of the rig, not of one deck: a synced deck follows the master
  * deck's tempo and lines its beats up with the master's phase.
  */
+/**
+ * The tempo a synced deck is set to: the master's BPM, or double or half of it, whichever
+ * needs the smallest tempo change and fits the deck's tempo range — so a 70 BPM track
+ * syncs to a 140 BPM master at ×2 instead of refusing (CDJ-3000 Beat Sync, p.66; the
+ * hardware matches at double/half tempo). `prefer` keeps an engaged factor while it still
+ * fits, so a sync does not flip between ×1 and ×2 as the master moves.
+ * Returns { factor, percent } or null when no factor fits.
+ */
+export const SYNC_FACTORS = [1, 2, 0.5];
+export function syncTarget(deck, master, prefer = null) {
+  const half = deck.tempo.rangePercent;
+  const fits = (factor) => {
+    const percent = ((master.bpm * factor) / deck.grid.bpm - 1) * 100;
+    return Math.abs(percent) <= half + 1e-9 ? { factor, percent } : null;
+  };
+  if (prefer) {
+    const kept = fits(prefer);
+    if (kept) return kept;
+  }
+  let best = null;
+  for (const factor of SYNC_FACTORS) {
+    const hit = fits(factor);
+    if (hit && (!best || Math.abs(hit.percent) < Math.abs(best.percent))) best = hit;
+  }
+  return best;
+}
+
 export class Rig {
   constructor({ deckCount = 2, channels = 4, tempoRange = 10, vinylSpeedAdjust = 0 } = {}) {
     this.decks = [];
@@ -76,7 +103,7 @@ export class Rig {
     if (!master || !master.loaded) return 'SYNC: NO MASTER TRACK LOADED';
     const percent = (master.bpm / deck.grid.bpm - 1) * 100;
     const half = deck.tempo.rangePercent;
-    if (Math.abs(percent) > half) {
+    if (!syncTarget(deck, master)) {
       const need = Math.abs(percent).toFixed(1);
       return deck.tempo.range === 'WIDE'
         ? `SYNC: MASTER BPM OUT OF RANGE (${need}%)`
@@ -117,21 +144,26 @@ export class Rig {
   applySync(deck) {
     const master = this.masterDeck;
     if (!deck || !master || deck === master || !deck.loaded || !master.loaded) return false;
-    const percent = (master.bpm / deck.grid.bpm - 1) * 100;
-    const half = deck.tempo.rangePercent;
-    if (Math.abs(percent) > half) return false;
-    deck.tempo.setSlider(percent / half);
-    this.alignPhase(deck, master);
+    const target = syncTarget(deck, master);
+    if (!target) return false;
+    deck.syncFactor = target.factor;
+    deck.tempo.setSlider(target.percent / deck.tempo.rangePercent);
+    this.alignPhase(deck, master, target.factor);
     return true;
   }
 
   /** Beat-phase alignment: the deck's beat is nudged onto the master's beat. */
-  alignPhase(deck, master = this.masterDeck) {
+  alignPhase(deck, master = this.masterDeck, factor = deck && deck.syncFactor ? deck.syncFactor : 1) {
     if (!deck || !master || deck === master || !deck.loaded || !master.loaded) return 0;
     // The grid lives in audio time, so a phase nudge is expressed in grid beats.
     const deckBeatSeconds = deck.grid.beatSeconds;
     const phase = deck.grid.phase(deck.position);
-    const masterPhase = master.grid.phase(master.position);
+    // At double/half tempo (M2) the deck's beat is half or two of the master's beats, so
+    // the master's position is read on that scale: ×2 → twice per master beat; ×½ → the
+    // deck's beat spans an even pair of master beats.
+    const masterBeat = master.grid.positionToBeat(master.position);
+    const scaled = masterBeat * factor;
+    const masterPhase = scaled - Math.floor(scaled);
     let delta = masterPhase - phase;
     if (delta > 0.5) delta -= 1;
     if (delta < -0.5) delta += 1;
@@ -151,13 +183,14 @@ export class Rig {
       if (!deck.sync || deck.master) continue;
       const master = this.masterDeck;
       if (!master.loaded || !deck.loaded) continue;
-      const percent = (master.bpm / deck.grid.bpm - 1) * 100;
-      const half = deck.tempo.rangePercent;
-      if (Math.abs(percent) > half) {
+      const target = syncTarget(deck, master, deck.syncFactor || 1);
+      if (!target) {
         deck.setSync(false);
         continue;
       }
-      if (Math.abs(deck.tempo.tempoPercent - percent) > 1e-6) deck.tempo.setSlider(percent / half);
+      deck.syncFactor = target.factor;
+      const half = deck.tempo.rangePercent;
+      if (Math.abs(deck.tempo.tempoPercent - target.percent) > 1e-6) deck.tempo.setSlider(target.percent / half);
     }
   }
 

@@ -287,6 +287,8 @@ export class CueBank {
 
   clearAll() {
     this.values.fill(null);
+    this.colors = null;
+    this.names = null;
     this.active = -1;
     this.callMode = false;
     // The buttons clear when the track does, so the bank assignment goes with them.
@@ -320,8 +322,21 @@ export class CueBank {
   /** Button light for the current [HOT CUE COLOR] setting; null is an unlit button. */
   lightFor(index) {
     if (this.values[index] === null) return null;
-    if (this.colorSetting === 'ON') return this.isLoop(index) ? HOT_CUE_LIGHT.loop : HOT_CUE_COLORS[index];
+    if (this.colorSetting === 'ON') return this.isLoop(index) ? HOT_CUE_LIGHT.loop : this.colorFor(index);
     return this.isLoop(index) ? HOT_CUE_LIGHT.loop : HOT_CUE_LIGHT.cue;
+  }
+
+  /**
+   * A slot's colour: the one rekordbox gave it (manual p.58, "You can change the colors
+   * using rekordbox"), else the unit's fixed colour for that button.
+   */
+  colorFor(index) {
+    return (this.colors && this.colors[index]) || HOT_CUE_COLORS[index];
+  }
+
+  /** The name rekordbox gave a Hot Cue (its comment), or ''. */
+  nameFor(index) {
+    return (this.names && this.names[index]) || '';
   }
 
   setColorSetting(setting) {

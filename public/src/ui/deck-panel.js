@@ -4408,12 +4408,15 @@ export class DeckPanel {
       const at = typeof slot === 'object' ? slot.in : slot;
       const x = xOf(at);
       if (!inside(x)) return;
-      const color = HOT_CUE_COLORS[index];
+      const color = deck.cues.colorFor(index);
       ctx.fillStyle = color;
       ctx.fillRect(x - 1, box.y, 2, box.h);
       if (flags) {
         this.box(ctx, { x: x - 8, y: box.y - 2, w: 16, h: 16 }, { fill: color, line: null });
         this.text(ctx, String.fromCharCode(65 + index), x, box.y + 11, { size: 11, weight: 800, color: '#000000', align: 'center' });
+        // A rekordbox Hot Cue name (its comment) reads beside the flag.
+        const name = deck.cues.nameFor(index);
+        if (name) this.text(ctx, this.clip(ctx, name, 120, { size: 11, weight: 600 }), x + 11, box.y + 11, { size: 11, weight: 600, color });
       }
     });
   }
@@ -4657,7 +4660,7 @@ export class DeckPanel {
       if (slot === null) return;
       const at = typeof slot === 'object' ? slot.in : slot;
       const x = xOf(at);
-      const color = HOT_CUE_COLORS[index];
+      const color = deck.cues.colorFor(index);
       this.box(ctx, { x: x - 7, y: overview.y - 18, w: 14, h: 14 }, { fill: color, line: null });
       this.text(ctx, String.fromCharCode(65 + index), x, overview.y - 7, { size: 10, weight: 800, color: '#000000', align: 'center' });
     });

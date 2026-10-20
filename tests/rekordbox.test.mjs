@@ -88,5 +88,16 @@ t('apply to a loaded deck: grid, hot cues, memory, loops', () => {
   rig.setMaster('B');
   assert.equal(rig.pressSync('A').on, true); assert.ok(Math.abs(deck.bpm - 126) < 0.05);
 });
+t('hot cue colours/names: drawn colour and HOT CUE COLOR ON light (p.58)', () => {
+  const rig = new Rig({}); const deck = rig.decks[0];
+  deck.loadTrack({ duration: 300, bpm: 120, gridOffset: 0, name: 'n', artist: 'a', keySemitone: 0 });
+  applyToDeck(deck, lib.tracks[0]);
+  assert.equal(deck.cues.colorFor(0), '#28e214'); assert.equal(deck.cues.nameFor(0), 'Drop');
+  assert.equal(deck.cues.lightFor(0), '#00e07a'); // OFF: green for a cue point
+  deck.cues.setColorSetting('ON');
+  assert.equal(deck.cues.lightFor(0), '#28e214'); assert.equal(deck.cues.lightFor(1), '#ffa000'); // loop stays orange
+  deck.loadTrack({ duration: 300, bpm: 120, gridOffset: 0, name: 'o', artist: 'a', keySemitone: 0 });
+  assert.equal(deck.cues.nameFor(0), '');
+});
 t('rejects non-rekordbox XML', () => { assert.throws(() => parseRekordboxXml('<foo/>'), /DJ_PLAYLISTS/); });
 console.log(`PASS ${n} tests`);
