@@ -1,4 +1,5 @@
 import { analyseWaveform, mergeWaveform, WaveformStream } from '../core/waveform.js';
+import { ChromaStream, mergeChroma, detectKey } from '../core/keydetect.js';
 import { detectGrid, GridStream, gridFromParts, onsetSettings } from '../core/beatgrid.js';
 import { BLOCK_FRAMES, BlockWriter } from './blocks.js';
 
@@ -46,7 +47,15 @@ export function analysePcm(channels, sampleRate, { overview = 2048, detail = 819
   return {
     waveform: analyseWaveform(channels, sampleRate, { overview, detail }),
     grid: detectGrid(channels[0], sampleRate, { ...onsetSettings(sampleRate), ...onset }),
+    key: keyOf(channels, sampleRate),
   };
+}
+
+function keyOf(channels, sampleRate) {
+  const stream = new ChromaStream(sampleRate);
+  const frames = channels[0].length;
+  stream.push(channels.length > 1 ? meanOf(channels, frames) : channels[0], frames, 0);
+  return detectKey(stream.part());
 }
 
 /**
@@ -73,6 +82,7 @@ export class TrackAnalyser {
     this.kept = null;
     this.waveform = this.short ? null : new WaveformStream(frames, sampleRate, { overview, detail, from, to });
     this.grid = new GridStream(this.options.onset, { from, to });
+    this.chroma = new ChromaStream(sampleRate, { from, to });
     this.start = Math.min(this.waveform ? this.waveform.start : 0, this.grid.start);
     this.end = Math.min(frames, Math.max(to, this.grid.need(frames)));
     this.received = this.start;
@@ -90,12 +100,13 @@ export class TrackAnalyser {
       this.waveform.push(channels, count, at);
     }
     this.grid.push(channels[0], count, at);
+    this.chroma.push(channels.length > 1 ? meanOf(channels, count) : channels[0], count, at);
     this.received = Math.max(this.received, at + count);
   }
 
   /** This segment's share of the analysis (`mergeAnalysis`). */
   part() {
-    return { waveform: this.waveform.part(), grid: this.grid.part(this.frames) };
+    return { waveform: this.waveform.part(), grid: this.grid.part(this.frames), chroma: this.chroma.part() };
   }
 
   finish() {
@@ -104,6 +115,7 @@ export class TrackAnalyser {
       return {
         waveform: analyseWaveform(this.kept || [new Float32Array(this.frames)], this.sampleRate, { overview, detail }),
         grid: this.grid.finish(this.sampleRate, this.frames),
+        key: detectKey(this.chroma.part()),
       };
     }
     return mergeAnalysis([this.part()], { frames: this.frames, sampleRate: this.sampleRate });
@@ -116,7 +128,14 @@ export function mergeAnalysis(parts, { frames, sampleRate, ...onset }) {
   return {
     waveform: mergeWaveform(parts.map((part) => part.waveform), frames, sampleRate),
     grid: gridFromParts(parts.map((part) => part.grid), Math.max(64, Math.floor(settings.hop / 4)), sampleRate, settings),
+    key: detectKey(mergeChroma(parts.map((part) => part.chroma))),
   };
+}
+
+function meanOf(channels, count) {
+  const out = new Float32Array(count);
+  for (const channel of channels) for (let i = 0; i < count; i += 1) out[i] += channel[i] / channels.length;
+  return out;
 }
 
 /**
@@ -206,8 +225,10 @@ export function describeTrack(meta, analysis, { fallbackBpm = FALLBACK_BPM } = {
   return {
     name: meta.name || 'UNTITLED',
     artist: meta.artist || 'FILE',
-    key: meta.key || '--',
-    keySemitone: meta.keySemitone ?? 0,
+    // A track's own key wins (a demo's; rekordbox's is put on later); otherwise the analysed one.
+    ...(meta.key || meta.keySemitone != null || !analysis.key
+      ? { key: meta.key || '--', keyName: null, keySemitone: meta.keySemitone ?? 0, keyDetected: false }
+      : { key: analysis.key.key, keyName: analysis.key.name, keySemitone: analysis.key.semitone, keyDetected: true }),
     duration: meta.duration ?? (channels.length > 0 ? channels[0].length / sampleRate : 0),
     waveform: analysis.waveform,
     bpm: trusted ? detected.bpm : (known ?? fallbackBpm),

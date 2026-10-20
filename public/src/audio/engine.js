@@ -758,7 +758,13 @@ export class AudioEngine {
       result = await this.decodeWhole(id, file, onProgress, error.probe);
       entry = this.wholeEntry(id, result);
     }
-    const track = this.installTrack(deckId, { name, artist }, result.analysis, entry);
+    // Analysis cache (browser extra): BPM, first beat and key per file content hash, so a
+    // file analysed once reads the same every time it is loaded.
+    const hash = await fileHash(file).catch(() => null);
+    const cached = hash ? readAnalysisCache(hash) : null;
+    const track = this.installTrack(deckId, { name, artist, cached }, result.analysis, entry);
+    if (hash && !cached) writeAnalysisCache(hash, track);
+    track.analysisCached = Boolean(cached);
     return { track, meta: result.meta };
   }
 
@@ -818,6 +824,7 @@ export class AudioEngine {
   installTrack(deckId, about, analysis, entry) {
     const { meta } = entry;
     const track = describeTrack({ ...about, sampleRate: meta.rate, duration: meta.frames / meta.rate }, analysis);
+    if (about.cached) Object.assign(track, about.cached);
     track.pcmId = entry.id;
     entry.used = ++this.useCount;
     this.tracks.set(entry.id, entry);
@@ -1597,4 +1604,38 @@ export function analysePitch(data, sampleRate, { min = 80, max = 800, step = 1, 
     peaks: loudest,
     strength: 0,
   };
+}
+
+// ------------------------------------------------------------ analysis cache (extra)
+const ANALYSIS_CACHE_VERSION = 1;
+const ANALYSIS_FIELDS = ['bpm', 'gridOffset', 'gridDetected', 'detectedBpm', 'key', 'keyName', 'keySemitone', 'keyDetected'];
+
+/** SHA-256 over the file's size, first 2 MB and last 1 MB: a content hash that stays cheap on long files. */
+export async function fileHash(file) {
+  if (!file || typeof file.slice !== 'function' || !globalThis.crypto?.subtle) return null;
+  const head = await file.slice(0, 2 * 1024 * 1024).arrayBuffer();
+  const tail = file.size > 3 * 1024 * 1024 ? await file.slice(file.size - 1024 * 1024).arrayBuffer() : new ArrayBuffer(0);
+  const size = new TextEncoder().encode(`${file.size}:`);
+  const all = new Uint8Array(size.length + head.byteLength + tail.byteLength);
+  all.set(size, 0); all.set(new Uint8Array(head), size.length); all.set(new Uint8Array(tail), size.length + head.byteLength);
+  const digest = await crypto.subtle.digest('SHA-256', all);
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export function readAnalysisCache(hash) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(`cdj:analysis:${hash}`) || 'null');
+    if (!raw || raw.v !== ANALYSIS_CACHE_VERSION || !Number.isFinite(raw.bpm) || raw.bpm <= 0) return null;
+    const out = {};
+    for (const field of ANALYSIS_FIELDS) if (field in raw) out[field] = raw[field];
+    return out;
+  } catch { return null; }
+}
+
+export function writeAnalysisCache(hash, track) {
+  try {
+    const out = { v: ANALYSIS_CACHE_VERSION };
+    for (const field of ANALYSIS_FIELDS) out[field] = track[field] ?? null;
+    localStorage.setItem(`cdj:analysis:${hash}`, JSON.stringify(out));
+  } catch { /* storage full or blocked: the analysis simply runs again next time */ }
 }

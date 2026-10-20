@@ -5604,7 +5604,7 @@ export class DeckPanel {
     const shift = deck.tempo.keyShift;
     this.text(ctx, 'KEY SHIFT', box.x + 20, box.y + 36, { size: 20, weight: 700 });
     this.text(ctx, 'one semitone per press · [RESET] reverts (manual p.70)', box.x + 20, box.y + 58, { size: 13, weight: 400, color: C.muted });
-    const key = deck.track ? deck.track.key || '--' : '--';
+    const key = deck.track ? `${deck.track.key || '--'}${deck.track.keyName ? ` ${deck.track.keyName}` : ''}` : '--';
     this.text(ctx, `KEY ${key} ${shift ? (shift > 0 ? `+${shift}` : shift) : ''}`, box.x + 20, box.y + 110, { size: 34, weight: 700, color: C.accent });
     this.text(ctx, `limit ±${KEY_SHIFT_LIMIT} semitones`, box.x + 20, box.y + 134, { size: 12, weight: 400, color: C.dim });
     const minus = { x: box.x + 20, y: box.y + 170, w: 120, h: 40 };
