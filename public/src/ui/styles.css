@@ -1580,3 +1580,23 @@ body.phone-portrait #tracks-toggle { order: -1; background: #18203a; color: #cfe
   body:not(.phone-portrait):not(.sideways) .view-switch button,
   body:not(.phone-portrait):not(.sideways) .app-header .meta-btn { padding: 0 7px; letter-spacing: 0.03em; }
 }
+
+/* AUDIO panel (browser extra) */
+.audio-panel { position: fixed; top: 52px; right: 12px; z-index: 9998; width: min(400px, calc(100vw - 16px)); max-height: calc(100vh - 64px); overflow: auto; padding: 12px 14px; background: #14171d; color: #e6e9ef; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.5); font: 12px/1.4 "Helvetica Neue", Arial, sans-serif; }
+.audio-panel .ap-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.audio-panel .ap-head span { color: var(--muted); font-size: 11px; flex: 1; }
+.audio-panel label { display: block; margin: 10px 0 4px; font-weight: 700; font-size: 11px; letter-spacing: .06em; }
+.audio-panel .ap-row { display: flex; gap: 6px; align-items: center; margin: 4px 0; }
+.audio-panel select { flex: 1; min-width: 0; min-height: 32px; background: #0d1015; color: inherit; border: 1px solid var(--line); border-radius: 5px; }
+.audio-panel button { min-height: 32px; padding: 0 12px; background: var(--panel); color: inherit; border: 1px solid var(--line); border-radius: 5px; cursor: pointer; }
+.audio-panel input[type=range] { width: 100%; }
+.audio-panel .ap-check { font-weight: 400; letter-spacing: 0; }
+.audio-panel .ap-small { color: var(--muted); font-size: 11px; font-weight: 400; letter-spacing: 0; }
+.audio-panel .ap-note { margin: 6px 0; padding: 8px; border: 1px solid #6b5a2a; background: #2a2412; color: #f0dfa8; border-radius: 5px; }
+.audio-panel details { margin-top: 10px; } .audio-panel ol { margin: 6px 0 0 18px; padding: 0; }
+body.phone-portrait .audio-panel { top: 8px; right: 8px; }
+@media (min-width: 761px) and (max-width: 1180px) {
+  body:not(.phone-portrait):not(.sideways) .view-switch button,
+  body:not(.phone-portrait):not(.sideways) .app-header .meta-btn { padding: 0 5px; letter-spacing: 0.02em; }
+  body:not(.phone-portrait):not(.sideways) .app-header { gap: 4px; padding: 0 8px; }
+}

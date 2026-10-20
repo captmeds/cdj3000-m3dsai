@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { audioDeviceNote, readAudioConfig, writeAudioConfig, AUDIO_CONFIG_KEY } from '../public/src/ui/audio-panel.js';
+
+const mem = () => { const m = new Map(); return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)) }; };
+
+test('audio config: merge-saved and read back; junk reads as empty', () => {
+  const s = mem();
+  writeAudioConfig({ mix: 0.3 }, s); writeAudioConfig({ monoSplit: true }, s);
+  assert.deepEqual(readAudioConfig(s), { mix: 0.3, monoSplit: true });
+  s.setItem(AUDIO_CONFIG_KEY, '{nope'); assert.deepEqual(readAudioConfig(s), {});
+});
+
+test('device note: Safari, single output, several outputs', () => {
+  assert.match(audioDeviceNote({ masterSupported: false, phonesSupported: false, outputs: [] }), /Safari.*MONO SPLIT/);
+  assert.match(audioDeviceNote({ masterSupported: true, phonesSupported: true, outputs: [{ deviceId: 'default' }, { deviceId: 'a' }] }), /Only one output.*MONO SPLIT/);
+  assert.equal(audioDeviceNote({ masterSupported: true, phonesSupported: true, outputs: [{ deviceId: 'a' }, { deviceId: 'b' }] }), '');
+});

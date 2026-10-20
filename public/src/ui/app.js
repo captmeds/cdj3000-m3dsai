@@ -16,6 +16,7 @@ import { attachInvalidation, invalidate, drawCount } from './redraw.js';
 import { QualityGovernor, useGovernor } from './quality.js';
 import { diagnostics } from '../core/diagnostics.js';
 import { attachDiagnostics } from './diagnostics-hud.js';
+import { createAudioPanel } from './audio-panel.js';
 import { ProLink, makeLinkCode, normaliseLinkCode } from '../core/prolink.js';
 import { MixRecorder } from '../audio/engine.js';
 import { MidiMapper, MIDI_MAP_ACTIONS } from '../core/midi-map.js';
@@ -383,6 +384,7 @@ async function powerOn() {
   markPowered();
   engine.resume().catch(() => {});
   phonesOutput.restore().catch(() => {});
+  if (globalThis.__cdjAudioPanel) globalThis.__cdjAudioPanel.restore().catch(() => {});
   setStatus('rendering demo tracks…');
   // Each deck plays the moment its own track is ready: the tracks render one after the
   // other on the track worker, and deck 1 need not wait for deck 2's.
@@ -1412,6 +1414,9 @@ const recordToggle = async () => {
   return true;
 };
 if (recButton) recButton.addEventListener('click', () => { recordToggle(); });
+// AUDIO (extra): master/headphones devices, test tones, headphones MIX/LEVEL/MONO SPLIT.
+const audioPanel = createAudioPanel({ engine, rig, phonesOutput, mixerPanel: () => mixerPanel, button: document.getElementById('audio-toggle') });
+globalThis.__cdjAudioPanel = audioPanel;
 setInterval(() => { if (mixRecorder.recording) recLabel(); }, 250);
 
 // PRO DJ LINK between this page's tabs (extra): switched in MIXER SETTINGS -> EXTRA.
@@ -1544,6 +1549,7 @@ window.__cdj = {
   joinLinkRelay,
   mixRecorder,
   recordToggle,
+  audioPanel,
   openMidiMapDialog,
   phonesOutput,
   midi: midiOut,

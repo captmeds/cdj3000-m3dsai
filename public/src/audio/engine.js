@@ -143,6 +143,29 @@ export class AudioEngine {
       && typeof HTMLMediaElement !== 'undefined' && typeof HTMLMediaElement.prototype.setSinkId === 'function';
   }
 
+  /** AUDIO panel (extra): the master can be moved with AudioContext.setSinkId (Chrome/Edge 110+). */
+  masterOutputSupported() { return typeof this.ctx?.setSinkId === 'function'; }
+
+  /** Send the master (the context's destination) to `deviceId`, '' = system default. */
+  async setMasterOutput(deviceId) {
+    if (!this.masterOutputSupported()) return { ok: false, deviceId: null, error: 'this browser cannot move the master to another device (no AudioContext.setSinkId, e.g. Safari): it plays on the system default output' };
+    try { await this.ctx.setSinkId(deviceId || ''); this.masterDevice = deviceId || null; return { ok: true, deviceId: this.masterDevice }; }
+    catch (error) { return { ok: false, deviceId: null, error: `could not open that output (${error && error.name ? error.name : 'error'})` }; }
+  }
+
+  /** A short 440 Hz test tone on the master output or the headphones bus. */
+  playTestTone(target = 'master', seconds = 0.7) {
+    const ctx = this.ctx; if (!ctx) return false;
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    const osc = ctx.createOscillator(); const g = ctx.createGain();
+    osc.frequency.value = target === 'phones' ? 660 : 440;
+    const t = ctx.currentTime; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.15, t + 0.03); g.gain.setValueAtTime(0.15, t + seconds - 0.05); g.gain.linearRampToValueAtTime(0, t + seconds);
+    osc.connect(g).connect(target === 'phones' ? this.phonesBus : ctx.destination);
+    osc.start(t); osc.stop(t + seconds + 0.02);
+    this.lastTestTone = target;
+    return true;
+  }
+
   /** The audio outputs the browser lists (labels may be blank until a device permission). */
   async listOutputDevices() {
     if (!navigator.mediaDevices?.enumerateDevices) return [];
