@@ -19,6 +19,7 @@ import { attachDiagnostics } from './diagnostics-hud.js';
 import { createAudioPanel, bluetoothNote } from './audio-panel.js';
 import { attachHelpMenu, openChangelog } from './help-menu.js';
 import { createWallpaper } from './wallpaper.js';
+import { maybePromptPhone } from './phone-prompt.js';
 import { ProLink, makeLinkCode, normaliseLinkCode } from '../core/prolink.js';
 import { StreamRecorder } from '../audio/stream-recorder.js';
 import { openRecDialog } from './rec-dialog.js';
@@ -1762,3 +1763,4 @@ const touchPreview = {
   },
 };
 window.__cdj.touchPreview = touchPreview;
+setTimeout(() => maybePromptPhone(), 1500);

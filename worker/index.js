@@ -1,6 +1,7 @@
 // Based on "CDJ-3000 In Browser", Copyright (c) 2026 Dinkum, MIT License (see public/LICENSE).
 export { LinkRoom, LinkBudget } from './link-room.js';
 import { LINK_LIMIT_TEXT, utcDay } from './link-room.js';
+import { normalizePhone, phoneFields } from './phone.js';
 // Per-isolate memo of a day whose relay budget is spent: refuse without touching a Durable Object.
 let linkLimitDay = null;
 const PUBLIC = new Set(['/brand/m3dsai-dj-logo-160.webp', '/brand/m3dsai-dj-logo-320.webp', '/brand/m3dsai-dj-logo-160.png', '/brand/m3dsai-dj-logo-320.png', '/brand/m3dsai-logo-160.webp', '/brand/m3dsai-logo-320.webp', '/brand/m3dsai-logo-160.png', '/brand/m3dsai-logo-320.png', '/icon-512.png', '/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png', '/robots.txt', '/LICENSE', '/LICENSE.txt', '/og-image.png']);
@@ -51,7 +52,7 @@ function registerForm(err = '', v = {}) {
   return page('Create account', `<h1>Create your account</h1>${err ? `<div class="err">${esc(err)}</div>` : ''}<form method="post" action="/auth/register">
 <label for="full_name">Full name *</label><input id="full_name" name="full_name" required maxlength="120" autocomplete="name" value="${esc(v.full_name)}">
 <label for="email">Email *</label><input id="email" name="email" type="email" required maxlength="254" autocomplete="email" value="${esc(v.email)}">
-<label for="phone">Phone (optional)</label><input id="phone" name="phone" type="tel" maxlength="32" autocomplete="tel" value="${esc(v.phone)}">
+${phoneFields(v, /WhatsApp/.test(err))}
 <label for="password">Password * (min 10 characters)</label><input id="password" name="password" type="password" required minlength="10" maxlength="200" autocomplete="new-password">
 <p class="alt" style="font-size:12px">By signing up you agree to the <a href="https://m3dsai.com/terms-of-service" target="_blank" rel="noopener">Terms</a> and <a href="https://m3dsai.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>.</p><button type="submit">Create account</button></form><div class="alt">Already registered? <a href="/auth/login">Sign in</a></div>`, err ? 400 : 200);
 }
@@ -73,7 +74,7 @@ function cookieOf(req) {
 }
 async function currentUser(req, env) {
   const tok = cookieOf(req); if (!tok) return null;
-  const row = await env.DB.prepare('SELECT u.id, u.email, u.full_name, u.email_verified_at, u.created_at, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ?').bind(await sha(tok)).first();
+  const row = await env.DB.prepare('SELECT u.id, u.email, u.full_name, u.phone, u.email_verified_at, u.created_at, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ?').bind(await sha(tok)).first();
   if (!row || row.expires_at < Math.floor(Date.now() / 1000)) return null;
   return row;
 }
@@ -165,7 +166,7 @@ async function pushToCrm(env, user) {
     const res = await fetch(`${env.CRM_BASE}/platform/api/businesses/${encodeURIComponent(env.CRM_BUSINESS_ID)}/contacts`, {
       method: 'POST',
       headers: { authorization: `Bearer ${env.CRM_API_KEY}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ displayName: user.full_name, email: user.email, phone: user.phone || undefined, source: 'cdj3000', acquisitionSource: 'Website', tags: ['cdj3000'], metadata: { tags: ['cdj3000'], signup: 'cdj3000.m3dsai.com' } }),
+      body: JSON.stringify({ displayName: user.full_name, email: user.email, phone: user.phone || undefined, whatsapp: user.phone || undefined, source: 'cdj3000', acquisitionSource: 'Website', tags: ['cdj3000'], metadata: { tags: ['cdj3000'], signup: 'cdj3000.m3dsai.com', whatsapp: user.phone || undefined } }),
     });
     const text = await res.text();
     if (!res.ok) { console.error('crm_push failed', res.status, text.slice(0, 200)); return log('failed', `${res.status} ${text.slice(0, 200)}`); }
@@ -203,16 +204,17 @@ export default {
       if (req.method !== 'POST' || !sameOrigin(req, url)) return new Response('Forbidden', { status: 403 });
       if (await limited(env, `register:${ip}`, 5, 3600)) return page('Slow down', '<h1>Too many sign-ups</h1><p>Please try again later.</p>', 429);
       const f = await req.formData();
-      const v = { full_name: String(f.get('full_name') || '').trim().replace(/\s+/g, ' '), email: String(f.get('email') || '').trim().toLowerCase(), phone: String(f.get('phone') || '').trim() };
+      const v = { full_name: String(f.get('full_name') || '').trim().replace(/\s+/g, ' '), email: String(f.get('email') || '').trim().toLowerCase(), phone: String(f.get('phone') || '').trim(), phone_cc: String(f.get('phone_cc') || '62') };
       const pw = String(f.get('password') || '');
       if (v.full_name.length < 2 || v.full_name.length > 120 || /[<>]/.test(v.full_name)) return registerForm('Please enter your full name (2–120 characters).', v);
       if (v.email.length > 254 || !/^[^\s@<>"'`]+@[^\s@<>"'`]+\.[^\s@<>"'`]{2,}$/.test(v.email)) return registerForm('Please enter a valid email address.', v);
-      if (v.phone && !/^\+?[0-9 ()\-.]{6,32}$/.test(v.phone)) return registerForm('Phone can only contain digits, spaces and + ( ) - .', v);
+      const ph = normalizePhone(v.phone_cc, v.phone);
+      if (ph.error) return registerForm(ph.error.includes('WhatsApp') ? ph.error : `WhatsApp number: ${ph.error}`, v);
       if (pw.length < 10 || pw.length > 200) return registerForm('Password must be 10–200 characters.', v);
       if (await env.DB.prepare('SELECT 1 FROM users WHERE email = ?').bind(v.email).first()) return registerForm('That email is already registered. Please sign in.', v);
       const salt = b64(rand(16));
-      const user = { id: `usr_${crypto.randomUUID()}`, ...v };
-      await env.DB.prepare('INSERT INTO users (id, email, full_name, phone, pw_hash, pw_salt, pw_iter) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(user.id, v.email, v.full_name, v.phone || null, await pbkdf2(pw, salt, ITER), salt, ITER).run();
+      const user = { id: `usr_${crypto.randomUUID()}`, full_name: v.full_name, email: v.email, phone: ph.e164 };
+      await env.DB.prepare('INSERT INTO users (id, email, full_name, phone, pw_hash, pw_salt, pw_iter) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(user.id, v.email, v.full_name, ph.e164, await pbkdf2(pw, salt, ITER), salt, ITER).run();
       ctx.waitUntil(pushToCrm(env, user));
       if (verifyRequired(env)) { ctx.waitUntil(sendVerification(env, url.origin, user)); return startSession(env, user.id, '/auth/check-email'); }
       return startSession(env, user.id, '/');
@@ -281,10 +283,26 @@ export default {
       ]);
       return page('Password updated', '<h1>Password updated</h1><p>Your password has been changed and you have been signed out everywhere. Sign in with your new password.</p><form method="get" action="/auth/login"><button type="submit">Sign in</button></form>', 200, { 'set-cookie': `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0` });
     }
+    // Existing accounts without a WhatsApp number add one here (prompted once in the app, dismissible).
+    // Future: a WhatsApp OTP step (verifyChannel 'whatsapp') plugs in after save; not built (needs owner OK, per-message cost).
+    if (p === '/auth/phone') {
+      const me = await currentUser(req, env);
+      if (!me) return new Response(null, { status: 302, headers: { location: '/auth/login', ...SEC } });
+      const form = (err = '', v = {}) => page('WhatsApp number', `<h1>Add your WhatsApp number</h1>${err ? `<div class="err">${esc(err)}</div>` : ''}<form method="post" action="/auth/phone">${phoneFields(v, !!err)}<button type="submit">Save</button></form><div class="alt"><a href="/">Not now</a></div>`, err ? 400 : 200);
+      if (req.method === 'GET') return form('', me.phone ? { phone: me.phone, phone_cc: 'other' } : {});
+      if (req.method !== 'POST' || !sameOrigin(req, url)) return new Response('Forbidden', { status: 403 });
+      if (await limited(env, `phone:${me.id}`, 10, 3600)) return page('Slow down', '<h1>Too many attempts</h1><p>Please try again later.</p>', 429);
+      const f = await req.formData();
+      const v = { phone: String(f.get('phone') || '').trim(), phone_cc: String(f.get('phone_cc') || '62') };
+      const ph = normalizePhone(v.phone_cc, v.phone);
+      if (ph.error) return form(ph.error, v);
+      await env.DB.prepare('UPDATE users SET phone = ? WHERE id = ?').bind(ph.e164, me.id).run();
+      return new Response(null, { status: 303, headers: { location: '/?phone=saved', ...SEC } });
+    }
     if (p === '/auth/me') {
       const me = await currentUser(req, env);
       if (!me) return new Response(JSON.stringify({ signedIn: false }), { status: 401, headers: { 'content-type': 'application/json', ...SEC } });
-      return new Response(JSON.stringify({ signedIn: true, email: me.email, verified: isVerified(me) }), { headers: { 'content-type': 'application/json', ...SEC } });
+      return new Response(JSON.stringify({ signedIn: true, email: me.email, verified: isVerified(me), hasPhone: !!me.phone }), { headers: { 'content-type': 'application/json', ...SEC } });
     }
     if (p.startsWith('/auth/')) return new Response('Not found', { status: 404 });
 

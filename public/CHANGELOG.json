@@ -2,6 +2,19 @@
  "title": "m3DS ai DJ changelog",
  "entries": [
   {
+   "date": "2026-10-21 06:05 WIB",
+   "version": "0.0.53",
+   "title": "WhatsApp number at sign-up",
+   "added": [
+    "Sign-up now asks for a WhatsApp number (required) with a country-code picker (+62 Indonesia default, +61 Australia, or other). It is used for verification and password resets.",
+    "Accounts without a number see a one-time, dismissible reminder after sign-in and can add it at /auth/phone."
+   ],
+   "changed": [
+    "Numbers are checked on the server and stored in international (E.164) format, and passed to the M3DS CRM for new sign-ups."
+   ],
+   "fixed": []
+  },
+  {
    "date": "2026-10-21 05:55 WIB",
    "version": "0.0.52",
    "title": "BEAT SYNC precision and headphone latency",

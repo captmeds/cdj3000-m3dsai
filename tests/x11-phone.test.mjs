@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import { normalizePhone } from '../worker/phone.js';
+const ok = (cc, raw, e) => assert.deepEqual(normalizePhone(cc, raw), { e164: e }, `${cc} ${raw}`);
+const bad = (cc, raw) => assert.ok(normalizePhone(cc, raw).error, `should reject ${cc} ${raw}`);
+ok('62', '0812-3456-7890', '+6281234567890'); ok('62', '812 3456 789', '+62812 3456 789'.replace(/ /g, ''));
+ok('61', '0412 345 679', '+61412345679'); ok('61', '412345679', '+61412345679'); ok('62', '+61 412 345 679', '+61412345679');
+ok('other', '+44 7911 123456', '+447911123456'); ok('62', '0044 7911 123456', '+447911123456');
+bad('62', ''); bad('62', 'abc'); bad('62', '021 555 1234'); bad('62', '0812'); bad('62', '0888 8888 8888'); bad('61', '02 9876 5432');
+bad('61', '0444 444 444'); bad('other', '+123456789012'); bad('other', '7911123456'); bad('other', '+0 123'); bad('62', '+62 812 3456 7890 1234 5'); bad('62', '<script>');
+console.log('x11 phone ok');
