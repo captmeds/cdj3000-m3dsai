@@ -16,6 +16,7 @@ import { attachInvalidation, invalidate, drawCount } from './redraw.js';
 import { QualityGovernor, useGovernor } from './quality.js';
 import { diagnostics } from '../core/diagnostics.js';
 import { attachDiagnostics } from './diagnostics-hud.js';
+import { MidiMapper, MIDI_MAP_ACTIONS } from '../core/midi-map.js';
 import { buildSettingsFile, parseSettingsFile, applySettingsFile, describeLoad, settingsFileName } from '../core/settings-file.js';
 
 const AUDIO_ACCEPT = 'audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.oga,.opus,.webm,.aif,.aiff';
@@ -285,6 +286,7 @@ function build() {
   });
   // MY SETTINGS SAVE TO FILE / LOAD FROM FILE (browser extra for the storage device,
   // DJM-A9 p79, p85-86; CDJ-3000 p.81-82).
+  mixerPanel.onMidiMapping = () => { openMidiMapDialog(); return null; };
   mixerPanel.onPhonesOutput = () => { phonesOutput.open(); return null; };
   mixerPanel.onSettingsFile = (key) => settingsFile[key === 'my.saveFile' ? 'save' : 'pick']();
   // The rig's arrangement in DOM order as well as on the desk: a deck, the
@@ -298,6 +300,16 @@ function build() {
   if (typeof navigator !== 'undefined' && typeof navigator.requestMIDIAccess === 'function') {
     navigator.requestMIDIAccess({ sysex: false })
       .then((access) => {
+        // MIDI controller input (extra): every input port drives the rig through the mapper.
+        const listen = () => {
+          for (const input of access.inputs.values()) {
+            input.onmidimessage = (event) => { const r = midiMapper.handle(event.data); if (r) { midiMapLast = `${midiMapper.last} → ${r.action || r.learned}`; invalidate(); midiMapDialogRefresh(); } };
+          }
+          midiInputNames = [...access.inputs.values()].map((i) => i.name);
+          midiMapDialogRefresh();
+        };
+        listen();
+        access.onstatechange = listen;
         const output = access.outputs.values().next().value;
         if (output) {
           const port = { send: (data) => output.send(data), name: output.name };
@@ -1367,6 +1379,50 @@ const phonesOutput = {
   },
 };
 
+// MIDI CONTROLLER MAPPING (extra): learn screen, saved in the browser and as a file.
+const midiMapper = new MidiMapper(rig, { store: browserStore('cdj:midimap') });
+let midiMapLast = '';
+let midiInputNames = [];
+let midiMapDialogRefresh = () => {};
+function openMidiMapDialog() {
+  document.querySelector('.midi-map-dialog')?.remove();
+  const box = document.createElement('div');
+  box.className = 'midi-map-dialog';
+  box.style.cssText = 'position:fixed;left:0;right:0;top:4vh;margin:auto;width:min(560px,94vw);max-height:90vh;overflow:auto;background:#16181c;color:#e6e6e6;border:1px solid #444;border-radius:8px;padding:12px;z-index:9999;font:12px system-ui';
+  const head = document.createElement('div');
+  const status = document.createElement('div'); status.style.cssText = 'color:#9aa;margin:4px 0 8px';
+  const tools = document.createElement('div'); tools.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px';
+  const mk = (text, fn) => { const b = document.createElement('button'); b.textContent = text; b.onclick = fn; return b; };
+  head.innerHTML = '<b>MIDI CONTROLLER MAPPING (browser extra)</b>';
+  const list = document.createElement('div');
+  const rows = new Map();
+  for (const action of MIDI_MAP_ACTIONS) {
+    const row = document.createElement('div'); row.style.cssText = 'display:flex;align-items:center;gap:6px;padding:2px 0;border-bottom:1px solid #222';
+    const label = document.createElement('span'); label.textContent = action.label; label.style.flex = '1';
+    const bound = document.createElement('code'); bound.style.cssText = 'min-width:90px;color:#7fd';
+    const learn = mk('LEARN', () => { midiMapper.learn(action.id); refresh(); });
+    const clear = mk('CLEAR', () => { midiMapper.unbind(action.id); refresh(); });
+    row.append(label, bound, learn, clear); list.append(row); rows.set(action.id, { bound, learn });
+  }
+  const fileInput = document.createElement('input'); fileInput.type = 'file'; fileInput.accept = '.json,application/json'; fileInput.style.display = 'none';
+  fileInput.onchange = async () => { const f = fileInput.files && fileInput.files[0]; if (!f) return; const r = f.size > 65536 ? { ok: false, error: 'FILE IS TOO LARGE' } : midiMapper.importFile(await f.text()); midiMapLast = r.ok ? 'MAPPING FILE LOADED' : `FILE REFUSED: ${r.error}`; refresh(); };
+  tools.append(
+    mk('SAVE TO FILE', () => { const url = URL.createObjectURL(new Blob([JSON.stringify(midiMapper.exportFile(), null, 2)], { type: 'application/json' })); const a = document.createElement('a'); a.href = url; a.download = 'cdj3000-midi-mapping.json'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000); midiMapLast = 'MAPPING SAVED TO FILE'; refresh(); }),
+    mk('LOAD FROM FILE', () => fileInput.click()),
+    mk('RESET TO DEFAULT', () => { midiMapper.reset(); midiMapLast = 'DEFAULT MAPPING (deck 1 = MIDI ch 1, deck 2 = ch 2)'; refresh(); }),
+    mk('CLOSE', () => { midiMapper.learning = null; box.remove(); midiMapDialogRefresh = () => {}; }),
+    fileInput,
+  );
+  box.append(head, status, tools, list); document.body.append(box);
+  const refresh = () => {
+    const inputs = midiInputNames.length ? `inputs: ${midiInputNames.join(', ')}` : (typeof navigator.requestMIDIAccess === 'function' ? 'no MIDI input connected (or permission not granted)' : 'this browser has no Web MIDI (Safari): mapping can be edited but no controller can be heard');
+    status.textContent = `${inputs}${midiMapper.learning ? ` · LEARNING ${midiMapper.learning}: move a control` : ''}${midiMapLast ? ` · last: ${midiMapLast}` : ''}`;
+    for (const [id, { bound, learn }] of rows) { bound.textContent = midiMapper.keyFor(id) || '—'; learn.textContent = midiMapper.learning === id ? 'WAITING…' : 'LEARN'; }
+  };
+  midiMapDialogRefresh = refresh; refresh();
+  return box;
+}
+
 const settingsFileTargets = () => [...deckPanels.entries()].map(([id, panel]) => ({ id, deck: rig.deck(id), panel }));
 const settingsFileNote = (message) => {
   if (mixerPanel) { mixerPanel.settingsFileMessage = message; mixerPanel.refreshUtility(); }
@@ -1424,6 +1480,8 @@ window.__cdj = {
   // the unit's (p80), so both are exposed the way the deck panels are.
   get mixerPanel() { return mixerPanel; },
   settingsFile,
+  midiMapper,
+  openMidiMapDialog,
   phonesOutput,
   midi: midiOut,
   midiSettings,

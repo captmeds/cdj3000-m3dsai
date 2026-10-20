@@ -1207,6 +1207,7 @@ export class MixerPanel {
     if (key === 'owner.load') return settings.loadOwnerSetting();
     if (key === 'my.save') return settings.saveMySettings();
     if (key === 'my.load') return settings.loadMySettings();
+    if (key === 'midiMapping') return this.onMidiMapping ? this.onMidiMapping() : null;
     if (key === 'phonesOutput') return this.onPhonesOutput ? this.onPhonesOutput() : null;
     if (key === 'my.saveFile' || key === 'my.loadFile') return this.onSettingsFile ? this.onSettingsFile(key) : null;
     if (key === 'my.storeBeatFxSetting') {

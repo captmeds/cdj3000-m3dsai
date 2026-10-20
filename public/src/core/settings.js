@@ -418,6 +418,15 @@ export const SETTINGS_ITEMS = [
   },
   // Extras the owner asked for; neither the DJM-A9 nor the CDJ-3000 manual has them.
   {
+    key: 'midiMapping',
+    menu: 'MIXER SETTINGS',
+    group: 'EXTRA',
+    label: 'MIDI CONTROLLER MAPPING (extra)',
+    page: 57,
+    kind: 'action',
+    note: 'browser extra: map a USB MIDI controller to the decks and mixer (learn, save/load); MIDI OUT and MIDI START/STOP are unchanged',
+  },
+  {
     key: 'phonesOutput',
     menu: 'MIXER SETTINGS',
     group: 'EXTRA',
