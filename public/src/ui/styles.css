@@ -1550,3 +1550,33 @@ body.phone-portrait .app-header .meta-btn { font-size: 11px; }
 body.phone-portrait #tracks-toggle { order: -1; background: #18203a; color: #cfe0ff; }
 /* DJM-A9 rear-panel patch chip (CH1–CH4 input) */
 .mixer .patch-chip { font-size: 9px; padding: 0; line-height: 14px; border-radius: 3px; background: #1d2230; color: #9fb0d0; border: 1px solid #39425a; }
+
+/* Header menu, desktop (owner 21 Oct 2026): one evenly spread row, 11px text, 36px tap
+   targets. The status text keeps the space left between the switch and the buttons and
+   gives way first on narrower windows. Phones keep their own layout (phone-portrait,
+   sideways and the coarse-pointer floating header above). */
+@media (min-width: 761px) {
+  body:not(.phone-portrait):not(.sideways) .app-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    height: 46px;
+    padding: 0 12px;
+  }
+  body:not(.phone-portrait):not(.sideways) .header-meta { display: contents; }
+  body:not(.phone-portrait):not(.sideways) .app-header .status-line { flex: 0 1 220px; text-align: center; }
+  body:not(.phone-portrait):not(.sideways) .view-switch { flex: none; }
+  body:not(.phone-portrait):not(.sideways) .view-switch button,
+  body:not(.phone-portrait):not(.sideways) .app-header .meta-btn {
+    height: 36px;
+    padding: 0 10px;
+    font-size: 11px;
+    line-height: 36px;
+    letter-spacing: 0.06em;
+  }
+}
+@media (min-width: 761px) and (max-width: 1180px) {
+  body:not(.phone-portrait):not(.sideways) .app-header .status-line { display: none; }
+  body:not(.phone-portrait):not(.sideways) .view-switch button,
+  body:not(.phone-portrait):not(.sideways) .app-header .meta-btn { padding: 0 7px; letter-spacing: 0.03em; }
+}

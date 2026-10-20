@@ -608,6 +608,12 @@ export class DeckPanel {
       this.cursor.PLAYLIST = 0;
       return this.screen;
     }
+    // UTILITY: BACK goes up one level (option -> setting -> category) before it leaves
+    // the screen (p.25 BACK, p.73 "press [BACK] to return to the previous level").
+    if (this.screen === 'UTILITY' && this.utilityLevel > 0) {
+      this.utilityLevel -= 1;
+      return this.screen;
+    }
     if (this.screen === 'TRACK_FILTER' && this.filterEditing) {
       this.filterEditing = false;
       return this.screen;
@@ -3190,7 +3196,8 @@ export class DeckPanel {
    */
   utilityButtonPress() {
     if (this.screen === 'HISTORY') return this.historyMenuPress();
-    if (this.screen === 'UTILITY') this.back();
+    // MENU/UTILITY closes the screen from any level (BACK is the one that steps up a level).
+    if (this.screen === 'UTILITY') { this.utilityLevel = 0; this.back(); }
     else this.openScreen('UTILITY');
     return this.screen;
   }
@@ -3882,7 +3889,10 @@ export class DeckPanel {
 
   turnUtility(direction) {
     if (this.utilityLevel === 0) {
-      this.moveCursor('UTILITY', direction, UTILITY_CATEGORIES.length);
+      // The category list's cursor is utilityCursor[0] (what is drawn and what a press
+      // opens, p.73); turning used to move an unused cursor, so the selector did nothing here.
+      const n = UTILITY_CATEGORIES.length;
+      this.utilityCursor[0] = (this.utilityCursor[0] + direction + n) % n;
       return;
     }
     const items = this.utilityItemsFor(this.utilityCursor[0]);
