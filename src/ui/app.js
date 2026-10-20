@@ -1,0 +1,1244 @@
+import { Rig } from '../core/rig.js';
+import { AudioEngine } from '../audio/engine.js';
+import { demoLibrary } from '../audio/demo-track.js';
+import { isSupportedAudioFile, FALLBACK_BPM } from '../audio/library.js';
+import { AUTO_CUE_LEVELS } from '../core/deck.js';
+import { readAudioTags, fileNameOf, TAG_READ_BYTES } from '../core/media.js';
+import { DeckPanel } from './deck-panel.js';
+import { MixerPanel } from './mixer-panel.js';
+import { MidiSettings, MidiOut, PlayerMidi } from '../core/midi.js';
+import { el } from './controls.js';
+import { attachOrientation } from './orient.js';
+import { attachFit, isGesturing } from './fit.js';
+import { attachInvalidation, invalidate, drawCount } from './redraw.js';
+import { QualityGovernor, useGovernor } from './quality.js';
+import { diagnostics } from '../core/diagnostics.js';
+import { attachDiagnostics } from './diagnostics-hud.js';
+
+const AUDIO_ACCEPT = 'audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.oga,.opus,.webm,.aif,.aiff';
+
+/**
+ * Every file this rig has read off a storage device, keyed by the media entry it landed
+ * on. A listed file is decoded when it is chosen rather than when it is listed (manual
+ * p.18, p.33), so a row has to keep hold of the file it came from; the entry itself is
+ * the model's and carries metadata only, which is why the handle lives here.
+ *
+ * The key carries the deck as well as the entry: each deck's media list numbers its own
+ * rows, so a `file-2` on deck A and a `file-2` on deck B are two different files.
+ */
+const fileSources = new Map();
+const fileKey = (deckId, entryId) => `${deckId}:${entryId}`;
+
+/**
+ * App — builds the rig on screen and runs the clock.
+ *
+ * One animation frame does everything: advance the model, push the model into the
+ * audio graph, redraw. Nothing in the musical path waits on the audio clock, so a
+ * dropped frame costs a redraw, never a beat.
+ */
+const rig = new Rig({ tempoRange: 10 });
+const engine = new AudioEngine(rig);
+engine.demoSpecs = demoLibrary();
+// `?decoder=wasm` decodes MP3 and FLAC with the vendored WebAssembly decoders even where
+// the browser has WebCodecs: the path a Safari without WebCodecs takes, exercised anywhere.
+const pageOptions = new URLSearchParams(window.location.search);
+if (pageOptions.get('decoder') === 'wasm') engine.loader.wasm = true;
+// `?threads=N` caps the threads a file's first pass is split across (1: one piece), to
+// compare a split load with a whole one on the same machine.
+if (Number(pageOptions.get('threads')) > 0) engine.loader.threads = Number(pageOptions.get('threads'));
+
+const deckPanels = new Map();
+/**
+ * Every track this rig has installed, keyed by the media list entry it came from
+ * (`trackKey`).
+ *
+ * The deck turns a listed entry into a track through a loader the audio layer
+ * installs (src/core/deck.js `setMediaLoader`), and that loader has to answer
+ * inside a frame, where decoding a file cannot. So the rig answers from what it
+ * has already installed — a track played once can be selected again — and
+ * synthesises a listed demo entry on demand through `engine.renderDemoEntry`,
+ * which is what CONTINUE and the browse screen's LOAD both need (manual p.19,
+ * p.75). A file entry needs the asynchronous decode path, so it only answers
+ * once it has been loaded through the panel.
+ *
+ * An installed track answers only while the worklet still holds its samples
+ * (`engine.holds`): the engine keeps a budget of spare tracks and drops the least
+ * recently played past it, and a dropped track is decoded or rendered again.
+ */
+const installedTracks = new Map();
+/**
+ * The key a track is remembered under. Each deck numbers its own file rows from
+ * `file-0`, so a file entry is keyed with its deck as well, or deck 1's first file
+ * and deck 2's first file would answer for each other. The demo rows are the same
+ * two specs on both decks, so they share one key, and a demo track either deck has
+ * rendered is the other deck's too.
+ */
+const trackKey = (deckId, entry) => (entry.source === 'demo' ? `demo:${entry.id}` : fileKey(deckId, entry.id));
+let mixerPanel = null;
+// The unit's MIDI section and its output (manual p57, p80): the settings model is
+// handed to the mixer panel, the output is what a port is attached to.
+const midiSettings = new MidiSettings();
+const midiOut = new MidiOut({ settings: midiSettings });
+/**
+ * Each player's own MIDI output (CDJ-3000 manual p.76: MIDI CHANNEL, 1 to 16,
+ * factory 1). The unit sends the chart's messages on the channel its UTILITY
+ * setting names, so every deck has its own sender beside the mixer's, and all of
+ * them share whatever port the page was granted.
+ */
+const playerMidi = new Map(rig.decks.map((deck) => [deck.id, new PlayerMidi({ deck })]));
+let focused = rig.decks[0].id;
+let last = performance.now();
+let lastAudio = null;
+let powered = false;
+let hud = null;
+/**
+ * Render quality under load (src/ui/quality.js): the canvases draw at a coarser pixel
+ * ratio, and at worst less often, while the machine misses frames and while that
+ * helps. The level a machine settles on is remembered across sessions.
+ */
+const quality = useGovernor(new QualityGovernor({
+  store: {
+    read() {
+      try { return JSON.parse(window.localStorage.getItem('cdj:quality')); } catch { return null; }
+    },
+    write(level) {
+      try { window.localStorage.setItem('cdj:quality', JSON.stringify(level)); } catch { /* kept for this session only */ }
+    },
+  },
+  // A new level resizes every canvas on the next frame; everything is drawn again.
+  onChange: (level) => {
+    diagnostics.gauge('page.quality', level.name);
+    invalidate();
+  },
+  log: (level, event, detail) => diagnostics.log(level, event, detail),
+}));
+diagnostics.gauge('page.quality', quality.current.name);
+// The rig boots with a demo track on each deck, and until those are installed a press
+// of PLAY/PAUSE lands on an empty deck. The first press on a fresh page is usually
+// PLAY itself — it is also the gesture that starts the install — so the press is held
+// here and honoured the moment that deck has something to play.
+let booted = false;
+const playWhenBooted = new Set();
+
+/**
+ * A store the browser's storage backs: the only persistence a web page has, and the
+ * shape the deck's own store takes — `{ read(key), write(key, value) }`. A blocked or
+ * full storage answers nothing rather than throwing, which loses only what was
+ * remembered.
+ */
+function browserStore(namespace) {
+  return {
+    read(key) {
+      try {
+        const raw = window.localStorage.getItem(`${namespace}:${key}`);
+        return raw === null ? null : JSON.parse(raw);
+      } catch {
+        return null;
+      }
+    },
+    write(key, value) {
+      try {
+        window.localStorage.setItem(`${namespace}:${key}`, JSON.stringify(value));
+      } catch {
+        // Private mode or a full quota: the library stays in memory.
+      }
+    },
+  };
+}
+
+function build() {
+  const stage = document.getElementById('stage');
+  for (const deck of rig.decks) {
+    const panel = new DeckPanel(deck, engine, { onFocus: setFocus });
+    panel.onSync = (id) => rig.toggleSync(id);
+    panel.onMaster = (id) => rig.pressMaster(id);
+    panel.onKeySync = (id) => {
+      const target = rig.deck(id);
+      const master = rig.masterDeck;
+      if (target && master && target !== master) target.keySyncTo(master.track);
+    };
+    // The display colours the key green when it is a related key of the master's
+    // and draws the phase meter against it, so the panel asks the rig who the
+    // master is rather than guessing (manual p.22, p.23).
+    panel.getMasterDeck = () => rig.masterDeck;
+    // LINK CUE (DJM-A9 p.31) arms Touch Cue on the player it monitors (CDJ-3000
+    // p.48), so the panel asks the mixer before it treats a waveform touch as a
+    // preview instead of its own play-from-here. The mixer model owns the call.
+    panel.onTouchCue = (deck, seconds) => rig.mixer.touchCueAt(deck, seconds);
+    panel.onReleaseTouchCue = (deck) => rig.mixer.releaseTouchCue(deck);
+    // The loader runs inside a frame, so it answers from what is already
+    // installed and synthesises a listed demo entry on demand — the deck can
+    // start any track on its media, which is what CONTINUE needs at the end of
+    // a track and what the browse screen's LOAD needs for a row never played
+    // (manual p.19, p.75). A file entry needs the asynchronous decode path, so
+    // it only answers once it has been loaded through the panel.
+    deck.setMediaLoader((entry) => {
+      const key = trackKey(deck.id, entry);
+      const known = installedTracks.get(key);
+      if (known && engine.holds(known)) return known;
+      // Its samples were dropped from the budget: forget it, so a long session does
+      // not keep the waveform of every track it ever played.
+      if (known) installedTracks.delete(key);
+      if (entry.source !== 'demo') return null;
+      const rendered = engine.renderDemoEntry(deck.id, entry);
+      if (rendered) installedTracks.set(key, rendered);
+      return rendered;
+    });
+    panel.onTrackInstalled = (target) => rememberTrack(target);
+    panel.onPlayEmpty = (target) => holdPlay(target);
+    // A row that came off a storage device is decoded when it is chosen, not when it is
+    // listed (manual p.18, p.33): the loader above cannot decode inside a frame, so the
+    // panel asks here for the file the row was read from and the decode path answers.
+    panel.onFileEntry = (entry) => {
+      const file = fileSources.get(fileKey(deck.id, entry.id));
+      return file ? loadFile(deck, panel, file, entry) : Promise.resolve(false);
+    };
+    // DUPLICATION (manual p.76): the rig's players are its two decks, so a copy aimed at
+    // ALL reaches the other deck, and one aimed at a number reaches the deck whose
+    // PLAYER No. answers to it. The deck refuses the copy while either player is playing,
+    // which is the manual's own rule.
+    panel.onDuplicate = (source, value) => {
+      const wanted = String(value || '').replace('PLAYER ', '');
+      const target = rig.decks.find((candidate) => candidate !== source && (value === 'ALL' || candidate.playerLabel === wanted));
+      if (!target) return null;
+      return source.duplicateSettingsTo(target) ? `PLAYER ${target.playerLabel}` : 'REFUSED';
+    };
+    // What the INFO screen can truthfully report about this page (manual p.77): the
+    // version the page carries, the address it was served from and the licence this rig
+    // is published under. A hardware serial number is not something a page can read, so
+    // nothing is handed in for it and the deck's own row says so.
+    if (typeof deck.setUnitInfo === 'function') {
+      const meta = document.querySelector('meta[name="app-version"]');
+      deck.setUnitInfo({
+        version: meta ? meta.content : null,
+        address: window.location.host || null,
+        license: 'MIT',
+      });
+    }
+    // MY SETTINGS (manual p.81): the settings a unit saves to a storage device. The page
+    // has one storage, so each deck gets its own corner of it.
+    if (typeof deck.setSettingsStore === 'function') deck.setSettingsStore(browserStore(`cdj:${deck.id}:settings`));
+    // The library levels the panel draws — the playlists and the Tag List — are
+    // remembered across reloads the same way the deck's Hot Cues are, through a
+    // store. The audio layer owns the Hot Cue store; this offers one to the media
+    // model where it takes one, and a model without the setter keeps its library in
+    // memory.
+    const media = deck.media;
+    if (media && typeof media.setStore === 'function') media.setStore(browserStore(`cdj:${deck.id}:media`));
+    // Hot Cue Banks come from a storage device rather than from the unit (manual p.42), so
+    // the store the bank category lists from is handed in here too: without it a bank saved
+    // in one session is gone by the next, and the category would only ever be empty.
+    if (media && typeof media.setHotCueBankStore === 'function') {
+      media.setHotCueBankStore(browserStore(`cdj:${deck.id}:banks`));
+    }
+    // HOT CUE AUTO LOAD (manual p.59-60, p.74) remembers a track's Hot Cues, loops and
+    // saved points by track, so the deck needs somewhere to keep them across a reload.
+    // localStorage is the only persistence a page has; the model takes any store.
+    if (typeof deck.setHotCueStore === 'function') deck.setHotCueStore(browserStore(`cdj:${deck.id}:cues`));
+    deckPanels.set(deck.id, panel);
+    attachFileLoader(deck, panel);
+  }
+  mixerPanel = new MixerPanel(rig.mixer, rig, engine, {
+    // The mixer's settings are the panel's own model (manual p75-p88). The page hands in
+    // the store they are kept in — the unit reads the OWNER SETTING back at power-on
+    // ("the [MY SETTINGS] saved as [OWNER SETTING] are the default settings when you turn
+    // the unit on", p78) and OWNER SETTING / MY SETTINGS SAVE and LOAD write and read it
+    // explicitly (p78, p79) — and the MIDI section behind the two MY SETTINGS items that
+    // belong to it (p80).
+    store: browserStore('cdj:mixer:settings'),
+    midi: midiSettings,
+  });
+  // The rig's arrangement in DOM order as well as on the desk: a deck, the
+  // mixer between the players, the other deck. The grid lays them out in that
+  // one row, and the narrow fallback stacks them in the same order.
+  const [leftDeck, rightDeck] = [...deckPanels.values()];
+  stage.append(leftDeck.root, mixerPanel.root, rightDeck.root);
+  // MIDI OUT (manual p57, p80): the model holds its settings whether or not a port
+  // exists, and takes one if the browser offers it. Web MIDI is permission-gated and
+  // absent in a headless browser, so a missing port is the honest state, not a fault.
+  if (typeof navigator !== 'undefined' && typeof navigator.requestMIDIAccess === 'function') {
+    navigator.requestMIDIAccess({ sysex: false })
+      .then((access) => {
+        const output = access.outputs.values().next().value;
+        if (output) {
+          const port = { send: (data) => output.send(data), name: output.name };
+          midiOut.setPort(port);
+          for (const sender of playerMidi.values()) {
+            sender.setPort(port);
+            // CONTROL MODE (manual pp.71, 72): the player sends only while it is on,
+            // and the rig's reading is that a page holding a MIDI port is the unit
+            // plugged into a computer.
+            sender.setControlMode(true);
+          }
+        }
+      })
+      .catch(() => {});
+  }
+}
+
+/** Remember the track a deck installed, against the list entry it came from. */
+function rememberTrack(deck) {
+  if (deck && deck.loadedEntry && deck.track) installedTracks.set(trackKey(deck.id, deck.loadedEntry), deck.track);
+  // A load finishes on its own time, not on an input: the screens draw it now.
+  invalidate();
+}
+
+/** The deck's number as the header's view switch names it: the players sit on mixer
+ *  channels 1 and 2, left to right. */
+const deckNumber = (id) => rig.decks.findIndex((deck) => deck.id === id) + 1;
+
+function setFocus(id) {
+  focused = id;
+  for (const [deckId, panel] of deckPanels) panel.root.classList.toggle('focused', deckId === id);
+}
+
+/** PLAY/PAUSE on an empty deck: held while the demo tracks install, ignored after. */
+function holdPlay(deck) {
+  if (booted) return;
+  playWhenBooted.add(deck.id);
+  setStatus(`deck ${deckNumber(deck.id)} plays as soon as its track is ready…`);
+}
+
+/** PLAY/PAUSE from the keyboard, through the same hold the panel's key uses. */
+function pressPlay(deck) {
+  const panel = deckPanels.get(deck.id);
+  if (panel) panel.pressPlay();
+  else deck.togglePlay();
+}
+
+async function powerOn() {
+  setStatus('starting audio…');
+  // Installing the demo tracks needs the graph to exist, not to be running. A browser
+  // may hold the resume until a gesture it trusts (mobile Safari: a finger lifting),
+  // so the resume is left to finish on its own and never gates the install; an
+  // install that waited on it would leave both decks empty, and PLAY dead, for as long
+  // as the browser withheld the sound.
+  try {
+    await engine.init();
+  } catch (error) {
+    // No AudioWorklet, or a context the browser refused: the rig cannot make a sound,
+    // and saying so beats a silent PLAY. The next gesture tries again.
+    setStatus(`audio could not start: ${(error && error.message) || error}`);
+    window.addEventListener('pointerdown', wake);
+    window.addEventListener('keydown', wake);
+    return;
+  }
+  markPowered();
+  engine.resume().catch(() => {});
+  setStatus('rendering demo tracks…');
+  // Each deck plays the moment its own track is ready: the tracks render one after the
+  // other on the track worker, and deck 1 need not wait for deck 2's.
+  await Promise.all(rig.decks.map(async (deck, index) => {
+    const panel = deckPanels.get(deck.id);
+    panel.loadLabel.textContent = 'RENDERING…';
+    try {
+      await engine.loadDemo(deck.id, engine.demoSpecs[index]);
+    } catch (error) {
+      diagnostics.error('boot.demo', error, { deck: deck.id });
+      panel.loadLabel.textContent = 'LOAD FAILED';
+      return;
+    }
+    rememberTrack(deck);
+    panel.loadLabel.textContent = `${deck.grid.bpm.toFixed(2)} BPM DETECTED`;
+    if (playWhenBooted.delete(deck.id) && !deck.playing) deck.play();
+  }));
+  booted = true;
+  playWhenBooted.clear();
+  // A rig that is ready says nothing: the status line is for what is happening.
+  setStatus('');
+}
+
+function setStatus(text) {
+  const node = document.getElementById('status');
+  if (node) node.textContent = text;
+}
+
+// ------------------------------------------------------------------ file load
+
+/**
+ * The deck is live: the animation frame starts driving the engine. Loading a
+ * file by hand is as good as the first gesture that wakes the page.
+ */
+function markPowered() {
+  powered = true;
+}
+
+/**
+ * Give a deck a file loader: a hidden input behind the deck's SD slot and the whole deck
+ * as a drop target. Both routes go through the same code, so a file never has two paths
+ * where only one of them reports why it did not load. The panel owns the load readout
+ * (the file loader lives here so a failed decode can say so on that line).
+ *
+ * Both routes take a whole set, the way the unit reads a USB device or an SD card
+ * (manual p.18, p.33): the picker takes many files and the drop target takes everything
+ * that is dropped on it.
+ */
+function attachFileLoader(deck, panel) {
+  const input = el('input', 'file-input');
+  input.type = 'file';
+  input.multiple = true;
+  input.accept = AUDIO_ACCEPT;
+  input.addEventListener('change', () => {
+    const files = [...input.files];
+    input.value = ''; // so the same file can be chosen twice
+    if (files.length) loadFiles(deck, panel, files);
+  });
+  panel.root.append(input);
+  // The deck's SD slot is where the computer's files go in (DeckPanel.buildSourceColumn).
+  panel.onInsertMedia = () => input.click();
+
+  const root = panel.root;
+  root.addEventListener('dragover', (event) => {
+    event.preventDefault();
+    root.classList.add('drag-over');
+  });
+  root.addEventListener('dragleave', (event) => {
+    if (!root.contains(event.relatedTarget)) root.classList.remove('drag-over');
+  });
+  root.addEventListener('drop', (event) => {
+    event.preventDefault();
+    root.classList.remove('drag-over');
+    const files = [...((event.dataTransfer && event.dataTransfer.files) || [])];
+    if (files.length) loadFiles(deck, panel, files);
+  });
+}
+
+/**
+ * One file is a load; a whole set is a read onto the media list. A single file is what
+ * the rig has always loaded — it plays, because that is what the user asked for by
+ * picking one — and a set is the device the unit is handed: the tracks are listed and
+ * nothing plays (manual p.18, p.33), because a deck holds one track and a set is not a
+ * request to play any of them in particular.
+ */
+function loadFiles(deck, panel, files) {
+  return files.length === 1 ? loadFile(deck, panel, files[0]) : ingestSet(deck, panel, files);
+}
+
+/**
+ * Read a set onto the deck's media list (manual p.18, p.33): one entry per file, in the
+ * order the set was handed over, carrying the file's own name and whatever its tags could
+ * supply. Nothing is decoded here — the audio is read when a track is chosen, because a
+ * browser that decodes two hundred files at once locks up — so this reads each file's head
+ * for its tags and hands the rest to the model.
+ *
+ * A file the list cannot take is skipped with its reason and the set carries on. The count
+ * is on the deck's display while the reading lasts, and the reasons stay on the [SOURCE]
+ * screen afterwards.
+ */
+async function ingestSet(deck, panel, files) {
+  deck.beginIngest(files.length);
+  panel.showIngest();
+  setStatus(`deck ${deckNumber(deck.id)}: reading ${files.length} files…`);
+  // Reading a set needs the graph to exist, the way a load does, so a drop starts output
+  // as soon as the browser allows it.
+  await engine.init();
+  markPowered();
+  engine.resume().catch(() => {});
+
+  for (const file of files) {
+    let tags = null;
+    try {
+      tags = await readTagsFor(file);
+    } catch {
+      // The file's bytes could not be read at all, so there is nothing to list it by.
+      deck.skipIngest(file.name);
+      panel.showIngest();
+      continue;
+    }
+    const outcome = deck.ingestFile({ name: file.name, type: file.type, tags });
+    if (outcome.entry) fileSources.set(fileKey(deck.id, outcome.entry.id), file);
+    panel.showIngest();
+  }
+
+  const ingest = deck.endIngest();
+  panel.showIngest(ingest);
+  reportIngest(deck, ingest);
+  return ingest;
+}
+
+/**
+ * A file's tags, read from its head only (`TAG_READ_BYTES`): the tag blocks of the
+ * formats read here sit at the front, so reading a whole set costs a few hundred kilobytes
+ * each rather than the set's full size. Nothing here is decoded and nothing here throws on
+ * a file with no tags — that file simply lists with its name alone.
+ */
+async function readTagsFor(file) {
+  const head = typeof file.slice === 'function' ? file.slice(0, TAG_READ_BYTES) : file;
+  return readAudioTags(await head.arrayBuffer());
+}
+
+/** What reading a set did, on the status line where a load's failures are reported. */
+function reportIngest(deck, ingest) {
+  const skipped = ingest.skipped;
+  const added = `${ingest.added.length} track${ingest.added.length === 1 ? '' : 's'}`;
+  if (skipped.length === 0) {
+    setStatus(`deck ${deckNumber(deck.id)}: ${added} added to the media list`);
+    return;
+  }
+  const reasons = skipped.slice(0, 3).map((entry) => `${entry.name} — ${entry.reason}`).join(', ');
+  setStatus(`deck ${deckNumber(deck.id)}: ${added} added, ${skipped.length} skipped — ${reasons}${skipped.length > 3 ? `, and ${skipped.length - 3} more` : ''}`);
+}
+
+/**
+ * Decode, analyse and install a local file. Every failure ends on the deck
+ * display with a reason, and the deck keeps whatever it was playing: a file that
+ * will not load never leaves the deck half-set-up.
+ *
+ * `entry` is the media row the file was read from, when it has one: the track is named
+ * what that row is named, so the line the set already put on the list is the line the
+ * loaded track fills in rather than a second line under a different artist.
+ */
+async function loadFile(deck, panel, file, entry = null) {
+  const label = panel.loadLabel;
+  if (!isSupportedAudioFile(file.name, file.type)) {
+    label.textContent = 'UNSUPPORTED FILE';
+    setStatus(`deck ${deckNumber(deck.id)}: ${file.name} — not an audio file`);
+    return false;
+  }
+  // A file that came in on its own is read for its tags the same way a set is, so the
+  // line it lands on is the line a set would have given it.
+  let tags = null;
+  if (!entry) {
+    try {
+      tags = await readTagsFor(file);
+    } catch {
+      tags = null;
+    }
+  }
+  const name = entry ? entry.name : fileNameOf(file.name);
+  const artist = entry ? entry.artist : (tags && tags.artist) || 'FILE';
+
+  label.textContent = 'LOADING…';
+  setStatus(`deck ${deckNumber(deck.id)}: loading ${file.name}…`);
+  // Loading only needs the graph to exist, not to be running, so a load never waits
+  // on the browser's autoplay policy. The resume is a gesture away — a click or a
+  // drop — and starts output when it is allowed to.
+  await engine.init();
+  markPowered();
+  engine.resume().catch(() => {});
+
+  // The engine hands the file to the track worker, which decodes and analyses it in
+  // one pass; the readout follows it. A file only the browser can decode says which
+  // stage it is at instead.
+  const started = performance.now();
+  const onProgress = (fraction, stage) => {
+    label.textContent = stage === 'LOADING' ? `LOADING ${Math.min(99, Math.floor(fraction * 100))}%` : `${stage}…`;
+  };
+  let loaded;
+  try {
+    loaded = await engine.loadFile(deck.id, file, { name, artist, onProgress });
+    rememberTrack(deck);
+  } catch (error) {
+    const message = String((error && error.message) || error);
+    if (error && error.tooLong) {
+      label.textContent = 'TOO LONG';
+      setStatus(`deck ${deckNumber(deck.id)}: ${file.name} — ${message}`);
+      diagnostics.log('warn', 'load.refused', { file: file.name, bytes: file.size, reason: message });
+      return false;
+    }
+    const empty = /no audio samples/.test(message);
+    label.textContent = empty ? 'NO AUDIO' : 'DECODE FAILED';
+    setStatus(`deck ${deckNumber(deck.id)}: ${file.name} ${empty ? 'has no samples' : 'could not be decoded'}`);
+    diagnostics.error('load.decode', error, { file: file.name, bytes: file.size });
+    return false;
+  }
+  const { track, meta } = loaded;
+  diagnostics.log('info', 'load.file', {
+    deck: deck.id,
+    file: file.name,
+    mb: Math.round(file.size / 1048576),
+    seconds: Math.round(track.duration),
+    ms: Math.round(performance.now() - started),
+    container: meta.container,
+    codec: meta.codec,
+    decoder: meta.decoder,
+    rate: meta.rate,
+    held: meta.whole ? 'whole' : 'window',
+    segments: meta.segments,
+    bpm: Math.round(track.bpm * 100) / 100,
+    detected: track.gridDetected,
+  });
+
+  // The file is remembered against the line it landed on, so the row can be loaded again
+  // from the browse screen without going back to the picker.
+  const listed = deck.loadedEntry;
+  if (listed) fileSources.set(fileKey(deck.id, listed.id), file);
+
+  // The bpm handed to the engine carries the fallback: a file the tempo
+  // estimator cannot read installs on the 120 BPM grid, and the display says so.
+  label.textContent = track.gridDetected
+    ? `${track.bpm.toFixed(2)} BPM DETECTED`
+    : `${FALLBACK_BPM} BPM FALLBACK`;
+  setStatus(`deck ${deckNumber(deck.id)}: ${track.name} — ${formatClock(track.duration)}`);
+  return true;
+}
+
+function formatClock(seconds) {
+  const total = Math.max(0, Math.round(seconds));
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+}
+
+/**
+ * How far the rig moves this frame. While sound is running it is the audio clock's
+ * advance, not the wall clock's: the deck model and the worklet then keep the same
+ * time whatever the main thread does. A frame held up by a pinch, a layout or a busy
+ * phone would otherwise have to choose between a capped step, which leaves the model
+ * behind the music until the drift check drags the audio back to it — heard as a
+ * skip — and an uncapped one on the wrong clock. Without running audio (before the
+ * first gesture, or while the system has the context suspended) nothing is heard, and
+ * the wall clock, capped, is enough.
+ */
+function frameSeconds(now) {
+  const ctx = powered ? engine.ctx : null;
+  const audio = ctx && ctx.state === 'running' ? ctx.currentTime : null;
+  const dt = audio !== null && lastAudio !== null
+    ? Math.max(0, audio - lastAudio)
+    : Math.min(0.1, Math.max(0, (now - last) / 1000));
+  lastAudio = audio;
+  last = now;
+  return dt;
+}
+
+/**
+ * Run one phase of the frame, timed, with its exceptions caught. An unfenced throw
+ * anywhere in the frame ends the animation loop — the rig freezes on screen while the
+ * audio plays on — so each phase is fenced: a fault is logged (once, with a repeat
+ * count, however many frames it recurs on), the status line says where to look, and
+ * the other phases and the next frame carry on.
+ */
+function timed(name, run, subject, arg) {
+  const start = performance.now();
+  try {
+    run(subject, arg);
+  } catch (error) {
+    diagnostics.count('frame.errors');
+    const entry = diagnostics.error(`frame.${name}`, error);
+    if (!entry.detail.repeats) {
+      console.error(`[cdj] ${name} threw`, error);
+      setStatus(`something went wrong in ${name} — press \` for diagnostics`);
+    }
+  }
+  diagnostics.phase(name, performance.now() - start);
+}
+
+const advanceRig = (dt) => rig.advance(dt);
+const updateAudio = (dt) => engine.update(dt);
+const pollMidi = () => { for (const sender of playerMidi.values()) sender.poll(); };
+const measurePanels = () => {
+  // Every layout read first, then every write: see DeckPanel.measureLayout.
+  for (const panel of deckPanels.values()) panel.measureLayout();
+  if (mixerPanel) mixerPanel.measureLayout();
+};
+const renderDeck = (panel, dt) => panel.render(dt);
+const renderMixer = () => { if (mixerPanel) mixerPanel.render(); };
+/**
+ * The rig's blink phases (src/ui/styles.css, "Blinking"): every element the panels mark
+ * .blink carries .blink-fast-dim through the dim half of a 600 ms blink and
+ * .blink-slow-dim through the dim half of a 900 ms one, and the stylesheet picks the one
+ * its lamp blinks at. The collection is live and short — the keys and lamps blinking
+ * right now — and a toggle to the state an element already has changes nothing. A lamp
+ * that stops blinking keeps its last phase class, which no rule reads without .blink.
+ */
+const blinking = document.getElementsByClassName('blink');
+const blinkClock = (now) => {
+  const fast = Math.floor(now / 300) % 2 === 1;
+  const slow = Math.floor(now / 450) % 2 === 1;
+  for (const node of blinking) {
+    node.classList.toggle('blink-fast-dim', fast);
+    node.classList.toggle('blink-slow-dim', slow);
+  }
+};
+/** Each deck's phase name, made once rather than every frame. */
+const deckPhase = new Map(rig.decks.map((deck) => [deck.id, `deck ${deckNumber(deck.id)}`]));
+/**
+ * Whether the rig is drawing, for the quality governor: a canvas was drawn in one of
+ * the last three frames. Counted in frames rather than milliseconds, because the
+ * machine that most needs judging is the one whose frames are a tenth of a second apart.
+ */
+let frameIndex = 0;
+let lastDrawFrame = -Infinity;
+let drawsSeen = 0;
+
+function frame(now) {
+  // The next frame is asked for first, so nothing below can stop the clock.
+  requestAnimationFrame(frame);
+  const interval = diagnostics.beginFrame(now);
+  frameIndex += 1;
+  // The quality governor judges the frame rate while the rig is drawing, and not
+  // during a pinch or with the tab hidden (src/ui/quality.js).
+  quality.observe(now, interval, {
+    loaded: frameIndex - lastDrawFrame <= 3,
+    gesturing: isGesturing(),
+    visible: document.visibilityState === 'visible',
+  });
+  const dt = frameSeconds(now);
+  timed('model', advanceRig, dt);
+  if (powered) timed('audio', updateAudio, dt);
+  // The players' MIDI output (manual p.76): each deck's chart rows are sent on its
+  // own channel as the deck moves, and only when it moves.
+  timed('midi', pollMidi);
+  timed('layout', measurePanels);
+  // The frame's dt drives the panel's hold behaviours: SEARCH winding and the
+  // ten-second loop-adjust timeout (manual p.47, p.55). Each panel draws its canvases
+  // only when what they show has changed (src/ui/redraw.js).
+  for (const [id, panel] of deckPanels) timed(deckPhase.get(id), renderDeck, panel, dt);
+  timed('mixer', renderMixer);
+  blinkClock(now);
+  if (drawCount() !== drawsSeen) {
+    drawsSeen = drawCount();
+    lastDrawFrame = frameIndex;
+  }
+  diagnostics.endFrame();
+}
+
+// ------------------------------------------------------------------ keyboard
+
+const DOCUMENTED_KEYS = [
+  ['SPACE', 'play / pause'],
+  ['C', 'cue (hold for the cue sampler)'],
+  ['V', 'slip'],
+  ['R', 'reverse (hold)'],
+  ['S', 'slip reverse (hold)'],
+  ['- / =', 'search (hold to wind, frame search while paused)'],
+  ['PAGE UP / DOWN', 'track search (turn the platter while holding it for super fast track search)'],
+  ['1–8', 'hot cues A–H'],
+  ['D', 'call / delete (hold it with a hot cue pad to delete that pad)'],
+  ['B / N', 'loop in / loop out'],
+  ['⇧ + 4 / 8', '4 beat / 8 beat loop'],
+  ['M', 'reloop / exit'],
+  ['Q', 'start auto loop'],
+  ['E', 'cycle auto loop length'],
+  ['← / →', 'beat jump'],
+  ['⇧ + ← / →', 'beat jump size'],
+  ['L', 'time mode (remaining / elapsed)'],
+  ['⇧ + L', 'auto cue'],
+  ['O', 'cycle the auto cue level'],
+  ['P', 'play mode (single / continue)'],
+  ['⇧ + T', 'tap the grid tempo'],
+  ['⇧ + ↑ / ↓', 'vinyl speed adjust'],
+  ['↑ / ↓', 'tempo fader'],
+  ['A / G', 'crossfader left / right'],
+  ['H', 'headphone cue on the focused channel'],
+  ['9', 'hear the BOOTH output on this output (the booth terminals are on the rear)'],
+  ['0', 'hear the DIGITAL MASTER OUT feed on this output'],
+  ['K', 'master tempo'],
+  ['T', 'jog mode (vinyl / CDJ)'],
+  ['Y / U', 'beat sync / master'],
+  ['⇧ + Y', 'instant doubles from the master'],
+  ['Z', 'tempo reset'],
+  [', / .', 'turn the rotary selector'],
+  ['ENTER', 'press the rotary selector (hold it to switch zoom / grid adjust, to jump by letter on a list, or to page the [SOURCE] list)'],
+  ['⇧ + ENTER', 'hold the rotary selector (zoom / grid adjust, alphabet jump, page jump)'],
+  ['ESC', 'back'],
+  ['⇧ + ESC', 'top level of the hierarchy'],
+  ['I', 'browse'],
+  ['⇧ + I', 'source'],
+  ['W', 'playlist'],
+  ['⇧ + W', 'tag list'],
+  ['X', 'history'],
+  ['⇧ + X', 'track filter'],
+  ['⇧ + S', 'shortcut'],
+  ['F', 'tag track / remove the highlighted track'],
+  ['⇧ + F', 'create a playlist (converts the tag list on that screen)'],
+  ['⇧ + K', 'load lock'],
+  ['⇧ + H', 'hot cue auto load'],
+  ['⇧ + O', 'slip flashing'],
+  ['⇧ + G', 'jog ring brightness'],
+  ['[ / ]', 'lcd brightness'],
+  ['⇧ + PAGE UP / DOWN', 'page jump'],
+  ['⇧ + U', 'utility'],
+  ['J', 'shift grid (apply the grid adjustment)'],
+  ['⇧ + J', 'snap grid to the cue point'],
+  ['⇧ + , / .', 'move the grid by half a beat'],
+  ['⇧ + Z', 'reset the grid'],
+  ['TAB', 'focus the other deck'],
+  ['`', 'diagnostics: frame timing, memory, audio and the log, with a report to send'],
+];
+
+/**
+ * SHIFT changes which character a key reports — `⇧ + 4` arrives as `$` and
+ * `⇧ + ,` as `<` on most layouts — so the shifted variants are mapped back onto
+ * their unshifted names before the SHIFT prefix is added. Without this, the
+ * documented shift bindings would never fire in a browser.
+ */
+const SHIFTED_CHARACTERS = {
+  '!': '1', '@': '2', '#': '3', '$': '4', '%': '5', '^': '6', '&': '7', '*': '8', '(': '9', ')': '0',
+  '<': ',', '>': '.', '_': '-', '+': '=', '?': '/', ':': ';', '"': "'",
+};
+
+function keyName(event) {
+  const raw = event.key.toLowerCase();
+  return SHIFTED_CHARACTERS[raw] || raw;
+}
+
+/** Typing in the browse search field is not a deck control; a range input is. */
+function isTextEntry(target) {
+  if (!target || target.isContentEditable) return Boolean(target && target.isContentEditable);
+  if (target.tagName === 'TEXTAREA') return true;
+  return target.tagName === 'INPUT' && target.type !== 'range';
+}
+
+/** AUTO CUE LEVEL walks the manual's list (p.74). */
+function cycleAutoCueLevel(deck) {
+  const index = AUTO_CUE_LEVELS.indexOf(deck.autoCueLevel);
+  return deck.setAutoCueLevel(AUTO_CUE_LEVELS[(index + 1) % AUTO_CUE_LEVELS.length]);
+}
+
+function handleKeyDown(event) {
+  if (isTextEntry(event.target)) return;
+  if (event.key === '`') {
+    if (hud && !event.repeat) hud.toggle();
+    return;
+  }
+  const deck = rig.deck(focused);
+  if (!deck) return;
+  const panel = deckPanels.get(focused);
+  if (panel) panel.noteInteraction();
+  const key = keyName(event);
+  if (key === 'tab') {
+    event.preventDefault();
+    const index = rig.decks.findIndex((candidate) => candidate.id === focused);
+    setFocus(rig.decks[(index + 1) % rig.decks.length].id);
+    return;
+  }
+  if (event.repeat && !['arrowup', 'arrowdown'].includes(key)) return;
+  // SHIFT plus a number takes the loop shortcuts so that all eight number keys
+  // reach hot cues A-H (see DOCUMENTED_KEYS).
+  const binding = event.shiftKey ? `shift+${key}` : key;
+  switch (binding) {
+    case ' ':
+      event.preventDefault();
+      pressPlay(deck);
+      return;
+    case 'c':
+      deck.cueDown();
+      return;
+    case 'v':
+      deck.toggleSlip();
+      return;
+    case 'r':
+      deck.setReverse(true);
+      return;
+    // SLIP REV is the direction lever's third position and is momentary, the way
+    // the lever is (manual p.64).
+    case 's':
+      deck.setDirectionLever('SLIP_REV');
+      return;
+    // SEARCH is a hold-to-wind pair (manual p.47).
+    case '-':
+      if (panel) panel.searchDown(-1);
+      return;
+    case '=':
+      if (panel) panel.searchDown(1);
+      return;
+    // TRACK SEARCH: a press jumps, and the platter turning while it is held is
+    // Super Fast Track Search (manual p.47).
+    case 'pageup':
+      if (panel) panel.trackSearchDown(-1);
+      return;
+    case 'pagedown':
+      if (panel) panel.trackSearchDown(1);
+      return;
+    // CALL/DELETE: alone it calls the pads up, held with a pad it deletes it (p.59-60).
+    case 'd':
+      if (panel) panel.callDeleteDown();
+      return;
+    case 'b':
+      deck.loopIn();
+      return;
+    case 'n':
+      deck.loopOut();
+      return;
+    case 'shift+4':
+      deck.fourBeatLoop();
+      return;
+    case 'shift+8':
+      deck.eightBeatLoop();
+      return;
+    case 'm':
+      deck.reloop();
+      return;
+    case 'q':
+      deck.startAutoLoop();
+      return;
+    case 'e':
+      deck.cycleAutoLoop(1);
+      return;
+    case 'l':
+      deck.toggleTimeMode();
+      return;
+    case 'shift+l':
+      deck.toggleAutoCue();
+      return;
+    case 'o':
+      cycleAutoCueLevel(deck);
+      return;
+    case 'p':
+      deck.setPlayMode(deck.playMode === 'SINGLE' ? 'CONTINUE' : 'SINGLE');
+      return;
+    case 'z':
+      deck.tempoReset();
+      return;
+    case 'k':
+      deck.setMasterTempo(!deck.tempo.masterTempo);
+      return;
+    case 't':
+      deck.toggleJogMode();
+      return;
+    case 'y':
+      rig.toggleSync(deck.id);
+      return;
+    case 'u':
+      rig.pressMaster(deck.id);
+      return;
+    // INSTANT DOUBLES is BEAT SYNC held on the hardware (manual p.67); the keyboard
+    // takes it as its own binding so a held key never has to be timed.
+    case 'shift+y': {
+      const master = rig.masterDeck;
+      if (master && master !== deck) deck.instantDoublesFrom(master);
+      return;
+    }
+    case 'h':
+      rig.mixer.channels[deck.mixerChannel].setCue(!rig.mixer.channels[deck.mixerChannel].cue);
+      return;
+    case 'a':
+      rig.mixer.setCrossfader(rig.mixer.crossfader - 0.08);
+      return;
+    // A page has one output, so the booth and DIGITAL MASTER OUT feeds are heard by
+    // switching them onto it. The unit has no such switch on its face — its booth and
+    // digital outputs are terminals on the rear — so the rig keeps it on the keyboard.
+    case '9':
+      engine.setBoothMonitor(!engine.boothMonitorOn);
+      setStatus(`booth monitor ${engine.boothMonitorOn ? 'on' : 'off'}`);
+      return;
+    case '0':
+      engine.setDigitalMasterMonitor(!engine.digitalMonitorOn);
+      setStatus(`digital master monitor ${engine.digitalMonitorOn ? 'on' : 'off'}`);
+      return;
+    case 'g':
+      rig.mixer.setCrossfader(rig.mixer.crossfader + 0.08);
+      return;
+    // The display: the selector walks a screen, ENTER presses it, ESC is BACK.
+    case ',':
+      if (panel) panel.selector.step(-1);
+      return;
+    case '.':
+      if (panel) panel.selector.step(1);
+      return;
+    case 'enter':
+      if (panel) panel.selectorDown();
+      return;
+    case 'escape':
+      if (panel) panel.back();
+      return;
+    case 'shift+escape':
+      if (panel) panel.topLevel();
+      return;
+    case 'i':
+      if (panel) panel.openScreen('BROWSE');
+      return;
+    case 'shift+i':
+      if (panel) panel.openScreen('SOURCE');
+      return;
+    case 'shift+u':
+      if (panel) panel.utilityButtonPress();
+      return;
+    // The library levels the model holds: PLAYLIST (manual p.19, p.45), the Tag List
+    // (p.43), the History (p.41) and the Track Filter (p.38, p.39), plus the
+    // shortcut screen (p.79) and the page jump on the lists with no names to jump by
+    // (p.37).
+    case 'w':
+      if (panel) panel.openScreen('PLAYLIST');
+      return;
+    case 'shift+w':
+      if (panel) panel.openScreen('TAG_LIST');
+      return;
+    case 'x':
+      if (panel) panel.openScreen('HISTORY');
+      return;
+    case 'shift+x':
+      // The editing screen is what a press and hold of TRACK FILTER/EDIT opens
+      // (manual p.39), and a held key is not a thing to ask of a keyboard.
+      // The editing screen is opened the way a held [TRACK FILTER/EDIT] opens it, so a
+      // screen the manual refuses refuses the keyboard too (p.38, p.39).
+      if (panel) panel.openFilterEditor();
+      return;
+    case 'shift+s':
+      if (panel) panel.openScreen('SHORTCUT');
+      return;
+    // TAG TRACK/REMOVE (manual p.43–44) and [CREATE PLAYLIST] (p.44–45).
+    case 'f':
+      if (panel) panel.tagButtonUp();
+      return;
+    case 'shift+f':
+      if (panel) panel.createPlaylistHere();
+      return;
+    // The settings that get a control of their own in the rig: LOAD LOCK and HOT CUE
+    // AUTO LOAD (p.74), SLIP FLASHING (p.76), JOG RING BRIGHTNESS (p.76) and LCD
+    // BRIGHTNESS (p.75).
+    case 'shift+k':
+      if (panel) panel.cycleLoadLock();
+      return;
+    case 'shift+h':
+      if (panel) panel.cycleHotCueAutoLoad();
+      return;
+    case 'shift+o':
+      if (panel) panel.stepPanelSetting('slipFlashing');
+      return;
+    case 'shift+g':
+      if (panel) panel.stepPanelSetting('jogRingBrightness');
+      return;
+    case '[':
+      if (panel) panel.stepPanelSetting('lcdBrightness', -1, { wrap: false });
+      return;
+    case ']':
+      if (panel) panel.stepPanelSetting('lcdBrightness', 1, { wrap: false });
+      return;
+    case 'shift+pageup':
+      if (panel) panel.pageJump(-1);
+      return;
+    case 'shift+pagedown':
+      if (panel) panel.pageJump(1);
+      return;
+    // The selector's press and hold, without having to time a key (manual p.37).
+    case 'shift+enter':
+      if (panel) panel.selectorHold();
+      return;
+    // Grid Adjust (manual p.68).
+    case 'j':
+      if (panel) panel.activateGrid('shift');
+      return;
+    case 'shift+j':
+      if (panel) panel.activateGrid('snap');
+      return;
+    case 'shift+,':
+      if (panel) panel.activateGrid('half-back');
+      return;
+    case 'shift+.':
+      if (panel) panel.activateGrid('half-forward');
+      return;
+    case 'shift+z':
+      if (panel) panel.activateGrid('reset');
+      return;
+    case 'shift+t':
+      if (panel) panel.activateGrid('tap');
+      return;
+    case 'shift+arrowup':
+      event.preventDefault();
+      deck.setVinylSpeedAdjust(deck.playhead.vinylSpeedAdjust + 0.05);
+      return;
+    case 'shift+arrowdown':
+      event.preventDefault();
+      deck.setVinylSpeedAdjust(deck.playhead.vinylSpeedAdjust - 0.05);
+      return;
+    case 'shift+arrowleft':
+      event.preventDefault();
+      deck.stepBeatJumpSize(-1);
+      return;
+    case 'shift+arrowright':
+      event.preventDefault();
+      deck.stepBeatJumpSize(1);
+      return;
+    case 'arrowleft':
+      event.preventDefault();
+      deck.beatJump(-1);
+      return;
+    case 'arrowright':
+      event.preventDefault();
+      deck.beatJump(1);
+      return;
+    case 'arrowup':
+      event.preventDefault();
+      deck.setTempoSlider(deck.tempo.slider + 0.01);
+      return;
+    case 'arrowdown':
+      event.preventDefault();
+      deck.setTempoSlider(deck.tempo.slider - 0.01);
+      return;
+    default:
+      break;
+  }
+  // Hot cue pads go through the panel so that CALL/DELETE held turns the press
+  // into DELETE (manual p.59).
+  if (key >= '1' && key <= '8') {
+    if (panel) panel.hotCuePadDown(Number(key) - 1);
+    else deck.hotCueDown(Number(key) - 1);
+  }
+}
+
+function handleKeyUp(event) {
+  if (isTextEntry(event.target)) return;
+  const deck = rig.deck(focused);
+  if (!deck) return;
+  const panel = deckPanels.get(focused);
+  const key = keyName(event);
+  if (key === 'c') deck.cueUp();
+  if (key === 'r') deck.setReverse(false);
+  if (key === 's') deck.setDirectionLever('FWD');
+  if (key === '-' || key === '=') { if (panel) panel.searchUp(); }
+  // SHIFT + PAGE UP/DOWN is PAGE JUMP (manual p.37), which is not a held control.
+  if ((key === 'pageup' || key === 'pagedown') && !event.shiftKey) { if (panel) panel.trackSearchUp(); }
+  if (key === 'd') { if (panel) panel.callDeleteUp(); }
+  if (key === 'enter') { if (panel) panel.selectorUp(); }
+}
+
+function buildHelp() {
+  const panel = document.querySelector('#help .help-panel');
+  const list = el('div', 'help-grid');
+  for (const [keys, description] of DOCUMENTED_KEYS) {
+    const row = el('div', 'help-row');
+    row.append(el('kbd', 'help-key', keys), el('span', 'help-text', description));
+    list.append(row);
+  }
+  panel.append(list);
+}
+
+/**
+ * The header's view switch: ALL frames the whole rig, DECK 1, MIXER and DECK 2 frame one
+ * unit (src/ui/fit.js `showView`). Choosing a deck also gives it the keyboard, because a
+ * player framed on its own is the player being played. The part each button frames is
+ * the panel's root element.
+ */
+function viewPart(name) {
+  if (name === 'mixer') return mixerPanel ? mixerPanel.root : null;
+  const panel = deckPanels.get(name);
+  return panel ? panel.root : null;
+}
+
+function attachViewSwitch(fit) {
+  for (const button of document.querySelectorAll('.view-switch [data-view]')) {
+    button.addEventListener('click', (event) => {
+      // A clicked button gives the focus back: the keyboard is the instrument, and a
+      // focused button would take SPACE and ENTER as presses of itself.
+      if (event.detail > 0) button.blur();
+      const name = button.dataset.view;
+      if (button.dataset.deck) setFocus(button.dataset.deck);
+      fit.showView(name === 'all' ? null : viewPart(name));
+    });
+  }
+}
+
+/** Light the button for what the screen shows and slide the thumb under it; a framing
+ *  of the player's own (a pinch or a drag, `undefined`) lights none and hides the thumb. */
+function markView(part) {
+  let chosen = null;
+  for (const button of document.querySelectorAll('.view-switch [data-view]')) {
+    const name = button.dataset.view;
+    const on = part === null ? name === 'all' : part !== undefined && viewPart(name) === part;
+    button.setAttribute('aria-pressed', String(on));
+    if (on) chosen = button;
+  }
+  placeThumb(chosen);
+}
+
+/** Put the switch's thumb under `button` (or fade it out for none). */
+function placeThumb(button) {
+  const thumb = document.querySelector('.view-thumb');
+  if (!thumb) return;
+  if (!button) {
+    thumb.style.opacity = '0';
+    return;
+  }
+  thumb.style.width = `${button.offsetWidth}px`;
+  thumb.style.transform = `translateX(${button.offsetLeft}px)`;
+  thumb.style.opacity = '1';
+}
+
+/** The thumb's first placement, and again whenever the buttons change size (the web
+ *  font arriving, a window crossing a breakpoint), without a glide. */
+function settleThumb() {
+  const thumb = document.querySelector('.view-thumb');
+  if (!thumb) return;
+  thumb.classList.add('still');
+  placeThumb(document.querySelector('.view-switch [aria-pressed="true"]'));
+  void thumb.offsetWidth; // commit the placement before the glide comes back
+  thumb.classList.remove('still');
+}
+
+// Diagnostics first, so a fault while the rig is built is in the log too.
+hud = attachDiagnostics({
+  rig,
+  engine,
+  quality,
+  version: document.querySelector('meta[name="app-version"]')?.content ?? null,
+});
+build();
+buildHelp();
+setFocus(focused);
+// Any input anywhere may change what a canvas shows (src/ui/redraw.js).
+attachInvalidation(window);
+// A phone held upright turns the rig instead of stacking it: the whole page is
+// drawn rotated a quarter turn (body.sideways), and the reader turns the phone.
+attachOrientation(document.body);
+attachViewSwitch(attachFit(document.getElementById('stage'), { onView: markView }));
+settleThumb();
+window.addEventListener('resize', settleThumb);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(settleThumb);
+// The help sheet is meta: the header's HELP button lays it over the rig, and CLOSE,
+// ESC or a tap outside the panel puts it away, so the instrument keeps the whole
+// window to itself.
+const help = document.getElementById('help');
+const keysToggle = document.getElementById('keys-toggle');
+const setHelpOpen = (open) => {
+  help.classList.toggle('open', open);
+  keysToggle.setAttribute('aria-expanded', String(open));
+};
+keysToggle.addEventListener('click', () => setHelpOpen(!help.classList.contains('open')));
+document.getElementById('keys-close').addEventListener('click', () => setHelpOpen(false));
+help.addEventListener('click', (event) => { if (event.target === help) setHelpOpen(false); });
+window.addEventListener('keydown', (event) => { if (event.key === 'Escape') setHelpOpen(false); });
+// A browser will only start an audio context inside a gesture, and the page has
+// no power button: the first click or key press anywhere is that gesture. Each
+// listener removes both as soon as one fires, so the rig wakes exactly once.
+function wake() {
+  window.removeEventListener('pointerdown', wake);
+  window.removeEventListener('keydown', wake);
+  powerOn();
+}
+
+// Every gesture offers the browser a chance to start the sound (AudioEngine.unlock):
+// desktop browsers accept the first press, mobile Safari only a finger lifting, and a
+// context the system suspended (a call, the screen locking) is resumed the same way.
+for (const type of ['pointerup', 'touchend', 'click', 'keydown']) {
+  window.addEventListener(type, () => engine.unlock(), { capture: true, passive: true });
+}
+window.addEventListener('pointerdown', wake);
+window.addEventListener('keydown', wake);
+window.addEventListener('keydown', handleKeyDown);
+window.addEventListener('keyup', handleKeyUp);
+// A file dropped anywhere but a deck would otherwise navigate the tab to it.
+window.addEventListener('dragover', (event) => event.preventDefault());
+window.addEventListener('drop', (event) => event.preventDefault());
+requestAnimationFrame(frame);
+
+// Everything the deck panels talk to, exposed for scripted checks.
+window.__cdj = {
+  rig,
+  engine,
+  deckPanels,
+  powerOn,
+  loadDemo: (deckId, index) => engine.loadDemo(deckId, engine.demoSpecs[index]),
+  loadFile: (deckId, file) => loadFile(rig.deck(deckId), deckPanels.get(deckId), file),
+  // One file loads and plays; a set is read onto the media list without playing anything
+  // (manual p.18, p.33), which is what makes it checkable without a picker.
+  loadFiles: (deckId, files) => loadFiles(rig.deck(deckId), deckPanels.get(deckId), [...files]),
+  // Which media rows are backed by a file on this machine, keyed `<deck>:<entry>`, so a
+  // scripted check can see that a set was read and that nothing was decoded while it was.
+  fileSources,
+  // The mixer panel owns the settings model (manual p75-p88) and the MIDI section is
+  // the unit's (p80), so both are exposed the way the deck panels are.
+  get mixerPanel() { return mixerPanel; },
+  midi: midiOut,
+  midiSettings,
+  // The players' own senders, keyed by deck id (manual p.76), so a scripted check can
+  // attach a port to one deck and read the bytes that deck's controls put on it.
+  playerMidi,
+  // The diagnostics record (src/core/diagnostics.js) and the overlay's report, so a
+  // scripted check can read frame timing, memory and the log the way a user's report
+  // carries them.
+  diagnostics,
+  report: () => hud.report(),
+  // The render quality governor, so a check can read or pin the level.
+  quality,
+  state: () => rig.state(),
+};

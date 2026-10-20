@@ -1,0 +1,15 @@
+{
+  "name": "CDJ-3000 In Browser",
+  "short_name": "CDJ-3000",
+  "description": "Two CDJ-3000 decks and a DJM-A9 mixer, emulated in the browser.",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#05070c",
+  "theme_color": "#05070c",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /references/
+Disallow: /tests/
+
+Sitemap: https://cdj3000.m3dsai.com/sitemap.xml

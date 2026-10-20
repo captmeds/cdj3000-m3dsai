@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <!-- The page's own version, mirrored from version.json: the INFO screen's VERSION No.
+         row shows what a page can truthfully know about itself (manual p.77). -->
+    <meta name="app-version" content="0.0.21" />
+    <title>CDJ-3000 In Browser — two CDJ-3000s and a DJM-A9</title>
+    <meta name="description" content="Two Pioneer DJ CDJ-3000 decks and a DJM-A9 mixer, emulated in your browser. Load your own tracks and mix with beat sync, hot cues, loops, slip, vinyl scratch, master tempo, Beat FX and Sound Color FX. Nothing to install." />
+    <link rel="canonical" href="https://cdj3000.m3dsai.com/" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#05070c" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="application-name" content="CDJ-3000 In Browser" />
+    <meta name="apple-mobile-web-app-title" content="CDJ-3000" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="./favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./site.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CDJ-3000 In Browser" />
+    <meta property="og:title" content="CDJ-3000 In Browser — two CDJ-3000s and a DJM-A9 in a tab" />
+    <meta property="og:description" content="Two CDJ-3000 decks and a DJM-A9 mixer, with your own tracks, beat sync, hot cues, loops and effects. Runs in the browser." />
+    <meta property="og:url" content="https://cdj3000.m3dsai.com/" />
+    <meta property="og:image" content="https://cdj3000.m3dsai.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Two CDJ-3000 decks either side of a DJM-A9 mixer, drawn in the browser" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="CDJ-3000 In Browser" />
+    <meta name="twitter:description" content="Two CDJ-3000 decks and a DJM-A9 mixer, emulated in your browser." />
+    <meta name="twitter:image" content="https://cdj3000.m3dsai.com/og-image.png" />
+    <!-- Structured data for search engines: the page is a web application. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "CDJ-3000 In Browser",
+        "url": "https://cdj3000.m3dsai.com/",
+        "description": "Two CDJ-3000 decks and a DJM-A9 mixer emulated in a browser tab: transport and cue, vinyl scratch and pitch bend, tempo ranges, master tempo and key shift, hot cues, loops, beat jump, slip, reverse, beat sync, and the mixer's channel strip, crossfader, Beat FX and Sound Color FX.",
+        "applicationCategory": "MultimediaApplication",
+        "applicationSubCategory": "DJ software",
+        "operatingSystem": "Any (web browser)",
+        "browserRequirements": "Requires JavaScript and the Web Audio API",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "image": "https://cdj3000.m3dsai.com/og-image.png",
+        "screenshot": "https://cdj3000.m3dsai.com/og-image.png",
+        "license": "https://opensource.org/licenses/MIT",
+        "featureList": [
+          "Two CDJ-3000 decks and a DJM-A9 mixer",
+          "Load your own MP3, AAC, WAV, AIFF, FLAC and ALAC files",
+          "Beat sync, master tempo and key shift",
+          "Hot cues, memory cues, loops and beat jump",
+          "Vinyl and CDJ jog modes with slip and reverse",
+          "Beat FX and Sound Color FX",
+          "Keyboard, touch and MIDI control"
+        ]
+      }
+    </script>
+    <link rel="stylesheet" href="./src/ui/styles.css" />
+    <!-- Every module app.js imports, directly or not, asked for at once. Without these
+         the browser discovers the graph one level at a time — app.js, then what it
+         imports, then what those import — seven round trips deep, each one a
+         revalidation (_headers), before the rig can run. tests/preload.test.js keeps
+         this list equal to the import graph. -->
+    <link rel="modulepreload" href="./src/ui/app.js" />
+    <link rel="modulepreload" href="./src/audio/blocks.js" />
+    <link rel="modulepreload" href="./src/audio/demo-track.js" />
+    <link rel="modulepreload" href="./src/audio/effects.js" />
+    <link rel="modulepreload" href="./src/audio/engine.js" />
+    <link rel="modulepreload" href="./src/audio/library.js" />
+    <link rel="modulepreload" href="./src/audio/mic.js" />
+    <link rel="modulepreload" href="./src/audio/params.js" />
+    <link rel="modulepreload" href="./src/audio/track-loader.js" />
+    <link rel="modulepreload" href="./src/core/beatgrid.js" />
+    <link rel="modulepreload" href="./src/core/beatjump.js" />
+    <link rel="modulepreload" href="./src/core/deck.js" />
+    <link rel="modulepreload" href="./src/core/diagnostics.js" />
+    <link rel="modulepreload" href="./src/core/fx.js" />
+    <link rel="modulepreload" href="./src/core/hotcues.js" />
+    <link rel="modulepreload" href="./src/core/loop.js" />
+    <link rel="modulepreload" href="./src/core/media.js" />
+    <link rel="modulepreload" href="./src/core/midi.js" />
+    <link rel="modulepreload" href="./src/core/mixer.js" />
+    <link rel="modulepreload" href="./src/core/rig.js" />
+    <link rel="modulepreload" href="./src/core/settings.js" />
+    <link rel="modulepreload" href="./src/core/tempo.js" />
+    <link rel="modulepreload" href="./src/core/transport.js" />
+    <link rel="modulepreload" href="./src/core/units.js" />
+    <link rel="modulepreload" href="./src/core/waveform.js" />
+    <link rel="modulepreload" href="./src/ui/controls.js" />
+    <link rel="modulepreload" href="./src/ui/deck-panel.js" />
+    <link rel="modulepreload" href="./src/ui/diagnostics-hud.js" />
+    <link rel="modulepreload" href="./src/ui/fit.js" />
+    <link rel="modulepreload" href="./src/ui/mixer-panel.js" />
+    <link rel="modulepreload" href="./src/ui/orient.js" />
+    <link rel="modulepreload" href="./src/ui/quality.js" />
+    <link rel="modulepreload" href="./src/ui/redraw.js" />
+  </head>
+  <body>
+    <header class="app-header">
+      <h1 class="wordmark">CDJ-3000 <span>× 2 · DJM-A9</span></h1>
+      <!-- Which part of the rig the screen frames (src/ui/fit.js showView). Choosing a
+           deck also points the keyboard at it (data-deck). -->
+      <nav id="view-switch" class="view-switch" aria-label="View">
+        <span class="view-thumb" aria-hidden="true"></span>
+        <button type="button" data-view="all" aria-pressed="true">ALL</button>
+        <button type="button" data-view="A" data-deck="A" aria-pressed="false">DECK 1</button>
+        <button type="button" data-view="mixer" aria-pressed="false">MIXER</button>
+        <button type="button" data-view="B" data-deck="B" aria-pressed="false">DECK 2</button>
+      </nav>
+      <div class="header-meta">
+        <span id="status" class="status-line" role="status">click or press a key to start</span>
+        <button id="keys-toggle" class="meta-btn" type="button" aria-expanded="false" aria-controls="help" aria-label="How to play">HELP</button>
+      </div>
+    </header>
+
+    <main id="stage" class="stage"></main>
+
+    <div id="help" class="help" role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <div class="help-panel">
+        <div class="help-head">
+          <div id="help-title" class="help-title">HOW TO PLAY</div>
+          <button id="keys-close" class="meta-btn" type="button">CLOSE ✕</button>
+        </div>
+        <ul class="help-steps">
+          <li><b>Start:</b> press a deck's green <b>PLAY/PAUSE</b>: the first press switches the rig on and the deck plays as soon as its track is ready. Each deck boots with a demo track and every fader is up, so you hear it straight away. On an iPhone, turn the volume up; the silent switch does not mute the rig.</li>
+          <li><b>Your music:</b> press a deck's <b>USB port</b> or <b>SD slot</b> (left of its screen) to pick files, or drop files on a deck. One file loads and plays; several go onto the deck's list for BROWSE, where the demo tracks are too.</li>
+          <li><b>Controls:</b> press keys; drag knobs up and down; slide faders along their slots; turn the jog wheel with a finger (its top scratches in VINYL mode, its dimpled rim bends the pitch). The deck's screen is a touch screen.</li>
+          <li><b>Mixing:</b> the two decks play through channels 1 and 2. The crossfader blends between them; <b>CUE</b> sends a channel to the headphone bus, which this page plays through the same output.</li>
+          <li><b>Zoom:</b> on a computer, <b>DECK 1</b>, <b>MIXER</b> and <b>DECK 2</b> in the header frame one unit and <b>ALL</b> shows the whole rig. Pinch with two fingers (or ctrl + scroll) to get closer, drag the metal to move around, double tap the metal to fit the whole rig again. On a phone held upright the rig turns sideways: turn the phone with it.</li>
+          <li><b>Mixer settings:</b> hold <b>QUANTIZE/UTILITY</b> on the mixer; move with TIME or BEAT ◀︎ ▶︎, enter with TAP, back with AUTO/TAP.</li>
+        </ul>
+        <div class="help-title">KEYBOARD — the focused deck (TAB switches)</div>
+      </div>
+    </div>
+
+    <!-- data-cfasync="false": Cloudflare's Rocket Loader rewrites and defers scripts it
+         does not recognise; the rig's module must load as a plain ES module. -->
+    <script type="module" data-cfasync="false" src="./src/ui/app.js"></script></body>
+</html>
