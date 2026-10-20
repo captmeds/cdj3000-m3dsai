@@ -5742,6 +5742,10 @@ export class DeckPanel {
     const half = mirror ? height / 2 : height;
     const baseline = mirror ? y + half : y + height;
     const colors = this.bandColors();
+    if (this.waveColor === 'RGB') {
+      this.drawWaveRgb(ctx, band, x, width, columns, half, baseline, start, span, mirror);
+      return;
+    }
     const bands = [
       { data: band.low, color: colors.low, scale: 1 },
       { data: band.mid, color: colors.mid, scale: 0.7 },
@@ -5772,6 +5776,40 @@ export class DeckPanel {
     }
   }
 
+
+  /**
+   * WAVEFORM COLOR RGB (manual p.80), drawn the way rekordbox's RGB waveform is: one bar
+   * per column whose colour mixes the band energies — red for LOW, green for MID, blue
+   * for HIGH — so a kick reads red, a vocal green/yellow, hats blue/white, and the bar's
+   * height is the column's overall level. Colours are bucketed so a frame is a few dozen
+   * fills instead of one per bar.
+   */
+  drawWaveRgb(ctx, band, x, width, columns, half, baseline, start, span, mirror) {
+    const last = band.all.length - 1;
+    const barWidth = Math.max(1, width / columns - 0.5);
+    const buckets = new Map();
+    const q = (v) => Math.round(Math.max(0, Math.min(1, v)) * 7);
+    for (let column = 0; column < columns; column += 1) {
+      const ratio = start + (span * column) / columns;
+      if (ratio < 0 || ratio > 1) continue;
+      const index = Math.floor(ratio * last);
+      const total = band.all[index] || 0;
+      if (total <= 0.001) continue;
+      const low = band.low[index] || 0; const mid = (band.mid[index] || 0) * 1.3; const high = (band.high[index] || 0) * 1.8;
+      const peak = Math.max(low, mid, high, 1e-6);
+      const key = `${q(low / peak)}${q(mid / peak)}${q(high / peak)}`;
+      const barHeight = total * half;
+      if (!buckets.has(key)) buckets.set(key, []);
+      buckets.get(key).push([x + (width * column) / columns, barHeight]);
+    }
+    for (const [key, bars] of buckets) {
+      const [r, g, b] = key.split('').map((d) => Math.round(60 + (Number(d) / 7) * 195));
+      ctx.beginPath();
+      for (const [barX, barHeight] of bars) ctx.rect(barX, baseline - barHeight, barWidth, mirror ? barHeight * 2 : barHeight);
+      ctx.fillStyle = `rgb(${r},${g},${b})`;
+      ctx.fill();
+    }
+  }
 
   /**
    * The jog wheel (manual p.16 items 49–50, p.26), drawn in the photograph's pixels
