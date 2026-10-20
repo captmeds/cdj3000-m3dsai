@@ -62,6 +62,39 @@ export class Rig {
     return this.setMaster(id);
   }
 
+  /**
+   * Why BEAT SYNC cannot engage on this deck right now, as a short deck-display line,
+   * or null when it can. The hardware simply does not light SYNC in these cases; the
+   * line tells the DJ why instead of the press doing nothing.
+   */
+  syncBlocker(id) {
+    const deck = this.deck(id);
+    if (!deck) return null;
+    const master = this.masterDeck;
+    if (deck.master || deck === master) return 'SYNC: THIS DECK IS MASTER - PRESS MASTER ON THE OTHER DECK FIRST';
+    if (!deck.loaded) return 'SYNC: LOAD A TRACK FIRST';
+    if (!master || !master.loaded) return 'SYNC: NO MASTER TRACK LOADED';
+    const percent = (master.bpm / deck.grid.bpm - 1) * 100;
+    const half = deck.tempo.rangePercent;
+    if (Math.abs(percent) > half) {
+      const need = Math.abs(percent).toFixed(1);
+      return deck.tempo.range === 'WIDE'
+        ? `SYNC: MASTER BPM OUT OF RANGE (${need}%)`
+        : `SYNC: MASTER BPM ${need}% AWAY - OUT OF \u00b1${deck.tempo.range}%. SET TEMPO ${Math.abs(percent) <= 16 ? '\u00b116 OR WIDE' : 'WIDE'}`;
+    }
+    return null;
+  }
+
+  /** SYNC press with feedback: returns { on, message } where message explains a refusal. */
+  pressSync(id) {
+    const deck = this.deck(id);
+    if (deck && deck.sync && !deck.master) return { on: this.toggleSync(id), message: null };
+    const message = this.syncBlocker(id);
+    if (message) return { on: false, message };
+    const on = this.toggleSync(id);
+    return { on, message: on ? null : 'SYNC: CANNOT SYNC THIS TRACK' };
+  }
+
   /** SYNC button. Engaging sync matches tempo and phase to the master deck. */
   toggleSync(id) {
     const deck = this.deck(id);

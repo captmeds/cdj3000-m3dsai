@@ -43,6 +43,21 @@
         ]
       },
       {
+        "id": "beatmatch",
+        "heading": "How to beatmatch",
+        "body": [
+          "Press MASTER on the deck you want to follow. Its screen shows MASTER.",
+          "Press BEAT SYNC on the other deck. It jumps to the master's BPM and lines up its beats, and its screen shows SYNC.",
+          "While SYNC is on, the TEMPO fader does nothing. Press BEAT SYNC again to turn it off; move the fader to the shown BPM to take back control.",
+          "SYNC won't engage on the master deck itself, without a track on both decks, or when the master's BPM is outside this deck's tempo range. The deck screen says why.",
+          "Tempo range: press TEMPO ±6/±10/±16/WIDE. A small range gives fine control; use ±16 or WIDE for tracks with very different BPMs.",
+          "By ear: move the TEMPO fader until the BPM on both screens matches.",
+          "Then nudge with the jog wheel's rim: turn forward to catch up, backward to drop back, until the kicks land together.",
+          "Phase meter: tap the waveform strip to switch to the phase meter. It shows how far this deck's beat sits ahead of or behind the master's; aim for the centre."
+        ],
+        "tip": "MASTER TEMPO keeps the key the same while you change the tempo."
+      },
+      {
         "id": "zoom",
         "heading": "Zoom",
         "body": [
@@ -384,6 +399,21 @@
           "Crossfader memadukan keduanya.",
           "CUE mengirim channel ke jalur headphone. Halaman ini memutarnya lewat output yang sama."
         ]
+      },
+      {
+        "id": "beatmatch",
+        "heading": "Cara beatmatch",
+        "body": [
+          "Tekan MASTER pada deck yang ingin diikuti. Layarnya menampilkan MASTER.",
+          "Tekan BEAT SYNC pada deck lainnya. BPM-nya langsung menyamai master dan ketukannya disejajarkan, dan layarnya menampilkan SYNC.",
+          "Selama SYNC menyala, fader TEMPO tidak berfungsi. Tekan BEAT SYNC lagi untuk mematikannya; geser fader ke BPM yang tampil untuk kembali mengendalikan tempo.",
+          "SYNC tidak bisa menyala di deck master itu sendiri, jika salah satu deck belum ada lagunya, atau jika BPM master di luar rentang tempo deck ini. Layar deck akan memberi tahu alasannya.",
+          "Rentang tempo: tekan TEMPO ±6/±10/±16/WIDE. Rentang kecil untuk kontrol halus; pakai ±16 atau WIDE untuk lagu dengan BPM yang jauh berbeda.",
+          "Secara manual: geser fader TEMPO sampai BPM di kedua layar sama.",
+          "Lalu dorong dengan tepi jog wheel: putar maju untuk mengejar, putar mundur untuk memperlambat, sampai kick-nya jatuh bersamaan.",
+          "Phase meter: ketuk strip waveform untuk beralih ke phase meter. Meter ini menunjukkan seberapa jauh ketukan deck ini di depan atau di belakang master; usahakan di tengah."
+        ],
+        "tip": "MASTER TEMPO menjaga nada (key) tetap sama saat tempo diubah."
       },
       {
         "id": "zoom",

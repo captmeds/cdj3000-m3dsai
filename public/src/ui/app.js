@@ -150,7 +150,11 @@ function build() {
   const stage = document.getElementById('stage');
   for (const deck of rig.decks) {
     const panel = new DeckPanel(deck, engine, { onFocus: setFocus });
-    panel.onSync = (id) => rig.toggleSync(id);
+    panel.onSync = (id) => {
+      const result = rig.pressSync(id);
+      if (result.message) panel.note(result.message);
+      return result.on;
+    };
     panel.onMaster = (id) => rig.pressMaster(id);
     panel.onKeySync = (id) => {
       const target = rig.deck(id);
@@ -886,7 +890,11 @@ function handleKeyDown(event) {
       deck.toggleJogMode();
       return;
     case 'y':
-      rig.toggleSync(deck.id);
+      {
+        const result = rig.pressSync(deck.id);
+        const syncPanel = deckPanels.get(deck.id);
+        if (result.message && syncPanel) syncPanel.note(result.message);
+      }
       return;
     case 'u':
       rig.pressMaster(deck.id);
