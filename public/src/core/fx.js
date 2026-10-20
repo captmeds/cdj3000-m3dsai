@@ -273,6 +273,16 @@ export const BEAT_FX_BALANCE_TYPES = BEAT_FX_TYPES.filter(
 );
 
 /**
+ * LEVEL/DEPTH as a balance (X7 tuning): an equal-power crossfade, so the middle of the
+ * knob is not a level dip the way a linear crossfade is (-6 dB at 12 o'clock). The
+ * manual prints the role (p48 item 12) and no law; this is the model's approximation.
+ */
+export function beatFxBalanceGains(mix) {
+  const m = Math.max(0, Math.min(1, Number(mix) || 0));
+  return { dry: Math.cos((m * Math.PI) / 2), wet: Math.sin((m * Math.PI) / 2) };
+}
+
+/**
  * TRANS's LEVEL/DEPTH is "Balance between the original sound and the effect
  * sound, and duty" (manual p55) — the duty is the second job of that knob. The
  * manual prints no duty figures, so this is the model's law: the duty is the
@@ -1098,7 +1108,10 @@ export const SOUND_COLOR_FX_RANGES = {
   // The low-pass corner falls and the high-pass corner rises across the audible
   // band; PARAMETER is the resonance, which Web Audio reads in dB for those two
   // modes, so the knob arrives as 1 dB to 6 dB. Model's figures.
-  FILTER: { cutoffHz: { min: 20, max: 20000 }, resonanceDb: { min: 1, max: 6 } },
+  // X7 tuning: the low-pass stops at 40 Hz (the sub still rumbles at the end stop,
+  // as on the DJM) and the high-pass at 12 kHz; the resonant stage of the 4-pole
+  // filter runs from a flat Butterworth (2.3 dB) to a 10 dB peak. Model's figures.
+  FILTER: { cutoffHz: { min: 20, max: 20000 }, lowpassMinHz: 40, highpassMaxHz: 12000, resonanceDb: { min: 2.3, max: 10 } },
   // A crusher's usual bit depth, and a high-pass corner that clears the low end
   // as the knob goes clockwise. Model's figures.
   CRUSH: { bits: { min: 2, max: 16 }, highpassHz: { min: 200, max: 6200 } },
@@ -1182,8 +1195,8 @@ export function soundColorParameters(type, value, parameter = 0.5, eq = {}) {
         mode: direction >= 0 ? 'highpass' : 'lowpass',
         amount,
         cutoffHz: direction >= 0
-          ? logSweep(cutoffHz.min, cutoffHz.max, amount)
-          : logSweep(cutoffHz.max, cutoffHz.min, amount),
+          ? logSweep(cutoffHz.min, SOUND_COLOR_FX_RANGES.FILTER.highpassMaxHz, amount)
+          : logSweep(cutoffHz.max, SOUND_COLOR_FX_RANGES.FILTER.lowpassMinHz, amount),
         resonance: knob,
         resonanceDb: resonanceDb.min + knob * (resonanceDb.max - resonanceDb.min),
       };

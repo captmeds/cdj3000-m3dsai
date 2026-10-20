@@ -1,5 +1,5 @@
 import { clamp, dbToGain } from './units.js';
-import { BEAT_FX_BALANCE_TYPES, BeatFx, beatFxRouting, SOUND_COLOR_FX, soundColorParameters } from './fx.js';
+import { BEAT_FX_BALANCE_TYPES, BeatFx, beatFxRouting, SOUND_COLOR_FX, soundColorParameters , beatFxBalanceGains } from './fx.js';
 
 /**
  * The mixer: four channels, a crossfader, two headphone monitor sections and the
@@ -1532,7 +1532,7 @@ export class Mixer {
    */
   get beatFxBalance() {
     if (!BEAT_FX_BALANCE_TYPES.includes(this.beatFx.type)) return 1;
-    return 1 - clamp(this.beatFx.mix, 0, 1);
+    return beatFxBalanceGains(this.beatFx.mix).dry;
   }
 
   // ----------------------------------------------------------------- LINK CUE

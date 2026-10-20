@@ -10,6 +10,8 @@ import {
   transGateOffset,
   xpadFilterCutoffHz,
   xpadWaveform,
+  BEAT_FX_BALANCE_TYPES,
+  beatFxBalanceGains,
 } from '../core/fx.js';
 import { MIC_LOW_CUT_HZ } from '../core/mixer.js';
 import { glide, hold } from './params.js';
@@ -162,11 +164,17 @@ export class SoundColorFx {
     this.filter.type = 'lowpass';
     this.filter.frequency.value = 20000;
     this.filter.Q.value = 1;
+    // X7: a second, fixed Butterworth stage makes FILTER a 4-pole (24 dB/oct) sweep
+    // like a DJ mixer's, with the resonance on the first stage; SWEEP bypasses it (allpass).
+    this.filter2 = ctx.createBiquadFilter();
+    this.filter2.type = 'lowpass';
+    this.filter2.frequency.value = 20000;
+    this.filter2.Q.value = -5.3;
     // The filter branch has its own gain, like every other branch, so it fades out
     // with them when the type changes instead of staying in the wet sum.
     this.filterGain = ctx.createGain();
     this.filterGain.gain.value = 0;
-    this.filter.connect(this.filterGain);
+    this.filter.connect(this.filter2).connect(this.filterGain);
 
     this.shaper = ctx.createWaveShaper();
     this.shaperGain = ctx.createGain();
@@ -290,7 +298,15 @@ export class SoundColorFx {
       case 'bandpass':
       case 'notch':
         if (this.filter.type !== mode) this.filter.type = mode;
-        ramp(this.filterGain.gain, 1);
+        {
+          const fourPole = mode === 'lowpass' || mode === 'highpass';
+          const second = fourPole ? mode : 'allpass';
+          if (this.filter2.type !== second) this.filter2.type = second;
+          ramp(this.filter2.frequency, fourPole ? (centerHz ?? cutoffHz ?? 20000) : 20000);
+          // Half the resonant peak is taken back so a full PARAMETER does not jump the master.
+          const peak = fourPole ? Math.max(0, (resonanceDb ?? 2.3) - 2.3) : 0;
+          ramp(this.filterGain.gain, Math.pow(10, -peak / 40));
+        }
         break;
       case 'bits':
         // A new curve is a new allocation and a copy onto the audio thread, so it
@@ -876,7 +892,8 @@ export class BeatFxRack {
   setMix(mix) {
     const now = this.ctx.currentTime;
     const wet = clamp(mix, 0, 1);
-    glide(this.wet.gain, wet, now, 0.01);
+    // Balance-type effects crossfade at equal power (beatFxBalanceGains); level types stay linear.
+    glide(this.wet.gain, BEAT_FX_BALANCE_TYPES.includes(this.type) ? beatFxBalanceGains(wet).wet : wet, now, 0.01);
     if (this.type === 'SPIRAL') glide(this.delayFeedback.gain, spiralFeedback(wet), now, 0.05);
     if (this.type === 'HELIX') glide(this.delayFeedback.gain, helixOverlayFeedback(wet), now, 0.05);
     if (this.type === 'TRANS') glide(this.transOffset.offset, transGateOffset(wet), now, 0.02);
