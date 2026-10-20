@@ -16,6 +16,7 @@ import { attachInvalidation, invalidate, drawCount } from './redraw.js';
 import { QualityGovernor, useGovernor } from './quality.js';
 import { diagnostics } from '../core/diagnostics.js';
 import { attachDiagnostics } from './diagnostics-hud.js';
+import { ProLink } from '../core/prolink.js';
 import { MidiMapper, MIDI_MAP_ACTIONS } from '../core/midi-map.js';
 import { buildSettingsFile, parseSettingsFile, applySettingsFile, describeLoad, settingsFileName } from '../core/settings-file.js';
 
@@ -1380,6 +1381,11 @@ const phonesOutput = {
 };
 
 // MIDI CONTROLLER MAPPING (extra): learn screen, saved in the browser and as a file.
+// PRO DJ LINK between this page's tabs (extra): switched in MIXER SETTINGS -> EXTRA.
+const proLink = new ProLink(rig);
+rig.mixer.onProDjLink = (on) => { if (on) proLink.enable(); else proLink.disable(); invalidate(); };
+setInterval(() => { if (proLink.enabled) { proLink.tick(); if (mixerPanel) mixerPanel.linkStatus = proLink.status(); } }, 50);
+window.addEventListener('pagehide', () => { if (proLink.enabled) proLink.disable(); });
 const midiMapper = new MidiMapper(rig, { store: browserStore('cdj:midimap') });
 let midiMapLast = '';
 let midiInputNames = [];
@@ -1481,6 +1487,7 @@ window.__cdj = {
   get mixerPanel() { return mixerPanel; },
   settingsFile,
   midiMapper,
+  proLink,
   openMidiMapDialog,
   phonesOutput,
   midi: midiOut,

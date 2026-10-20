@@ -114,6 +114,8 @@ export class Rig {
    * take it, the master stays where it is.
    */
   pressMaster(id) {
+    // PRO DJ LINK (extra): with the master on another linked player, MASTER takes it here.
+    if (this.onLinkMasterPress && this.onLinkMasterPress(id)) return this.masterDeck;
     if (this.masterDeckId === id) return this.handOverMaster() || this.masterDeck;
     return this.setMaster(id);
   }
@@ -184,13 +186,15 @@ export class Rig {
   /** SYNC button. Engaging sync matches tempo and phase to the master deck. */
   toggleSync(id) {
     const deck = this.deck(id);
-    if (!deck || deck.master) return null;
+    if (!deck) return null;
+    // With the link master on another player (PRO DJ LINK extra) every local deck can sync to it.
+    if (deck.master && !this.linkMaster) return null;
     if (deck.sync) {
       deck.setSync(false);
       return false;
     }
     deck.setSync(true);
-    const applied = this.applySync(deck);
+    const applied = this.linkMaster ? (this.linkFollow ? this.linkFollow(deck) : true) : this.applySync(deck);
     if (!applied) deck.setSync(false);
     return applied ? true : false;
   }
@@ -238,6 +242,8 @@ export class Rig {
 
   /** Every synced deck follows the master tempo and holds its phase. */
   updateSync() {
+    // A tempo master on another linked player (PRO DJ LINK extra) owns synced decks.
+    if (this.linkMaster) return;
     for (const deck of this.decks) {
       if (!deck.sync || deck.master) continue;
       const master = this.masterDeck;

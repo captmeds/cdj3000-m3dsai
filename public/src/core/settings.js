@@ -418,6 +418,17 @@ export const SETTINGS_ITEMS = [
   },
   // Extras the owner asked for; neither the DJM-A9 nor the CDJ-3000 manual has them.
   {
+    key: 'proDjLink',
+    menu: 'MIXER SETTINGS',
+    group: 'EXTRA',
+    label: 'PRO DJ LINK: TABS (extra)',
+    page: 13,
+    kind: 'enum',
+    options: ['OFF', 'ON'],
+    factory: 'OFF',
+    note: 'browser extra: links this page\u2019s tabs/windows on this computer as separate players (player numbers, link-wide tempo master, BEAT SYNC). Other computers are not linked',
+  },
+  {
     key: 'midiMapping',
     menu: 'MIXER SETTINGS',
     group: 'EXTRA',
@@ -869,6 +880,10 @@ const BINDINGS = {
   // NONE is a third position rather than a state: it leaves the headphones settings
   // alone when MY SETTINGS are imported (p79), so a read reports the split the section
   // is actually in and a write is skipped for it (`applyTo`).
+  proDjLink: {
+    read: (mixer) => (mixer.proDjLinkOn ? 'ON' : 'OFF'),
+    write: (mixer, value) => { mixer.proDjLinkOn = value === 'ON'; if (mixer.onProDjLink) mixer.onProDjLink(mixer.proDjLinkOn); },
+  },
   faderStart: {
     read: (mixer) => (mixer.faderStart ? 'ON' : 'OFF'),
     write: (mixer, value) => { mixer.faderStart = value === 'ON'; },
