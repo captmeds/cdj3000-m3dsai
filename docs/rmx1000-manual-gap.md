@@ -14,6 +14,6 @@ Reference: RMX-1000 Operating Instructions, English p5–25; prior executor's or
 | MIDI, p21–23 | Adapted: documented note/CC transmission and channel/button/out setup; generic MIDI MAP input. No physical device validation |
 | FX LOOP | Browser extra: EFX→RMX, RMX→EFX, RMX only or EFX only; IGNITE follows the selected chain. Visible INSERT/RETURN hint |
 | Settings | Control preferences in browser/cloud/MY SETTINGS; no bank audio in cloud or settings file |
-| Mobile/accessibility | Six-size real mouse/touch testing pending. Native labels and keyboard operation added to knobs, X-PAD and release lever |
+| Mobile/accessibility | Verified at all six sizes in Chromium and WebKit, with real held mouse/native touch, bounds and hit checks. Loop audio is measured through every order change. Native labels and keyboard operation added to knobs, X-PAD and release lever |
 
 Original DSP approximates the functions and is not claimed bit-identical to the hardware. Physical SD/USB, firmware, remixbox and plugin host integration are held. The remaining third-party MIT notice stays in place for unrelated derived modules.
