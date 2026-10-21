@@ -49,14 +49,16 @@ jobs:
         run: |
           for f in schema.sql migrate-002.sql migrate-003.sql migrate-004.sql migrate-005.sql; do timeout 60 npx -y wrangler@4.86.0 d1 execute cdj3000-users --local --file $f > /dev/null 2>&1 || true; done
           # Own process group so the teardown step can kill npx, esbuild and workerd together.
-          setsid nohup npx -y wrangler@4.86.0 dev --local --port 8797 > wrangler-dev.log 2>&1 < /dev/null &
+          # dist/ was built in the Build step. wrangler.jsonc's build command (watching public/ and build/,
+          # where the build itself writes build/.maps) re-ran and re-triggered the build under wrangler dev,
+          # wiping dist mid-run and never settling: CI runs wrangler dev from a copy without it.
+          node -e "const fs=require('fs');const t=fs.readFileSync('wrangler.jsonc','utf8');const c=JSON.parse(t.replace(/^\\s*\\/\\/.*$/mg,''));delete c.build;fs.writeFileSync('wrangler.ci.json',JSON.stringify(c))"
+          setsid nohup npx -y wrangler@4.86.0 dev -c wrangler.ci.json --local --port 8797 > wrangler-dev.log 2>&1 < /dev/null &
           echo $! > wrangler-dev.pid
           # -m 5: a request to a workerd still starting (build step from wrangler.jsonc) can hang without a timeout
           ok=0; for i in $(seq 1 90); do curl -sf -m 5 http://localhost:8797/healthz && { ok=1; break; }; sleep 2; done
           [ $ok = 1 ] || { echo 'wrangler dev did not come up'; tail -50 wrangler-dev.log; }
-          # wrangler dev re-runs (and watches) the build into dist/, which wipes it mid-test: the static
-          # server gets its own snapshot of a complete build instead.
-          sleep 5; rm -rf dist-static; node build/build.mjs > /dev/null && cp -R dist dist-static
+          cp -R dist dist-static
       - name: Browser tests (Chromium + WebKit)
         timeout-minutes: 16
         run: |
