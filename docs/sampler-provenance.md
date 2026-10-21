@@ -19,3 +19,12 @@ Source references:
 Expanded original modules: `core/sampler-parameters.js`, `core/sampler-midi.js`, `audio/sampler-fx.js`, `audio/sampler-render.js` and `audio/worklet/sampler-capture.js`. The MIDI adapter invokes the existing MIDI clock/follower; it does not rewrite that dependency. Master and resample recording use observed public audio buses and zero-output capture sinks, avoiding a new feedback route.
 
 - `core/fx-bank.js` and `ui/fx-bank-tools.js`: original local bank format, validation, browser file controls and IndexedDB persistence. RMX bank events now carry source sample rate; original RMX DSP voice stepping preserves pitch/duration at the device rate. No factory bank or manufacturer format is shipped; bank PCM stays local.
+
+
+2026-10-22 session controls:
+
+- `core/sampler-master.js`: original local-clock adapter from public rig/deck contracts and observed engine render-report metadata. It reuses the existing licensed `engine.predictedPosition` method to compare audio time rather than a delayed screen position. Existing rig and engine source was not opened for this adapter; they have not been rewritten.
+- `core/rig-presets.js` and `ui/rig-tools.js`: original named local configuration snapshots, validation, import/export and native dialogs from the owner's request. Presets exclude sample PCM, current playback and live microphone activation; separate projects/banks carry sampler audio.
+- `audio/mix-recorder.js`: original final-master MediaRecorder tap with incremental IndexedDB ArrayBuffer chunks, local recovery, download and deletion. The observed master-format bus follows master processing and excludes headphone cue; no extra speaker route is created. WebKit requires byte storage rather than raw recorded Blob objects.
+
+Physical MIDI and manufacturer DSP parity remain unverified. Paid cloud storage is disabled; recording and presets do not call a cloud upload API.
