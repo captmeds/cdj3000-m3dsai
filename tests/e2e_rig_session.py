@@ -11,10 +11,16 @@ with sync_playwright() as p:
    if os.environ.get('SESSION_DESKTOP') and w!=1440:continue
    if os.environ.get('SESSION_WIDTH') and w!=int(os.environ['SESSION_WIDTH']):continue
    c=b.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=name=='chromium' and w<900,accept_downloads=True);g=c.new_page();errors=[];g.on('pageerror',lambda e:errors.append(str(e)));g.goto(APP_URL);g.wait_for_function('window.__cdj?.samplerRack?.recorder');g.wait_for_timeout(800)
+   def trace():g.evaluate('''()=>{window.inputTrace=[];for(const name of ['pointerdown','pointerup','click'])document.addEventListener(name,e=>inputTrace.push([name,e.target.dataset.control||e.target.textContent.slice(0,24)]),true);}''')
+   trace()
    def press(sel,touch=False):
-    n=g.locator(sel).first;n.scroll_into_view_if_needed();g.wait_for_timeout(100);bb=n.bounding_box();x,y=bb['x']+bb['width']/2,bb['y']+bb['height']/2
+    n=g.locator(sel).first
+    try:n.scroll_into_view_if_needed(timeout=8000)
+    except Exception:
+     g.screenshot(path=str(Path(TEST_WORKSPACE)/'cdj-mobile'/('rig-session-missing-'+name+'.png')));print('missing control',sel,'errors',errors,'dialogs',g.locator('dialog').all_text_contents(),'trace',g.evaluate('window.inputTrace'),'note',g.locator('.sampler-view-note').text_content(),flush=True);raise
+    g.wait_for_timeout(100);bb=n.bounding_box();x,y=bb['x']+bb['width']/2,bb['y']+bb['height']/2
     assert 0<x<w and 0<y<h,(name,w,h,sel,bb)
-    if not n.evaluate('(n,[x,y])=>n.contains(document.elementFromPoint(x,y))',[x,y]):g.screenshot(path=str(Path(TEST_WORKSPACE)/('rig-session-covered-'+name+'.png')))
+    if not n.evaluate('(n,[x,y])=>n.contains(document.elementFromPoint(x,y))',[x,y]):g.screenshot(path=str(Path(TEST_WORKSPACE)/'cdj-mobile'/('rig-session-covered-'+name+'.png')))
     assert n.evaluate('(n,[x,y])=>n.contains(document.elementFromPoint(x,y))',[x,y]),(name,w,h,'covered',sel)
     if touch:g.touchscreen.tap(x,y)
     else:g.mouse.move(x,y);g.mouse.down();g.wait_for_timeout(120);g.mouse.up()
@@ -44,14 +50,17 @@ with sync_playwright() as p:
     samples=struct.unpack('<'+str(len(raw)//4)+'f',raw);segment=samples[24000:72000]
     def power(hz):return math.hypot(sum(v*math.cos(2*math.pi*hz*i/48000) for i,v in enumerate(segment)),sum(v*math.sin(2*math.pi*hz*i/48000) for i,v in enumerate(segment)))/len(segment)
     analysis={'duration':len(samples)/48000,'master':power(440),'cue':power(2000)};assert analysis['duration']>1.5 and analysis['master']>.005 and analysis['cue']<analysis['master']*.05,(name,analysis);print(name,'recorded master/cue isolation',analysis,flush=True)
-   press('dialog button:has-text("CLOSE")');g.evaluate('mixTone.stop();cueTone.stop()');g.reload();g.wait_for_function('window.__cdj?.samplerRack?.recorder');assert g.evaluate('__cdj.samplerRack.recorder.take.chunks>0');assert g.evaluate('__cdj.samplerRack.presets.list().then(x=>x.length)')==1
+   press('dialog button:has-text("CLOSE")');g.evaluate('mixTone.stop();cueTone.stop()');g.reload();g.wait_for_function('window.__cdj?.samplerRack?.recorder');trace();assert g.evaluate('__cdj.samplerRack.recorder.take.chunks>0');assert g.evaluate('__cdj.samplerRack.presets.list().then(x=>x.length)')==1
    press('[data-control=record-full-mix]');press('dialog button:has-text("DELETE TAKE")');g.wait_for_function('!__cdj.samplerRack.recorder.take');press('dialog button:has-text("CLOSE")')
    if w==1440:
     press('[data-control=power-off-rig]',True)
     press('[data-control=rig-presets]');press('dialog button:has-text("LOAD RIG PRESET")');g.wait_for_function('document.querySelector("dialog [role=status]").textContent.includes("Playback is stopped")');assert g.evaluate('__cdj.samplerRack.patch.poweredOff&&__cdj.engine.ctx.state!=="running"');press('dialog button:has-text("CLOSE")')
-    press('[data-control=power-on-rig]');press('[data-control=record-full-mix]');press('dialog button:has-text("START MIX RECORDING")');g.wait_for_timeout(1300);press('dialog button:has-text("CLOSE")');press('[data-control=power-off-rig]');g.wait_for_function('__cdj.engine.ctx.state==="suspended"&&__cdj.samplerRack.recorder.take.status==="complete"');assert g.evaluate('__cdj.samplerRack.recorder.take.chunks>0');press('[data-control=record-full-mix]');press('dialog button:has-text("DELETE TAKE")');press('dialog button:has-text("CLOSE")')
+    press('[data-control=power-on-rig]');press('[data-control=record-full-mix]');press('dialog button:has-text("START MIX RECORDING")');g.wait_for_timeout(1300);press('dialog button:has-text("CLOSE")');press('[data-control=power-off-rig]');g.wait_for_function('__cdj.engine.ctx.state==="suspended"&&__cdj.samplerRack.recorder.take.status==="complete"');assert g.evaluate('__cdj.samplerRack.recorder.take.chunks>0');press('[data-control=record-full-mix]')
+    g.get_by_role('button',name='DOWNLOAD MIX',exact=True).focus()
+    with g.expect_download() as cold_download:g.keyboard.press('Enter')
+    assert Path(cold_download.value.path()).stat().st_size>1000;press('dialog button:has-text("DELETE TAKE")');press('dialog button:has-text("CLOSE")')
    if w==1440:
-    press('[data-control=power-on-rig]');press('[data-control=record-full-mix]');press('dialog button:has-text("START MIX RECORDING")');g.wait_for_function('__cdj.samplerRack.recorder.take.chunks>0');g.reload();g.wait_for_function('window.__cdj?.samplerRack?.recorder');assert g.evaluate('!__cdj.samplerRack.recorder.active&&["recovered","complete"].includes(__cdj.samplerRack.recorder.take.status)&&__cdj.samplerRack.recorder.take.chunks>0');press('[data-control=record-full-mix]')
+    press('[data-control=power-on-rig]');press('[data-control=record-full-mix]');press('dialog button:has-text("START MIX RECORDING")');g.wait_for_function('__cdj.samplerRack.recorder.take.chunks>0');g.reload();g.wait_for_function('window.__cdj?.samplerRack?.recorder');trace();assert g.evaluate('!__cdj.samplerRack.recorder.active&&["recovered","complete"].includes(__cdj.samplerRack.recorder.take.status)&&__cdj.samplerRack.recorder.take.chunks>0');press('[data-control=record-full-mix]')
     with g.expect_download() as recovered:press('dialog button:has-text("DOWNLOAD MIX")')
     assert Path(recovered.value.path()).stat().st_size>1000;press('dialog button:has-text("DELETE TAKE")');press('dialog button:has-text("CLOSE")')
    press('[data-control=arrange-gear]',True);press('[data-control=rig-presets]');assert g.get_by_role('dialog',name='Rig presets',exact=True).is_visible();press('dialog[aria-label="Rig presets"] button:has-text("CLOSE")');press('[data-control=record-full-mix]',True);assert g.get_by_role('dialog',name='Full mix recording',exact=True).is_visible();press('dialog[aria-label="Full mix recording"] button:has-text("CLOSE")');press('.gear-workspace button:has-text("CLOSE ARRANGEMENT")')
