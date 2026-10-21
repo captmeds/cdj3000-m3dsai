@@ -4,22 +4,22 @@ Written 2026-10-21 15:20 WIB by Grok Bot (the Delivery executor). This brief is 
 self-contained. All times are WIB (UTC+7).
 
 ## 1. Live state — current Codex checkpoint
-- **Live: `live-v74-dca02288`, v0.0.83**, Cloudflare `dca02288-1858-4c5d-bc0d-8c22ae2e93da` at 100%. Release commit `b7e1da9` (PR #17).
-- **Rollback:** `eb0a989e-bef6-431b-8e7f-cdc823d0f33d`, v0.0.82 (`live-v73-eb0a989e`). Do not roll back before the MpRoom migration.
+- **Live: `live-v75-95fd2933`, v0.0.84**, Cloudflare `95fd2933-ac40-4468-9915-20f107c1fb7b` at 100%. Release commit `d48e6a6` (PR #19).
+- **Rollback:** `dca02288-1858-4c5d-bc0d-8c22ae2e93da`, v0.0.83 (`live-v74-dca02288`). Do not roll back before the MpRoom migration.
 - Main includes the deployed CRM/consent reconciliation from `cleanroom` (`653baec`); no production D1 migration or CRM backfill was performed by Codex.
-- Next free release tag is **v75**; check remote tags and `wrangler deployments status` immediately before every deploy. Preserve any intervening deployment.
-- Local validation: 112 unit entries; all 2,135 transport golden states; six-size Chromium/WebKit native input for RMX, DJS and IGNITE; measured audio through every loop order; project PCM roundtrip; EFX regression and deck sync. New Linux CI jobs are blocked by account billing; the previous run failed the now-repaired return probe and overall step timeout. Do not claim a fresh green.
+- Next free release tag is **v76**; check remote tags and `wrangler deployments status` immediately before every deploy. Preserve any intervening deployment.
+- Local validation: 136 unit entries; all 2,135 transport golden states; six-size Chromium/WebKit native input for RMX, DJS and IGNITE; measured audio through every loop order; project PCM roundtrip; EFX regression and deck sync. New Linux CI jobs are blocked by account billing; the previous run failed the now-repaired return probe and overall step timeout. Do not claim a fresh green.
 - Live public checks: login 200, healthz `ok`, protected app 302. Functional audio/UI verification was local, not an authenticated production browser session.
 
 ## Current continuation priorities
 Completed and live: EFX real-input/framing repair, MIDI THRU/fader extras; original shared sampler engine/clock and CH3 strip; DJS core; RMX-IGNITE core adaptation; RMX-1000 adaptation; strict clean-room S4b transport. All runtime changes are merged and tagged.
 
 Continue in stages:
-1. **Full DJS build:** local rig master takeover, MIDI clock input/full MIDI tracks, Through/capture, track insert FX/LFO, USER strip assignments, scene manager, live sampling/render, full tempo controls. Actual scope is in `docs/djs1000-plan.md`; its original 78-row target totals are NOT completed totals.
+1. **Full DJS build:** local rig master takeover and physical MIDI verification remain. v0.0.84 delivers MIDI tracks/clock input, Through/capture, insert FX/LFO, USER assignments, scene tools, recording/render and tempo controls as browser adaptations. Actual scope is in `docs/djs1000-plan.md`; its original 78-row target totals are NOT completed totals.
 2. **IGNITE remaining adaptations:** portable banks/full browse, full utility UI, manufacturer MIDI implementation/clock input. See `docs/rmx-ignite-plan.md`. Existing local slots persist on this device; no audio upload.
 3. **RMX-1000 follow-up:** portable/local bank persistence (currently session-only) and physical MIDI validation. See `docs/rmx1000-manual-gap.md`.
 4. **Strict rewrite S4–S7:** waveform, beatgrid and rig remain (hot cues are live in S4c); S5–S7 remain. Transport is live; preserve the MIT notice. New sampler adapters invoke the existing licensed SoundColorFx; do not count that class as rewritten. See `docs/sampler-provenance.md`.
-5. **CI:** finish observing the latest Linux run; the previous failure was the EFX legacy test's layout/tap timing assumptions. Fixed without quarantining/removing checks. All other files passed that Linux run; current local checks pass.
+5. **CI:** current jobs cannot start because GitHub account billing/spending is blocked. The prior audio-return probe and overall timeout failures were repaired and locally verified. Do not claim current CI green or remove/quarantine tests.
 6. Maschine MK2 stays ON HOLD. External m3ds-os full manual gap matrices were unavailable; do not invent their counts. No agents sent emails or messages to Grok.
 
 The branch table and task details below are the original takeover snapshot; this checkpoint and the progress log override stale live/next-task statements.
@@ -207,3 +207,5 @@ git tag live-vNN-<8hex>; git push origin HEAD:main --tags        # never force-p
 - Sampler continuation v0.0.84 candidate now includes newer hot-cue/CI/main releases and original track FX/LFO, performance tools, MIDI tracks/clock input, live INPUT/MASTER/RESAMPLE capture, WAV render and BAR sync. 136 unit entries pass; source six-size Chromium/WebKit native controls and measured capture/tempo paths pass. Production combined regressions pass: six-size full rig, movable gear, sampler/IGNITE and RMX matrices; local PCM/project/cue/send/return paths; EFX layout and held-input FAILS 0. Local deck-master takeover still depends on the remaining rig rewrite; physical MIDI is unverified. Not deployed.
 
 - Sampler v0.0.84 / PR #19 release validation: 136 unit entries, production build, expanded controls/Through/filter/INPUT/MASTER/RESAMPLE/WAV checks, full-rig power/patch, gear workspace, sampler and RMX matrices, project PCM/audio routing and held EFX checks all pass locally. Native mouse/touch and six sizes in both engines are covered. Latest PR CI cannot start because account billing/spending is blocked (run 39631590640); no test was skipped or quarantined. Ready to release with rollback `dca02288-1858-4c5d-bc0d-8c22ae2e93da`; paid storage remains disabled.
+
+- Expanded sampler LIVE v0.0.84 / `live-v75-95fd2933`, Cloudflare `95fd2933-ac40-4468-9915-20f107c1fb7b` at 100%, release `d48e6a6` / PR #19. Rollback v0.0.83 `dca02288-1858-4c5d-bc0d-8c22ae2e93da`. Local 136 unit entries, built six-size native Chromium/WebKit and combined audio/EFX regressions pass. Public login 200, healthz ok, protected app 302. No authenticated production UI or physical MIDI claim. Paid storage stays disabled by owner choice. Waveform/grid-timing candidate is PR #20, still in validation; portable bank candidate is separate.
