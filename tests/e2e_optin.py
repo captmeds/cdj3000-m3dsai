@@ -5,10 +5,8 @@ from browser_support import CHROME, TEST_WORKSPACE, APP_URL
 import os, sys, time, subprocess, json
 from playwright.sync_api import sync_playwright
 BASE = os.environ.get('BASE', 'http://localhost:8797'); HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-def sql(q):
-  out = subprocess.run(['npx', '-y', 'wrangler@4.86.0', 'd1', 'execute', 'cdj3000-users', '--local', '--json', '--command', q], cwd=HERE, capture_output=True, text=True).stdout
-  try: return json.loads(out)[0]['results']
-  except Exception: return []
+from local_d1 import sql
+
 fails = []
 import urllib.request
 try: urllib.request.urlopen(BASE + '/healthz', timeout=5).read()
