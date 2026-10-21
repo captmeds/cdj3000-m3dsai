@@ -93,7 +93,7 @@ const TERMS_HTML = `<h1>DJPRO3000 terms of use</h1>
 const termsPage = () => page('Terms of use', TERMS_HTML);
 async function currentUser(req, env) {
   const tok = cookieOf(req); if (!tok) return null;
-  const row = await env.DB.prepare('SELECT u.id, u.email, u.full_name, u.phone, u.email_verified_at, u.created_at, u.marketing_opt_in, u.opt_in_at, u.opt_out_at, u.crm_consent_pending, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ?').bind(await sha(tok)).first();
+  const row = await env.DB.prepare('SELECT u.id, u.email, u.full_name, u.phone, u.email_verified_at, u.created_at, u.marketing_opt_in, u.opt_in_at, u.opt_out_at, u.crm_consent_pending, u.crm_sync_pending, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ?').bind(await sha(tok)).first();
   if (!row || row.expires_at < Math.floor(Date.now() / 1000)) return null;
   return row;
 }
@@ -233,7 +233,7 @@ export default {
       const salt = b64(rand(16));
       const optAt = v.marketing_opt_in ? new Date().toISOString() : null;
       const user = { id: `usr_${crypto.randomUUID()}`, full_name: v.full_name, email: v.email, phone: ph.e164, marketing_opt_in: v.marketing_opt_in ? 1 : 0, opt_in_at: optAt };
-      await env.DB.prepare('INSERT INTO users (id, email, full_name, phone, pw_hash, pw_salt, pw_iter, marketing_opt_in, opt_in_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(user.id, v.email, v.full_name, ph.e164, await pbkdf2(pw, salt, ITER), salt, ITER, user.marketing_opt_in, optAt).run();
+      await env.DB.prepare('INSERT INTO users (id, email, full_name, phone, pw_hash, pw_salt, pw_iter, marketing_opt_in, opt_in_at, crm_sync_pending) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)').bind(user.id, v.email, v.full_name, ph.e164, await pbkdf2(pw, salt, ITER), salt, ITER, user.marketing_opt_in, optAt).run();
       ctx.waitUntil(pushToCrm(env, user));
       if (verifyRequired(env)) { ctx.waitUntil(sendVerification(env, url.origin, user)); return startSession(env, user.id, '/auth/check-email'); }
       return startSession(env, user.id, '/');
@@ -316,14 +316,15 @@ export default {
       const v = { phone: String(f.get('phone') || '').trim(), phone_cc: String(f.get('phone_cc') || '62') };
       const ph = normalizePhone(v.phone_cc, v.phone);
       if (ph.error) return form(ph.error, v);
-      await env.DB.prepare('UPDATE users SET phone = ? WHERE id = ?').bind(ph.e164, me.id).run();
+      await env.DB.prepare('UPDATE users SET phone = ?, crm_sync_version = crm_sync_version + 1, crm_sync_pending = 1, crm_consent_pending = 1 WHERE id = ?').bind(ph.e164, me.id).run();
+      ctx.waitUntil(pushToCrm(env, me));
       return new Response(null, { status: 303, headers: { location: '/?phone=saved', ...SEC } });
     }
     if (p === '/auth/account') {
       const me = await currentUser(req, env);
       if (!me) return new Response(null, { status: 302, headers: { location: '/auth/login?next=%2Fauth%2Faccount', ...SEC } });
       if (req.method === 'GET') {
-        if (me.crm_consent_pending) ctx.waitUntil(syncConsent(env, me));
+        if (me.crm_sync_pending || me.crm_consent_pending) ctx.waitUntil(syncConsent(env, me));
         // A signed-in visit can recover the bounded backlog while a new cron propagates.
         ctx.waitUntil((async () => {
           if (!(await limited(env, 'crm-reconcile', 1, 60))) await retryCrmSync(env);
@@ -336,8 +337,8 @@ export default {
       const want = f.get('marketing_opt_in') === '1';
       if (want !== !!me.marketing_opt_in) {
         const now = new Date().toISOString();
-        if (want) { await env.DB.prepare('UPDATE users SET marketing_opt_in = 1, opt_in_at = ?, crm_consent_pending = 1 WHERE id = ?').bind(now, me.id).run(); Object.assign(me, { marketing_opt_in: 1, opt_in_at: now }); }
-        else { await env.DB.prepare('UPDATE users SET marketing_opt_in = 0, opt_out_at = ?, crm_consent_pending = 1 WHERE id = ?').bind(now, me.id).run(); Object.assign(me, { marketing_opt_in: 0, opt_out_at: now }); }
+        if (want) { await env.DB.prepare('UPDATE users SET marketing_opt_in = 1, opt_in_at = ?, crm_consent_pending = 1, crm_sync_pending = 1, crm_sync_version = crm_sync_version + 1 WHERE id = ?').bind(now, me.id).run(); Object.assign(me, { marketing_opt_in: 1, opt_in_at: now }); }
+        else { await env.DB.prepare('UPDATE users SET marketing_opt_in = 0, opt_out_at = ?, crm_consent_pending = 1, crm_sync_pending = 1, crm_sync_version = crm_sync_version + 1 WHERE id = ?').bind(now, me.id).run(); Object.assign(me, { marketing_opt_in: 0, opt_out_at: now }); }
         ctx.waitUntil(syncConsent(env, me));
         return accountPage(me, want ? 'You will get DJPRO3000 product updates. You can unsubscribe here anytime.' : 'You are unsubscribed from DJPRO3000 product updates.');
       }

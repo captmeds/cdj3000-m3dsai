@@ -1,61 +1,64 @@
-// CRM contact and consent synchronization. No email operations.
+// CRM synchronization never sends email. Profiles and consent use separate scoped keys.
 const OPTIN_TAG = 'djpro3000-updates';
+const snapshotColumns = 'id,email,full_name,phone,created_at,marketing_opt_in,opt_in_at,opt_out_at,crm_sync_version';
+const iso = value => value ? new Date(/Z$|[+-]\d\d:\d\d$/.test(value) ? value : value.replace(' ', 'T') + 'Z').toISOString() : null;
 export function crmContactBody(user) {
+  const tags = ['cdj3000'];
+  return { displayName: user.full_name, email: user.email.trim().toLowerCase(), phone: user.phone || undefined,
+    source: 'cdj3000', acquisitionSource: 'Website', tags,
+    metadata: { tags, signup: 'cdj3000.m3dsai.com', whatsapp: user.phone || undefined,
+      cdj3000_profile: { user_id: user.id, version: user.crm_sync_version } } };
+}
+export function crmConsentBody(user) {
   const on = !!user.marketing_opt_in;
-  const tags = on ? ['cdj3000', OPTIN_TAG] : ['cdj3000'];
-  return { displayName: user.full_name, email: user.email, phone: user.phone || undefined, source: 'cdj3000', acquisitionSource: 'Website', tags, metadata: { tags, signup: 'cdj3000.m3dsai.com', whatsapp: user.phone || undefined, djpro3000_updates: { opted_in: on, consent_at: on ? user.opt_in_at : null } } };
+  return { email: user.email, displayName: user.full_name, tag: OPTIN_TAG, optedIn: on,
+    at: iso((on ? user.opt_in_at : user.opt_out_at) || user.created_at), previousConsentAt: iso(user.opt_in_at),
+    source: 'cdj3000', sourceUserId: user.id, sourceVersion: user.crm_sync_version };
 }
-/** Sync a consent change to the CRM (wa-m3dsai POST /platform/api/businesses/<id>/consent, needs a consent:write key in CRM_CONSENT_KEY).
- *  Until the CRM side is live this fails softly: the change stays in D1 with crm_consent_pending = 1
- *  and is retried on the next account visit. Never sends any email. */
-export async function syncConsent(env, user) {
-  const log = (status, detail) => env.DB.prepare('INSERT INTO crm_push_log (user_id, status, detail) VALUES (?, ?, ?)').bind(user.id, status, String(detail).slice(0, 500)).run();
-  const setPending = (n) => env.DB.prepare('UPDATE users SET crm_consent_pending = ? WHERE id = ?').bind(n, user.id).run();
-  try {
-    if (!(env.CRM_CONSENT_KEY || env.CRM_API_KEY) || !env.CRM_BUSINESS_ID) { await setPending(1); return log('consent_skipped', 'not configured'); }
-    const on = !!user.marketing_opt_in;
-    const res = await fetch(`${env.CRM_BASE}/platform/api/businesses/${encodeURIComponent(env.CRM_BUSINESS_ID)}/consent`, {
-      method: 'POST', headers: { authorization: `Bearer ${env.CRM_CONSENT_KEY || env.CRM_API_KEY}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ email: user.email, displayName: user.full_name, tag: OPTIN_TAG, optedIn: on, at: on ? user.opt_in_at : user.opt_out_at, source: 'cdj3000' }),
-    });
-    if (!res.ok) { await setPending(1); return log('consent_pending', `${res.status}`); }
-    await setPending(0); return log('consent_ok', on ? 'opt-in' : 'opt-out');
-  } catch (e) { await setPending(1); return log('consent_error', e?.message || e); }
+async function send(env, path, key, body, headers = {}) {
+  const response = await fetch(`${env.CRM_BASE}/platform/api/businesses/${encodeURIComponent(env.CRM_BUSINESS_ID)}/${path}`, {
+    method: 'POST', headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json', ...headers },
+    body: JSON.stringify(body), signal: AbortSignal.timeout(15000),
+  });
+  if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
+  return response.json();
 }
-
-export async function pushToCrm(env, user) {
-  const log = (status, detail) => env.DB.prepare('INSERT INTO crm_push_log (user_id, status, detail) VALUES (?, ?, ?)').bind(user.id, status, String(detail).slice(0, 500)).run();
+export async function pushToCrm(env, account) {
+  if (!env.CRM_API_KEY || !env.CRM_CONSENT_KEY || !env.CRM_BUSINESS_ID) return false;
+  const token = crypto.randomUUID();
+  // Claim atomically: signup, cron and browser requests cannot send overlapping snapshots.
+  const user = await env.DB.prepare(`UPDATE users SET crm_sync_lease_token = ?, crm_sync_lease_until = unixepoch() + 120,
+      crm_sync_attempt_at = unixepoch() WHERE id = ? AND crm_sync_lease_until <= unixepoch()
+      RETURNING ${snapshotColumns}`).bind(token, account.id).first();
+  if (!user) return false;
+  const log = (status, detail) => env.DB.prepare('INSERT INTO crm_push_log (user_id,status,detail) VALUES (?,?,?)')
+    .bind(user.id, status, String(detail).slice(0, 500)).run();
   try {
-    if (!env.CRM_API_KEY || !env.CRM_BUSINESS_ID) { console.log('crm_push skipped: CRM_API_KEY/CRM_BUSINESS_ID not configured'); return log('skipped', 'not configured'); }
-    const res = await fetch(`${env.CRM_BASE}/platform/api/businesses/${encodeURIComponent(env.CRM_BUSINESS_ID)}/contacts`, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${env.CRM_API_KEY}`, 'content-type': 'application/json' },
-      body: JSON.stringify(crmContactBody(user)),
-    });
-    const text = await res.text();
-    if (!res.ok) { console.error('crm_push failed', res.status, text.slice(0, 200)); return log('failed', `${res.status} ${text.slice(0, 200)}`); }
-    let id = null; try { const j = JSON.parse(text); id = j?.data?.id || j?.id || j?.contact?.id || null; } catch {}
-    if (id) await env.DB.prepare('UPDATE users SET crm_contact_id = ? WHERE id = ?').bind(id, user.id).run();
-    await log('ok', id || 'created');
+    const profile = await send(env, 'contacts', env.CRM_API_KEY, crmContactBody(user), { 'x-m3dsai-contact-sync': 'cdj3000' });
+    const id = profile?.data?.id;
+    if (!id) throw new Error('CRM did not acknowledge a contact ID');
+    await env.DB.prepare('UPDATE users SET crm_contact_id = ? WHERE id = ? AND crm_sync_lease_token = ?').bind(id, user.id, token).run();
+    await send(env, 'consent', env.CRM_CONSENT_KEY, crmConsentBody(user));
+    // A change made while the request was running stays pending for a fresh snapshot.
+    await env.DB.prepare(`UPDATE users SET crm_sync_pending = CASE WHEN crm_sync_version = ? THEN 0 ELSE 1 END,
+      crm_consent_pending = CASE WHEN crm_sync_version = ? THEN 0 ELSE 1 END,
+      crm_sync_lease_until = 0, crm_sync_lease_token = NULL WHERE id = ? AND crm_sync_lease_token = ?`)
+      .bind(user.crm_sync_version, user.crm_sync_version, user.id, token).run();
+    await log('ok', id);
     return id;
-  } catch (e) { console.error('crm_push error', e?.message); return log('error', e?.message || e); }
+  } catch (error) {
+    await env.DB.prepare(`UPDATE users SET crm_sync_pending = 1, crm_consent_pending = 1,
+      crm_sync_lease_until = 0, crm_sync_lease_token = NULL WHERE id = ? AND crm_sync_lease_token = ?`).bind(user.id, token).run();
+    await log('failed', error?.message || 'CRM sync failed');
+    return false;
+  }
 }
-
-/** Retry failed verified signups after the immediate registration request has finished.
- * Limit work per tick and leave failures eligible for the next run. */
+export const syncConsent = pushToCrm;
 export async function retryCrmSync(env) {
-  if (!env.CRM_BUSINESS_ID) return;
-  if (env.CRM_API_KEY) {
-    const missing = await env.DB.prepare(`SELECT id, email, full_name, phone, marketing_opt_in, opt_in_at, opt_out_at
-      FROM users WHERE crm_contact_id IS NULL AND email_verified_at IS NOT NULL
-        AND datetime(created_at) < datetime('now', '-2 minutes')
-      ORDER BY created_at ASC LIMIT 10`).all();
-    for (const user of missing.results || []) await pushToCrm(env, user);
-  }
-  if (env.CRM_CONSENT_KEY || env.CRM_API_KEY) {
-    const pending = await env.DB.prepare(`SELECT id, email, full_name, marketing_opt_in, opt_in_at, opt_out_at
-      FROM users WHERE crm_consent_pending = 1 AND crm_contact_id IS NOT NULL
-      ORDER BY created_at ASC LIMIT 10`).all();
-    for (const user of pending.results || []) await syncConsent(env, user);
-  }
+  if (!env.CRM_API_KEY || !env.CRM_CONSENT_KEY || !env.CRM_BUSINESS_ID) return;
+  const pending = await env.DB.prepare(`SELECT id FROM users WHERE
+    (crm_sync_pending = 1 OR crm_consent_pending = 1 OR (crm_contact_id IS NULL AND email_verified_at IS NOT NULL))
+    AND crm_sync_lease_until <= unixepoch()
+    ORDER BY crm_sync_attempt_at ASC, created_at ASC LIMIT 10`).all();
+  for (const user of pending.results || []) await pushToCrm(env, user);
 }
