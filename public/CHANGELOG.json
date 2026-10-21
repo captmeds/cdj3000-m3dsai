@@ -4,9 +4,9 @@
 {
   "date": "2026-10-22",
   "version": "0.0.90",
-  "title": "Plain default background",
+  "title": "M3DS AI logo wallpaper",
   "changed": [
-    "The rig now starts with a plain dark background instead of the repeating Deck Society wallpaper.",
+    "The default wallpaper now repeats the silver M3DS AI logo at a slight angle across the rig, login and account pages, replacing Deck Society.",
     "Saved wallpaper choices are kept; optional wallpapers remain in HELP > Wallpaper."
   ]
 },

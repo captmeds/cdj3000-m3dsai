@@ -1681,6 +1681,15 @@ body.phone-portrait .wall-picker { top: 8px; right: 8px; }
 section.deck.mp-locked { position: relative; }
 section.deck.mp-locked::after { content: "OTHER DJ'S DECK · " attr(data-mp-owner); position: absolute; inset: 0; background: rgba(10, 8, 20, .55); color: #d9c8ff; font: 700 16px system-ui; display: flex; align-items: flex-start; justify-content: center; padding-top: 12px; z-index: 60; pointer-events: all; }
 
+/* Default M3DS AI watermark: one fixed repeating layer behind all gear. */
+html.wallpaper-m3dsai:not(.wallpaper-off) body { background: #0b0b0d; }
+html.wallpaper-m3dsai:not(.wallpaper-off) body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: url(/brand/wallpaper/tile-m3dsai.svg) 0 0 / 360px 280px repeat;
+  opacity: calc(1 - var(--wall-dim, 0.66));
+}
+.wp-opt[data-k="m3dsai"] { background-color: #0b0b0d; background-size: 180px 140px; }
+
 /* Deck Society (optional wallpaper): plain near-black background; the logo is its own element
    is a faint repeating watermark of tilted logos covering the whole page behind the rig (src/ui/ds-logo.js). */
 html.wallpaper-ds:not(.wallpaper-off) body { background: #0b0b0d; }
