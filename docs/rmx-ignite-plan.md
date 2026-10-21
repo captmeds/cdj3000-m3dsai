@@ -21,8 +21,8 @@ Implement original M3DS code and DOM/CSS artwork. Browser sound processing is an
 | Color | 42-44 | ECHO, SPACE, FILTER, PITCH, DECAY, SWING; bipolar parameter and volume | Adapted: all six types; original granular duration/pitch |
 | Browse | 45-49 | Local sample bank selection, per-slot load, browser-decoded audio; no manufacturer library | Partial: per-slot local file load; hardware bank browser pending |
 | Preview | 50-51 | Local preview routed to headphone cue | Adapted: optional cue A audition, off by default |
-| MIDI | 52 | Web MIDI mapping, clock; no hardware MIDI-map identity without separate official mapping document | Partial: generic MIDI MAP handles; hardware map/clock input pending |
-| Utility | 53-57 | Browser settings for MIDI channel, display/LED levels, sync/reference, mono; explicit adaptations for physical connections | Partial: preview and playback mode; full utility UI pending |
+| MIDI | 52 | Web MIDI mapping, clock; no hardware MIDI-map identity without separate official mapping document | Adapted (v0.0.90): MIDI tempo mode follows external clock; clock always sent to a selected output; original note map (pads 36-39, rolls 48-57) on MIDI CH. Manufacturer message list not reproduced; no physical MIDI verification |
+| Utility | 53-57 | Browser settings for MIDI channel, display/LED levels, sync/reference, mono; explicit adaptations for physical connections | Adapted (v0.0.90): all p54-55 items in UTILITY. Mono in/out, ANALOG OUT TUNE (original tilt) and AUTO REF. PLAYER 1-2 act on the FX-loop unit; players 3-6 absent; MIXER DELAY SYNC/POWER MANAGEMENT stored only; VERSION shows app version; IP ADDRESS not applicable |
 | Persistence | Browser adaptation | MY SETTINGS + cloud metadata; IndexedDB local samples; no automatic audio upload | Adapted: shared cloud/file preferences; audio/slots remain local |
 | Mobile/input | Project rules | Dedicated IGNITE view; both engines and six sizes; held mouse and native touch/keyboard; footer/hit-test assertions | Verified: all six sizes, Chromium/WebKit; native pointer/touch/keyboard |
 
@@ -36,3 +36,6 @@ This is original Web Audio DSP, not a bit-identical hardware emulation. Factory 
 
 ## Portable bank candidate (not deployed)
 UTILITY now exports/imports original `.m3bank.json` files containing four slot assignments and only the referenced local PCM. Import validates duration/size/PCM, preserves generated recipes, remaps imported sample IDs and saves assignments locally. The file is an original browser format, not a manufacturer USB/SD bank. All six sizes pass in source and production builds in Chromium/WebKit, including native import/export, exact PCM, reload, Arrange Gear and measured returned audio. Other utility and manufacturer MIDI gaps remain.
+
+## v0.0.90 utility + MIDI
+See table rows above. Manual browse methods (FAVORITE BANK, BANK SELECT, TEMPORARY BANK, USB STOP) depend on manufacturer Sample Manager/USB bank formats, which are proprietary and undocumented here; they are not implemented. Tests: `tests/ignite-utility.test.mjs`, `tests/e2e_ignite_utility.py` (six sizes, Chromium + WebKit, real mouse/touch).

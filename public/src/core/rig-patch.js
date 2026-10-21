@@ -40,7 +40,7 @@ export class RigPatch {
   if(!(bpm>0))return;
   const now=engine.ctx?.currentTime||0,grid=engine.ready?engine.gridState():{};
   const phase=sampler?((this.djs.clock.beatAt(now)%1)+1)%1:master?.playing&&grid.available?grid.beatPhase:undefined;
-  if(rig.mixer.insert.sendChannel==='MASTER'){efx.feedAutoBpm(bpm);rmx.feedAutoBpm(bpm);this.ignite.feed(bpm,phase,now);}
+  if(rig.mixer.insert.sendChannel==='MASTER'){efx.feedAutoBpm(bpm);rmx.feedAutoBpm(bpm);this.ignite.feed(bpm,phase,now,rig.decks);}
  }
  isConnected(){const {rig,efx,rmx}=this.app,m=rig.mixer;const inserted=typeof m.insertOn==='function'?m.insertOn():m.insertOn;return !this.disconnected&&!!inserted&&m.insert.sendChannel==='MASTER'&&m.insert.sendLevel>0&&m.channels[2].inputSource==='LINE'&&!m.channels.some(c=>c.inputSource==='RETURN')&&['EFX>RMX','RMX>EFX'].includes(rmx.fxLoop)&&!efx.bypass&&rmx.fxInput&&!this.ignite.bypass&&this.ignite.inputFx;}
  describe(){

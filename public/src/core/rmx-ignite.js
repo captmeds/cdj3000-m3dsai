@@ -6,6 +6,8 @@ export const IGNITE_BANDS = ['LOW','MID','HI'];
 export const IGNITE_LEVER_FX = ['ECHO','REVERB','JUGGLE','REVERSE','SOLO','STRETCH'];
 export const IGNITE_ISOLATE_FX = ['TAPE ECHO','REVERB','DRIVE','FILTER','DUCKER','RHYTHM'];
 export const IGNITE_COLOR_FX = ['ECHO','SPACE','FILTER','PITCH','DECAY','SWING'];
+export const IGNITE_TUNES = ['WARM','NEUTRAL','COOL'];
+export const IGNITE_BPM_MODES = ['AUTO','TAP','SYNC','MIDI'];
 export const IGNITE_ROLLS = ['1/8','1/4','1/2','1','2','1/6','1/3','2/3','3/4','4'];
 const fraction = s => { const [a,b=1]=String(s).split('/').map(Number);return a/b; };
 const clamp=(v,a,b,d=a)=>Number.isFinite(Number(v))?Math.max(a,Math.min(b,Number(v))):d;
@@ -19,11 +21,24 @@ export class RmxIgnite {
     this.preview=false;this.hold=false;this.overdub=false;this.holdDown=false;this.deleteDown=false;this.holdUsed=false;this.deleteUsed=false;
     this.slots=['Kick','Snare','Clap','Hat'].map((name,i)=>({name,sample:`ignite-${i}`,duration:0.5,mode:'oneshot',playing:false,muted:false}));
     this.rolls=new Map();this.rollOwners=new Map();this.heldRolls=new Map();this.cursors=new Map();this.recorded=[];this.overdubStart=null;this.lastLoopTick=-1;this.replayCursors?.clear();this.replayCursors=new Map();
-    this.utility={reference:0,monoIn:false,monoOut:false,display:5,led:3,midiChannel:1,analogTune:'NEUTRAL'};
+    this.utility={reference:0,monoIn:false,monoOut:false,display:5,led:3,midiChannel:1,analogTune:'NEUTRAL',mixerDelaySync:true,powerManagement:true,midiIn:'',midiOut:''};this.midiWaiting=false;
   }
   get bpm(){return this.clock.bpm;}
+  /** Utility settings (manual p54-55). Returns the stored value or undefined when rejected. */
+  setUtility(key,v){const u=this.utility;
+    if(key==='reference'||key==='led'||key==='midiChannel'){const [a,b]=key==='reference'?[0,6]:key==='led'?[1,3]:[1,16];const n=Number(v);if(!Number.isInteger(n)||n<a||n>b)return undefined;u[key]=n;}
+    else if(key==='display'){if(v==='WHITE')u.display='WHITE';else{const n=Number(v);if(!Number.isInteger(n)||n<1||n>5)return undefined;u.display=n;}}
+    else if(key==='analogTune'){if(!IGNITE_TUNES.includes(v))return undefined;u.analogTune=v;}
+    else if(['monoIn','monoOut','mixerDelaySync','powerManagement'].includes(key))u[key]=!!v;
+    else if(key==='midiIn'||key==='midiOut')u[key]=String(v||'').slice(0,200);
+    else return undefined;return u[key];}
+  /** External MIDI timing clock (browser adaptation): BPM and beat phase from a ClockFollower. */
+  followMidi(bpm,phase,at=this.now()){if(this.bpmMode!=='MIDI')return false;if(!(bpm>=20&&bpm<=300)){this.midiWaiting=true;return false;}this.midiWaiting=false;this.clock.setBpm(bpm,at);
+    if(Number.isFinite(phase)){const beat=this.clock.beatAt(at),target=Math.round(beat-phase)+phase;if(Math.abs(target-beat)>0.02){this.clock.nudge(target-beat,at);this.cursors.clear();}}return true;}
   setBpm(v,mode='TAP',at=this.now()){this.clock.setBpm(v,at);this.bpmMode=mode;}
-  feed(bpm,phase,at=this.now()) {
+  feed(bpm,phase,at=this.now(),players=[]) {
+    // AUTO REF. PLAYER (p54): prefer the chosen player's tempo in AUTO when it is loaded and playing.
+    const ref=this.utility.reference>0?players[this.utility.reference-1]:null;if(this.bpmMode==='AUTO'&&ref?.playing&&ref.bpm>0)bpm=ref.bpm;
     this.syncWaiting=this.bpmMode==='SYNC'&&!Number.isFinite(phase);
     if(this.bpmMode==='SYNC'&&Number.isFinite(bpm)){
       this.clock.setBpm(bpm,at);
@@ -100,12 +115,12 @@ export class RmxIgnite {
 
   settings(){return{version:1,preview:this.preview,bpm:this.bpm,bpmMode:this.bpmMode,inputFx:this.inputFx,samplerFx:this.samplerFx,bypass:this.bypass,leverFx:this.leverFx,isolateFx:this.isolateFx,isolate:{...this.isolate},leverSub:this.leverSub,isolateSub:this.isolateSub,echoBeat:this.echoBeat,releaseMode:this.releaseMode,colorFx:this.colorFx,color:this.color,volume:this.volume,slots:this.slots.map(({playing,muted,...s})=>({...s})),utility:{...this.utility}};}
   load(s){if(!s||s.version!==1||!Array.isArray(s.slots)||s.slots.length!==4||s.slots.some(x=>!x||typeof x!=='object'||!Number.isFinite(x.duration)||x.duration<0.001||x.duration>16||(typeof x.sample!=='string'&&!Number.isInteger(x.sample)))||s.slots.reduce((n,x)=>n+Number(x.duration),0)>16)throw new Error('Invalid IGNITE settings');
-    this.preview=!!s.preview;this.setBpm(s.bpm,['AUTO','TAP','SYNC'].includes(s.bpmMode)?s.bpmMode:'AUTO');
+    this.preview=!!s.preview;this.setBpm(s.bpm,IGNITE_BPM_MODES.includes(s.bpmMode)?s.bpmMode:'AUTO');
     for(const k of ['inputFx','samplerFx','bypass'])if(k in s)this[k]=!!s[k];
     this.leverFx=IGNITE_LEVER_FX.includes(s.leverFx)?s.leverFx:null;this.isolateFx=IGNITE_ISOLATE_FX.includes(s.isolateFx)?s.isolateFx:null;
     for(const b of IGNITE_BANDS)this.setIsolate(b,s.isolate?.[b]);for(const k of ['leverSub','isolateSub','echoBeat','color','volume'])this.setKnob(k,s[k]);
     this.releaseMode=s.releaseMode==='MUTE'?'MUTE':'DRY';this.setColor(s.colorFx);this.slots=s.slots.map(v=>({name:String(v.name||'Sample').slice(0,80),sample:v.sample,duration:v.duration,mode:v.mode==='loop'?'loop':'oneshot',playing:false,muted:false}));
-    for(const [k,a,b]of[['reference',0,6],['display',1,5],['led',1,3],['midiChannel',1,16]])this.utility[k]=Math.round(clamp(s.utility?.[k],a,b,this.utility[k]));
-    this.utility.monoIn=!!s.utility?.monoIn;this.utility.monoOut=!!s.utility?.monoOut;
+    const su=s.utility&&typeof s.utility==='object'?s.utility:{};for(const k of ['reference','display','led','midiChannel','analogTune','midiIn','midiOut'])if(k in su)this.setUtility(k,su[k]);
+    this.utility.monoIn=!!su.monoIn;this.utility.monoOut=!!su.monoOut;if('mixerDelaySync'in su)this.utility.mixerDelaySync=!!su.mixerDelaySync;if('powerManagement'in su)this.utility.powerManagement=!!su.powerManagement;
   }
 }
