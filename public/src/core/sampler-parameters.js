@@ -23,7 +23,7 @@ export function trackExtras(p={},old={}){
  };
 }
 export function lfoValue(config,ageSeconds,absoluteSeconds,bpm=120){
- const c=config||{},rate=c.sync?(bpm/60)/(c.speed||1):c.speed||1;
+ const c=config||{};if(!c.depth||c.target==='OFF')return 0;const rate=c.sync?(bpm/60)/(c.speed||1):c.speed||1;
  let phase=(c.mode==='FREE'?absoluteSeconds:ageSeconds)*rate+(c.phase||0);phase=((phase%1)+1)%1;
  const shape=c.shape;let value=Math.sin(phase*Math.PI*2);
  if(shape==='TRIANGLE')value=1-4*Math.abs(phase-.5);else if(shape==='SAW')value=phase*2-1;else if(shape==='SQUARE')value=phase<.5?1:-1;else if(shape==='PULSE25')value=phase<.25?1:-1;else if(shape==='PULSE12')value=phase<.125?1:-1;
