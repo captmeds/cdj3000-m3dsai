@@ -1,8 +1,9 @@
 // Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 // Original patch controller using observed public mixer and audio-bus contracts.
 export class RigPatch {
- constructor(app,djs,ignite){this.app=app;this.djs=djs;this.ignite=ignite;this.poweredOff=false;}
- connect(){
+ constructor(app,djs,ignite){this.app=app;this.djs=djs;this.ignite=ignite;this.poweredOff=false;this.disconnected=false;}
+ connect(audio){
+  this.disconnected=false;
   const {rig,engine,efx,rmx}=this.app,m=rig.mixer;
   // Remove RETURN inputs before selecting MASTER send: a return must never feed itself.
   for(const c of m.channels)if(c.inputSource==='RETURN')c.setInputSource('DIGITAL');
@@ -13,8 +14,9 @@ export class RigPatch {
   efx.bypass=false;efx.bpmMode='AUTO';
   Object.assign(this.ignite,{bypass:false,inputFx:true,samplerFx:true,bpmMode:'SYNC'});
   this.djs.syncSource='DECK';this.djs.syncOn=true;
-  this.tick();return this.describe();
+  audio?.setConnected(true);this.tick();return this.describe();
  }
+ disconnect(audio){this.disconnected=true;const m=this.app.rig.mixer;m.setInsert(false);m.setInsertSendLevel(0);m.channels[2].setInputSource('DIGITAL');this.djs.syncOn=false;this.ignite.bpmMode='TAP';this.app.efx.bpmMode='TAP';this.app.rmx.bpmMode='TAP';audio?.setConnected(false);return this.describe();}
  async powerOn(audio){this.poweredOff=false;await audio.ensure();await this.app.engine.ctx.resume();}
  async powerOff(audio){
   this.poweredOff=true;
@@ -30,6 +32,8 @@ export class RigPatch {
   const {rig,efx,rmx,engine}=this.app,master=rig.masterDeck;
   if(engine.ctx&&engine.ctx!==this.watchedContext){this.watchedContext=engine.ctx;engine.ctx.addEventListener('statechange',()=>{if(this.poweredOff&&engine.ctx.state==='running')engine.ctx.suspend().catch(()=>{});});}
   if(this.poweredOff&&engine.ctx?.state==='running')engine.ctx.suspend().catch(()=>{});
+  if(this.poweredOff){if(rig.deckA?.playing||rig.deckB?.playing)rig.stopAll();if(this.djs.playing)this.djs.stop();return;}
+  if(this.disconnected)return;
   // A standalone sampler can supply tempo while both decks are stopped.
   const sampler=this.djs.playing&&!master?.playing;
   const bpm=sampler?this.djs.bpm:master?.bpm;
@@ -39,6 +43,8 @@ export class RigPatch {
   if(rig.mixer.insert.sendChannel==='MASTER'){efx.feedAutoBpm(bpm);rmx.feedAutoBpm(bpm);this.ignite.feed(bpm,phase,now);}
  }
  describe(){
+  if(this.poweredOff)return 'MASTER OFF · all devices cold and dark';
+  if(this.disconnected)return 'RIG DISCONNECTED · effect loop, sampler patch and clock links off';
   const {rig,engine,efx,rmx}=this.app,m=rig.mixer,problems=[];
   const inserted=typeof m.insertOn==='function'?m.insertOn():m.insertOn;
   if(!inserted)problems.push('mixer insert off');
