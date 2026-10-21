@@ -2,6 +2,14 @@
  "title": "DJPRO3000 changelog",
  "entries": [
   {
+   "date": "2026-10-21 10:32 WIB",
+   "version": "0.0.64",
+   "title": "Engine internals rewritten (part 1)",
+   "changed": [
+    "Diagnostics, screen fit and zoom, display quality and the control kit are rewritten as M3DS AI code. Behaviour is unchanged."
+   ]
+  },
+  {
    "date": "2026-10-21 10:15 WIB",
    "version": "0.0.63",
    "title": "DJPRO3000 is now under the M3DS AI licence",
