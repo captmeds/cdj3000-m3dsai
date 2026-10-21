@@ -137,3 +137,7 @@ git tag live-vNN-<8hex>; git push origin HEAD:main --tags        # never force-p
 
 ## Progress log
 - 2026-10-21 15:20 WIB: handoff written. live-v66-9aa6be91 (rollback 8457bbde); 229f4b81 is the CRM deploy (see §1). `fix/efx-buttons` is pushed but not deployed.
+
+- 2026-10-21 Codex resumed in `/Users/neo/dev/cdj-protect`, branch `fix/handoff-resume`. Actual live at takeover: `3befed69-a795-47cc-8666-bdd6cc590af5`, with CRM code from local `cleanroom` (`653baec`), not the older CRM branch. Merged all four CRM commits and EFX fix without rewriting existing branches. Remote D1 read-only schema check confirms migration 006 columns already exist. All 68 unit tests pass. EFX real-input and full browser validation in progress; no Codex deployment yet.
+- New owner request: add RMX-IGNITE from the official DRI2033-A EN manual and supplied product photo. Original artwork only. Official PDF retrieved locally as implementation reference. Add after urgent EFX work; preserve existing DJS/RMX-1000/rewrite tasks.
+- Integration order resolved: EFX buttons -> THRU/fader -> shared sampler clock and CH3 audio path -> DJS sampler stages -> RMX-1000 and RMX-IGNITE serial FX integration -> remaining strict clean-room rewrites. Keep new sampler/effects code original; retain MIT notice for remaining derived modules.
