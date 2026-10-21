@@ -99,7 +99,7 @@
           "The four sample pads play generated sounds or locally loaded files. Select a slot, then BROWSE to replace it. Total bank audio is limited to sixteen seconds; UTILITY selects one-shot or loop. Use the ten roll divisions and HOLD to latch rolls.",
           "OVERDUB records pad hits and held rolls into a four-beat loop. While recording, hold HOLD/MUTE and press a pad to mute its recorded hits; hold OVERDUB/DELETE and press a pad or roll to delete those events.",
           "Sampler COLOR FX offers ECHO, SPACE, FILTER, PITCH, DECAY and SWING. AUTO follows the send source BPM; SYNC also follows its beat phase; TAP sets your own tempo. Audio processing is original and differs from the hardware.",
-          "UTILITY can enable selection audition through cue A. Preferences are in MY SETTINGS; slot audio stays on this device. Hardware bank browsing, complete utility controls and the manufacturer MIDI map are pending. On phones use LEVER, ISOLATE, SAMPLER and SETUP pages."
+          "UTILITY can enable selection audition through cue A and export/import a portable IGNITE bank with its local samples. Import replaces all four slots; audio remains local. Preferences are in MY SETTINGS. Hardware bank formats, complete utility controls and the manufacturer MIDI map are pending. On phones use LEVER, ISOLATE, SAMPLER and SETUP pages."
         ]
       },
       {
@@ -114,7 +114,7 @@
           "ISOLATE FX: choose ISOLATOR, CUT/ADD, TRANS/ROLL or GATE/DRIVE and turn LOW, MID and HI away from the centre: left cuts, gates or chops; right boosts, adds delay, rolls or drives.",
           "X-PAD FX: press KICK, SNARE, CLAP or HI HAT to play it, then touch the X-PAD to repeat it at 1/8 to 2/1 of a beat. Choose ROLL and touch the pad to loop what is playing. X-PAD LEVEL sets the volume (with ROLL, the balance) and PITCH tunes it. HOLD keeps the pad running after you let go.",
           "OVERDUB records four beats of the sounds you play and loops them; press it again to stop and erase. Hold OVERDUB and press a sound to delete it from the loop, or hold HOLD and press a sound to mute it.",
-          "BANK: under SD CARD choose a BANK and LOAD SLOTS (up to four sounds, 16 s per BANK), then hold BANK and press KICK, SNARE, CLAP or HI HAT for BANK 1-4. Press the lit one again for the built-in sounds. Bank files are session-only: reload them after refreshing; they are never sent to MY SETTINGS.",
+          "BANK: under SD CARD choose a BANK and LOAD SLOTS (up to four sounds, 16 s per BANK), then hold BANK and press KICK, SNARE, CLAP or HI HAT for BANK 1-4. Press the lit one again for the built-in sounds. Banks save on this device and restore after refresh. BANK FILES exports/imports the selected bank with its local audio; importing replaces that bank. Audio is never sent to MY SETTINGS or uploaded by this tool.",
           "FX SOURCE: INPUT and X-PAD choose what goes through SCENE, ISOLATE and RELEASE FX. RELEASE FX: set VINYL BRAKE, ECHO or BACK SPIN and pull the lever down. Back at the top, it switches off every SCENE, ISOLATE and X-PAD effect too.",
           "On a phone, the RMX tab at the bottom shows the unit. Its settings are kept with MY SETTINGS (file and account), MIDI MAP can bind its controls, and MIDI SETUP sets the unit's MIDI channel, button type and MIDI out."
         ]
@@ -543,7 +543,7 @@
           "Empat pad memainkan suara buatan atau berkas lokal. Pilih slot lalu BROWSE untuk menggantinya. Total audio bank dibatasi enam belas detik; UTILITY memilih one-shot atau loop. Sepuluh pembagian roll dan HOLD tersedia.",
           "OVERDUB merekam pad dan durasi roll ke loop empat ketuk. Saat overdub, tahan HOLD/MUTE sambil menekan pad untuk mute rekamannya; tahan OVERDUB/DELETE dan tekan pad atau roll untuk menghapus event terkait.",
           "COLOR FX sampler menyediakan ECHO, SPACE, FILTER, PITCH, DECAY dan SWING. AUTO mengikuti BPM sumber send; SYNC juga mengikuti fase ketukannya; TAP mengatur tempo sendiri. DSP orisinal ini berbeda dari perangkat fisik.",
-          "UTILITY bisa mengaktifkan audition pilihan lewat cue A. Preferensi ikut MY SETTINGS; audio slot tetap lokal. Browser bank perangkat, utility lengkap dan peta MIDI produsen masih menunggu. Di ponsel gunakan halaman LEVER, ISOLATE, SAMPLER dan SETUP."
+          "UTILITY bisa mengaktifkan audition pilihan lewat cue A serta ekspor/impor bank IGNITE portabel dengan sampel lokal. Impor mengganti keempat slot; audio tetap lokal. Preferensi ikut MY SETTINGS. Format bank perangkat, utility lengkap dan peta MIDI produsen masih menunggu. Di ponsel gunakan halaman LEVER, ISOLATE, SAMPLER dan SETUP."
         ]
       },
       {
@@ -558,7 +558,7 @@
           "ISOLATE FX: pilih ISOLATOR, CUT/ADD, TRANS/ROLL atau GATE/DRIVE lalu putar LOW, MID dan HI dari tengah: ke kiri memotong, nge-gate atau mencacah; ke kanan menaikkan, menambah delay, me-roll atau men-drive.",
           "X-PAD FX: tekan KICK, SNARE, CLAP atau HI HAT untuk membunyikannya, lalu sentuh X-PAD untuk mengulanginya pada 1/8 sampai 2/1 ketukan. Pilih ROLL dan sentuh pad untuk me-loop yang sedang diputar. X-PAD LEVEL mengatur volume (dengan ROLL, keseimbangannya) dan PITCH mengatur nadanya. HOLD membuat pad tetap jalan setelah dilepas.",
           "OVERDUB merekam empat ketukan suara yang Anda mainkan dan me-loop-nya; tekan lagi untuk berhenti dan menghapus. Tahan OVERDUB dan tekan suara untuk menghapusnya dari loop, atau tahan HOLD dan tekan suara untuk membisukannya.",
-          "BANK: di SD CARD pilih BANK lalu LOAD SLOTS (hingga empat suara, 16 detik per BANK), kemudian tahan BANK dan tekan KICK, SNARE, CLAP atau HI HAT untuk BANK 1-4. Tekan lagi yang menyala untuk suara bawaan. Berkas bank hanya untuk sesi ini: muat ulang setelah refresh; audio bank tidak ikut MY SETTINGS.",
+          "BANK: di SD CARD pilih BANK lalu LOAD SLOTS (hingga empat suara, 16 detik per BANK), kemudian tahan BANK dan tekan KICK, SNARE, CLAP atau HI HAT untuk BANK 1-4. Tekan lagi yang menyala untuk suara bawaan. Bank disimpan di perangkat ini dan dipulihkan setelah refresh. BANK FILES mengekspor/mengimpor bank pilihan beserta audio lokal; impor mengganti bank tersebut. Audio tidak ikut MY SETTINGS dan tidak diunggah oleh alat ini.",
           "FX SOURCE: INPUT dan X-PAD memilih apa yang melewati SCENE, ISOLATE dan RELEASE FX. RELEASE FX: pilih VINYL BRAKE, ECHO atau BACK SPIN lalu tarik tuasnya ke bawah. Saat kembali ke atas, semua efek SCENE, ISOLATE dan X-PAD ikut mati.",
           "Di ponsel, tab RMX di bawah menampilkan unit ini. Pengaturannya disimpan bersama MY SETTINGS (file dan akun), MIDI MAP bisa memetakan kontrolnya, dan MIDI SETUP mengatur kanal MIDI, jenis tombol dan MIDI out unit."
         ]

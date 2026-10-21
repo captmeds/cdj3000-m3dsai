@@ -7,6 +7,7 @@ import {IgnitePanel} from './ignite-panel.js';
 import {SamplerRackAudio} from '../audio/sampler-rack-audio.js';
 import {LocalSamples} from '../audio/local-samples.js';
 import {samplerTools} from './sampler-tools.js';
+import {fxBankTools} from './fx-bank-tools.js';
 import {GearWorkspace} from './gear-workspace.js';
 import {RigPatch} from '../core/rig-patch.js';
 import {MidiClock} from '../core/midi-clock.js';
@@ -24,6 +25,7 @@ async function mount(app){
  const patch=new RigPatch(app,djs,ignite);
  const audio=new SamplerRackAudio(app,djs,ignite,status);const wake=()=>{if(!audio.promise)status('Starting audio…');audio.ensure().then(()=>{if(note.textContent==='Starting audio…')status('Audio ready');}).catch(e=>status(e.message));};
  const tools=samplerTools(djs,audio,status);
+ const banks=await fxBankTools({app,ignite,audio,status,dialog,pickFile,download});
  const browse=(unit,index)=>pickFile('audio/*',async file=>{try{await audio.load(file,unit,index());djsPanel.render();ignitePanel.render();}catch(e){status(e.message);}});
  const project=()=>{const d=dialog('Local sampler project');const name=make('input');name.value=djs.name;name.setAttribute('aria-label','Project name');name.addEventListener('change',()=>djs.name=name.value.slice(0,80));d.box.append(name);
   const save=make('button','SAVE ON THIS DEVICE');save.addEventListener('click',async()=>{try{await audio.store.put({id:'project:djs',project:djs.settings()});status('Project saved on this device.');}catch(e){status(e.message);}});d.box.append(save);
@@ -32,7 +34,7 @@ async function mount(app){
  };
  const utility=unit=>{const d=dialog(unit==='djs'?'Sampler settings':'IGNITE settings');d.box.append(make('p','Audio files stay in this browser. Save a project file to move sampler audio to another device.'));
   if(unit==='djs'){for(const[key,label]of [['track','TRACK PARAMETERS / LFO / MIDI'],['performance','PERFORMANCE EFFECTS'],['setup','TEMPO / INPUT / MIDI SETUP'],['scene','SCENE MANAGER'],['render','RENDER PATTERN WAV']]){const button=make('button',label);button.addEventListener('click',()=>{d.box.close();tools[key]();});d.box.append(button);}const record=make('button','START LIVE SAMPLE INTO SELECTED TRACK');record.addEventListener('click',()=>audio.capture().catch(e=>status(e.message)));const stop=make('button','STOP LIVE SAMPLE');stop.addEventListener('click',()=>audio.stopCapture());d.box.append(record,stop);const label=make('label','MIDI output '),select=make('select');select.setAttribute('aria-label','Sampler MIDI output');const fill=()=>{select.replaceChildren(new Option('OFF',''));for(const p of app.efxLink?.access?.outputs?.values()||[])select.append(new Option(p.name,p.name));select.value=djs.midiPort||'';};fill();select.addEventListener('change',()=>djs.midiPort=select.value);label.append(select);d.box.append(label);const connect=make('button','CONNECT MIDI');connect.disabled=!navigator.requestMIDIAccess;if(connect.disabled)d.box.append(make('p','Web MIDI is unavailable in this browser.'));connect.addEventListener('click',async()=>{try{app.efxLink.access=await navigator.requestMIDIAccess({sysex:false});fill();}catch(e){status('MIDI permission was not granted.');}});d.box.append(connect);}
-  else{const previewLabel=make('label','Audition selections on headphone cue A '),preview=make('input');preview.type='checkbox';preview.checked=ignite.preview;preview.addEventListener('change',()=>ignite.preview=preview.checked);previewLabel.append(preview);d.box.append(previewLabel);const mode=make('select');mode.setAttribute('aria-label','Selected sample playback mode');mode.append(new Option('ONE SHOT','oneshot'),new Option('LOOP','loop'));mode.value=ignite.slots[ignite.selected].mode;mode.addEventListener('change',()=>ignite.assign(ignite.selected,{mode:mode.value}));d.box.append(make('p','Selected sample slot'),mode);}
+  else{const previewLabel=make('label','Audition selections on headphone cue A '),preview=make('input');preview.type='checkbox';preview.checked=ignite.preview;preview.addEventListener('change',()=>ignite.preview=preview.checked);previewLabel.append(preview);d.box.append(previewLabel);const mode=make('select');mode.setAttribute('aria-label','Selected sample playback mode');mode.append(new Option('ONE SHOT','oneshot'),new Option('LOOP','loop'));mode.value=ignite.slots[ignite.selected].mode;mode.addEventListener('change',()=>ignite.assign(ignite.selected,{mode:mode.value}));d.box.append(make('p','Selected sample slot'),mode);banks.addIgnite(d.box);}
   d.finish();
  };
  const djsPanel=new DjsPanel(djs,{ensure:()=>audio.ensure(),wake,browse:()=>browse('djs',()=>djs.selected),project,utility:()=>utility('djs')});
@@ -48,7 +50,7 @@ async function mount(app){
  const channel=app.rig.mixer.channels[2];if(channel.inputSource==='DIGITAL')channel.setInputSource('LINE');
  const preferences=()=>{const {slots,...fx}=ignite.settings();return{version:1,djs:{bpm:djs.bpm,quantize:djs.quantize,syncOn:djs.syncOn,midiPort:djs.midiPort||'',stripMode:djs.stripMode},ignite:fx};};
  const applyPreferences=data=>{if(!data||data.version!==1)return false;try{const s=data.djs||{};if(Number.isFinite(s.bpm))djs.setBpm(s.bpm);if('quantize'in s)djs.quantize=!!s.quantize;if('syncOn'in s)djs.syncOn=!!s.syncOn;if(typeof s.midiPort==='string')djs.midiPort=s.midiPort.slice(0,200);if(['PITCH','REPEAT'].includes(s.stripMode))djs.stripMode=s.stripMode;if(data.ignite){const local=ignite.settings();ignite.load({...local,...data.ignite,version:1,slots:local.slots});}return true;}catch{return false;}};
- app.samplerRack={djs,ignite,audio,patch,workspace,preferences,applyPreferences,views:{djs:djsPanel.root,ignite:ignitePanel.root},panels:{djs:djsPanel,ignite:ignitePanel},status};
+ app.samplerRack={djs,ignite,audio,patch,workspace,banks,preferences,applyPreferences,views:{djs:djsPanel.root,ignite:ignitePanel.root},panels:{djs:djsPanel,ignite:ignitePanel},status};
  for(const [name,panel] of [['djs',djsPanel],['ignite',ignitePanel]])panel.root.addEventListener('click',event=>{if(event.target.closest('[data-control^="phone-"]'))requestAnimationFrame(()=>app.mobile.show(name));});
  if(window.__samplerSettingsPending){applyPreferences(window.__samplerSettingsPending);delete window.__samplerSettingsPending;}
  const stage=document.getElementById('stage');stage.append(djsPanel.root,ignitePanel.root);djsPanel.root.append(note);

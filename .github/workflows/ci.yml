@@ -82,7 +82,7 @@ jobs:
           for t in "${browser_tests[@]}"; do
             # Keep every test while balancing measured Linux runtimes below the step cap.
             case "$(basename "$t")" in
-              e2e_efx*|e2e_full_rig.py|e2e_gear_workspace.py|e2e_rmx1000.py|e2e_sampler*|e2e_music.py|e2e_hotcues.py) group=performance ;;
+              e2e_efx*|e2e_full_rig.py|e2e_gear_workspace.py|e2e_fx_banks.py|e2e_rmx1000.py|e2e_sampler*|e2e_music.py|e2e_hotcues.py) group=performance ;;
               *) group=core ;;
             esac
             [ "$group" = "$BROWSER_GROUP" ] || continue

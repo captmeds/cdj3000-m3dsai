@@ -17,3 +17,6 @@ Reference: RMX-1000 Operating Instructions, English p5–25; prior executor's or
 | Mobile/accessibility | Verified at all six sizes in Chromium and WebKit, with real held mouse/native touch, bounds and hit checks. Loop audio is measured through every order change. Native labels and keyboard operation added to knobs, X-PAD and release lever |
 
 Original DSP approximates the functions and is not claimed bit-identical to the hardware. Physical SD/USB, firmware, remixbox and plugin host integration are held. The remaining third-party MIT notice stays in place for unrelated derived modules.
+
+## Portable bank candidate (not deployed)
+Local bank PCM now saves to IndexedDB and restores after reload. BANK FILES exports/imports one selected four-slot bank using the original `.m3bank.json` browser format. Import validates mono PCM, matching sample rates and the 16-second bank budget before replacement. No bank audio enters cloud settings. Native desktop export/import/exact PCM/reload passes in Chromium/WebKit; six-size/built regression remains pending. SD/remixbox formats and physical MIDI are still held/unverified.
