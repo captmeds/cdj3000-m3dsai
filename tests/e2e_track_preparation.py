@@ -23,7 +23,7 @@ with sync_playwright() as p:
   for width,height in SIZES:
    context=browser.new_context(viewport={'width':width,'height':height},has_touch=True)
    page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-   page.route('**/auth/me',lambda route:route.fulfill(status=401,json={'error':'Not signed in'}))
+   context.route('**/auth/me',lambda route:route.fulfill(status=401,json={'signedIn':False}))
    def press(locator,touch=False):
     locator.scroll_into_view_if_needed();r=locator.bounding_box();x=r['x']+r['width']/2;y=r['y']+r['height']/2
     if touch:page.touchscreen.tap(x,y)
@@ -44,7 +44,7 @@ with sync_playwright() as p:
    press(row.get_by_role('button',name='LOAD B',exact=True),True);page.wait_for_function("document.querySelector('.prep-library [role=status]').textContent.includes('loaded on deck B')",timeout=60000)
    assert page.evaluate("window.__cdj.rig.decks.find(d=>d.id==='B').track.key")=='8A'
    assert dialog.evaluate('(d)=>d.scrollWidth<=d.clientWidth+2'),'dialog overflow'
-   press(dialog.get_by_role('button',name='DONE',exact=True),True);page.reload();page.wait_for_function('window.__cdj?.preparationLibrary');press(page.locator('[data-control=prep-library]'),True);page.wait_for_function('window.__cdj.preparationLibrary.library.records.length===2')
+   press(dialog.get_by_role('button',name='DONE',exact=True),True);page.wait_for_load_state('networkidle');page.reload();page.wait_for_load_state('networkidle');page.wait_for_function('window.__cdj?.preparationLibrary');press(page.locator('[data-control=prep-library]'),True);page.wait_for_function('window.__cdj.preparationLibrary.library.records.length===2')
    assert dialog.locator('article').count()==2
    assert page.evaluate('window.__cdj.preparationLibrary.library.records[0].bpm')==130.5
    search=dialog.get_by_label('Search tracks',exact=True);search.fill('compressed');press(dialog.get_by_role('button',name='REMOVE LOCAL TRACK',exact=True));page.wait_for_function("document.querySelectorAll('.prep-library article').length===0");assert dialog.locator('article').count()==0
