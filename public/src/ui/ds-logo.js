@@ -9,6 +9,7 @@
 const RATIO = 7212 / 3065; // trimmed logo width / height
 const PAD = 8;             // clear space to the header and the rig, CSS px
 const MIN_H = 22;          // below this the logo is hidden
+export const TILT_DEG = -9; // sticker/poster tilt (owner); the ROTATED box is what must fit
 
 /** Union rect of the rig (the stage's visible units) in viewport px, or null. */
 export function rigRect(stage) {
@@ -26,10 +27,15 @@ export function placeLogo({ headerBottom, rigTop, viewportWidth }) {
   const top = headerBottom + PAD;
   const bandH = rigTop - PAD - top;
   const maxW = Math.min(viewportWidth * 0.6, 900);
-  let height = Math.min(bandH, maxW / RATIO, 220);
+  const t = Math.abs(TILT_DEG) * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
+  // Rotated bounding box of a w x h box: W = w cos + h sin, H = w sin + h cos (w = RATIO * h).
+  const perHW = RATIO * c + s, perHH = RATIO * s + c;
+  const height = Math.min(bandH / perHH, maxW / perHW, 220);
   if (!(height >= MIN_H)) return null;
   const width = height * RATIO;
-  return { left: (viewportWidth - width) / 2, top: top + (bandH - height) / 2, width, height };
+  const boxH = height * perHH; // rotated box, centred in the band
+  const cy = top + (bandH - boxH) / 2 + boxH / 2;
+  return { left: (viewportWidth - width) / 2, top: cy - height / 2, width, height, rotate: TILT_DEG };
 }
 
 export function attachDeckSocietyLogo({ header = document.querySelector('.app-header'), stage = document.getElementById('stage') } = {}) {
@@ -45,7 +51,7 @@ export function attachDeckSocietyLogo({ header = document.querySelector('.app-he
     const rig = on && stage ? rigRect(stage) : null;
     const spot = rig && header ? placeLogo({ headerBottom: header.getBoundingClientRect().bottom, rigTop: rig.top, viewportWidth: document.documentElement.clientWidth }) : null;
     img.hidden = !spot;
-    if (spot) Object.assign(img.style, { left: `${spot.left}px`, top: `${spot.top}px`, width: `${spot.width}px`, height: `${spot.height}px` });
+    if (spot) Object.assign(img.style, { left: `${spot.left}px`, top: `${spot.top}px`, width: `${spot.width}px`, height: `${spot.height}px`, transform: `rotate(${spot.rotate}deg)` });
   };
   const queue = () => { if (!queued) { queued = true; requestAnimationFrame(place); } };
   for (const t of ['resize', 'orientationchange', 'scroll']) window.addEventListener(t, queue, { passive: true });

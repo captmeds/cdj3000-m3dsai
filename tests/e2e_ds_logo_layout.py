@@ -26,9 +26,12 @@ with sync_playwright() as p:
         if res['shown']:
           if res['hits']: fails.append((name, tag, v, 'overlaps', res['hits']))
           if not res['inView']: fails.append((name, tag, v, 'outside viewport', res['r']))
-          if abs(res['ratio'] - 7212/3065) > 0.05: fails.append((name, tag, v, 'squashed', res['ratio']))
+          import math; R = 7212/3065; t = math.radians(9); want = (R*math.cos(t)+math.sin(t)) / (R*math.sin(t)+math.cos(t))  # rotated -9deg box
+          if abs(res['ratio'] - want) > 0.05: fails.append((name, tag, v, 'squashed or not tilted', res['ratio']))
+          if pg.evaluate("getComputedStyle(document.querySelector('.ds-logo')).transform") in ('none', ''): fails.append((name, tag, v, 'not rotated'))
         print(name, tag, v, res, flush=True)
         pg.screenshot(path=f'/workspace/cdj-mobile/wallpaper-decksociety-logo-{name}-{tag}-{v}.png')
+        if name == 'webkit' and tag == 'iphone' and v == 'default': pg.screenshot(path='/workspace/cdj-mobile/logo-tilt-webkit-iphone.png')
       ctx.close()
     b.close()
 print('FAILS', fails); sys.exit(1 if fails else 0)

@@ -1684,5 +1684,5 @@ section.deck.mp-locked::after { content: "OTHER DJ'S DECK · " attr(data-mp-owne
 /* Deck Society (default wallpaper): plain near-black background; the logo is its own element
    in the band between the header and the rig (src/ui/ds-logo.js), never behind controls. */
 html.wallpaper-ds:not(.wallpaper-off) body { background: #0b0b0d; }
-.ds-logo { position: fixed; z-index: 1; pointer-events: none; user-select: none; object-fit: contain; opacity: .9; }
+.ds-logo { position: fixed; z-index: 1; pointer-events: none; user-select: none; object-fit: contain; opacity: .9; transform-origin: 50% 50%; filter: drop-shadow(0 6px 10px rgba(0,0,0,.55)); }
 .ds-logo[hidden] { display: none; }

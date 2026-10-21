@@ -2,6 +2,14 @@
  "title": "DJPRO3000 changelog",
  "entries": [
   {
+   "date": "2026-10-21 10:45 WIB",
+   "version": "0.0.66",
+   "title": "Deck Society logo tilt",
+   "changed": [
+    "The Deck Society logo above the decks now has a slight sticker-style tilt and a soft shadow. It still fits the space without covering any controls."
+   ]
+  },
+  {
    "date": "2026-10-21 10:33 WIB",
    "version": "0.0.65",
    "title": "Engine internals rewritten (part 2): file loading",
