@@ -54,10 +54,15 @@ export function createButton({ label, hint, size = 'normal', className = '', tog
   if (hint) root.append(el('span', 'btn-hint', hint));
   if (color) root.style.setProperty('--led', color);
   let lit = false;
+  // `pressed` is the press itself, apart from the LED: a panel that redraws its LEDs
+  // from the model every frame (the EFX-1000) turns `lit` off between a real mouse's
+  // down and up, and the release must still count as a press.
+  let pressed = false;
   const setLed = (on) => { lit = !!on; root.classList.toggle('on', lit); };
-  const press = () => { setLed(toggle ? !lit : true); onDown && onDown(); };
+  const press = () => { pressed = true; setLed(toggle ? !lit : true); onDown && onDown(); };
   const letGo = (ev) => {
-    if (!lit) return;
+    const was = pressed; pressed = false;
+    if (toggle ? !lit : !was) return;
     if (!toggle) setLed(false);
     onUp && onUp(ev);
     if (!toggle && onClick) onClick();
@@ -65,7 +70,7 @@ export function createButton({ label, hint, size = 'normal', className = '', tog
   const finish = (ev) => { letGo(ev); if (toggle && onClick) onClick(); };
   root.addEventListener('pointerdown', (ev) => { ev.preventDefault(); root.setPointerCapture(ev.pointerId); press(); });
   root.addEventListener('pointerup', finish);
-  root.addEventListener('pointercancel', () => { if (!toggle) setLed(false); onUp && onUp(); });
+  root.addEventListener('pointercancel', () => { pressed = false; if (!toggle) setLed(false); onUp && onUp(); });
   midiHandle(root, { kind: 'button', toggle, get label() { return label || hint || ''; }, press, release: () => finish() });
   return { root, setLed, setLabel: (v) => setText(caption, v), get led() { return lit; } };
 }
