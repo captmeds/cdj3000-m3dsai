@@ -2,6 +2,19 @@
  "title": "DJPRO3000 changelog",
  "entries": [
 {
+  "date": "2026-10-21 18:11 WIB",
+  "version": "0.0.79",
+  "title": "RMX-1000 loop integration and transport rewrite",
+  "added": [
+    "Original RMX-1000 style scene/isolate/X-PAD/release effects, generated drums, session-local banks and MIDI transmission/setup.",
+    "Selectable EFX/RMX order with IGNITE following the selected loop; visible INSERT/RETURN guidance and keyboard controls."
+  ],
+  "changed": [
+    "Clean-room transport implementation validated against 2,135 black-box golden entries; zero-duration ticks and zero-tempo scratch release remain finite.",
+    "The full DJS sampler build and the remaining S4\u2013S7 rewrites continue separately. Existing MIT attribution is retained."
+  ]
+},
+{
   "date": "2026-10-21 17:58 WIB",
   "version": "0.0.78",
   "title": "Performance sampler core and RMX-IGNITE browser effects",
