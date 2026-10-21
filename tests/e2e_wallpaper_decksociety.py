@@ -10,11 +10,9 @@ with sync_playwright() as p:
     for w, h, mob in [(1440, 900, False), (390, 844, True)]:
       ctx = b.new_context(viewport={'width': w, 'height': h}, has_touch=mob); pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
       pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig'); pg.wait_for_timeout(1500)
-      img = pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--wall-img')")
-      want = 'wall-decksociety-portrait' if mob else 'wall-decksociety-1920'
-      if want not in img: fails.append((name, w, 'default not decksociety', img[:120]))
-      ok = pg.evaluate("fetch(getComputedStyle(document.documentElement).getPropertyValue('--wall-img').match(/url\\(\"([^\"]+\\.jpg)/)[1]).then(r=>r.status)")
-      if ok != 200: fails.append((name, w, 'asset status', ok))
+      if not pg.evaluate("document.documentElement.classList.contains('wallpaper-ds')"): fails.append((name, w, 'default not decksociety'))
+      st = pg.evaluate("fetch('/brand/decksociety/decksociety-logo.webp').then(r=>r.status)")
+      if st != 200: fails.append((name, w, 'logo asset status', st))
       pg.screenshot(path=f'/workspace/cdj-mobile/wallpaper-decksociety-{name}-{w}.png')
       pg.locator('#help-menu-btn').click(); pg.locator('#wallpaper-btn').click(); pg.wait_for_selector('.wall-picker')
       lab = pg.inner_text('.wp-opt[data-k=decksociety]')

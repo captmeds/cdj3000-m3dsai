@@ -1656,6 +1656,7 @@ for (const btn of document.querySelectorAll('.manual-btn')) {
 const helpMenu = attachHelpMenu({ button: document.getElementById('help-menu-btn'), list: document.getElementById('help-menu-list') });
 document.getElementById('changelog-btn').addEventListener('click', () => { openChangelog(); });
 const wallpaper = createWallpaper(); wallpaper.apply();
+import('./ds-logo.js').then(({ attachDeckSocietyLogo }) => { window.__dsLogo = attachDeckSocietyLogo(); });
 document.getElementById('wallpaper-btn').addEventListener('click', () => { wallpaper.openPicker(); });
 window.__cdj.wallpaper = wallpaper;
 window.__cdj.helpMenu = helpMenu;

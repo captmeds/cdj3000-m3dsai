@@ -54,13 +54,15 @@ export function createWallpaper({ storage = globalThis.localStorage } = {}) {
   const save = (k, v) => { try { storage.setItem(k, v); } catch { /* private mode */ } };
   async function apply(choice = wallChoice(storage)) {
     root.style.setProperty('--wall-dim', String(wallDim(storage)));
+    root.classList.toggle('wallpaper-ds', choice === 'decksociety');
     if (choice === 'none') { root.classList.add('wallpaper-off'); return choice; }
     if (choice === 'own') {
       const blob = await idbGet().catch(() => null);
       if (!blob) return apply(DEFAULT_WALL);
       if (ownUrl) URL.revokeObjectURL(ownUrl); ownUrl = URL.createObjectURL(blob);
       root.style.setProperty('--wall-img', `url("${ownUrl}")`);
-    } else root.style.setProperty('--wall-img', builtInImage(choice, innerWidth, devicePixelRatio || 1, innerHeight));
+    } else if (choice === 'decksociety') root.style.setProperty('--wall-img', 'none'); // logo is its own element (ds-logo.js)
+    else root.style.setProperty('--wall-img', builtInImage(choice, innerWidth, devicePixelRatio || 1, innerHeight));
     root.classList.remove('wallpaper-off');
     return choice;
   }

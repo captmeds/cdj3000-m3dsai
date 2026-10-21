@@ -2,6 +2,14 @@
  "title": "DJPRO3000 changelog",
  "entries": [
   {
+   "date": "2026-10-21 09:45 WIB",
+   "version": "0.0.62",
+   "title": "Deck Society logo above the rig",
+   "fixed": [
+    "The Deck Society logo is no longer hidden behind the decks and mixer. It now sits in full in the space between the top buttons and the rig, sized to fit on phones, tablets and desktops, and it hides itself when there isn't room. The background stays plain dark."
+   ]
+  },
+  {
    "date": "2026-10-21 09:25 WIB",
    "version": "0.0.61",
    "title": "Multiplayer: guest deck audio fixed",
