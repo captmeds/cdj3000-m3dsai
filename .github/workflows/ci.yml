@@ -45,13 +45,17 @@ jobs:
       - name: Install WebKit (Chromium tests use the runner's Google Chrome)
         run: python -m playwright install --with-deps webkit
       - name: Start the Worker locally for auth tests (wrangler dev --local, no secrets)
-        timeout-minutes: 4
+        timeout-minutes: 8
         run: |
-          for f in schema.sql migrate-002.sql migrate-003.sql migrate-004.sql migrate-005.sql; do npx -y wrangler@4.86.0 d1 execute cdj3000-users --local --file $f > /dev/null 2>&1 || true; done
+          for f in schema.sql migrate-002.sql migrate-003.sql migrate-004.sql migrate-005.sql; do timeout 60 npx -y wrangler@4.86.0 d1 execute cdj3000-users --local --file $f > /dev/null 2>&1 || true; done
           # Own process group so the teardown step can kill npx, esbuild and workerd together.
           setsid nohup npx -y wrangler@4.86.0 dev --local --port 8797 > wrangler-dev.log 2>&1 < /dev/null &
           echo $! > wrangler-dev.pid
-          for i in $(seq 1 60); do curl -sf http://localhost:8797/healthz && break; sleep 2; done
+          # -m 5: a request to a workerd still starting (build step from wrangler.jsonc) can hang without a timeout
+          ok=0; for i in $(seq 1 90); do curl -sf -m 5 http://localhost:8797/healthz && { ok=1; break; }; sleep 2; done
+          [ $ok = 1 ] || { echo 'wrangler dev did not come up'; tail -50 wrangler-dev.log; }
+          # wrangler dev re-runs the build into dist/; make sure dist is complete before the static server uses it
+          ls dist/index.html >/dev/null 2>&1 || node build/build.mjs
       - name: Browser tests (Chromium + WebKit)
         timeout-minutes: 16
         run: |
