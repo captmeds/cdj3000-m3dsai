@@ -4,10 +4,10 @@ Written 2026-10-21 15:20 WIB by Grok Bot (the Delivery executor). This brief is 
 self-contained. All times are WIB (UTC+7).
 
 ## 1. Live state — current Codex checkpoint
-- **Live: `live-v73-eb0a989e`, v0.0.82**, Cloudflare `eb0a989e-bef6-431b-8e7f-cdc823d0f33d` at 100%. Release commit `c576e76` (PR #14).
-- **Rollback:** `f07d8596-7c57-4d2b-9422-d89b52f0bbe6`, v0.0.81 (`live-v72-f07d8596`). Do not roll back before the MpRoom migration.
+- **Live: `live-v74-dca02288`, v0.0.83**, Cloudflare `dca02288-1858-4c5d-bc0d-8c22ae2e93da` at 100%. Release commit `b7e1da9` (PR #17).
+- **Rollback:** `eb0a989e-bef6-431b-8e7f-cdc823d0f33d`, v0.0.82 (`live-v73-eb0a989e`). Do not roll back before the MpRoom migration.
 - Main includes the deployed CRM/consent reconciliation from `cleanroom` (`653baec`); no production D1 migration or CRM backfill was performed by Codex.
-- Next free release tag is **v74**; check remote tags and `wrangler deployments status` immediately before every deploy. Preserve any intervening deployment.
+- Next free release tag is **v75**; check remote tags and `wrangler deployments status` immediately before every deploy. Preserve any intervening deployment.
 - Local validation: 112 unit entries; all 2,135 transport golden states; six-size Chromium/WebKit native input for RMX, DJS and IGNITE; measured audio through every loop order; project PCM roundtrip; EFX regression and deck sync. Linux CI is still running; do not claim it green.
 - Live public checks: login 200, healthz `ok`, protected app 302. Functional audio/UI verification was local, not an authenticated production browser session.
 
@@ -129,7 +129,7 @@ git tag live-vNN-<8hex>; git push origin HEAD:main --tags        # never force-p
 
 ## 8. Rules
 - Proprietary licence (LICENSE, © M3DS AI). No Pioneer, AlphaTheta or NI logos, photos or copied art; draw original art from the official photos.
-- The user's music is never uploaded; audio stays in the browser.
+- Ordinary deck and sampler files stay in the browser. The owner-authorized MY MUSIC library uploads only files explicitly chosen by the user, privately under that account; see `docs/cloud-music.md`.
 - Mobile must work: the phone tabs and the 6 sizes.
 - No emails are sent by agents. Never force-push. Never delete client or business data. Never print secrets.
 - Don't touch SkyNet or the `m3dsai-cf-production` tunnel. Spending, DMARC/SPF changes and hard CRM deletes need the owner's OK.
@@ -197,3 +197,6 @@ git tag live-vNN-<8hex>; git push origin HEAD:main --tags        # never force-p
 - Paid storage remains disabled: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and `STRIPE_STORAGE_PRICE_ID` are not configured. Owner confirmed USD $5/month for 1 GB total. Setup details and Spotify partner options are in `docs/cloud-music.md`; no customer was subscribed/charged, no direct Spotify audio integration.
 
 - S4c hot-cue/memory rewrite candidate v0.0.83 in `/Users/neo/dev/cdj-clean2`, `feature/rewrite-hotcues`: replacement matches all 864 pre-recorded public states; 120 unit entries and source six-size native Chromium/WebKit deck cue writes, playback recall and loop recall pass. See `docs/rewrite-s4c.md` for references, compatibility scope and the incidental constructor error-frame disclosure. MIT notice retained. Not yet deployed; expected rollback live v0.0.82 `eb0a989e-bef6-431b-8e7f-cdc823d0f33d`. CI billing remains blocked.
+
+- S4c hot cue and memory banks LIVE v0.0.83 / `live-v74-dca02288`, Cloudflare `dca02288-1858-4c5d-bc0d-8c22ae2e93da` at 100%, PR #17 / `b7e1da9`. Rollback v0.0.82 `eb0a989e-bef6-431b-8e7f-cdc823d0f33d`. All 864 public states, 120 unit entries, production build and native six-size Chromium/WebKit cue/loop deck checks pass. Remaining S4 waveform/beatgrid/rig and S5–S7 still pending; MIT notice retained.
+- v0.0.81 CI `39617646083` finished with an RMX one-shot sampling race and a 55-minute browser-step timeout. PR #16 / `9c9f843` repairs both: all browser files split into independent core/performance jobs; the return probe measures an original continuous tone over a bounded window and verifies identical levels across all five loop transitions. Local complete RMX native matrix passes; new CI jobs still cannot start because of GitHub account billing. Do not claim a fresh Linux green.
