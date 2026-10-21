@@ -1,3 +1,4 @@
+// Portions (c) Dinkum, MIT, see THIRD-PARTY-NOTICES.md. Other parts Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * What a file's own header says, read without a decoder: the sample layout of an
  * uncompressed WAV or AIFF file, and the gapless trim an MP3 encoder wrote into its

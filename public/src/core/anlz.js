@@ -1,3 +1,4 @@
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * R2: rekordbox analysis files (ANLZnnnn.DAT / .EXT), read from the published format
  * description (Deep Symmetry, "Analysis Files"). Big-endian. Reads the beat grid

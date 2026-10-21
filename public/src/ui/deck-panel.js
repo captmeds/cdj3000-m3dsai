@@ -1,3 +1,4 @@
+// Portions (c) Dinkum, MIT, see THIRD-PARTY-NOTICES.md. Other parts Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 import { el, createButton, createKnob, createRotary, createSlider, setStyle, midiHandle } from './controls.js';
 import { pointerFraction } from './orient.js';
 import { isGesturing } from './fit.js';

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * DJPRO3000 canvas redraw gating. (c) 2026 M3DS AI. Clean-room M3DS AI module (S1).
  * A canvas redraws when what it shows changes (its key), when it was resized, when

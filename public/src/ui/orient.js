@@ -1,3 +1,4 @@
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * DJPRO3000 orientation helpers. (c) 2026 M3DS AI. Clean-room M3DS AI module (S1).
  * Upright phones use the one-unit switcher in src/ui/mobile.js, so the rig is never

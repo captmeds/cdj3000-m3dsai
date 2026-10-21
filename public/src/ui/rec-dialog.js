@@ -1,3 +1,4 @@
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * ● REC setup dialog (extra, owner request): format (MP3 320/256/192 kbps or WAV
  * 16/24-bit, 44.1/48 kHz), file name (default cdj3000-mix-YYYYMMDD-HHMM, WIB), and a save

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * DJPRO3000 units and display formats. (c) 2026 M3DS AI.
  * Clean-room M3DS AI module (S1): written from the displays the CDJ-3000 / DJM-A9

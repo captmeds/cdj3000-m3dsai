@@ -1,3 +1,4 @@
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * MIX RECORDING (extra, owner request): records the master out to MP3 (320/256/192
  * kbps) or WAV (16/24-bit, 44.1/48 kHz). The tap is an AudioWorklet (worklet/rec-tap.js),

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * AUDIO (browser extra, owner request): one panel for where the sound goes.
  * MASTER OUTPUT device (AudioContext.setSinkId), HEADPHONES (CUE) device (the X1

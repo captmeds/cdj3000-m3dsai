@@ -1,3 +1,4 @@
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * MIDI MAP mode (browser extra), the way Ableton Live does it: switch map mode on,
  * click a control on screen, move a control on the hardware, done. This module is

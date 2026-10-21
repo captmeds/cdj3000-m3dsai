@@ -1,11 +1,12 @@
-// DJPRO3000, (c) 2026 M3DS AI. Portions derived from "CDJ-3000 In Browser", Copyright (c) 2026 Dinkum, MIT License (see public/LICENSE).
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
+// DJPRO3000. Portions derived from "CDJ-3000 In Browser" by Dinkum (MIT); that notice is in THIRD-PARTY-NOTICES.md.
 export { LinkRoom, LinkBudget } from './link-room.js';
 export { MpRoom } from './mp-room.js';
 import { LINK_LIMIT_TEXT, utcDay } from './link-room.js';
 import { normalizePhone, phoneFields } from './phone.js';
 // Per-isolate memo of a day whose relay budget is spent: refuse without touching a Durable Object.
 let linkLimitDay = null;
-const PUBLIC = new Set(['/brand/m3dsai-dj-logo-160.webp', '/brand/m3dsai-dj-logo-320.webp', '/brand/m3dsai-dj-logo-160.png', '/brand/m3dsai-dj-logo-320.png', '/brand/m3dsai-logo-160.webp', '/brand/m3dsai-logo-320.webp', '/brand/m3dsai-logo-160.png', '/brand/m3dsai-logo-320.png', '/icon-512.png', '/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png', '/robots.txt', '/LICENSE', '/LICENSE.txt', '/og-image.png']);
+const PUBLIC = new Set(['/brand/m3dsai-dj-logo-160.webp', '/brand/m3dsai-dj-logo-320.webp', '/brand/m3dsai-dj-logo-160.png', '/brand/m3dsai-dj-logo-320.png', '/brand/m3dsai-logo-160.webp', '/brand/m3dsai-logo-320.webp', '/brand/m3dsai-logo-160.png', '/brand/m3dsai-logo-320.png', '/icon-512.png', '/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png', '/robots.txt', '/LICENSE', '/LICENSE.txt', '/THIRD-PARTY-NOTICES.md', '/og-image.png']);
 const COOKIE = '__Host-m3sess';
 const SESSION_TTL = 60 * 60 * 24 * 14;
 const ITER = 100000;
@@ -73,6 +74,20 @@ function cookieOf(req) {
   const m = (req.headers.get('cookie') || '').match(new RegExp(`(?:^|;\\s*)${COOKIE}=([A-Za-z0-9_-]{20,})`));
   return m ? m[1] : null;
 }
+const TERMS_HTML = `<h1>DJPRO3000 terms of use</h1>
+<p style="font-size:13px">Copyright (c) 2026 M3DS AI (m3dsai.com). All rights reserved.</p>
+<p style="font-size:13px">DJPRO3000, including its source code, design, graphics and documentation (the "Software"), is the property of M3DS AI.</p>
+<ol style="font-size:13px;padding-left:18px">
+<li>You may use the Software only as an end user through the service M3DS AI provides, under these terms.</li>
+<li>You may not copy, modify, adapt, translate, reverse engineer (except where the law expressly allows it), distribute, publish, sublicense, sell, rent or make any commercial use of the Software or any part of it, unless you hold a paid, written commercial licence signed by M3DS AI.</li>
+<li>Licensing enquiries: <a href="mailto:meds@m3dsai.com">meds@m3dsai.com</a>.</li>
+<li>Third-party components remain under their own licences, listed in <a href="/THIRD-PARTY-NOTICES.md">Third-party notices</a>. Nothing here limits the rights those licences give you for those components.</li>
+</ol>
+<p style="font-size:12px"><b>No warranty.</b> The Software is provided "as is" and "as available", without warranty of any kind, express or implied, including merchantability, fitness for a particular purpose, title and non-infringement.</p>
+<p style="font-size:12px"><b>Limitation of liability.</b> To the maximum extent permitted by law, M3DS AI and its owners, employees and contractors are not liable for any indirect, incidental, special, consequential or punitive damages, or any loss of data, profits, revenue or goodwill, arising from or in connection with the Software or its use, whether in contract, tort or otherwise, even if advised of the possibility. Where liability cannot be excluded, it is limited to the amount you paid M3DS AI for the Software in the 12 months before the claim.</p>
+<p style="font-size:12px">See also the <a href="https://m3dsai.com/terms-of-service" target="_blank" rel="noopener">M3DS AI Terms of Service</a> and <a href="https://m3dsai.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>. Full licence text: <a href="/LICENSE.txt">/LICENSE.txt</a>.</p>
+<div class="alt"><a href="/">Open DJPRO3000</a></div>`;
+const termsPage = () => page('Terms of use', TERMS_HTML);
 async function currentUser(req, env) {
   const tok = cookieOf(req); if (!tok) return null;
   const row = await env.DB.prepare('SELECT u.id, u.email, u.full_name, u.phone, u.email_verified_at, u.created_at, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ?').bind(await sha(tok)).first();
@@ -187,6 +202,8 @@ export default {
     // The Pioneer DJ manuals are no longer hosted here; old links go to the official AlphaTheta pages.
     if (p.startsWith('/manuals/')) return new Response(null, { status: 301, headers: { location: /DJM/i.test(p) ? 'https://support.alphatheta.com/en-us/articles/15916598774553' : 'https://support.alphatheta.com/en-us/articles/4404617347865', ...SEC } });
     if (p === '/THIRD-PARTY-NOTICES.md') { const r = await env.ASSETS.fetch(req); const o = new Response(r.body, r); o.headers.set('content-type', 'text/plain; charset=utf-8'); return o; }
+    // In-app terms of use (public): the same proprietary terms as /LICENSE.
+    if (p === '/terms' && (req.method === 'GET' || req.method === 'HEAD')) return termsPage();
     // Uptime check (Uptime Kuma): 200 'ok', nothing else, no session read.
     if (p === '/healthz' && (req.method === 'GET' || req.method === 'HEAD')) return new Response(req.method === 'HEAD' ? null : 'ok', { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
     if (p === '/auth/login') {

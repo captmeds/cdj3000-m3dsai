@@ -1,3 +1,4 @@
+// Portions (c) Dinkum, MIT, see THIRD-PARTY-NOTICES.md. Other parts Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * Render quality under load: draw the canvases at a coarser pixel ratio, and at worst
  * less often, while the machine cannot keep up — and only while that helps.

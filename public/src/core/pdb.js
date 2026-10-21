@@ -1,3 +1,4 @@
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * R2: a reader for rekordbox USB/SD exports — PIONEER/rekordbox/export.pdb (the
  * DeviceSQL database) — written for this app from the published format description

@@ -1,3 +1,4 @@
+// Portions (c) Dinkum, MIT, see THIRD-PARTY-NOTICES.md. Other parts Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 import { Deck } from './deck.js';
 import { Mixer } from './mixer.js';
 import { clamp } from './units.js';

@@ -1,3 +1,4 @@
+// Portions (c) Dinkum, MIT, see THIRD-PARTY-NOTICES.md. Other parts Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 import { clamp, dbToGain } from './units.js';
 import { BEAT_FX_BALANCE_TYPES, BeatFx, beatFxRouting, SOUND_COLOR_FX, soundColorParameters , beatFxBalanceGains } from './fx.js';
 

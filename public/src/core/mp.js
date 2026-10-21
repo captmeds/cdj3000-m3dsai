@@ -1,3 +1,4 @@
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * Multiplayer (B2B) mode (browser extra): two signed-in DJs share one DJM-A9. Each
  * claims a deck; the mixer state is shared live through a room on the server; the

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 // WhatsApp number normalisation to E.164 (libphonenumber-style rules, no dependency).
 // Indonesia (+62) and Australia (+61) get full mobile-number rules (WhatsApp needs a mobile);
 // "Other" accepts any plausible E.164 number (ITU: country code 1-3 digits, 8-15 digits total).

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * DJPRO3000 BEAT JUMP state. (c) 2026 M3DS AI. Clean-room M3DS AI module (S1), written
  * from the CDJ-3000 manual (BEAT JUMP: 1/2 to 64 beats, default 16) and our tests.

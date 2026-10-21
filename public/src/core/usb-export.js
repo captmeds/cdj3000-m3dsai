@@ -1,3 +1,4 @@
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * R2: a rekordbox USB/SD export (PIONEER/rekordbox/export.pdb plus the ANLZ files)
  * turned into the same library shape the rekordbox XML import produces, so the decks'

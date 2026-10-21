@@ -1,3 +1,4 @@
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * MY SETTINGS as a file (browser extra standing in for the storage device).
  *

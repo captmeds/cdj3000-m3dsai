@@ -1,3 +1,4 @@
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * BEAT SYNC precision probe (test tool, not part of the player UI). Renders the real
  * rig — Rig model, AudioEngine graph, deck worklets, mixer — through an

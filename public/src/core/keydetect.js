@@ -1,3 +1,4 @@
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * Musical key from audio, for files rekordbox has not analysed (browser extra; the
  * CDJ-3000 shows rekordbox's key on the KEY readout, p.23, and uses it for KEY SYNC,

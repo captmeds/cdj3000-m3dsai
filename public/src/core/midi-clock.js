@@ -1,3 +1,4 @@
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * MIDI timing clock (DJM-A9 p57-58, browser extra on the wire): "The MIDI timing clock
  * is sent regardless of the MIDI ON/OFF setting" and MIDI START/STOP "sends the MIDI

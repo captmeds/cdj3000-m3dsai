@@ -1,3 +1,4 @@
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 // PRO DJ LINK relay (browser extra, owner-approved): one SQLite-backed Durable Object per
 // link room fans WebSocket messages out to the other sockets in the room, using the
 // WebSocket Hibernation API so an idle room costs no duration. Rooms write nothing to

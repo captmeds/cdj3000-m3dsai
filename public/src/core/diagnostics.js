@@ -1,3 +1,4 @@
+// Portions (c) Dinkum, MIT, see THIRD-PARTY-NOTICES.md. Other parts Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * Diagnostics — what the rig knows about its own health, kept cheaply enough to run
  * all the time so a report taken after something went wrong already holds the

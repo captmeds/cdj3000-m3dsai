@@ -1,3 +1,4 @@
+// Portions (c) Dinkum, MIT, see THIRD-PARTY-NOTICES.md. Other parts Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 import { Playhead, VINYL_SPEED_ADJUST_MODES } from './transport.js';
 import { TempoControl, keySyncShift, isRelatedKey } from './tempo.js';
 import { LoopState, AUTO_LOOP_BEATS } from './loop.js';
@@ -211,7 +212,7 @@ export const UNIT_INFO_FIELDS = [
   ['VERSION No.', 'version'],
   ['IP ADDRESS', 'address'],
   ['SERIAL No.', 'serial'],
-  // LICENSE row removed from INFO (owner, 21 Oct 2026); the MIT notice ships as /LICENSE and /LICENSE.txt.
+  // LICENSE row removed from INFO (owner, 21 Oct 2026); licences are in /LICENSE and /THIRD-PARTY-NOTICES.md.
 ];
 
 /**

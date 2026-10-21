@@ -1,3 +1,4 @@
+// Portions (c) Dinkum, MIT, see THIRD-PARTY-NOTICES.md. Other parts Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * Blocks — the form a track's samples take on the audio thread, and which of them a
  * deck needs there.

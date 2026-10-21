@@ -1,3 +1,4 @@
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * MIX RECORDING tap (extra): copies the master out it is fed to the main thread in
  * blocks of 8192 frames (planar Float32, transferred). Its output is silence.

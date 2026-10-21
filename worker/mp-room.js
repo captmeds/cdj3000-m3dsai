@@ -1,3 +1,4 @@
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 // Multiplayer (B2B) room (browser extra, owner-approved 21 Oct 2026): one SQLite-backed
 // Durable Object per room code. WebSocket Hibernation API (an idle room costs no
 // duration). It holds who is in the room, which deck each person has claimed and who

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * MIX RECORDING encoder (extra), off the main thread. Takes the master out as planar
  * Float32 at the AudioContext's rate, resamples (linear, stateful) to the chosen rate

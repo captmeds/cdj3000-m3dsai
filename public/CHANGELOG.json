@@ -2,6 +2,17 @@
  "title": "DJPRO3000 changelog",
  "entries": [
   {
+   "date": "2026-10-21 10:15 WIB",
+   "version": "0.0.63",
+   "title": "DJPRO3000 is now under the M3DS AI licence",
+   "added": [
+    "Terms of use at /terms, linked from HELP › About."
+   ],
+   "changed": [
+    "DJPRO3000 is now licensed under M3DS AI's proprietary licence: all rights reserved, and commercial use needs a paid written licence (contact meds@m3dsai.com). The open-source notices for third-party parts and for the original Dinkum code are in Third-party notices."
+   ]
+  },
+  {
    "date": "2026-10-21 09:45 WIB",
    "version": "0.0.62",
    "title": "Deck Society logo above the rig",

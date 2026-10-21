@@ -1,3 +1,4 @@
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * DJM-A9 I/O (browser extra): MIDI clock + START/STOP out and clock in (p57-58),
  * MULTI I/O SEND/RETURN on real audio devices (p42-45), the BLUETOOTH input (p59),

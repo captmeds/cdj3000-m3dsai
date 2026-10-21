@@ -1,3 +1,4 @@
+// Portions (c) Dinkum, MIT, see THIRD-PARTY-NOTICES.md. Other parts Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 import { BLOCK_FRAMES } from './blocks.js';
 import { readPcmLayout, pcmRange, pcmToFloat, id3v2Length, readMp3Gapless, MP3_DECODER_DELAY } from './file-headers.js';
 

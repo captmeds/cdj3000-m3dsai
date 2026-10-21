@@ -1,3 +1,4 @@
+// Portions (c) Dinkum, MIT, see THIRD-PARTY-NOTICES.md. Other parts Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * Small DOM control kit: buttons with LEDs, rotary knobs and faders. Everything is
  * pointer-driven and reports plain numbers, matching the control values the rig

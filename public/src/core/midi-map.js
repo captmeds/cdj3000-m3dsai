@@ -1,3 +1,4 @@
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * MIDI controller mapping (browser extra). The CDJ-3000 and DJM-A9 *send* MIDI to
  * DJ software (DJM p57-58, CDJ p.71-72; see midi.js). This is the other way round:

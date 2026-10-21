@@ -1,3 +1,4 @@
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * Phones. Upright, the screen shows one unit at a time (Deck 1 | Mixer | Deck 2),
  * picked from a segmented bar at the bottom or with a horizontal swipe over the

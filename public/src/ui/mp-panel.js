@@ -1,3 +1,4 @@
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * Multiplayer (B2B) panel (browser extra). Solo is the default and nothing here runs
  * until MULTIPLAYER is used. Create a room (a link to share) or open a room link; each

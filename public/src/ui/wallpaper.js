@@ -1,3 +1,4 @@
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * Wallpaper picker (owner request, under HELP): None, Deck Society (default, owner's logo), Astronaut DJ, Club
  * Crowd, or the user's own picture. An upload is downscaled in the browser and kept in

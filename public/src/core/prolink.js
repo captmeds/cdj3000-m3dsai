@@ -1,3 +1,4 @@
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * PRO DJ LINK between browser tabs (browser extra; CDJ-3000 p.66-67 BEAT SYNC and
  * the sync master, p.13-14 PRO DJ LINK). Each tab of this page on the same computer

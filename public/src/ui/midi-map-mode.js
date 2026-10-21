@@ -1,3 +1,4 @@
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * MIDI MAP mode UI (browser extra), Ableton-style. The MIDI MAP button in the
  * header turns it on: every mappable control on the deck and mixer faces gets a

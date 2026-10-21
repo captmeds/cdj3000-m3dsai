@@ -1,3 +1,4 @@
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 import { parseRekordboxXml, flattenPlaylists, matchFiles, mediaEntryFor, applyToDeck, captureFromDeck, exportRekordboxXml } from '../core/rekordbox.js';
 import * as audioLibrary from '../audio/library.js';
 const isAudioName = (name, type) => audioLibrary.isSupportedAudioFile(name, type);

@@ -1,3 +1,4 @@
+// Portions (c) Dinkum, MIT, see THIRD-PARTY-NOTICES.md. Other parts Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 import { analyseWaveform, mergeWaveform, WaveformStream } from '../core/waveform.js';
 import { ChromaStream, mergeChroma, detectKey } from '../core/keydetect.js';
 import { detectGrid, GridStream, gridFromParts, onsetSettings } from '../core/beatgrid.js';

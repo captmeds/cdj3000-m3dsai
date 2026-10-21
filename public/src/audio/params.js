@@ -1,3 +1,4 @@
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * DJPRO3000 AudioParam helpers. (c) 2026 M3DS AI. Clean-room M3DS AI module (S1),
  * written from the Web Audio API spec.

@@ -1,3 +1,4 @@
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * HELP menu (owner request): Help, CDJ-3000 / DJM-A9 manuals (official AlphaTheta links), Changelog, Wallpaper, About.
  * A menu button: click/tap or Enter/Space/ArrowDown opens it, arrow keys move, Escape

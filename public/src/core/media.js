@@ -1,3 +1,4 @@
+// Portions (c) Dinkum, MIT, see THIRD-PARTY-NOTICES.md. Other parts Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 import { REKORDBOX_TRACK_LIMIT } from './rekordbox.js';
 import { clamp } from './units.js';
 import { isRelatedKey } from './tempo.js';

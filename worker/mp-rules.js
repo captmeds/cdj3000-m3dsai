@@ -1,3 +1,4 @@
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 // Multiplayer room rules (pure; shared by the Durable Object and the unit tests).
 export const MP_DECKS = ['A', 'B'];
 

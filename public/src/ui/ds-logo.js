@@ -1,3 +1,4 @@
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * Deck Society logo (owner, 21 Oct 2026). With the Deck Society wallpaper the logo is its
  * own element, not the background: it sits in the empty band between the header and the

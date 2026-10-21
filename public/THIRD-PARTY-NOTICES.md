@@ -1,6 +1,6 @@
 # DJPRO3000: third-party notices
 
-DJPRO3000 is an M3DS AI product, © 2026 M3DS AI.
+DJPRO3000 is an M3DS AI product, © 2026 M3DS AI. All rights reserved. The DJPRO3000 code written by M3DS AI is licensed under the proprietary terms in `/LICENSE` (see also `/terms`).
 
 CDJ, DJM and rekordbox are trademarks of AlphaTheta Corporation (Pioneer DJ). DJPRO3000 is an independent M3DS AI product and is not affiliated with, endorsed or sponsored by them.
 
@@ -28,7 +28,31 @@ DJPRO3000 ships with the third-party components below. Each keeps its own licenc
 - Copyright (c) 2026 Jose Sanchez. Licence: MIT (full text in `/vendor/audiobox/LICENSE`).
 
 ## CDJ-3000 In Browser (Dinkum)
-- Portions of DJPRO3000 are derived from "CDJ-3000 In Browser", Copyright (c) 2026 Dinkum, MIT License. The notice is kept in `/LICENSE` and `/LICENSE.txt` and is being replaced module by module with M3DS AI code.
+The following notice applies only to the portions of DJPRO3000 that were originally taken from "CDJ-3000 In Browser" by Dinkum (source files marked "Portions (c) Dinkum, MIT, see THIRD-PARTY-NOTICES.md"). It does not apply to code written by M3DS AI, which is under the M3DS AI proprietary licence in `/LICENSE`.
+
+```
+MIT License
+
+Copyright (c) 2026 Dinkum
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
 
 ## Hardware manuals
 DJPRO3000 does not host the Pioneer DJ manuals. HELP links to the official AlphaTheta downloads:

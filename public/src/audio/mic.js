@@ -1,3 +1,4 @@
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * DJPRO3000 microphone capture for the mixer's MIC input. (c) 2026 M3DS AI.
  * Clean-room M3DS AI module (S1), written from the Media Capture spec: getUserMedia
