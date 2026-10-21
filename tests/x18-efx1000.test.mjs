@@ -196,7 +196,7 @@ test('DJM-A9 MULTI I/O: Return method sends with INSERT off; auto-off rules hold
 
 test('wiring: engine patches the unit, panel is MIDI-mappable, settings and FX tab exist', () => {
   const engine = readFileSync(new URL('../public/src/audio/engine.js', import.meta.url), 'utf8');
-  assert.ok(engine.includes("addModule(new URL('./worklet/efx1000-processor.js'") && engine.includes('this.insertSendSum.connect(node)') && engine.includes("channel.inputSource === 'RETURN'"));
+  assert.ok(engine.includes("addModule(new URL('./worklet/efx1000-processor.js'") && engine.includes('this.patchFxLoop()') && engine.includes('for (const node of chain) { from.connect(node); from = node; }') && engine.includes("channel.inputSource === 'RETURN'"));
   const app = readFileSync(new URL('../public/src/ui/app.js', import.meta.url), 'utf8');
   assert.ok(app.includes('efx1000: efxUnit.settingsSnapshot()') && app.includes('saveCloudSettings(payload)') && app.includes('rig.multiIoDeck()') && app.includes('proLink.remoteMaster()'));
   const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8'); assert.ok(html.includes('data-view="efx"'));
