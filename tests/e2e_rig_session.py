@@ -31,7 +31,11 @@ with sync_playwright() as p:
    if g.locator('.djs-unit [data-control=phone-setup]').is_visible():press('.djs-unit [data-control=phone-setup]',True)
    g.evaluate('__cdj.samplerRack.djs.setBpm(128);__cdj.samplerRack.djs.play()');press('.djs-unit [data-control=master]',True);g.evaluate('__cdj.rig.decks.forEach(d=>d.play())');g.wait_for_timeout(1600)
    result=g.evaluate('''()=>({enabled:__cdj.samplerRack.master.enabled,decks:__cdj.rig.decks.map(d=>({bpm:d.bpm,error:__cdj.samplerRack.master.error(d)})),fx:[__cdj.efx.bpm,__cdj.rmx.bpm,__cdj.samplerRack.ignite.bpm]})''');assert result['enabled'] and all(abs(d['bpm']-128)<.01 and abs(d['error'])<.008 for d in result['decks']),result;assert all(abs(n-128)<.01 for n in result['fx']),result
-   g.evaluate('__cdj.samplerRack.djs.setBpm(135)');g.wait_for_timeout(1200);assert g.evaluate('__cdj.rig.decks.every(d=>Math.abs(d.bpm-135)<.01)');g.evaluate('__cdj.rig.pressMaster("B")');assert g.evaluate('!__cdj.samplerRack.master.enabled&&__cdj.rig.masterDeckId==="B"');press('.djs-unit [data-control=master]')
+   g.evaluate('__cdj.samplerRack.djs.setBpm(135)');g.wait_for_timeout(1200);assert g.evaluate('__cdj.rig.decks.every(d=>Math.abs(d.bpm-135)<.01)')
+   if w==1440:
+    press('[data-view=B]');g.wait_for_timeout(600);press('.deck[data-midi-scope=deckB] .master-key');press('[data-view=djs]',True);g.wait_for_timeout(600)
+   else:g.evaluate('__cdj.rig.pressMaster("B")')
+   assert g.evaluate('!__cdj.samplerRack.master.enabled&&__cdj.rig.masterDeckId==="B"');press('.djs-unit [data-control=master]')
    g.evaluate('''()=>{const r=__cdj.samplerRack;__cdj.rmx.pressScene('ECHO');__cdj.rmx.setKnob('sceneLevel',.4);__cdj.rig.mixer.setMasterLevel(.65);__cdj.rig.mixer.channels[0].setFader(.72);r.workspace.load({version:1,zoom:.8,gear:{deckA:{x:73,y:81,width:340}}});}''')
    press('[data-control=rig-presets]',True);g.get_by_label('Preset name',exact=True).fill('My full rig');press('dialog button:has-text("SAVE RIG PRESET")');g.wait_for_function('document.querySelector("dialog [role=status]").textContent.includes("saved")')
    with g.expect_download() as saved:press('dialog button:has-text("EXPORT PRESET")')
