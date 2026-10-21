@@ -36,6 +36,7 @@ with sync_playwright() as p:
     utility();press('dialog button:has-text("RENDER PATTERN")',True)
     with g.expect_download() as download:press('dialog button:has-text("RENDER WAV")')
     data=Path(download.value.path()).read_bytes();assert data[:4]==b'RIFF' and struct.unpack_from('<I',data,24)[0]==44100 and struct.unpack_from('<H',data,34)[0]==24;press('dialog button:has-text("DONE")');print(name,'THROUGH DSP, local capture and WAV render PASS',flush=True)
+    press('[data-control=arrange-gear]',True);g.get_by_label('Focus gear',exact=True).select_option('djs');utility();press('dialog button:has-text("TRACK PARAMETERS")',True);g.get_by_label('LFO target',exact=True).select_option('PITCH');press('dialog button:has-text("DONE")');assert g.evaluate('__cdj.samplerRack.djs.tracks[0].lfo.target')=='PITCH';press('.gear-workspace button:has-text("CLOSE ARRANGEMENT")',True);print(name,'sampler tools in gear workspace PASS',flush=True)
    assert not errors,errors;print(name,w,h,'expanded native dialogs PASS',flush=True)
    if g.evaluate('!!__cdj.engine.ctx'):g.evaluate('__cdj.engine.ctx.close()')
    c.close()

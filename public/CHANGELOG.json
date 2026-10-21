@@ -3,6 +3,21 @@
  "entries": [
 {
   "date": "2026-10-21",
+  "version": "0.0.84",
+  "title": "Sampler track tools, live recording and WAV rendering",
+  "added": [
+    "Per-track insert effects and LFO, performance effects, USER strip assignments, tempo ranges, scene/track management and MIDI note/chord/CC controls in UTILITY.",
+    "Live local recording from input, mixer master or internal resample; stereo 44.1 kHz 24-bit WAV rendering.",
+    "BEAT and four-beat BAR alignment plus external MIDI clock input."
+  ],
+  "changed": [
+    "Standalone sampler keeps its own BPM when decks stop and shares it with the full-rig effects.",
+    "Master Off ignores sampler MIDI input and clears queued notes; all new functions remain compatible with Arrange Gear.",
+    "Local deck-master takeover and physical MIDI validation remain pending."
+  ]
+},
+{
+  "date": "2026-10-21",
   "version": "0.0.83",
   "title": "Original hot cue and memory-bank models",
   "changed": [
