@@ -18,6 +18,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: lts/*
+      - name: Build (minify + obfuscate -> dist/, private maps)
+        run: npm ci --no-audit --no-fund && node build/build.mjs
+      - name: Private source maps (artifact only)
+        uses: actions/upload-artifact@v4
+        with:
+          name: private-source-maps
+          path: build/.maps/
+          retention-days: 30
       - name: Unit tests (node)
         run: |
           set -e
@@ -39,7 +47,7 @@ jobs:
       - name: Start the Worker locally for auth tests (wrangler dev --local, no secrets)
         timeout-minutes: 4
         run: |
-          for f in schema.sql migrate-002.sql migrate-003.sql migrate-004.sql; do npx -y wrangler@4.86.0 d1 execute cdj3000-users --local --file $f > /dev/null 2>&1 || true; done
+          for f in schema.sql migrate-002.sql migrate-003.sql migrate-004.sql migrate-005.sql; do npx -y wrangler@4.86.0 d1 execute cdj3000-users --local --file $f > /dev/null 2>&1 || true; done
           # Own process group so the teardown step can kill npx, esbuild and workerd together.
           setsid nohup npx -y wrangler@4.86.0 dev --local --port 8797 > wrangler-dev.log 2>&1 < /dev/null &
           echo $! > wrangler-dev.pid
@@ -50,7 +58,7 @@ jobs:
           sudo mkdir -p /workspace/cdj-mobile /workspace/cdjw/fixtures && sudo chown -R $USER /workspace
           cp tests/fixtures/own-wall.png /workspace/cdjw/fixtures/
           mkdir -p artifacts
-          setsid python -m http.server 8766 -d public > /dev/null 2>&1 < /dev/null &
+          setsid python -m http.server 8766 -d dist > /dev/null 2>&1 < /dev/null &
           echo $! > static.pid
           sleep 2
           fail=0

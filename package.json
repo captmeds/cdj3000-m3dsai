@@ -1,0 +1,10 @@
+{
+  "name": "djpro3000",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node build/build.mjs" },
+  "devDependencies": {
+    "esbuild": "0.25.10",
+    "javascript-obfuscator": "4.1.1"
+  }
+}

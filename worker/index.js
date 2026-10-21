@@ -4,6 +4,7 @@ export { LinkRoom, LinkBudget } from './link-room.js';
 export { MpRoom } from './mp-room.js';
 import { LINK_LIMIT_TEXT, utcDay } from './link-room.js';
 import { normalizePhone, phoneFields } from './phone.js';
+import { mintBoot, hostOk, CSP, corsHeaders, getCloudBlob, putCloudBlob, featureFlags, parseRekordboxXmlMeta } from './protect.js';
 // Per-isolate memo of a day whose relay budget is spent: refuse without touching a Durable Object.
 let linkLimitDay = null;
 const PUBLIC = new Set(['/brand/m3dsai-dj-logo-160.webp', '/brand/m3dsai-dj-logo-320.webp', '/brand/m3dsai-dj-logo-160.png', '/brand/m3dsai-dj-logo-320.png', '/brand/m3dsai-logo-160.webp', '/brand/m3dsai-logo-320.webp', '/brand/m3dsai-logo-160.png', '/brand/m3dsai-logo-320.png', '/icon-512.png', '/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png', '/robots.txt', '/LICENSE', '/LICENSE.txt', '/THIRD-PARTY-NOTICES.md', '/og-image.png']);
@@ -27,7 +28,7 @@ function safeEq(a, b) {
   return r === 0;
 }
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const SEC = { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'same-origin' };
+const SEC = { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'same-origin', 'content-security-policy': CSP, 'permissions-policy': 'camera=(), geolocation=(), payment=()' };
 
 function page(title, body, status = 200, extra = {}) {
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · DJPRO3000</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#14121c"><meta name="robots" content="noindex">
@@ -425,6 +426,42 @@ export default {
       if (req.method === 'GET' && (req.headers.get('accept') || '').includes('text/html')) return Response.redirect(`${url.origin}/auth/check-email`, 302);
       return new Response(null, { status: 403, headers: SEC });
     }
+
+    // ---- Protect APIs (signed-in only) ----
+    if (p === '/api/boot' && req.method === 'GET') {
+      if (!hostOk(url.hostname)) return new Response('host', { status: 403, headers: SEC });
+      const buildId = env.BUILD_ID || 'live';
+      const boot = await mintBoot(env, user.id, buildId);
+      return new Response(JSON.stringify({ ok: true, ...boot, email: user.email }), { headers: { 'content-type': 'application/json', ...SEC } });
+    }
+    if (p === '/api/flags' && req.method === 'GET') {
+      return new Response(JSON.stringify(await featureFlags(env, user.id)), { headers: { 'content-type': 'application/json', ...SEC } });
+    }
+    if (p === '/api/cloud/settings' || p === '/api/cloud/midi-map') {
+      const kind = p.endsWith('midi-map') ? 'midi-map' : 'my-settings';
+      if (req.method === 'GET') {
+        const row = await getCloudBlob(env, user.id, kind);
+        return new Response(JSON.stringify(row || { payload: null }), { headers: { 'content-type': 'application/json', ...SEC } });
+      }
+      if (req.method === 'PUT' || req.method === 'POST') {
+        if (req.headers.get('origin') !== url.origin) return new Response('Bad origin', { status: 403, headers: SEC });
+        const body = await req.text();
+        const out = await putCloudBlob(env, user.id, kind, body);
+        return new Response(JSON.stringify(out), { status: out.error ? 400 : 200, headers: { 'content-type': 'application/json', ...SEC } });
+      }
+      return new Response('Method', { status: 405, headers: SEC });
+    }
+    if (p === '/api/rekordbox/meta' && req.method === 'POST') {
+      if (req.headers.get('origin') !== url.origin) return new Response('Bad origin', { status: 403, headers: SEC });
+      try {
+        const text = await req.text();
+        const meta = parseRekordboxXmlMeta(text);
+        return new Response(JSON.stringify({ ok: true, ...meta }), { headers: { 'content-type': 'application/json', ...SEC } });
+      } catch (e) {
+        return new Response(JSON.stringify({ ok: false, error: String(e.message || e) }), { status: 400, headers: { 'content-type': 'application/json', ...SEC } });
+      }
+    }
+
     const res = await env.ASSETS.fetch(req);
     let out = new Response(res.body, res);
     if ((res.headers.get('content-type') || '').includes('text/html')) {
@@ -432,6 +469,11 @@ export default {
       out = new HTMLRewriter().on('h1.wordmark', { element(el) { el.append(badge, { html: true }); } }).transform(out);
     }
     out.headers.set('cache-control', 'private, no-cache');
+    out.headers.set('content-security-policy', CSP);
+    out.headers.set('x-frame-options', 'DENY');
+    out.headers.set('x-content-type-options', 'nosniff');
+    const co = corsHeaders(req.headers.get('origin'), url.origin);
+    for (const [k, v] of Object.entries(co)) out.headers.set(k, v);
     return out;
   },
 };

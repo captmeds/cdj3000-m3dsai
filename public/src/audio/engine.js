@@ -1,4 +1,5 @@
 // Portions (c) Dinkum, MIT, see THIRD-PARTY-NOTICES.md. Other parts Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
+import { assertLive } from '../core/guard.js';
 import { clamp } from '../core/units.js';
 import { describeTrack, TrackIngest } from './library.js';
 import { renderDemoTrack, renderToneTrack } from './demo-track.js';
@@ -87,7 +88,7 @@ export const WHOLE_DECODE_BYTES = 448 * 1024 * 1024;
  * model in; without it the graph keeps its unity defaults and stays silent.
  */
 export class AudioEngine {
-  constructor(rig) {
+  constructor(rig) { assertLive('engine');
     this.rig = rig;
     this.ctx = null;
     this.ready = false;

@@ -79,6 +79,9 @@
     <link rel="modulepreload" href="./src/core/beatjump.js" />
     <link rel="modulepreload" href="./src/core/deck.js" />
     <link rel="modulepreload" href="./src/core/diagnostics.js" />
+    <link rel="modulepreload" href="./src/core/guard.js" />
+    <link rel="modulepreload" href="./src/core/cloud.js" />
+    <link rel="modulepreload" href="./src/core/watermark.js" />
     <link rel="modulepreload" href="./src/core/fx.js" />
     <link rel="modulepreload" href="./src/core/hotcues.js" />
     <link rel="modulepreload" href="./src/core/loop.js" />
@@ -185,5 +188,6 @@
 
     <!-- data-cfasync="false": Cloudflare's Rocket Loader rewrites and defers scripts it
          does not recognise; the rig's module must load as a plain ES module. -->
+    <script>try{if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__DJ_SKIP_BOOT=1}catch(e){}</script>
     <script type="module" data-cfasync="false" src="./src/ui/app.js"></script><footer class="m3-credit" style="position:fixed;left:0;right:0;bottom:0;z-index:50;padding:3px 10px;font:11px/1.4 system-ui,sans-serif;color:#9ca3af;background:rgba(20,18,28,.85);text-align:center;pointer-events:auto">Support: <a href="mailto:meds@m3dsai.com" style="color:#e8845a">meds@m3dsai.com</a> · <a href="/auth/logout" style="color:#9ca3af">Sign out</a> · <span class="m3-disclaimer" style="font-size:10px;color:#9ca3af">CDJ, DJM and rekordbox are trademarks of AlphaTheta Corporation (Pioneer DJ). DJPRO3000 is an independent M3DS AI product and is not affiliated with, endorsed or sponsored by them.</span> · <a href="https://m3dsai.com/privacy-policy" target="_blank" rel="noopener" style="color:#9ca3af">Privacy Policy</a> · <a href="https://m3dsai.com/terms-of-service" target="_blank" rel="noopener" style="color:#9ca3af">Terms</a></footer></body>
 </html>

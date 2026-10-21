@@ -1,5 +1,7 @@
 // Portions (c) Dinkum, MIT, see THIRD-PARTY-NOTICES.md. Other parts Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 import { RekordboxImport } from './rekordbox-import.js';
+import { requireBootToken, assertLive } from '../core/guard.js';
+import { cloudFlags, loadCloudSettings, saveCloudSettings, loadCloudMidiMap, saveCloudMidiMap } from '../core/cloud.js';
 import { Rig } from '../core/rig.js';
 import { AudioEngine } from '../audio/engine.js';
 import { demoLibrary } from '../audio/demo-track.js';
@@ -53,6 +55,8 @@ const fileKey = (deckId, entryId) => `${deckId}:${entryId}`;
  * audio graph, redraw. Nothing in the musical path waits on the audio clock, so a
  * dropped frame costs a redraw, never a beat.
  */
+await requireBootToken();
+assertLive('app');
 const rig = new Rig({ tempoRange: 10 });
 const engine = new AudioEngine(rig);
 engine.demoSpecs = demoLibrary();
@@ -1594,6 +1598,7 @@ const settingsFile = {
 
 // Everything the deck panels talk to, exposed for scripted checks.
 window.__cdj = {
+  cloud: { flags: cloudFlags, loadSettings: loadCloudSettings, saveSettings: saveCloudSettings, loadMidiMap: loadCloudMidiMap, saveMidiMap: saveCloudMidiMap },
   mobile,
   rig,
   engine,

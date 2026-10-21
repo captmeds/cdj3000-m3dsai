@@ -1,4 +1,5 @@
 // Portions (c) Dinkum, MIT, see THIRD-PARTY-NOTICES.md. Other parts Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
+import { assertLive } from './guard.js';
 import { clamp, dbToGain } from './units.js';
 import { BEAT_FX_BALANCE_TYPES, BeatFx, beatFxRouting, SOUND_COLOR_FX, soundColorParameters , beatFxBalanceGains } from './fx.js';
 
@@ -885,7 +886,7 @@ export class LinkCue {
 }
 
 export class Mixer {
-  constructor(channels = 4) {
+  constructor(channels = 4) { assertLive('mixer');
     this.channels = [];
     for (let i = 0; i < channels; i += 1) this.channels.push(new MixerChannel({ index: i }));
     this.crossfader = 0;              // -1 = full A, 1 = full B
