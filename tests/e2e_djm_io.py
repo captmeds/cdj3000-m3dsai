@@ -59,7 +59,8 @@ with sync_playwright() as p:
       bto=pg.locator('[data-io=btOuts]').inner_text(); chk('AirPods Max' in bto, f'{name}: Bluetooth outputs listed ({bto[:50]})')
     else:
       dis=pg.evaluate("['mout','send'].map(k=>document.querySelector(`[data-io=${k}]`).disabled)")
-      chk(all(dis), f'{name}: MIDI clock and SEND disabled without Web MIDI / setSinkId {dis}')
+      can_route=pg.evaluate('window.__cdj.engine.phonesOutputSupported()')
+      chk(dis == [True, not can_route], f'{name}: MIDI clock disabled and SEND follows output-routing support {dis}, routing={can_route}')
       chk(pg.evaluate("window.__cdj.mixerPanel.onMidiStartStop(true)")==False, f'{name}: START/STOP reports no port')
     pg.evaluate("window.__cdj.rig.mixer.proDjLinkOn=true"); pg.evaluate("window.__cdj.proLink.enable()"); pg.wait_for_timeout(1300)
     lk=pg.locator('[data-io=link]').inner_text(); chk('LINKED' in lk and 'players' in lk, f'{name}: Wi-Fi/LAN link status ({lk[:60]})')

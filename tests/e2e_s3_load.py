@@ -5,7 +5,7 @@ from browser_support import CHROME, TEST_WORKSPACE, APP_URL
 import json, os, sys, shutil, subprocess
 from playwright.sync_api import sync_playwright
 URL = APP_URL
-HERE = os.path.dirname(os.path.abspath(__file__)); GOLD = os.path.join(HERE, 'fixtures/s3/load-golden.json')
+HERE = os.path.dirname(os.path.abspath(__file__)); GOLD = os.path.join(HERE, f'fixtures/s3/load-golden{"-darwin" if sys.platform == "darwin" else ""}.json')
 FX = '/tmp/cdj-s3-load'; os.makedirs(FX, exist_ok=True)
 for n in os.listdir(os.path.join(HERE, 'fixtures/s3/audio')): shutil.copy(os.path.join(HERE, 'fixtures/s3/audio', n), FX)
 # a 70 s click track as 16-bit WAV: long enough for the first pass to be split into segments

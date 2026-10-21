@@ -90,7 +90,9 @@ export function attachFit(stage, { onView = () => {} } = {}) {
 
   function remeasure() {
     const hdr = document.querySelector('.app-header');
-    const band = hdr && getComputedStyle(hdr).position !== 'fixed' ? hdr.offsetHeight : 0;
+    // Floating/fixed headers still intercept clicks; reserve their visible top band.
+    const hr = hdr?.getBoundingClientRect();
+    const band = hr && hr.height > 0 ? Math.max(0, Math.min(innerHeight, hr.bottom)) : 0;
     const turned = isSideways();
     // A fixed bar along the bottom (the support footer) covers the rig: keep out of it.
     const foot = bottomBar();
