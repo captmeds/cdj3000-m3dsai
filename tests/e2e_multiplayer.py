@@ -30,7 +30,7 @@ with sync_playwright() as p:
     pages = []
     for who in ['host', 'guest']:
       em = f'mp-{who}-{int(time.time())}@example.test'
-      ctx = b.new_context(viewport={'width': 1280, 'height': 800}); pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e, errs=errs: errs.append(str(e)))
+      ctx = b.new_context(viewport={'width': 1280, 'height': 800}, bypass_csp=True); pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e, errs=errs: errs.append(str(e)))  # bypass_csp: Playwright's polling wait_for_function evaluates strings, which the Worker CSP (no unsafe-eval) refuses
       pg.goto(BASE + '/auth/register'); pg.fill('#full_name', f'DJ {who.title()}'); pg.fill('#email', em); pg.fill('#password', 'correct-horse-9'); pg.fill('#phone', '0812-3456-7890'); pg.click('button[type=submit]'); pg.wait_for_load_state()
       sql(f"UPDATE users SET email_verified_at=datetime('now') WHERE email='{em}'")
       pg.goto(BASE + '/auth/login'); pg.fill('#email', em); pg.fill('#password', 'correct-horse-9'); pg.click('button[type=submit]'); pg.wait_for_load_state()
