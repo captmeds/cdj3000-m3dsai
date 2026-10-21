@@ -1,7 +1,7 @@
 # Multiplayer (B2B): two signed-in Chromium users in one room (fake media), against a local
 # Worker (`wrangler dev --local`, BASE, default :8797); WebKit degrades gracefully on a
 # static server (CDJ_URL). Skips the two-browser part when no Worker is running.
-import os, sys, json, time, subprocess, urllib.request
+import os, sys, json, signal, time, subprocess, urllib.request
 from playwright.sync_api import sync_playwright
 BASE = os.environ.get('BASE', 'http://localhost:8797'); STATIC = os.environ.get('CDJ_URL', 'http://localhost:8766/index.html')
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -13,10 +13,18 @@ def sql(q): return subprocess.run(['npx', 'wrangler', 'd1', 'execute', 'cdj3000-
 def worker_up():
   try: urllib.request.urlopen(BASE + '/healthz', timeout=5).read(); return True
   except Exception: return False
+# Hard cap for the whole file: a hung browser/WebRTC wait must fail, never stall CI.
+def _too_long(*_): print('FAIL e2e_multiplayer exceeded its 240 s budget', flush=True); os._exit(2)
+signal.signal(signal.SIGALRM, _too_long); signal.alarm(int(os.environ.get('MP_TEST_BUDGET_S', '240')))
+DIAG = "JSON.stringify({mode: window.__cdj.mpPanel.state.mode, rtc: window.__cdj.mpPanel.state.rtc, err: window.__cdj.mpPanel.state.lastRtcError || null, pcs: [...window.__cdj.mpPanel.state.pcs.values()].map(pc=>[pc.signalingState, pc.iceConnectionState, pc.iceGatheringState, pc.connectionState]), people: window.__cdj.mpPanel.client && window.__cdj.mpPanel.client.people})"
+def until(pg, cond, ms):
+  try: pg.wait_for_function(cond, timeout=ms); return True
+  except Exception: return False
+browsers = []
 ARGS = ['--autoplay-policy=no-user-gesture-required', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--disable-features=WebRtcHideLocalIpsWithMdns']
 with sync_playwright() as p:
   if worker_up():
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=ARGS)
+    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=ARGS); browsers.append(b)
     sql('DELETE FROM rate_limits')
     pages = []
     for who in ['host', 'guest']:
@@ -54,8 +62,9 @@ with sync_playwright() as p:
     # audio: guest deck B -> host over WebRTC (STUN only); host master -> guest. Where no peer
     # path exists (this sandbox gathers no ICE candidates; strict NAT without TURN) both sides
     # must fall back within ~12 s: the host plays deck B itself, driven by the guest's buttons.
-    H.wait_for_function("['stream','fallback'].includes(window.__cdj.mpPanel.state.mode)", timeout=30000)
-    G.wait_for_function("['stream','fallback'].includes(window.__cdj.mpPanel.state.mode)", timeout=30000)
+    decided = "['stream','fallback'].includes(window.__cdj.mpPanel.state.mode)"
+    ok_h = until(H, decided, 40000); ok_g = until(G, decided, 10000)
+    chk(ok_h and ok_g, f"audio path decided within the 12 s RTC deadline + watchdog (host {H.evaluate(DIAG)} / guest {G.evaluate(DIAG)})")
     mode = H.evaluate("window.__cdj.mpPanel.state.mode"); print('audio path:', mode, '/ guest', G.evaluate("window.__cdj.mpPanel.state.mode"))
     if mode == 'stream':
       G.evaluate("(()=>{const d=window.__cdj.rig.deck('B'); if(!d.playing) d.togglePlay();})()")
@@ -68,10 +77,9 @@ with sync_playwright() as p:
       chk(not H.evaluate("window.__cdj.engine.remoteDecks && window.__cdj.engine.remoteDecks.B"), "host's own deck B stays audible")
       chk(not G.evaluate("window.__cdj.engine.localMuted"), 'guest keeps hearing its own rig')
       G.evaluate("(()=>{const d=window.__cdj.rig.deck('B'); if(!d.playing) d.togglePlay();})()")
-      H.wait_for_function("window.__cdj.rig.deck('B').playing", timeout=5000)
-      chk(True, "guest's PLAY drives the host's deck B")
+      chk(until(H, "window.__cdj.rig.deck('B').playing", 8000), "guest's PLAY drives the host's deck B")
       G.evaluate("(()=>{const d=window.__cdj.rig.deck('B'); if(d.playing) d.togglePlay();})()")
-      H.wait_for_function("!window.__cdj.rig.deck('B').playing", timeout=5000); chk(True, "guest's PAUSE too")
+      chk(until(H, "!window.__cdj.rig.deck('B').playing", 8000), "guest's PAUSE too")
     # kick
     guid = G.evaluate("window.__cdj.mpPanel.client.me"); H.evaluate(f"window.__cdj.mpPanel.client.kick({json.dumps(guid)})")
     G.wait_for_function("window.__cdj.mpPanel.client.state==='closed'", timeout=10000)
@@ -84,7 +92,7 @@ with sync_playwright() as p:
     print(f'SKIP two-browser part: no Worker at {BASE}')
   # WebKit: graceful without a Worker (static server) — panel works, connection fails cleanly.
   for name in ['webkit', 'chromium']:
-    b = p.webkit.launch() if name == 'webkit' else p.chromium.launch(executable_path='/usr/bin/google-chrome')
+    b = p.webkit.launch() if name == 'webkit' else p.chromium.launch(executable_path='/usr/bin/google-chrome'); browsers.append(b)
     pg = b.new_page(viewport={'width': 390, 'height': 844}, has_touch=True); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(STATIC); pg.wait_for_function('window.__cdj && window.__cdj.rig')
     chk(pg.evaluate("window.__cdj.mpPanel.client") is None, f'{name}: solo by default')
@@ -95,4 +103,12 @@ with sync_playwright() as p:
     pg.locator('[data-mp=leave]').click(); chk(pg.evaluate("window.__cdj.mpPanel.client") is None, f'{name}: leave back to solo')
     chk(not errs, f'{name}: no page errors {errs[:2]}')
     b.close()
+  for b in browsers:
+    try: b.close()
+    except Exception: pass
+# Needs real devices/networks; cannot be proven in a headless runner:
+for why in ['iPhone Safari: audio unlock tap (ENABLE AUDIO), screen-lock behaviour and WebRTC audio playback on a real iPhone',
+            'Real NAT traversal over STUN between two networks (no TURN): which path (stream/fallback) a given pair of networks gets',
+            'Audible latency of the guest stream (~100-300 ms) on real speakers']:
+  print('REAL-DEVICE ONLY (not run here):', why)
 print('FAILED' if fails else 'ALL OK', fails); sys.exit(1 if fails else 0)

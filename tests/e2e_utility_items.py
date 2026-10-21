@@ -23,6 +23,13 @@ with sync_playwright() as p:
     # 1 s timer fired first on a slow runner. It keeps the button down until the deck reports
     # UTILITY (the timer fires while held), then releases; a short press is well under 1 s.
     UT=f"{P}.screen==='UTILITY'"
+    # A tap is down+up; if the page's main thread is busy (track analysis right after load on a
+    # slow runner) the queued pointerup can be handled after the 1 s hold timer -> UTILITY.
+    # Real fix for the test: only time taps/short presses once the main thread is idle.
+    IDLE="""() => new Promise(res => { const t0=performance.now(); let last=t0, calm=0;
+      const step=()=>{ const n=performance.now(); calm = (n-last) < 40 ? calm+1 : 0; last=n;
+        if (calm>=10 || n-t0>15000) res(calm>=10); else setTimeout(step, 20); }; setTimeout(step, 20); })"""
+    idle=lambda: pg.evaluate(IDLE)
     def held(release):
       try: pg.wait_for_function(UT, timeout=6000)
       except Exception: pass
@@ -40,12 +47,12 @@ with sync_playwright() as p:
       try: pg.wait_for_function(cond, timeout=ms); return True
       except Exception: return False
     # The page may still be settling after load on a busy runner: wait for the deck to be idle.
-    wait(f"{P}.screen==='WAVE' || {P}.screen==='BROWSE'", 10000)
+    wait(f"{P}.screen==='WAVE' || {P}.screen==='BROWSE'", 10000); wait("window.__cdj.rig.decks.every(d=>!d.track||d.loaded!==false)", 20000); idle()
     click(menu); wait(f"{P}.screen==='HISTORY'"); chk(scr()=='HISTORY', f'MENU short press opens HISTORY ({scr()})')
     click(menu); wait(f"{P}.historyMenu===true"); chk(pg.evaluate(f"{P}.historyMenu")==True, 'MENU on HISTORY opens its deletion menu (p.41)')
     click(back); click(back)
     while scr()!='WAVE' and scr()!='BROWSE': click(back)
-    hold(menu, 400); chk(scr()!='UTILITY', 'a 0.4 s press does not open UTILITY')
+    idle(); hold(menu, 400); chk(scr()!='UTILITY', 'a 0.4 s press does not open UTILITY')
     while scr()=='HISTORY': click(back)
     hold(menu); chk(scr()=='UTILITY', f'MENU held 1 s opens UTILITY ({scr()})')
     click(sel); click(sel); click(menu); chk(scr()!='UTILITY', 'MENU closes UTILITY from a deeper level')
@@ -59,7 +66,7 @@ with sync_playwright() as p:
       pg.evaluate("window.__mockMidi([0x90,40,127])"); held(lambda: pg.evaluate("window.__mockMidi([0x80,40,0])"))
       chk(scr()=='UTILITY', 'mapped MIDI note held 1 s opens UTILITY')
       def tap_until(cond):
-        pg.evaluate("window.__mockMidi([0x90,40,127])"); pg.evaluate("window.__mockMidi([0x80,40,0])")
+        idle(); pg.evaluate("window.__mockMidi([0x90,40,127]); window.__mockMidi([0x80,40,0])")
         try: pg.wait_for_function(cond, timeout=4000)
         except Exception: pass
         pg.wait_for_timeout(150)

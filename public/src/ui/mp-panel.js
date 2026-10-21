@@ -72,7 +72,7 @@ export function createMpPanel({ engine, rig, ensureAudio, button, deckRoots = ()
     st.lastCount = n;
     lockDecks(c.myDeck());
     for (const [uid, pc] of st.pcs) if (!c.people.some((p) => p.uid === uid)) { try { clearTimeout(pc.deadline); pc.close(); } catch {} if (pc.remoteDeck) engine.setRemoteDeck(pc.remoteDeck, null); st.pcs.delete(uid); }
-    maybeConnect(); paint();
+    maybeConnect().catch((e) => { st.lastRtcError = String(e && e.message || e); for (const pc of st.pcs.values()) toFallback(pc); if (!st.pcs.size) toFallback({}); }); paint();
   }
 
   // ------------------------------------------------------------- WebRTC
@@ -102,8 +102,8 @@ export function createMpPanel({ engine, rig, ensureAudio, button, deckRoots = ()
     st.mode = 'stream'; st.note = ''; invalidate();
   }
   function toFallback(pc) {
-    clearTimeout(pc.deadline);
-    if (st.mode === 'stream' && pc.connectionState === 'connected') return;
+    if (pc.deadline) clearTimeout(pc.deadline);
+    if (st.mode === 'stream' && (!pc.connectionState || pc.connectionState === 'connected')) return;
     if (pc.remoteDeck) engine.setRemoteDeck(pc.remoteDeck, null);
     if (st.client && !st.client.host) engine.setLocalOutputMuted(false);
     st.mode = 'fallback'; st.note = 'No direct audio path (strict NAT, no TURN): the host plays both decks from the same tracks; your deck buttons are sent to the host.';
@@ -170,6 +170,11 @@ export function createMpPanel({ engine, rig, ensureAudio, button, deckRoots = ()
   function tick() {
     const c = st.client; if (!c || c.state !== 'open') return;
     c.syncMixer();
+    // Watchdog: two DJs on two decks but no audio path decided yet (the offer never came,
+    // or no peer connection was made at all) -> fall back instead of waiting forever.
+    const paired = c.people.filter((p) => p.deck).length >= 2;
+    if (!paired) st.pairAt = 0; else if (!st.pairAt) st.pairAt = performance.now();
+    if (paired && st.mode === 'none' && performance.now() - st.pairAt > MP_RTC_TIMEOUT_MS + 3000) toFallback({});
     const mine = c.myDeck(); if (!mine) return;
     const d = rig.deck(mine); if (!d) return;
     const prev = st.lastDeck[mine] || {};

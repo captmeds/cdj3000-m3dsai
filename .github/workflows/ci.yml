@@ -12,7 +12,7 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -37,29 +37,46 @@ jobs:
       - name: Install WebKit (Chromium tests use the runner's Google Chrome)
         run: python -m playwright install --with-deps webkit
       - name: Start the Worker locally for auth tests (wrangler dev --local, no secrets)
+        timeout-minutes: 4
         run: |
           for f in schema.sql migrate-002.sql migrate-003.sql; do npx -y wrangler@4.86.0 d1 execute cdj3000-users --local --file $f > /dev/null 2>&1 || true; done
-          nohup npx -y wrangler@4.86.0 dev --local --port 8797 > wrangler-dev.log 2>&1 &
+          # Own process group so the teardown step can kill npx, esbuild and workerd together.
+          setsid nohup npx -y wrangler@4.86.0 dev --local --port 8797 > wrangler-dev.log 2>&1 < /dev/null &
+          echo $! > wrangler-dev.pid
           for i in $(seq 1 60); do curl -sf http://localhost:8797/healthz && break; sleep 2; done
       - name: Browser tests (Chromium + WebKit)
+        timeout-minutes: 16
         run: |
           sudo mkdir -p /workspace/cdj-mobile /workspace/cdjw/fixtures && sudo chown -R $USER /workspace
           cp tests/fixtures/own-wall.png /workspace/cdjw/fixtures/
           mkdir -p artifacts
-          python -m http.server 8766 -d public > /dev/null 2>&1 &
+          setsid python -m http.server 8766 -d public > /dev/null 2>&1 < /dev/null &
+          echo $! > static.pid
           sleep 2
           fail=0
           for t in tests/e2e_*.py; do
             # QUARANTINE: tests listed in tests/ci-quarantine.txt run but do not fail the build.
             if grep -qx "$(basename $t)" tests/ci-quarantine.txt 2>/dev/null; then
-              echo "== $t (quarantined)"; python "$t" > "artifacts/$(basename $t).log" 2>&1 || echo "quarantined test failed: $t"; continue
+              echo "== $t (quarantined)"; timeout -k 15 300 python "$t" > "artifacts/$(basename $t).log" 2>&1 || echo "quarantined test failed: $t"; continue
             fi
             echo "== $t"
-            if ! python "$t" > "artifacts/$(basename $t).log" 2>&1; then echo "FAILED: $t"; tail -20 "artifacts/$(basename $t).log"; fail=1; fi
+            # Per-test cap: 5 min, then SIGKILL (exit 124/137 = timed out, reported as a failure).
+            start=$SECONDS
+            rc=0; timeout -k 15 300 python "$t" > "artifacts/$(basename $t).log" 2>&1 || rc=$?
+            echo "   ($((SECONDS-start)) s, exit $rc)"
+            if [ $rc -ne 0 ]; then [ $rc -ge 124 ] && echo "TIMED OUT: $t"; echo "FAILED: $t"; tail -25 "artifacts/$(basename $t).log"; fail=1; fi
+            pkill -f 'ms-playwright|google-chrome.*--headless' 2>/dev/null || true  # no stray browsers between files
           done
           exit $fail
         env:
           PYTHONUNBUFFERED: '1'
+      - name: Tear down local servers
+        if: always()
+        timeout-minutes: 1
+        run: |
+          for f in wrangler-dev.pid static.pid; do [ -f $f ] && kill -TERM -- -$(cat $f) 2>/dev/null || true; done
+          sleep 2; pkill -9 -f 'wrangler|workerd|http.server 8766' 2>/dev/null || true
+          mkdir -p artifacts; cp wrangler-dev.log artifacts/ 2>/dev/null || true
       - name: Upload logs and screenshots on failure
         if: failure()
         uses: actions/upload-artifact@v4
