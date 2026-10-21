@@ -18,7 +18,7 @@ export class RmxIgnite {
     this.releaseMode='DRY';this.releasing=false;this.colorFx='DECAY';this.color=0;this.volume=0.75;this.selected=0;
     this.hold=false;this.overdub=false;this.holdDown=false;this.deleteDown=false;this.holdUsed=false;this.deleteUsed=false;
     this.slots=['Kick','Snare','Clap','Hat'].map((name,i)=>({name,sample:`ignite-${i}`,duration:0.5,mode:'oneshot',playing:false,muted:false}));
-    this.rolls=new Map();this.heldRolls=new Map();this.cursors=new Map();this.recorded=[];this.overdubStart=null;this.lastLoopTick=-1;
+    this.rolls=new Map();this.heldRolls=new Map();this.cursors=new Map();this.recorded=[];this.overdubStart=null;this.lastLoopTick=-1;this.replayCursors?.clear();this.replayCursors=new Map();
     this.utility={reference:0,monoIn:false,monoOut:false,display:5,led:3,midiChannel:1,analogTune:'NEUTRAL'};
   }
   get bpm(){return this.clock.bpm;}
@@ -42,7 +42,7 @@ export class RmxIgnite {
   holdPress(){this.holdDown=true;this.holdUsed=false;}
   holdRelease(){this.holdDown=false;if(!this.holdUsed&&!this.overdub){this.hold=!this.hold;if(!this.hold){this.heldRolls.clear();this.cursors.clear();}}}
   deletePress(){this.deleteDown=true;this.deleteUsed=false;}
-  deleteRelease(){this.deleteDown=false;if(!this.deleteUsed){this.overdub=!this.overdub;this.hold=false;this.heldRolls.clear();if(!this.overdub){this.overdubStart=null;this.lastLoopTick=-1;}}}
+  deleteRelease(){this.deleteDown=false;if(!this.deleteUsed){this.overdub=!this.overdub;this.hold=false;this.heldRolls.clear();if(!this.overdub){this.overdubStart=null;this.lastLoopTick=-1;this.replayCursors?.clear();}}}
   record(op,at){if(!this.overdub)return;if(this.overdubStart===null)this.overdubStart=this.clock.beatAt(at);const beat=((this.clock.beatAt(at)-this.overdubStart)%4+4)%4;
     if(this.recorded.length<512)this.recorded.push({...op,beat});}
   emit(i,at,extras={}){const s=this.slots[i];if(s.muted)return;this.onEvent({type:'on',slot:`ignite-${i}`,sample:s.sample,time:at,velocity:1,volume:this.volume,mode:s.mode,...extras});}
@@ -58,14 +58,14 @@ export class RmxIgnite {
     if(down){
       if(this.deleteDown){this.deleteUsed=true;this.recorded=this.recorded.filter(e=>e.slot!==i||e.kind!=='roll');return true;}
       if(this.holdDown&&this.overdub){this.holdUsed=true;for(const e of this.recorded)if(e.slot===i&&e.kind==='roll')e.muted=!e.muted;return true;}
-      this.rolls.set(key,{slot:i,division});this.heldRolls.delete(key);this.cursors.delete(key);this.emit(i,at);this.record({kind:'roll',slot:i,division},at);
+      this.rolls.set(key,{slot:i,division});this.heldRolls.delete(key);this.cursors.set(key,Math.floor(this.clock.beatAt(at)/fraction(division)+1e-8)+1);this.emit(i,at);this.record({kind:'roll',slot:i,division},at);
     }else {const op=this.rolls.get(key);this.rolls.delete(key);if(this.hold&&op)this.heldRolls.set(key,op);else this.cursors.delete(key);}
     return true;
   }
   release(down,at=this.now()){
     this.releasing=!!down;if(down)return;
     this.leverFx=null;this.isolateFx=null;for(const band of IGNITE_BANDS){this.levers[band]='OFF';this.isolate[band]=0;}
-    this.rolls.clear();this.heldRolls.clear();this.cursors.clear();this.hold=false;this.overdub=false;this.overdubStart=null;this.lastLoopTick=-1;
+    this.rolls.clear();this.heldRolls.clear();this.cursors.clear();this.hold=false;this.overdub=false;this.overdubStart=null;this.lastLoopTick=-1;this.replayCursors?.clear();
     for(let i=0;i<4;i++){this.slots[i].playing=false;this.onEvent({type:'stop',slot:`ignite-${i}`,time:at});}
   }
   tick(from,to){
@@ -81,19 +81,19 @@ export class RmxIgnite {
     // Scheduled loop positions are absolute beats, not frame-rate-dependent counters.
     const a=Math.max(Math.floor((start-this.overdubStart)/4),0),b=Math.floor((end-this.overdubStart)/4);
     for(let loop=a;loop<=Math.min(a+16,b);loop++)for(let i=0;i<this.recorded.length;i++){
-      const op=this.recorded[i],beat=this.overdubStart+loop*4+op.beat,token=loop*512+i;
-      if(beat<start-1e-9||beat>=end-1e-9||token<=this.lastLoopTick||op.muted)continue;
+      const op=this.recorded[i],beat=this.overdubStart+loop*4+op.beat;
+      if(beat<start-1e-9||beat>=end-1e-9||loop<=(this.replayCursors.get(op)??-1)||op.muted)continue;
       // The first take was already played live. Replays begin on the following bar.
-      if(loop>0)this.emit(op.slot,this.clock.timeAt(beat));this.lastLoopTick=token;
+      if(loop>0)this.emit(op.slot,this.clock.timeAt(beat));this.replayCursors.set(op,loop);
     }
   }
   settings(){return{version:1,bpm:this.bpm,bpmMode:this.bpmMode,inputFx:this.inputFx,samplerFx:this.samplerFx,bypass:this.bypass,leverFx:this.leverFx,isolateFx:this.isolateFx,isolate:{...this.isolate},leverSub:this.leverSub,isolateSub:this.isolateSub,echoBeat:this.echoBeat,releaseMode:this.releaseMode,colorFx:this.colorFx,color:this.color,volume:this.volume,slots:this.slots.map(({playing,muted,...s})=>({...s})),utility:{...this.utility}};}
-  load(s){if(!s||s.version!==1||!Array.isArray(s.slots)||s.slots.length!==4||s.slots.some(x=>!x||typeof x!=='object')||s.slots.reduce((n,x)=>n+Number(x.duration),0)>16)throw new Error('Invalid IGNITE settings');
+  load(s){if(!s||s.version!==1||!Array.isArray(s.slots)||s.slots.length!==4||s.slots.some(x=>!x||typeof x!=='object'||!Number.isFinite(x.duration)||x.duration<0.001||x.duration>16||(typeof x.sample!=='string'&&!Number.isInteger(x.sample)))||s.slots.reduce((n,x)=>n+Number(x.duration),0)>16)throw new Error('Invalid IGNITE settings');
     this.setBpm(s.bpm,['AUTO','TAP','SYNC'].includes(s.bpmMode)?s.bpmMode:'AUTO');
     for(const k of ['inputFx','samplerFx','bypass'])if(k in s)this[k]=!!s[k];
     this.leverFx=IGNITE_LEVER_FX.includes(s.leverFx)?s.leverFx:null;this.isolateFx=IGNITE_ISOLATE_FX.includes(s.isolateFx)?s.isolateFx:null;
     for(const b of IGNITE_BANDS)this.setIsolate(b,s.isolate?.[b]);for(const k of ['leverSub','isolateSub','echoBeat','color','volume'])this.setKnob(k,s[k]);
-    this.releaseMode=s.releaseMode==='MUTE'?'MUTE':'DRY';this.setColor(s.colorFx);s.slots.forEach((v,i)=>this.assign(i,v));
+    this.releaseMode=s.releaseMode==='MUTE'?'MUTE':'DRY';this.setColor(s.colorFx);this.slots=s.slots.map(v=>({name:String(v.name||'Sample').slice(0,80),sample:v.sample,duration:v.duration,mode:v.mode==='loop'?'loop':'oneshot',playing:false,muted:false}));
     for(const [k,a,b]of[['reference',0,6],['display',1,5],['led',1,3],['midiChannel',1,16]])this.utility[k]=Math.round(clamp(s.utility?.[k],a,b,this.utility[k]));
     this.utility.monoIn=!!s.utility?.monoIn;this.utility.monoOut=!!s.utility?.monoOut;
   }

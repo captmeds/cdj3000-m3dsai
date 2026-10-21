@@ -80,12 +80,12 @@ export class Djs1000 {
   }
   settings() { return { version:1,name:this.name,bpm:this.bpm,scene:this.scene,pattern:this.pattern,tracks:copy(this.tracks),patterns:copy(this.patterns),quantize:this.quantize,stripMode:this.stripMode,fxOn:this.fxOn,fxType:this.fxType,fxDepth:this.fxDepth }; }
   load(data) {
-    if(!data || data.version!==1 || !Array.isArray(data.tracks) || data.tracks.length!==16 || !data.patterns || typeof data.patterns!=='object')throw new Error('Invalid sampler project');
+    if(!data || data.version!==1 || !Array.isArray(data.tracks) || data.tracks.length!==16 || data.tracks.some(t=>!t||typeof t!=='object') || !data.patterns || typeof data.patterns!=='object')throw new Error('Invalid sampler project');
     const next={};const keys=Object.keys(data.patterns);if(keys.length>256)throw new Error('Too many patterns');
     for(const k of keys){if(!/^([0-9]|1[0-5]):([0-9]|1[0-5])$/.test(k))throw new Error('Invalid pattern');const p=data.patterns[k];
       if(!p || !Array.isArray(p.steps) || p.steps.length!==16 || p.steps.some(t=>!Array.isArray(t)||t.length!==64))throw new Error('Invalid steps');
       next[k]={length:Math.round(clamp(p.length,1,64,16)),steps:p.steps.map(t=>t.map(h=>h?{velocity:clamp(h.velocity,0,1,1),pitch:clamp(h.pitch,-48,48,0)}:null))};}
     index(data.scene,16);index(data.pattern,16);this.stop();this.patterns=next;this.scene=data.scene;this.pattern=data.pattern;
-    this.name=String(data.name||'Untitled').slice(0,80);data.tracks.forEach((t,i)=>this.setTrack(i,t));this.setBpm(data.bpm);this.quantize=data.quantize!==false;this.current();
+    this.name=String(data.name||'Untitled').slice(0,80);data.tracks.forEach((t,i)=>this.setTrack(i,t));this.setBpm(data.bpm);this.quantize=data.quantize!==false;this.stripMode=['PITCH','REPEAT','USER1','USER2'].includes(data.stripMode)?data.stripMode:'PITCH';this.fxOn=!!data.fxOn;this.fxType=String(data.fxType||'LPF').slice(0,24);this.fxDepth=clamp(data.fxDepth,0,1,0);this.current();
   }
 }
