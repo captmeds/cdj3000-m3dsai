@@ -2,6 +2,15 @@
  "title": "DJPRO3000 changelog",
  "entries": [
   {
+   "date": "2026-10-21 09:25 WIB",
+   "version": "0.0.61",
+   "title": "Multiplayer: guest deck audio fixed",
+   "fixed": [
+    "Multiplayer: when the direct audio link connected, the host's computer could replace the guest's deck with its own mix, so the guest's deck went silent in the room. The host now keeps the guest's deck and sends its mix on the separate return line.",
+    "Multiplayer: if no audio path is agreed within about 15 seconds, the room switches to fallback instead of waiting."
+   ]
+  },
+  {
    "date": "2026-10-21 09:10 WIB",
    "version": "0.0.60",
    "title": "Deck Society wallpaper (new default)",
