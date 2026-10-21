@@ -14,3 +14,4 @@ Source references:
 - https://downloads.support.alphatheta.com/manuals/dj-effectors/RMX-IGNITE/RMX-IGNITE_DRI2033-A_EN_manual.pdf
 
 - `core/rig-patch.js`: original full-rig power and patch controller, written from the owner's requested behavior and black-box public mixer/engine/model methods. It changes configuration through those methods and does not copy the existing rig or engine implementation.
+- `ui/gear-workspace.js` and `ui/gear-workspace.css`: original movable live-panel workspace from the owner's rearrangement request and black-box public DOM dimensions/scopes. It reparents existing panel elements temporarily and restores them on close; it does not copy or rewrite their implementations. Layout positions contain no music or credentials.
