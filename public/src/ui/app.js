@@ -10,7 +10,7 @@ import { readAudioTags, fileNameOf, TAG_READ_BYTES } from '../core/media.js';
 import { DeckPanel } from './deck-panel.js';
 import { MixerPanel } from './mixer-panel.js';
 import { EfxPanel } from './efx-panel.js';
-import { Efx1000 } from '../core/efx1000.js';
+import { Efx1000, faderPosition, FADER_SOURCES, FADER_TARGETS } from '../core/efx1000.js';
 import { MidiSettings, MidiOut, PlayerMidi } from '../core/midi.js';
 import { el } from './controls.js';
 import { attachOrientation } from './orient.js';
@@ -311,6 +311,7 @@ function build() {
   mixerPanel.onMidiStartStop = (start) => djmIo.startStop(start);
   mixerPanel.onProDjLinkRemote = () => promptLinkRelay();
   mixerPanel.onPhonesOutput = () => { phonesOutput.open(); return null; };
+  mixerPanel.onEfxLink = () => { efxLink.open(); return null; };
   mixerPanel.onSettingsFile = (key) => settingsFile[key === 'my.saveFile' ? 'save' : 'pick']();
   // The rig's arrangement in DOM order as well as on the desk: a deck, the
   // mixer between the players, the other deck. The grid lays them out in that
@@ -334,7 +335,7 @@ function build() {
         // MIDI controller input (extra): every input port drives the rig through the mapper.
         const listen = () => {
           for (const input of access.inputs.values()) {
-            input.onmidimessage = (event) => { if (djmIo.handleIn(event.data, input.name, event.timeStamp)) return; if (efxUnit.receive(event.data)) { invalidate(); return; } if (midiMapMode.handle(event.data, input.name)) { invalidate(); return; } if (midiMapMode.active) return; const r = midiMapper.handle(event.data); if (r) { midiMapLast = `${midiMapper.last} → ${r.action || r.learned}`; invalidate(); midiMapDialogRefresh(); } };
+            input.onmidimessage = (event) => { efxLink.thru(event.data); if (djmIo.handleIn(event.data, input.name, event.timeStamp)) return; if (efxUnit.receive(event.data)) { invalidate(); return; } if (midiMapMode.handle(event.data, input.name)) { invalidate(); return; } if (midiMapMode.active) return; const r = midiMapper.handle(event.data); if (r) { midiMapLast = `${midiMapper.last} → ${r.action || r.learned}`; invalidate(); midiMapDialogRefresh(); } };
           }
           midiInputNames = [...access.inputs.values()].map((i) => i.name);
           midiMapMode.setInputs(midiInputNames);
@@ -343,6 +344,7 @@ function build() {
         listen();
         access.onstatechange = listen;
         djmIo.setMidiAccess(access);
+        efxLink.access = access;
         // EFX-1000 MIDI TRANSMIT (p24-26) goes out of the DJM I/O's chosen MIDI OUT port.
         efxUnit.onMidi = (bytes) => { const port = djmIo.clock.port; if (port) port.send(bytes); };
         const output = access.outputs.values().next().value;
@@ -716,6 +718,8 @@ const runEfx = () => {
   let bpm = deck ? deck.bpm : null;
   if (!deck && proLink && proLink.enabled) { const remote = proLink.remoteMaster(); if (remote && remote.playing) bpm = remote.bpm; }
   efxUnit.feedAutoBpm(bpm);
+  // Fader effect (p19): the chosen DJM-A9 fader drives the jog break, DEPTH or MIX.
+  if (efxUnit.faderFx) efxUnit.faderInput(faderPosition(rig.mixer, efxUnit.faderSource)); else if (efxUnit.faderValue !== null || efxUnit.faderJog) efxUnit.releaseFader();
   if (djmIo && djmIo.follower && djmIo.follower.bpm) efxUnit.feedMidiClock(djmIo.follower.bpm);
   if (powered && engine.ctx && !engine.efx && !efxAttaching) {
     efxAttaching = true;
@@ -1428,6 +1432,56 @@ const phonesOutput = {
   },
 };
 
+/**
+ * EFX-1000 MIDI OUT/THRU and fader effect (browser extras, UTILITY > MIXER SETTINGS).
+ * THRU: every message from every MIDI input goes out unchanged (EFX-1000 p23) on the
+ * chosen Web MIDI output while it is on. Web MIDI is Chrome/Edge only: Safari says so.
+ */
+const efxLinkNote = (message) => { if (mixerPanel) { mixerPanel.efxLinkMessage = message; mixerPanel.refreshUtility(); } return message; };
+const efxLink = {
+  access: null,
+  get supported() { return typeof navigator !== 'undefined' && typeof navigator.requestMIDIAccess === 'function'; },
+  sent: 0,
+  port() { if (!this.access || !efxUnit.thruActive) return null; for (const o of this.access.outputs.values()) if (o.name === efxUnit.midiThruPort) return o; return null; },
+  thru(data) { const out = this.port(); if (!out || !data || !data.length || data[0] === 0xf0) return false; try { out.send(data); this.sent += 1; return true; } catch { return false; } },
+  async open() {
+    document.querySelector('.efx-link-dialog')?.remove();
+    const box = document.createElement('div'); box.className = 'efx-link-dialog';
+    box.style.cssText = 'position:fixed;inset:auto 0 0 0;margin:auto;top:0;width:min(440px,92vw);height:fit-content;background:#16181c;color:#e6e6e6;border:1px solid #444;border-radius:8px;padding:14px;z-index:9999;font:13px system-ui';
+    const h = (t) => { const d = document.createElement('div'); d.textContent = t; d.style.cssText = 'font-weight:600;margin:6px 0 4px'; return d; };
+    const line = (t) => { const d = document.createElement('div'); d.textContent = t; d.style.cssText = 'color:#9aa;margin:2px 0 6px'; return d; };
+    const check = (label, value, on) => { const l = document.createElement('label'); l.style.cssText = 'display:flex;gap:8px;align-items:center;margin:4px 0'; const c = document.createElement('input'); c.type = 'checkbox'; c.checked = value; c.onchange = () => on(c.checked); l.append(c, document.createTextNode(label)); return { l, c }; };
+    const pick = (opts, value, on) => { const s = document.createElement('select'); s.style.cssText = 'width:100%;margin:4px 0'; for (const [v, t] of opts) s.append(new Option(t, v)); s.value = value; s.onchange = () => on(s.value); return s; };
+    box.append(h('EFX-1000 MIDI OUT/THRU (browser extra)'));
+    const thruNote = line(''); const thruOn = check('THRU on: echo incoming MIDI to this output', efxUnit.midiThru, (v) => { efxUnit.setMidiThru(v); status(); });
+    const ports = pick([['', 'Choose a MIDI output…']], efxUnit.midiThruPort, (v) => { efxUnit.setMidiThruPort(v); status(); });
+    box.append(thruNote, thruOn.l, ports);
+    box.append(h('EFX-1000 FADER EFFECT (digital link, p19)'));
+    const fx = check('Fader effect on (default off)', efxUnit.faderFx, (v) => { efxUnit.setFaderFx(v); status(); });
+    const src = pick(FADER_SOURCES.map((v) => [v, v === 'SEND CH' ? 'Fader: the channel on SEND CH (MULTI I/O)' : 'Fader: the crossfader (left = closed)']), efxUnit.faderSource, (v) => { efxUnit.setFaderSource(v); status(); });
+    const tgt = pick(FADER_TARGETS.map((v) => [v, v === 'JOG BREAK' ? 'Drives: the digital jog break (fader down = more)' : `Drives: beat effect ${v}`]), efxUnit.faderTarget, (v) => { efxUnit.setFaderTarget(v); status(); });
+    box.append(fx.l, src, tgt);
+    const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;margin-top:8px';
+    const done = document.createElement('button'); done.textContent = 'DONE'; done.onclick = () => box.remove(); row.append(done); box.append(row);
+    document.body.append(box);
+    const status = () => efxLinkNote(`THRU ${efxUnit.thruActive ? `→ ${efxUnit.midiThruPort}` : 'OFF'} · FADER FX ${efxUnit.faderFx ? `${efxUnit.faderSource} → ${efxUnit.faderTarget}` : 'OFF'}`);
+    if (!this.supported) {
+      thruNote.textContent = 'MIDI THRU: unsupported in this browser (no Web MIDI, e.g. Safari). Use Chrome or Edge.';
+      thruOn.c.disabled = true; ports.disabled = true; box.dataset.thru = 'unsupported';
+    } else {
+      if (!this.access) { try { this.access = await navigator.requestMIDIAccess({ sysex: false }); } catch { /* denied */ } }
+      const outs = this.access ? [...this.access.outputs.values()] : [];
+      for (const o of outs) ports.append(new Option(o.name, o.name));
+      if (efxUnit.midiThruPort && !outs.some((o) => o.name === efxUnit.midiThruPort)) ports.append(new Option(`${efxUnit.midiThruPort} (not connected)`, efxUnit.midiThruPort));
+      ports.value = efxUnit.midiThruPort;
+      thruNote.textContent = this.access ? (outs.length ? 'Incoming MIDI (controllers, clock) goes out unchanged, like the MIDI OUT/THRU jack. Pick an output that does not loop back into this page.' : 'No MIDI outputs connected.') : 'MIDI access was refused, so THRU cannot run.';
+      box.dataset.thru = 'supported';
+    }
+    status();
+    return box;
+  },
+};
+
 // MIDI CONTROLLER MAPPING (extra): learn screen, saved in the browser and as a file.
 // MIX RECORDING (extra): ● REC in the header records the master out to a file.
 const mixRecorder = new StreamRecorder(engine);
@@ -1702,6 +1756,7 @@ window.__cdj = {
   engine,
   efx: efxUnit,
   get efxPanel() { return efxPanel; },
+  efxLink,
   deckPanels,
   powerOn,
   loadFile: (deckId, file) => loadFile(rig.deck(deckId), deckPanels.get(deckId), file),
