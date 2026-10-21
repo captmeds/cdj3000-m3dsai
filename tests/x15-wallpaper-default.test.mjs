@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 const W = await import('../public/src/ui/wallpaper.js');
 const store = (v) => ({ getItem: (k) => (k === W.WALL_KEY ? v : null) });
-assert.equal(W.DEFAULT_WALL, 'decksociety'); assert.equal(W.BUILT_INS.decksociety, 'Deck Society');
-assert.equal(W.wallChoice(store(null)), 'decksociety');      // new user / never picked
+assert.equal(W.DEFAULT_WALL, 'none'); assert.equal(W.BUILT_INS.decksociety, 'Deck Society');
+assert.equal(W.wallChoice(store(null)), 'none');      // new user / never picked
 assert.equal(W.wallChoice(store('astro')), 'astro');         // saved choice kept
-assert.equal(W.wallChoice(store('crowd')), 'crowd'); assert.equal(W.wallChoice(store('none')), 'none'); assert.equal(W.wallChoice(store('bogus')), 'decksociety');
+assert.equal(W.wallChoice(store('crowd')), 'crowd'); assert.equal(W.wallChoice(store('none')), 'none'); assert.equal(W.wallChoice(store('bogus')), 'none');
 assert.match(W.builtInImage('decksociety', 1440, 1, 900), /wall-decksociety-1920\.webp.*wall-decksociety-1920\.jpg/);
 assert.match(W.builtInImage('decksociety', 1440, 2, 900), /wall-decksociety-3840/);
 assert.match(W.builtInImage('decksociety', 390, 3, 844), /wall-decksociety-portrait/);

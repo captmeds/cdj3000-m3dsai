@@ -1,6 +1,6 @@
 // Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
- * Wallpaper picker (owner request, under HELP): None, Deck Society (default, owner's logo), Astronaut DJ, Club
+ * Wallpaper picker (owner request, under HELP): None (default), Deck Society (owner's logo), Astronaut DJ, Club
  * Crowd, or the user's own picture. An upload is downscaled in the browser and kept in
  * IndexedDB on this device only; it is never sent to the server. The choice and the
  * dim level are kept in localStorage; index.html applies a built-in before first paint.
@@ -9,7 +9,7 @@ export const WALL_KEY = 'cdj:wallpaper';
 export const WALL_DIM_KEY = 'cdj:wallpaperDim';
 export const BUILT_INS = { decksociety: 'Deck Society', astro: 'Astronaut DJ', crowd: 'Club Crowd' };
 // Default for new users and anyone who never picked one; a saved choice is kept.
-export const DEFAULT_WALL = 'decksociety';
+export const DEFAULT_WALL = 'none';
 
 export function wallChoice(storage = globalThis.localStorage) {
   let v = null; try { v = storage.getItem(WALL_KEY); } catch { /* none */ }

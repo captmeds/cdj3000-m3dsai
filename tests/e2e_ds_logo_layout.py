@@ -17,6 +17,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROME) if name == 'chromium' else p.webkit.launch()
     for w, h, mob, tag in SIZES:
       ctx = b.new_context(viewport={'width': w, 'height': h}, has_touch=mob, is_mobile=mob and name == 'chromium'); pg = ctx.new_page()
+      pg.add_init_script("localStorage.setItem('cdj:wallpaper', 'decksociety')")
       pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig && window.__dsLogo'); pg.wait_for_timeout(1500)
       res = pg.evaluate(JS)
       if not res['shown']: fails.append((name, tag, 'not shown'))

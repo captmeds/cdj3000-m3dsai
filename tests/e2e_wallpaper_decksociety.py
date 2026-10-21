@@ -1,29 +1,43 @@
 from browser_support import CHROME, TEST_WORKSPACE, APP_URL
-# Deck Society is the default wallpaper (new / never-picked users), a saved choice is kept,
-# the picker lists it, and portrait phones get the portrait asset. Chromium + WebKit.
+# Plain dark startup; Deck Society is opt-in and saved choices survive reload.
 import os, sys
 from playwright.sync_api import sync_playwright
-import fixture_tracks
 URL = os.environ.get('APP_URL', APP_URL); fails = []
-os.makedirs(f'{TEST_WORKSPACE}/cdj-mobile', exist_ok=True)
+SIZES = [(390, 844, True), (430, 932, True), (844, 390, True), (820, 1180, True), (1180, 820, True), (1440, 900, False)]
+def press(pg, selector, touch):
+  loc = pg.locator(selector); loc.scroll_into_view_if_needed(); r = loc.bounding_box()
+  x, y = r['x'] + r['width']/2, r['y'] + r['height']/2
+  if touch:
+    pg.touchscreen.tap(x, y)
+  else:
+    pg.mouse.move(x, y); pg.mouse.down(); pg.wait_for_timeout(120); pg.mouse.up()
+def ready(pg):
+  pg.wait_for_function('window.__cdj && window.__cdj.rig && window.__dsLogo')
 with sync_playwright() as p:
   for name in ['chromium', 'webkit']:
     b = p.chromium.launch(executable_path=CHROME) if name == 'chromium' else p.webkit.launch()
-    for w, h, mob in [(1440, 900, False), (390, 844, True)]:
-      ctx = b.new_context(viewport={'width': w, 'height': h}, has_touch=mob); pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-      pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig'); fixture_tracks.load(pg); pg.wait_for_timeout(1500)
-      if not pg.evaluate("document.documentElement.classList.contains('wallpaper-ds')"): fails.append((name, w, 'default not decksociety'))
-      st = pg.evaluate("fetch('/brand/decksociety/decksociety-logo.webp').then(r=>r.status)")
-      if st != 200: fails.append((name, w, 'logo asset status', st))
-      pg.screenshot(path=f'{TEST_WORKSPACE}/cdj-mobile/wallpaper-decksociety-{name}-{w}.png')
-      pg.locator('#help-menu-btn').click(); pg.locator('#wallpaper-btn').click(); pg.wait_for_selector('.wall-picker')
-      lab = pg.inner_text('.wp-opt[data-k=decksociety]')
-      if 'Deck Society' not in lab: fails.append((name, w, 'picker label', lab))
-      if pg.get_attribute('.wp-opt[data-k=decksociety]', 'aria-checked') != 'true': fails.append((name, w, 'not marked current'))
-      pg.locator('.wp-opt[data-k=astro]').click(); pg.wait_for_timeout(300)
-      pg.reload(); pg.wait_for_function('window.__cdj && window.__cdj.rig'); fixture_tracks.load(pg); pg.wait_for_timeout(800)
+    for w, h, mob in SIZES:
+      ctx = b.new_context(viewport={'width': w, 'height': h}, has_touch=mob)
+      pg = ctx.new_page(); errs = []; reqs = []
+      pg.on('pageerror', lambda e: errs.append(str(e)))
+      pg.on('request', lambda r: reqs.append(r.url))
+      pg.goto(URL); ready(pg)
+      state = pg.evaluate("({off: document.documentElement.classList.contains('wallpaper-off'), logoHidden: document.querySelector('.ds-logo').hidden})")
+      if not state['off'] or not state['logoHidden']: fails.append((name, w, 'default not plain', state))
+      if any('ds-tile' in u or 'wall-decksociety-' in u for u in reqs): fails.append((name, w, 'default requested logo'))
+      pg.screenshot(path=f'{TEST_WORKSPACE}/cdj-mobile/wallpaper-plain-{name}-{w}.png')
+      press(pg, '#help-menu-btn', mob); press(pg, '#wallpaper-btn', mob)
+      pg.wait_for_selector('.wall-picker')
+      if pg.get_attribute('.wp-opt[data-k=none]', 'aria-checked') != 'true': fails.append((name, w, 'plain not selected'))
+      press(pg, '.wp-opt[data-k=decksociety]', mob)
+      pg.wait_for_function("document.documentElement.classList.contains('wallpaper-ds') && !document.querySelector('.ds-logo').hidden")
+      pg.reload(); ready(pg)
+      if not pg.evaluate("document.documentElement.classList.contains('wallpaper-ds') && !document.querySelector('.ds-logo').hidden"): fails.append((name, w, 'explicit Deck Society lost'))
+      press(pg, '#help-menu-btn', mob); press(pg, '#wallpaper-btn', mob)
+      press(pg, '.wp-opt[data-k=astro]', mob)
+      pg.reload(); ready(pg)
       if 'wall-astro' not in pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--wall-img')"): fails.append((name, w, 'saved choice lost'))
       if errs: fails.append((name, w, 'page errors', errs[:2]))
-      print(name, w, 'done', flush=True); ctx.close()
+      print(name, w, h, 'done', flush=True); ctx.close()
     b.close()
 print('FAILS', fails); sys.exit(1 if fails else 0)

@@ -3,6 +3,15 @@
  "entries": [
 {
   "date": "2026-10-22",
+  "version": "0.0.90",
+  "title": "Plain default background",
+  "changed": [
+    "The rig now starts with a plain dark background instead of the repeating Deck Society wallpaper.",
+    "Saved wallpaper choices are kept; optional wallpapers remain in HELP > Wallpaper."
+  ]
+},
+{
+  "date": "2026-10-22",
   "version": "0.0.89",
   "title": "Headphone cue setup and saved prepared hot cues/loops",
   "added": [
