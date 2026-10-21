@@ -92,6 +92,10 @@ export function createMpPanel({ engine, rig, ensureAudio, button, deckRoots = ()
     st.pcs.set(uid, pc); return pc;
   }
 
+  const mids = (sdp) => String(sdp || '').split(/\r?\nm=/).slice(1).map((sec) => ({ mid: (sec.match(/a=mid:(\S+)/) || [])[1], dir: (sec.match(/a=(sendrecv|sendonly|recvonly|inactive)/) || [])[1] }));
+  const recvMid = (sdp) => { const x = mids(sdp).find((q) => q.dir === 'recvonly'); return x ? x.mid : null; };
+  function deckMid(pc) { const x = mids(pc.remoteDescription && pc.remoteDescription.sdp).find((q) => q.dir === 'sendrecv' || q.dir === 'sendonly'); return x ? x.mid : null; }
+
   function useStream(pc) {
     if (!pc.remote) return;
     if (st.client && st.client.host) { if (pc.remoteDeck && !engine.setRemoteDeck(pc.remoteDeck, pc.remote)) { toFallback(pc); return; } }
@@ -141,7 +145,8 @@ export function createMpPanel({ engine, rig, ensureAudio, button, deckRoots = ()
       pc.ontrack = (e) => {
         // Two transceivers arrive: the guest's deck (sendrecv/recv) and the one we turn round
         // to send our master on. Only a live audio track from the guest is the deck.
-        if (e.track.kind !== 'audio' || (e.transceiver && e.transceiver.direction === 'sendonly') || pc.remote) return;
+        // m-line order is fixed by the guest's offer: mid 0 = guest deck (sendrecv), mid 1 = recvonly.
+        if (e.track.kind !== 'audio' || (e.transceiver && e.transceiver.mid !== null && e.transceiver.mid !== deckMid(pc)) || pc.remote) return;
         const s = new MediaStream([e.track]);
         // Chrome needs a remote stream on a (muted) element before Web Audio hears it.
         const el = new Audio(); el.muted = true; el.srcObject = s; el.play().catch(() => {}); st.sinkEls.push(el);
@@ -150,7 +155,9 @@ export function createMpPanel({ engine, rig, ensureAudio, button, deckRoots = ()
       const master = engine.masterStream();
       await pc.setRemoteDescription(m.sdp); await flushCands(pc);
       const tr = master && master.getAudioTracks()[0];
-      const recv = pc.getTransceivers().find((t) => t.receiver.track && t.receiver.track.kind === 'audio' && t.mid && t.direction === 'recvonly') || pc.getTransceivers()[1];
+      // Answer the guest's recvonly m-line with our master; never the one carrying the guest's deck
+      // (both arrive as recvonly on this side, so pick by the direction in the guest's offer).
+      const recv = pc.getTransceivers().find((t) => t.mid === recvMid(m.sdp.sdp));
       if (tr && recv) { recv.direction = 'sendonly'; await recv.sender.replaceTrack(tr); recv.sender.setStreams && recv.sender.setStreams(master); }
       else if (tr) pc.addTrack(tr, master);
       const ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
