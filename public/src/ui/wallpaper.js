@@ -1,13 +1,14 @@
 /**
- * Wallpaper picker (owner request, under HELP): None, Astronaut DJ (default), Club
+ * Wallpaper picker (owner request, under HELP): None, Deck Society (default, owner's logo), Astronaut DJ, Club
  * Crowd, or the user's own picture. An upload is downscaled in the browser and kept in
  * IndexedDB on this device only; it is never sent to the server. The choice and the
  * dim level are kept in localStorage; index.html applies a built-in before first paint.
  */
 export const WALL_KEY = 'cdj:wallpaper';
 export const WALL_DIM_KEY = 'cdj:wallpaperDim';
-export const BUILT_INS = { astro: 'Astronaut DJ', crowd: 'Club Crowd' };
-export const DEFAULT_WALL = 'astro';
+export const BUILT_INS = { decksociety: 'Deck Society', astro: 'Astronaut DJ', crowd: 'Club Crowd' };
+// Default for new users and anyone who never picked one; a saved choice is kept.
+export const DEFAULT_WALL = 'decksociety';
 
 export function wallChoice(storage = globalThis.localStorage) {
   let v = null; try { v = storage.getItem(WALL_KEY); } catch { /* none */ }
@@ -19,8 +20,10 @@ export function wallDim(storage = globalThis.localStorage) {
   return Number.isFinite(v) && v >= 0.3 && v <= 0.9 ? v : 0.66;
 }
 /** The CSS image for a built-in at a width that suits the screen. */
-export function builtInImage(key, cssWidth, dpr = 1) {
-  const size = cssWidth * dpr > 1400 ? 2560 : 1280;
+export function builtInImage(key, cssWidth, dpr = 1, cssHeight = 0) {
+  let size;
+  if (key === 'decksociety') size = cssHeight > cssWidth ? 'portrait' : cssWidth * dpr > 1920 ? 3840 : 1920;
+  else size = cssWidth * dpr > 1400 ? 2560 : 1280;
   const base = `/brand/wallpaper/wall-${key}-${size}`;
   return `image-set(url("${base}.webp") type("image/webp"), url("${base}.jpg") type("image/jpeg"))`;
 }
@@ -57,7 +60,7 @@ export function createWallpaper({ storage = globalThis.localStorage } = {}) {
       if (!blob) return apply(DEFAULT_WALL);
       if (ownUrl) URL.revokeObjectURL(ownUrl); ownUrl = URL.createObjectURL(blob);
       root.style.setProperty('--wall-img', `url("${ownUrl}")`);
-    } else root.style.setProperty('--wall-img', builtInImage(choice, innerWidth, devicePixelRatio || 1));
+    } else root.style.setProperty('--wall-img', builtInImage(choice, innerWidth, devicePixelRatio || 1, innerHeight));
     root.classList.remove('wallpaper-off');
     return choice;
   }
@@ -71,7 +74,7 @@ export function createWallpaper({ storage = globalThis.localStorage } = {}) {
   function openPicker() {
     document.querySelector('.wall-picker')?.remove();
     const box = document.createElement('div'); box.className = 'wall-picker'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Wallpaper');
-    const opts = [['none', 'None (plain)', ''], ['astro', BUILT_INS.astro, '/brand/wallpaper/thumb-astro.webp'], ['crowd', BUILT_INS.crowd, '/brand/wallpaper/thumb-crowd.webp'], ['own', 'Upload your own', '']];
+    const opts = [['none', 'None (plain)', ''], ['decksociety', BUILT_INS.decksociety, '/brand/wallpaper/thumb-decksociety.webp'], ['astro', BUILT_INS.astro, '/brand/wallpaper/thumb-astro.webp'], ['crowd', BUILT_INS.crowd, '/brand/wallpaper/thumb-crowd.webp'], ['own', 'Upload your own', '']];
     box.innerHTML = `<div class="wp-head"><b>WALLPAPER</b><button type="button" class="wp-close" aria-label="Close">✕</button></div>
       <div class="wp-grid" role="radiogroup">${opts.map(([k, l, t]) => `<button type="button" class="wp-opt" role="radio" data-k="${k}" aria-checked="false" style="${t ? `background-image:url('${t}')` : ''}"><span>${l}</span></button>`).join('')}</div>
       <input type="file" accept="image/*" hidden>

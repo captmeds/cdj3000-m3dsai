@@ -2,6 +2,17 @@
  "title": "DJPRO3000 changelog",
  "entries": [
   {
+   "date": "2026-10-21 09:10 WIB",
+   "version": "0.0.60",
+   "title": "Deck Society wallpaper (new default)",
+   "added": [
+    "New wallpaper: Deck Society, the owner's logo centred on a near-black background, with sizes for desktop, 4K screens and phones held upright."
+   ],
+   "changed": [
+    "Deck Society is now the default wallpaper for new users and anyone who hasn't picked one. A wallpaper you already chose is kept, and Astronaut DJ, Club Crowd, None and Upload your own are still in HELP › Wallpaper."
+   ]
+  },
+  {
    "date": "2026-10-21 08:40 WIB",
    "version": "0.0.59",
    "title": "Multiplayer (B2B): two DJs, one rig",
