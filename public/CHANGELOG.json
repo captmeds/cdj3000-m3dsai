@@ -3,6 +3,19 @@
  "entries": [
 {
   "date": "2026-10-22",
+  "version": "0.0.88",
+  "title": "Track preparation, beatgrids, key and library search",
+  "added": [
+    "PREP LIBRARY analyses local audio with confidence and review flags, editable tempo/beatgrid/key, title and artist, and prepared deck loading.",
+    "Search and filter prepared tracks by title, artist, filename, BPM and key; private cloud MP3 filenames are searchable too."
+  ],
+  "changed": [
+    "Bounded worker analysis samples beginning, middle and end; cancellation and local cached audio survive normal workflow without uploading.",
+    "Existing decoder and normal deck analysis remain unchanged. Paid storage remains disabled."
+  ]
+},
+{
+  "date": "2026-10-22",
   "version": "0.0.87",
   "title": "Sampler master, rig presets and full mix recording",
   "added": [
