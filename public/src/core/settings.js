@@ -457,6 +457,15 @@ export const SETTINGS_ITEMS = [
     note: 'browser extra: sends the headphones mix (CUE A/B, MIX, MONO SPLIT) to a second sound card or headset; the master stays on the default output. Needs setSinkId (Chrome/Edge/Firefox; not Safari)',
   },
   {
+    key: 'efxLink',
+    menu: 'MIXER SETTINGS',
+    group: 'EXTRA',
+    label: 'EFX-1000 MIDI THRU / FADER FX (extra)',
+    page: 31,
+    kind: 'action',
+    note: 'browser extra for the EFX-1000: MIDI OUT/THRU echoes incoming MIDI to a chosen MIDI output (Web MIDI: Chrome/Edge; unsupported on Safari), and the fader effect lets a DJM-A9 channel fader or the crossfader drive the jog break, DEPTH or MIX (off by default)',
+  },
+  {
     key: 'faderStart',
     menu: 'MIXER SETTINGS',
     group: 'EXTRA',

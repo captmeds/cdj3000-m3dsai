@@ -19,6 +19,11 @@ export const SIGNAL_FLOWS = ['BEAT>JOG', 'JOG>BEAT']; // p16 item 2
 export const FOOT_SW = ['BEAT', 'JOG', 'BOTH']; // p16 item 3
 export const METER_MODES = ['IN/OUT MONO', 'INPUT STEREO', 'OUTPUT STEREO']; // p16 item 5-6
 export const MIDI_MODES = ['TRANSMIT', 'RECEIVE', 'OFF']; // p16 item 4
+/** Fader effect (p19 digital link): which DJM-A9 fader drives it, and what it drives. */
+export const FADER_SOURCES = ['SEND CH', 'CROSSFADER'];
+export const FADER_TARGETS = ['JOG BREAK', 'DEPTH', 'MIX'];
+/** Below this fader position the JOG BREAK target engages the jog effect. */
+export const FADER_JOG_ENGAGE = 0.98;
 export const VOCODER_CHORDS = ['MIN', 'Minor7', '7', 'Major', 'Major7', 'Sus4', 'Add9']; // p14
 export const CHORD_INTERVALS = { MIN: [0, 3, 7], Minor7: [0, 3, 7, 10], 7: [0, 4, 7, 10], Major: [0, 4, 7], Major7: [0, 4, 7, 11], Sus4: [0, 5, 7], Add9: [0, 4, 7, 14] };
 /** Effect time ranges in ms (p15, p25). FLANGER/FILTER/PHASER run 10-32000 internally. */
@@ -63,12 +68,16 @@ export class Efx1000 {
       taps: [], tapHeld: false, bpmModeHeld: false, rhythm: [], rhythmRec: true, rhythmLastTap: null,
       jogEffect: 'JET', jogLever: 'OFF', jogDepth: 0.5, jogCharacter: 0.5, jogMix: 0.5, jog: JOG_CENTER, jogTouched: false, hold: false,
       memHeld: false, memRec: null, memory: null, memPlay: null, footDown: false,
+      // MIDI OUT/THRU (p23) as a software THRU to a chosen Web MIDI output (browser extra).
+      midiThru: false, midiThruPort: '',
+      // Fader effect (p19): a DJM fader drives the jog break, DEPTH or MIX. Off by default.
+      faderFx: false, faderSource: 'SEND CH', faderTarget: 'JOG BREAK', faderJog: false, faderValue: null,
     });
   }
 
   // ------------------------------------------------------------- beat section
   get beatOn() { return !this.bypass && this.beatLever !== 'OFF'; }
-  get jogOn() { return !this.bypass && this.jogLever !== 'OFF'; }
+  get jogOn() { return !this.bypass && (this.jogLever !== 'OFF' || this.faderJog); }
   get beat() { return this.beatIndex === null ? null : BEATS[this.beatIndex]; }
   get timeRange() { return TIME_RANGE[this.beatEffect]; }
   /** Overall rhythm length (sum of tap intervals), ms. */
@@ -229,6 +238,34 @@ export class Efx1000 {
     this.jog = pos;
   }
 
+  // ---------------------------------------------- fader effect (p19) + THRU (p23)
+  setFaderFx(on) { this.faderFx = Boolean(on); if (!this.faderFx) this.releaseFader(); return this.faderFx; }
+  setFaderSource(v) { if (FADER_SOURCES.includes(v)) this.faderSource = v; return this.faderSource; }
+  setFaderTarget(v) { if (FADER_TARGETS.includes(v) && v !== this.faderTarget) { this.releaseFader(); this.faderTarget = v; } return this.faderTarget; }
+  releaseFader() { if (this.faderJog) { this.faderJog = false; if (this.jogLever === 'OFF' && !this.hold) this.jog = JOG_CENTER; } this.faderValue = null; }
+  /**
+   * The DJM-A9 fader position (0 = closed, 1 = open) while the fader effect is on. JOG
+   * BREAK: pulling the fader down performs the digital jog break (p19) - the further
+   * down, the further the break turns (clockwise), and fully up releases it. DEPTH /
+   * MIX: the fader sets that beat-effect knob. Returns what it set, or null.
+   */
+  faderInput(v) {
+    if (!this.faderFx || v === null || v === undefined || !Number.isFinite(Number(v))) { this.releaseFader(); return null; }
+    const f = clamp(Number(v), 0, 1);
+    if (this.faderValue !== null && Math.abs(f - this.faderValue) < 1e-4) return f;
+    this.faderValue = f;
+    if (this.faderTarget === 'DEPTH') return this.setKnob('depth', f);
+    if (this.faderTarget === 'MIX') return this.setKnob('mix', f);
+    const engaged = f < FADER_JOG_ENGAGE;
+    if (engaged) { this.faderJog = true; if (!this.memPlay) { this.jog = clamp(JOG_CENTER + (1 - f) * (JOG_MAX - JOG_CENTER), JOG_MIN, JOG_MAX); this.tx('jog'); } }
+    else this.releaseFader();
+    return this.jog;
+  }
+  setMidiThru(on) { this.midiThru = Boolean(on); return this.midiThru; }
+  setMidiThruPort(name) { this.midiThruPort = String(name || '').slice(0, 120); return this.midiThruPort; }
+  /** THRU passes what came in unchanged (p23) when on and a port is chosen. */
+  get thruActive() { return this.midiThru && Boolean(this.midiThruPort); }
+
   // ------------------------------------------------------------- globals
   toggleBypass() { this.bypass = !this.bypass; return this.bypass; }
   setSignalFlow(f) { if (SIGNAL_FLOWS.includes(f)) { this.signalFlow = f; this.tx('pc'); } return this.signalFlow; }
@@ -343,7 +380,7 @@ export class Efx1000 {
   get chordName() { return VOCODER_CHORDS[Math.min(VOCODER_CHORDS.length - 1, Math.floor(this.jogCharacter * VOCODER_CHORDS.length))]; }
 
   // ----------------------------------------------------------- MY SETTINGS
-  static SETTING_KEYS = ['inputLevel', 'outLevel', 'signalFlow', 'footSw', 'meterMode', 'midiMode', 'txChannel', 'rxChannel', 'linkMode', 'bpmMode', 'beatEffect', 'beatIndex', 'depth', 'character', 'mix', 'jogEffect', 'jogDepth', 'jogCharacter', 'jogMix', 'hold'];
+  static SETTING_KEYS = ['inputLevel', 'outLevel', 'signalFlow', 'footSw', 'meterMode', 'midiMode', 'txChannel', 'rxChannel', 'linkMode', 'bpmMode', 'beatEffect', 'beatIndex', 'depth', 'character', 'mix', 'jogEffect', 'jogDepth', 'jogCharacter', 'jogMix', 'hold', 'midiThru', 'midiThruPort', 'faderFx', 'faderSource', 'faderTarget'];
   settingsSnapshot() {
     const out = {}; for (const k of Efx1000.SETTING_KEYS) out[k] = this[k];
     out.bands = { ...this.bands }; if (this.bpmMode === 'TAP') out.bpm = this.bpm; return out;
@@ -361,6 +398,8 @@ export class Efx1000 {
       beatIndex: (v) => v === undefined || v === null || (Number.isInteger(v) && v >= 0 && v < BEATS.length),
       bpm: (v) => v === undefined || (typeof v === 'number' && v >= MIDI_CLOCK_RANGE[0] && v <= MIDI_CLOCK_RANGE[1]),
       bands: (v) => v === undefined || (v && typeof v === 'object' && BANDS.every((b) => typeof v[b] === 'boolean')),
+      midiThru: (v) => v === undefined || typeof v === 'boolean', faderFx: (v) => v === undefined || typeof v === 'boolean',
+      midiThruPort: (v) => v === undefined || (typeof v === 'string' && v.length <= 120), faderSource: one(FADER_SOURCES), faderTarget: one(FADER_TARGETS),
     };
     for (const k of Object.keys(s)) if (!checks[k] || !checks[k](s[k])) return false;
     return true;
@@ -378,6 +417,25 @@ export class Efx1000 {
       beatEffect: this.beatEffect, bands: { ...this.bands }, beatLever: this.beatLever, rhythm: this.rhythm.slice(), rhythmRec: this.rhythmRec,
       jogEffect: this.jogEffect, jogLever: this.jogLever, jog: this.jog, hold: this.hold, hasMemory: this.hasMemory, memPlay: this.memPlay ? (this.memPlay.loop ? 'LOOP' : 'SINGLE') : null,
       signalFlow: this.signalFlow, footSw: this.footSw, meterMode: METER_MODES[this.meterMode], midiMode: this.midiMode, txChannel: this.txChannel, rxChannel: this.rxChannel, linkMode: this.linkMode,
+      midiThru: this.midiThru, midiThruPort: this.midiThruPort, faderFx: this.faderFx, faderSource: this.faderSource, faderTarget: this.faderTarget, faderJog: this.faderJog,
     };
   }
+}
+
+/**
+ * The fader position the fader effect follows (0 closed .. 1 open), read off the DJM-A9:
+ * SEND CH = the channel fader of the channel on the MULTI I/O SEND CH switch (CF.A /
+ * CF.B = the crossfader opened towards that side); CROSSFADER = the crossfader, left
+ * closed to right open. MASTER on the send has no channel fader: null (no drive).
+ */
+export function faderPosition(mixer, source) {
+  if (!mixer) return null;
+  const xf = (Math.min(1, Math.max(-1, Number(mixer.crossfader) || 0)) + 1) / 2;
+  if (source === 'CROSSFADER') return xf;
+  const send = mixer.insert && mixer.insert.sendChannel;
+  const m = /^CH([1-4])$/.exec(send || '');
+  if (m) { const ch = mixer.channels && mixer.channels[Number(m[1]) - 1]; return ch ? Number(ch.fader) : null; }
+  if (send === 'CF.A') return 1 - xf;
+  if (send === 'CF.B') return xf;
+  return null;
 }
