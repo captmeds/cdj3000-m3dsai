@@ -9,3 +9,10 @@ for (const [name, mod] of [['transport', '../public/src/core/transport.js']]) {
   for (let i = 0; i < want.length; i++) assert.deepEqual(got[i], want[i], `${name} #${i}`);
   assert.equal(got.length, want.length); console.log(`x19 ${name} ok`);
 }
+
+// A paused animation tick and WIDE -100% tempo must never poison the playhead.
+const {Playhead}=await import('../public/src/core/transport.js');
+const stopped=new Playhead({trackSeconds:60,vinylSpeedAdjust:1,vinylSpeedAdjustMode:'RELEASE'});
+stopped.setRate(0);stopped.play();stopped.jogTouch();
+for(const dt of [0,-1,NaN,Infinity]){const before=stopped.position;stopped.advance(dt);assert.equal(stopped.position,before);}
+stopped.jogRelease();stopped.advance(1/60);assert.ok(Number.isFinite(stopped.effectiveRate));assert.ok(Number.isFinite(stopped.position));

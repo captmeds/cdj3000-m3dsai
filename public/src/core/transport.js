@@ -131,7 +131,7 @@ export class Playhead {
     // With VINYL SPEED ADJUST off, or when playing with no start ramp, it is straight at speed;
     // otherwise the platter carries on from the hand's speed and ramps from there.
     const instant = !(this.vinylSpeedAdjust > 0) || (this.playing && !(this.spinTime > 0));
-    this.envelope = instant ? 1 : limit(this.scratchVelocity / this.baseRate, 0, 1);
+    this.envelope = instant ? 1 : (this.baseRate === 0 ? 0 : limit(this.scratchVelocity / this.baseRate, 0, 1));
     this.scratchVelocity = 0;
     this.endSlip();
     return true;
@@ -154,6 +154,7 @@ export class Playhead {
   }
 
   advance(dt) {
+    if (!Number.isFinite(dt) || dt <= 0) return this.position;
     if (this.scratching) {
       const target = (this.jogRotation * this.scratchSecondsPerTurn) / dt;
       this.scratchVelocity = target + (this.scratchVelocity - target) * Math.exp(-dt / this.platterLag);
