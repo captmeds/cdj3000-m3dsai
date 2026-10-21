@@ -2,12 +2,14 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const gold = (n) => JSON.parse(readFileSync(new URL(`./fixtures/s3/${n}-golden.json`, import.meta.url), 'utf8'));
+// floats compared to 12 significant digits (last-ulp libm differences across CI hosts)
+const R = (v) => typeof v === "number" ? (Number.isFinite(v) && !Number.isInteger(v) ? +v.toPrecision(12) : v) : Array.isArray(v) ? v.map(R) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, R(x)])) : v;
 { const { script } = await import('./fixtures/s3/record-headers-blocks.mjs');
   assert.deepEqual(await script(await import('../public/src/audio/file-headers.js'), await import('../public/src/audio/blocks.js')), gold('headers-blocks')); console.log('x17 headers+blocks ok'); }
 { const { script } = await import('./fixtures/s3/record-segments.mjs');
   assert.deepEqual(await script(await import('../public/src/audio/segments.js')), gold('segments')); console.log('x17 segments ok'); }
 { const { script } = await import('./fixtures/s3/record-loader.mjs');
-  assert.deepEqual(await script(await import('../public/src/audio/track-loader.js')), gold('loader')); console.log('x17 loader ok'); }
+  assert.deepEqual(R(await script(await import('../public/src/audio/track-loader.js'))), R(gold('loader'))); console.log('x17 loader ok'); }
 { const { script } = await import('./fixtures/s3/record-library.mjs');
   assert.deepEqual(script(await import('../public/src/audio/library.js')), gold('library')); console.log('x17 library ok'); }
 { // demo tracks: new synthesis (spec checks, not sample-identical to the old build)
