@@ -42,6 +42,7 @@ export class RigPatch {
   const phase=sampler?((this.djs.clock.beatAt(now)%1)+1)%1:master?.playing&&grid.available?grid.beatPhase:undefined;
   if(rig.mixer.insert.sendChannel==='MASTER'){efx.feedAutoBpm(bpm);rmx.feedAutoBpm(bpm);this.ignite.feed(bpm,phase,now);}
  }
+ isConnected(){const {rig,efx,rmx}=this.app,m=rig.mixer;const inserted=typeof m.insertOn==='function'?m.insertOn():m.insertOn;return !this.disconnected&&!!inserted&&m.insert.sendChannel==='MASTER'&&m.insert.sendLevel>0&&m.channels[2].inputSource==='LINE'&&!m.channels.some(c=>c.inputSource==='RETURN')&&['EFX>RMX','RMX>EFX'].includes(rmx.fxLoop)&&!efx.bypass&&rmx.fxInput&&!this.ignite.bypass&&this.ignite.inputFx;}
  describe(){
   if(this.poweredOff)return 'MASTER OFF · all devices cold and dark';
   if(this.disconnected)return 'RIG DISCONNECTED · effect loop, sampler patch and clock links off';

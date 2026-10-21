@@ -16,11 +16,12 @@ with sync_playwright() as p:
     if touch:g.touchscreen.tap(x,y)
     else:g.mouse.move(x,y);g.mouse.down();g.wait_for_timeout(110);g.mouse.up()
     g.wait_for_timeout(150)
-   press('power-off-rig');g.wait_for_function('__cdj.engine.ctx?.state==="suspended"');assert not g.evaluate('__cdj.samplerRack.audio.ready'), 'cold power off must not initialize sampler voices'
+   press('power-off-rig');g.wait_for_function('__cdj.engine.ctx?.state==="suspended"');assert not g.evaluate('__cdj.samplerRack.audio.ready'), 'cold power off must not initialize sampler voices';assert g.locator('[data-control=connect-full-rig]').get_attribute('aria-pressed')=='false'
    # Start from the disconnected settings visible in the owner's screenshots.
    g.evaluate("()=>{const a=__cdj;a.rmx.setFxLoop('RMX');a.rmx.fxInput=false;a.efx.bpmMode='TAP';a.efx.setBpm(155.6,'TAP');a.samplerRack.ignite.bypass=true;}")
    press('connect-full-rig',True);press('power-on-rig',True);g.wait_for_function('__cdj.samplerRack.audio.ready')
    state=g.evaluate("()=>({text:__cdj.samplerRack.patch.describe(),loop:__cdj.rmx.fxLoop,efx:__cdj.efx.bpmMode,ignite:__cdj.samplerRack.ignite.bypass})")
+   assert g.locator('[data-control=connect-full-rig]').get_attribute('aria-pressed')=='true'
    assert state['loop']=='EFX>RMX' and state['efx']=='AUTO' and not state['ignite'],state
    g.evaluate("()=>{const r=__cdj.samplerRack;r.ignite.hold=true;r.ignite.slots[0].playing=true;r.ignite.heldRolls.set('test',{slot:0});__cdj.rmx.hold=true;__cdj.rmx.heldPos=.5;r.djs.heldPads.set(0,{track:0});}")
    press('power-off-rig');g.wait_for_function('__cdj.engine.ctx.state==="suspended"');assert not g.evaluate('__cdj.samplerRack.djs.playing');assert g.evaluate('document.body.classList.contains("rig-powered-off")&&document.querySelector(".djs-unit").inert')
