@@ -17,3 +17,17 @@ test('tap, bank limits and settings roundtrip keep transient playback out of per
  const u=new RmxIgnite();u.tap(0);u.tap(0.5);u.tap(1);assert.equal(u.bpm,120);assert.throws(()=>u.assign(0,{duration:16}));u.assign(0,{duration:3,name:'Local loop',mode:'loop'});u.pad(0);assert.equal(u.slots[0].playing,true);
  const v=new RmxIgnite();v.load(u.settings());assert.equal(v.slots[0].playing,false);assert.equal(v.slots[0].name,'Local loop');assert.deepEqual(v.settings(),u.settings());
 });
+import {IgniteDsp} from '../public/src/audio/ignite-dsp.js';
+test('DSP neutral and bypass preserve stereo input; routing switches exclude effects',()=>{
+ const dsp=new IgniteDsp(8000),input=[Float32Array.from({length:128},(_,i)=>Math.sin(i*0.2)*0.3),Float32Array.from({length:128},(_,i)=>Math.cos(i*0.1)*0.2)],out=[new Float32Array(128),new Float32Array(128)];
+ dsp.process(input,[],out);for(let c=0;c<2;c++)for(let i=0;i<128;i++)assert.ok(Math.abs(out[c][i]-input[c][i])<1e-6);
+ const excluded=new IgniteDsp(8000);excluded.setState({inputFx:false,isolateFx:'DRIVE',isolate:{LOW:1,MID:1,HI:1}});excluded.process(input,[],out,128);assert.deepEqual(out,input);
+ dsp.setState({bypass:true});dsp.process(input,[],out);assert.deepEqual(out,input);
+});
+test('all original effects remain finite over sustained input and release MUTE removes dry input',()=>{
+ const dsp=new IgniteDsp(8000),input=[new Float32Array(128).fill(0.2)],out=[new Float32Array(128),new Float32Array(128)];
+ for(const leverFx of ['ECHO','REVERB','JUGGLE','REVERSE','SOLO','STRETCH'])for(const isolateFx of ['TAPE ECHO','REVERB','DRIVE','FILTER','DUCKER','RHYTHM']){
+  dsp.setState({leverFx,isolateFx,levers:{LOW:'HOLD',MID:'ON',HI:'HOLD'},isolate:{LOW:0.8,MID:-0.5,HI:0.3}});for(let k=0;k<8;k++)dsp.process(input,[],out,k*128);assert.ok(out.every(c=>c.every(Number.isFinite)));
+ }
+ const fresh=new IgniteDsp(8000);fresh.setState({releasing:true,releaseMode:'MUTE'});fresh.process(input,[],out);assert.ok(out.every(c=>c.every(x=>x===0)));
+});
