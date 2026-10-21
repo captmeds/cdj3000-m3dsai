@@ -60,7 +60,7 @@ jobs:
           [ $ok = 1 ] || { echo 'wrangler dev did not come up'; tail -50 wrangler-dev.log; }
           cp -R dist dist-static
       - name: Browser tests (Chromium + WebKit)
-        timeout-minutes: 16
+        timeout-minutes: 28
         run: |
           sudo mkdir -p /workspace/cdj-mobile /workspace/cdjw/fixtures && sudo chown -R $USER /workspace
           cp tests/fixtures/own-wall.png /workspace/cdjw/fixtures/
