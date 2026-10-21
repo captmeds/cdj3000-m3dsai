@@ -1,13 +1,13 @@
 // Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
- * Phones. Upright, the screen shows one unit at a time (Deck 1 | Mixer | Deck 2),
+ * Phones. Upright, the screen shows one unit at a time (Deck 1 | Mixer | FX | Deck 2),
  * picked from a segmented bar at the bottom or with a horizontal swipe over the
  * metal; on its side the whole rig is scaled to fit (src/ui/fit.js). A TRACKS sheet
  * lists the browse list (files, demos and the rekordbox collection) with a
  * "Load to Deck 1 / Deck 2" pair on every row, so loading never depends on reaching
  * the small browse screen.
  */
-const ORDER = ['A', 'mixer', 'B'];
+const ORDER = ['A', 'mixer', 'efx', 'B'];
 const CONTROL = 'button, input, select, textarea, canvas, .knob-dial, .rotary-dial, .slider, .x-pad, .hw, [data-control]';
 
 export function isPhonePortrait() {
@@ -18,11 +18,14 @@ export function attachMobile({ rig, deckPanels, fit, viewPart, setFocus }) {
   let current = 'A';
   const show = (name) => {
     current = name;
-    if (name !== 'mixer') setFocus(name);
+    if (name === 'A' || name === 'B') setFocus(name);
     fit.showView(viewPart(name));
   };
   function apply() {
     const portrait = isPhonePortrait();
+    // The support footer is fixed to the bottom edge; the phone's unit bar sits above it.
+    const foot = document.querySelector('.m3-credit');
+    document.documentElement.style.setProperty('--foot-h', `${portrait && foot ? foot.offsetHeight : 0}px`);
     document.body.classList.toggle('phone-portrait', portrait);
     if (portrait) requestAnimationFrame(() => show(current));
   }

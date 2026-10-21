@@ -9,6 +9,8 @@ import { AUTO_CUE_LEVELS } from '../core/deck.js';
 import { readAudioTags, fileNameOf, TAG_READ_BYTES } from '../core/media.js';
 import { DeckPanel } from './deck-panel.js';
 import { MixerPanel } from './mixer-panel.js';
+import { EfxPanel } from './efx-panel.js';
+import { Efx1000 } from '../core/efx1000.js';
 import { MidiSettings, MidiOut, PlayerMidi } from '../core/midi.js';
 import { el } from './controls.js';
 import { attachOrientation } from './orient.js';
@@ -94,6 +96,11 @@ const installedTracks = new Map();
  */
 const trackKey = (deckId, entry) => fileKey(deckId, entry.id);
 let mixerPanel = null;
+// The EFX-1000 in the rig (src/core/efx1000.js), patched to the DJM-A9's MULTI I/O.
+const efxUnit = new Efx1000();
+rig.efx = efxUnit;
+let efxPanel = null;
+let efxAttaching = false;
 // The unit's MIDI section and its output (manual p57, p80): the settings model is
 // handed to the mixer panel, the output is what a port is attached to.
 const midiSettings = new MidiSettings();
@@ -309,7 +316,12 @@ function build() {
   // mixer between the players, the other deck. The grid lays them out in that
   // one row, and the narrow fallback stacks them in the same order.
   const [leftDeck, rightDeck] = [...deckPanels.values()];
-  stage.append(leftDeck.root, mixerPanel.root, rightDeck.root);
+  // The EFX-1000 sits above the DJM-A9 in the centre column, on the mixer's SEND/RETURN.
+  efxPanel = new EfxPanel(efxUnit, { getMeter: () => engine.efxMeter || null });
+  const centre = document.createElement('div');
+  centre.className = 'rig-centre';
+  centre.append(efxPanel.root, mixerPanel.root);
+  stage.append(leftDeck.root, centre, rightDeck.root);
   // MIDI MAP mode scopes (browser extra): binding ids are relative to these.
   for (const [id, panel] of deckPanels) panel.root.dataset.midiScope = `deck${id}`;
   mixerPanel.root.dataset.midiScope = 'mixer';
@@ -322,7 +334,7 @@ function build() {
         // MIDI controller input (extra): every input port drives the rig through the mapper.
         const listen = () => {
           for (const input of access.inputs.values()) {
-            input.onmidimessage = (event) => { if (djmIo.handleIn(event.data, input.name, event.timeStamp)) return; if (midiMapMode.handle(event.data, input.name)) { invalidate(); return; } if (midiMapMode.active) return; const r = midiMapper.handle(event.data); if (r) { midiMapLast = `${midiMapper.last} → ${r.action || r.learned}`; invalidate(); midiMapDialogRefresh(); } };
+            input.onmidimessage = (event) => { if (djmIo.handleIn(event.data, input.name, event.timeStamp)) return; if (efxUnit.receive(event.data)) { invalidate(); return; } if (midiMapMode.handle(event.data, input.name)) { invalidate(); return; } if (midiMapMode.active) return; const r = midiMapper.handle(event.data); if (r) { midiMapLast = `${midiMapper.last} → ${r.action || r.learned}`; invalidate(); midiMapDialogRefresh(); } };
           }
           midiInputNames = [...access.inputs.values()].map((i) => i.name);
           midiMapMode.setInputs(midiInputNames);
@@ -331,6 +343,8 @@ function build() {
         listen();
         access.onstatechange = listen;
         djmIo.setMidiAccess(access);
+        // EFX-1000 MIDI TRANSMIT (p24-26) goes out of the DJM I/O's chosen MIDI OUT port.
+        efxUnit.onMidi = (bytes) => { const port = djmIo.clock.port; if (port) port.send(bytes); };
         const output = access.outputs.values().next().value;
         if (output) {
           const port = { send: (data) => output.send(data), name: output.name };
@@ -691,6 +705,31 @@ const measurePanels = () => {
 const renderDeck = (panel, dt) => panel.render(dt);
 const renderMixer = () => { if (mixerPanel) mixerPanel.render(); };
 /**
+ * EFX-1000 every frame: its clocks (jog memory, rhythm close), the BPM counter's feeds —
+ * AUTO hears the deck on the MULTI I/O send, or the PRO DJ LINK master when no local deck
+ * plays (EFX-1000 p20); MIDI follows the DJM's clock-in follower (p23) — the parameters
+ * and the beat anchor for the processor, and the face.
+ */
+const runEfx = () => {
+  efxUnit.tick();
+  const deck = rig.multiIoDeck();
+  let bpm = deck ? deck.bpm : null;
+  if (!deck && proLink && proLink.enabled) { const remote = proLink.remoteMaster(); if (remote && remote.playing) bpm = remote.bpm; }
+  efxUnit.feedAutoBpm(bpm);
+  if (djmIo && djmIo.follower && djmIo.follower.bpm) efxUnit.feedMidiClock(djmIo.follower.bpm);
+  if (powered && engine.ctx && !engine.efx && !efxAttaching) {
+    efxAttaching = true;
+    engine.attachEfx1000().catch((error) => diagnostics.error('efx1000.attach', error)).finally(() => { efxAttaching = false; });
+  }
+  if (engine.efx) {
+    const ctx = engine.ctx;
+    const anchor = deck && deck.bpm > 0 ? ctx.currentTime - (deck.phase || 0) * (60 / deck.bpm) : null;
+    engine.updateEfx1000(efxUnit.params(), anchor);
+  }
+  if (efxPanel) efxPanel.render();
+  efxPersist();
+};
+/**
  * The rig's blink phases (src/ui/styles.css, "Blinking"): every element the panels mark
  * .blink carries .blink-fast-dim through the dim half of a 600 ms blink and
  * .blink-slow-dim through the dim half of a 900 ms one, and the stylesheet picks the one
@@ -742,6 +781,7 @@ function frame(now) {
   // only when what they show has changed (src/ui/redraw.js).
   for (const [id, panel] of deckPanels) timed(deckPhase.get(id), renderDeck, panel, dt);
   timed('mixer', renderMixer);
+  timed('efx', runEfx);
   blinkClock(now);
   if (drawCount() !== drawsSeen) {
     drawsSeen = drawCount();
@@ -1217,6 +1257,7 @@ function buildHelp() {
  */
 function viewPart(name) {
   if (name === 'mixer') return mixerPanel ? mixerPanel.root : null;
+  if (name === 'efx') return efxPanel ? efxPanel.root : null;
   const panel = deckPanels.get(name);
   return panel ? panel.root : null;
 }
@@ -1533,13 +1574,47 @@ function openMidiMapDialog() {
   return box;
 }
 
+/**
+ * EFX-1000 MY SETTINGS: kept in the browser (cdj:efx1000) and, when signed in on the
+ * site, in the cloud MY SETTINGS blob under `efx1000` (merged, never replacing the
+ * rest). Checked every frame, written only when the snapshot changed, debounced.
+ */
+const efxStore = browserStore('cdj:efx1000');
+{ const saved = efxStore.read('settings'); if (saved) efxUnit.applySettings(saved); }
+let efxSaved = JSON.stringify(efxUnit.settingsSnapshot());
+let efxCloudTimer = 0;
+const efxCloud = { enabled: false, blob: null };
+function efxPersist() {
+  const snap = efxUnit.settingsSnapshot(); const text = JSON.stringify(snap);
+  if (text === efxSaved) return;
+  efxSaved = text; efxStore.write('settings', snap);
+  if (!efxCloud.enabled) return;
+  clearTimeout(efxCloudTimer);
+  efxCloudTimer = setTimeout(() => {
+    const payload = { ...(efxCloud.blob && typeof efxCloud.blob === 'object' ? efxCloud.blob : {}), efx1000: snap };
+    efxCloud.blob = payload;
+    saveCloudSettings(payload).catch(() => {});
+  }, 2000);
+}
+async function efxCloudInit() {
+  if (globalThis.__DJ_SKIP_BOOT === 1 || /^(localhost|127\.0\.0\.1)$/.test(location.hostname || '')) return;
+  try {
+    const row = await loadCloudSettings();
+    const blob = row && row.payload ? (typeof row.payload === 'string' ? JSON.parse(row.payload) : row.payload) : {};
+    efxCloud.blob = blob && typeof blob === 'object' && !Array.isArray(blob) ? blob : {};
+    if (efxCloud.blob.efx1000 && efxUnit.applySettings(efxCloud.blob.efx1000)) { efxSaved = JSON.stringify(efxUnit.settingsSnapshot()); efxStore.write('settings', efxUnit.settingsSnapshot()); }
+    efxCloud.enabled = true;
+  } catch { /* signed out or offline: browser storage only */ }
+}
+efxCloudInit();
+
 const settingsFileTargets = () => [...deckPanels.entries()].map(([id, panel]) => ({ id, deck: rig.deck(id), panel }));
 const settingsFileNote = (message) => {
   if (mixerPanel) { mixerPanel.settingsFileMessage = message; mixerPanel.refreshUtility(); }
   return message;
 };
 const settingsFile = {
-  build: () => ({ ...buildSettingsFile({ settings: mixerPanel.settings, beatFx: rig.mixer.beatFx, decks: settingsFileTargets() }), midiMap: midiMapMode.exportData() }),
+  build: () => ({ ...buildSettingsFile({ settings: mixerPanel.settings, beatFx: rig.mixer.beatFx, decks: settingsFileTargets() }), midiMap: midiMapMode.exportData(), efx1000: efxUnit.settingsSnapshot() }),
   save() {
     const text = JSON.stringify(settingsFile.build(), null, 2);
     const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
@@ -1557,6 +1632,8 @@ const settingsFile = {
     if (mixerPanel.refreshFractions) mixerPanel.refreshFractions();
     // The MIDI MAP rides in the same file (browser extra); a bad one is skipped, not fatal.
     try { const raw = JSON.parse(text).midiMap; if (raw) report.midiMap = midiMapMode.importData(raw).ok; } catch {}
+    // The EFX-1000's settings ride along too; a damaged section is skipped as a whole.
+    try { const fx = JSON.parse(text).efx1000; if (fx) report.efx1000 = efxUnit.applySettings(fx); } catch {}
     return { ok: true, report, message: settingsFileNote(describeLoad(report)) };
   },
   async loadFile(file) {
@@ -1623,6 +1700,8 @@ window.__cdj = {
   mobile,
   rig,
   engine,
+  efx: efxUnit,
+  get efxPanel() { return efxPanel; },
   deckPanels,
   powerOn,
   loadFile: (deckId, file) => loadFile(rig.deck(deckId), deckPanels.get(deckId), file),

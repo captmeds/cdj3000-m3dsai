@@ -339,8 +339,7 @@ export const MIXER_HELD_CONTROLS = [
   { name: 'BLUETOOTH PAIRING button', section: 'bluetooth', page: 59, reason: 'Web Bluetooth carries GATT data, not audio, and cannot feed a Web Audio graph' },
   { name: 'Wireless antenna', section: 'bluetooth', page: 62, reason: 'a physical part of the rear panel, and this rig has no wireless link to raise it for' },
   // Rear panel (manual p10-12).
-  { name: 'RETURN terminals', section: 'rear', page: 10, reason: 'a jack pair: the rig has no external effects unit to return from, so the loop is silent' },
-  { name: 'SEND terminals', section: 'rear', page: 11, reason: 'a jack pair: nothing outside the page can be sent to' },
+  // SEND / RETURN terminals are patched to the EFX-1000 in the rig (src/core/efx1000.js).
   { name: 'PHONO terminals', section: 'rear', page: 11, reason: 'a jack pair for a turntable, which the input selector switch selects and this rig does not have' },
   { name: 'LINE terminals', section: 'rear', page: 11, reason: 'a jack pair for a line-level device, which the input selector switch selects and this rig does not have' },
   { name: 'DIGITAL CH IN terminals', section: 'rear', page: 11, reason: 'a jack pair for a multi player; the deck is emulated in the page rather than patched into it' },
@@ -1388,7 +1387,9 @@ export class Mixer {
    */
   insertSendGain(index) {
     const channel = this.channels[index];
-    if (!channel || !this.insertOn) return 0;
+    // The send runs for both methods (DJM-A9 p45: INSERT is only for the Insert method;
+    // the Return method sends with it off) and stops with the automatic switch-off.
+    if (!channel || this.insertAutoOff) return 0;
     const level = this.insert.sendLevel;
     const selection = this.insert.sendChannel;
     if (selection === `CH${index + 1}`) return level;

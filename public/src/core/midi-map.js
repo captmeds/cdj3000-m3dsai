@@ -50,7 +50,26 @@ export const MIDI_MAP_ACTIONS = [
   { id: 'mixer.crossfader', label: 'CROSSFADER', kind: 'absolute', value: (rig, v) => rig.mixer.setCrossfader((v / 127) * 2 - 1) },
   { id: 'mixer.master', label: 'MASTER LEVEL', kind: 'absolute', value: (rig, v) => rig.mixer.setMasterLevel(v / 127) },
   { id: 'fx.onOff', label: 'BEAT FX ON/OFF', kind: 'button', press: (rig) => rig.mixer.beatFx.toggle() },
+  // EFX-1000 (src/core/efx1000.js): the rig's effects unit, when it is patched in (rig.efx).
+  ...efxActions(),
 ];
+
+function efxActions() {
+  const u = (rig) => rig.efx;
+  const act = (id, label, kind, fn) => ({ id: `efx.${id}`, label: `EFX ${label}`, kind, ...fn });
+  const lever = (section) => ({ press: (rig) => { const e = u(rig); if (e) e.setLever(section, (section === 'beat' ? e.beatLever : e.jogLever) === 'OFF' ? 'LOCK' : 'OFF'); } });
+  const knobAct = (key) => ({ value: (rig, v) => { const e = u(rig); if (e) e.setKnob(key, v / 127); } });
+  return [
+    act('beatOn', 'BEAT EFFECTS ON/LOCK', 'button', lever('beat')),
+    act('jogOn', 'DIGITAL JOG ON/LOCK', 'button', lever('jog')),
+    act('tap', 'TAP', 'button', { press: (rig) => { const e = u(rig); if (e) { e.tap(); e.tapHeld = true; } }, release: (rig) => { const e = u(rig); if (e) e.tapHeld = false; } }),
+    act('time', 'TIME (relative CC)', 'relative', { value: (rig, v) => { const e = u(rig); if (e) e.turnTime(rel(v)); } }),
+    act('jog', 'JOG (relative CC)', 'relative', { value: (rig, v) => { const e = u(rig); if (e) e.turnJog(rel(v) * 24); } }),
+    act('depth', 'BEAT DEPTH', 'absolute', knobAct('depth')), act('character', 'BEAT CHARACTER', 'absolute', knobAct('character')), act('mix', 'BEAT MIX', 'absolute', knobAct('mix')),
+    act('jogDepth', 'JOG DEPTH', 'absolute', knobAct('jogDepth')), act('jogCharacter', 'JOG CHARACTER', 'absolute', knobAct('jogCharacter')), act('jogMix', 'JOG MIX', 'absolute', knobAct('jogMix')),
+    act('bypass', 'BYPASS', 'button', { press: (rig) => { const e = u(rig); if (e) e.toggleBypass(); } }),
+  ];
+}
 
 const ACTION_BY_ID = new Map(MIDI_MAP_ACTIONS.map((a) => [a.id, a]));
 export const midiActionById = (id) => ACTION_BY_ID.get(id) || null;

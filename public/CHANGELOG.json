@@ -2,6 +2,17 @@
  "title": "DJPRO3000 changelog",
  "entries": [
   {
+   "date": "2026-10-21 13:46 WIB",
+   "version": "0.0.74",
+   "title": "EFX-1000 effects unit",
+   "added": [
+    "New EFX-1000 style effects unit in the rig (original M3DS code and artwork): 7 beat effects with LOW/MID/HI isolation, beat 1/8 to 8/1, TIME, TAP and DEPTH/CHARACTER/MIX; 7 jog effects with jog memory SINGLE/LOOP/HOLD and a jog break meter.",
+    "Connects to the DJM-A9 through SEND/RETURN or INSERT, with channel and master assignment.",
+    "BPM sync in AUTO (decks / Pro DJ Link), TAP and MIDI modes, plus MIDI MAP actions.",
+    "Settings saved in MY SETTINGS and cloud sync. On phones, a new FX tab."
+   ]
+  },
+  {
    "date": "2026-10-21 12:41 WIB",
    "version": "0.0.73",
    "title": "Help updated for empty decks",

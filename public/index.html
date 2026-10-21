@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <!-- The page's own version, mirrored from version.json: the INFO screen's VERSION No.
          row shows what a page can truthfully know about itself (manual p.77). -->
-    <meta name="app-version" content="0.0.69" />
+    <meta name="app-version" content="0.0.74" />
     <title>DJPRO3000 — two decks and a mixer in your browser</title>
     <meta name="description" content="DJPRO3000: two CDJ-style decks and a mixer, emulated in your browser. Load your own tracks and mix with beat sync, hot cues, loops, slip, vinyl scratch, master tempo, Beat FX and Sound Color FX. Nothing to install." />
     <link rel="canonical" href="https://cdj3000.m3dsai.com/" />
@@ -98,6 +98,8 @@
     <link rel="modulepreload" href="./src/ui/diagnostics-hud.js" />
     <link rel="modulepreload" href="./src/ui/fit.js" />
     <link rel="modulepreload" href="./src/ui/mixer-panel.js" />
+    <link rel="modulepreload" href="./src/ui/efx-panel.js" />
+    <link rel="modulepreload" href="./src/core/efx1000.js" />
     <link rel="modulepreload" href="./src/ui/orient.js" />
     <link rel="modulepreload" href="./src/ui/quality.js" />
     <link rel="modulepreload" href="./src/ui/redraw.js" />
@@ -113,6 +115,7 @@
         <button type="button" data-view="all" aria-pressed="true">ALL</button>
         <button type="button" data-view="A" data-deck="A" aria-pressed="false">DECK 1</button>
         <button type="button" data-view="mixer" aria-pressed="false">MIXER</button>
+        <button type="button" data-view="efx" aria-pressed="false" title="EFX-1000 effects unit">FX</button>
         <button type="button" data-view="B" data-deck="B" aria-pressed="false">DECK 2</button>
       </nav>
       <div class="header-meta">

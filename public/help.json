@@ -34,6 +34,20 @@
         "tip": "The deck's screen is a touch screen, so tap away."
       },
       {
+        "id": "efx1000",
+        "heading": "EFX-1000 effects unit",
+        "body": [
+          "The EFX-1000 sits above the mixer, on the DJM-A9's MULTI I/O SEND and RETURN. Pick what it hears with the mixer's SEND CH switch (CH1-4, CF.A, CF.B or MASTER) and SEND LEVEL.",
+          "Insert: press the mixer's INSERT button and the effect replaces that sound. Return: leave INSERT off, set another channel's input switch to RETURN and mix the effect in on that channel's fader.",
+          "Beat effects (left): choose DELAY, ECHO, PITCH ECHO, TRANS, FLANGER, FILTER or PHASER, the LOW/MID/HI bands and a beat (1/8 to 8/1), then pull the BEAT lever to ON (held) or push it to ON/LOCK.",
+          "BPM MODE steps AUTO (follows the deck on the send, or the PRO DJ LINK master), MIDI (an external MIDI clock) and TAP. Tap the blue TAP pad in time, or hold TAP and turn TIME to set the BPM (also hold BPM MODE for 0.1 steps).",
+          "RHYTHM MODE: tap up to 8 beats (each within 2 s) to make your own pattern; M clears it for a new one.",
+          "Digital jog break (right): choose JET, WAH, PHASE SHIFTER, RING, ZIP, HUMANIZER or VOCODER, turn the lever ON, then drag round the jog. HOLD keeps the effect when you let go. Hold M while turning to record up to 8 s, then play it with SINGLE or LOOP.",
+          "Top strip: INPUT LEVEL, SIGNAL FLOW (which section comes first), FOOT SW with the FOOT pedal button, MIDI TRANSMIT/RECEIVE/OFF, METER MODE (hold it in TRANSMIT to send a snapshot), MIDI START, LINK MODE, BYPASS and EFFECT OUT LEV.",
+          "On a phone, the FX tab at the bottom shows the unit. Its settings are kept with MY SETTINGS (file and account), and MIDI MAP can bind every control."
+        ]
+      },
+      {
         "id": "mixing",
         "heading": "Mixing",
         "body": [
@@ -390,6 +404,20 @@
           "Putar jog wheel dengan jari. Bagian atasnya untuk scratch di mode VINYL, dan pinggirannya yang bergerigi untuk menggeser pitch."
         ],
         "tip": "Layar deck adalah layar sentuh, jadi tap saja."
+      },
+      {
+        "id": "efx1000",
+        "heading": "Unit efek EFX-1000",
+        "body": [
+          "EFX-1000 ada di atas mixer, tersambung ke MULTI I/O SEND dan RETURN pada DJM-A9. Pilih suara yang masuk dengan sakelar SEND CH (CH1-4, CF.A, CF.B atau MASTER) dan SEND LEVEL.",
+          "Insert: tekan tombol INSERT di mixer, efek menggantikan suara itu. Return: biarkan INSERT mati, set sakelar input channel lain ke RETURN, lalu campur efeknya dengan fader channel itu.",
+          "Efek beat (kiri): pilih DELAY, ECHO, PITCH ECHO, TRANS, FLANGER, FILTER atau PHASER, band LOW/MID/HI dan beat (1/8 sampai 8/1), lalu tarik tuas BEAT ke ON (ditahan) atau dorong ke ON/LOCK.",
+          "BPM MODE berganti AUTO (mengikuti deck yang dikirim, atau master PRO DJ LINK), MIDI (clock MIDI luar) dan TAP. Ketuk pad TAP biru mengikuti ketukan, atau tahan TAP dan putar TIME untuk mengatur BPM (tahan juga BPM MODE untuk langkah 0.1).",
+          "RHYTHM MODE: ketuk hingga 8 kali (masing-masing dalam 2 detik) untuk membuat pola sendiri; M menghapusnya untuk pola baru.",
+          "Digital jog break (kanan): pilih JET, WAH, PHASE SHIFTER, RING, ZIP, HUMANIZER atau VOCODER, nyalakan tuasnya, lalu putar jog. HOLD menahan efek saat dilepas. Tahan M sambil memutar untuk merekam hingga 8 detik, lalu putar ulang dengan SINGLE atau LOOP.",
+          "Bagian atas: INPUT LEVEL, SIGNAL FLOW (bagian mana lebih dulu), FOOT SW dengan tombol pedal FOOT, MIDI TRANSMIT/RECEIVE/OFF, METER MODE (tahan saat TRANSMIT untuk mengirim snapshot), MIDI START, LINK MODE, BYPASS dan EFFECT OUT LEV.",
+          "Di ponsel, tab FX di bawah menampilkan unit ini. Pengaturannya disimpan bersama MY SETTINGS (file dan akun), dan MIDI MAP bisa memetakan semua kontrolnya."
+        ]
       },
       {
         "id": "mixing",

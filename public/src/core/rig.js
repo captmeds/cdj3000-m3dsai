@@ -402,6 +402,27 @@ export class Rig {
     return best ? best.bpm : UNMEASURED;
   }
 
+  /**
+   * The deck the MULTI I/O send carries (DJM-A9 p44 SEND CH): what the EFX-1000's AUTO
+   * counter hears (EFX-1000 p20). A channel position is that channel's deck; CF.A/CF.B
+   * and MASTER the loudest playing deck among those sent. Null when nothing plays.
+   */
+  multiIoDeck() {
+    const mixer = this.mixer; const select = mixer.insert.sendChannel;
+    const deckOn = (index) => this.decks.find((deck) => deck.mixerChannel === index && deck.loaded) || null;
+    const sounding = (deck) => deck && deck.playing && Number.isFinite(deck.bpm) && deck.bpm > 0;
+    const match = /^CH([1-4])$/.exec(select);
+    if (match) { const deck = deckOn(Number(match[1]) - 1); return sounding(deck) ? deck : null; }
+    let best = null; let loudest = -1;
+    mixer.channels.forEach((channel, index) => {
+      if (mixer.insertSendGain(index) <= 0 && !(select === 'MASTER' || channel.crossfaderAssign === select.slice(3))) return;
+      const deck = deckOn(index); if (!sounding(deck)) return;
+      const level = mixer.channelLevel(index);
+      if (level > loudest) { loudest = level; best = deck; }
+    });
+    return best;
+  }
+
   state() {
     return {
       master: this.masterDeckId,

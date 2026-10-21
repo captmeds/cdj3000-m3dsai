@@ -55,7 +55,8 @@ export const WHOLE_DECODE_BYTES = 448 * 1024 * 1024;
  *   -> MASTER MONO/STEREO -> analyser + out
  *   master gain -> DIGITAL MASTER OUT: REFERENCE LEVEL -> limiter -> MONO/STEREO
  *   SOUND CHECK tone -> MASTER LEVEL and BOOTH LEVEL, by the OUTPUT item
- *   fader -> MULTI I/O SEND bus -> (no external unit) -> RETURN bus -> master sum
+ *   fader -> MULTI I/O SEND bus -> EFX-1000 (when the unit is in the rig) -> RETURN bus -> master sum
+ *   EFX-1000 out -> a channel's input whose selector is on RETURN (the Return method)
  *   master sum -> BEAT FX send (MASTER)
  *   MIC -> LEVEL -> LOW CUT -> MIC EQ -> MIC FX -> REVERB -+-> BEAT FX send (MIC)
  *                                                         +-> BEAT FX balance -> master bus
@@ -283,6 +284,34 @@ export class AudioEngine {
     return { ok: true, label: cap.label };
   }
 
+  // ------------------------------------------------------- EFX-1000 (in the rig)
+
+  /**
+   * Patch the EFX-1000 between the DJM-A9's MULTI I/O SEND and RETURN terminals: the
+   * send bus feeds the unit, its output is the RETURN feed (insert return + channel
+   * inputs on RETURN). `onMeter` gets the unit's peak levels.
+   */
+  async attachEfx1000({ onMeter = null } = {}) {
+    if (this.efx) return this.efx;
+    if (!this.ctx || !this.insertSendSum) return null;
+    await this.ctx.audioWorklet.addModule(new URL('./worklet/efx1000-processor.js', import.meta.url));
+    const node = new AudioWorkletNode(this.ctx, 'efx1000', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: 'explicit' });
+    node.port.onmessage = (e) => { if (e.data && e.data.type === 'meter') { this.efxMeter = e.data.meter; if (onMeter) onMeter(e.data.meter); } };
+    this.insertSendSum.connect(node);
+    node.connect(this.efxReturnBus);
+    this.efx = { node, last: '', anchor: null };
+    return this.efx;
+  }
+
+  /** Push the unit's parameters (only when they changed) and the beat anchor (ctx seconds). */
+  updateEfx1000(params, anchor = null) {
+    const efx = this.efx; if (!efx) return false;
+    const text = JSON.stringify(params);
+    if (text !== efx.last) { efx.last = text; efx.node.port.postMessage({ type: 'params', params }); }
+    if (anchor !== null && Number.isFinite(anchor) && (efx.anchor === null || Math.abs(anchor - efx.anchor) > 0.004)) { efx.anchor = anchor; efx.node.port.postMessage({ type: 'anchor', time: anchor }); }
+    return true;
+  }
+
   // ------------------------------------------------ MULTIPLAYER (browser extra)
 
   /** The deck's own audio before the mixer (what a guest sends to the host). */
@@ -507,6 +536,10 @@ export class AudioEngine {
     this.insertReturn = ctx.createGain();
     this.insertSendSum.connect(this.insertPatch).connect(this.insertReturnIn);
     this.insertReturnIn.connect(this.insertReturn).connect(this.masterSum);
+    // The EFX-1000's output is what the RETURN terminals carry (attachEfx1000): it feeds
+    // the insert return and every channel input set to RETURN (DJM-A9 p42-45).
+    this.efxReturnBus = ctx.createGain();
+    this.efxReturnBus.connect(this.insertReturnIn);
 
     this.masterGain = ctx.createGain();
     this.masterLimiter = ctx.createDynamicsCompressor();
@@ -736,6 +769,10 @@ export class AudioEngine {
     const extIn = ctx.createGain(); extIn.gain.value = 0;
     node.connect(deckGate).connect(trim);
     extIn.connect(trim);
+    // The RETURN position of the input selector (DJM-A9 p24, p43): the EFX-1000's output.
+    const returnIn = ctx.createGain(); returnIn.gain.value = 0;
+    if (this.efxReturnBus) this.efxReturnBus.connect(returnIn);
+    returnIn.connect(trim);
     trim.connect(low).connect(mid).connect(high).connect(colorFx.input);
     // The meter and the two cue sends tap the channel at the same node the BEAT FX
     // send taps: after the EQ/ISO and SOUND COLOR FX, before the fader. All three
@@ -758,7 +795,7 @@ export class AudioEngine {
     touchCue.connect(this.cueSumA);
 
     const chain = {
-      deck, node, deckGate, extIn, trim, low, mid, high, colorFx, meter, fader, beatFxDry, beatFxSend,
+      deck, node, deckGate, extIn, returnIn, trim, low, mid, high, colorFx, meter, fader, beatFxDry, beatFxSend,
       crossfader, insertSend, cueSendA, cueSendB, touchCue, monitor: null, loop: null, seq: 0,
       // The track this deck's processor is playing (`bindTrack`).
       pcmId: null,
@@ -1326,8 +1363,10 @@ export class AudioEngine {
       // The CDJ's OUTPUT ATT. (CDJ-3000 p.77) sits ahead of the mixer's TRIM.
       const att = deck && !deck.midiControlActive && Number.isFinite(deck.outputAttDb) ? 10 ** (deck.outputAttDb / 20) : 1;
       const ext = (channel.inputSource === 'Bluetooth' && this.externalIn && this.externalIn.bluetooth) || Boolean(this.remoteDecks && this.remoteDecks[deck.id]);
-      if (chain.deckGate) { glide(chain.deckGate.gain, ext ? 0 : 1, now, SMOOTH); glide(chain.extIn.gain, ext ? 1 : 0, now, SMOOTH); }
-      glide(chain.trim.gain, channel.trimGain * (ext ? 1 : channel.inputSourceGain * att), now, SMOOTH);
+      const ret = !ext && channel.inputSource === 'RETURN' && Boolean(this.efx);
+      if (chain.deckGate) { glide(chain.deckGate.gain, ext || ret ? 0 : 1, now, SMOOTH); glide(chain.extIn.gain, ext ? 1 : 0, now, SMOOTH); }
+      if (chain.returnIn) glide(chain.returnIn.gain, ret ? 1 : 0, now, SMOOTH);
+      glide(chain.trim.gain, channel.trimGain * (ext || ret ? 1 : channel.inputSourceGain * att), now, SMOOTH);
       glide(chain.low.gain, channel.eq.low, now, SMOOTH);
       glide(chain.mid.gain, channel.eq.mid, now, SMOOTH);
       glide(chain.high.gain, channel.eq.high, now, SMOOTH);
