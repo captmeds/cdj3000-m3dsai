@@ -1,6 +1,6 @@
 # DJS-1000 — manual gap list + integration plan (DJPRO3000) — PLAN (build handed off)
 
-Status: **S1 implementation in progress; not yet live.** The owner approved the build at 3:12 PM WIB, then the build was handed off to Codex at 3:14 PM WIB. Original sampler code is now on `wip/djs1000`; the table below is the original target, not a completion claim. See the actual stage status below. Written 2026-10-21 (WIB).
+Status: **Core stage live in v0.0.78; full S1/master/MIDI and S2–S4 functions remain pending as listed below.** The owner approved the build at 3:12 PM WIB, then the build was handed off to Codex at 3:14 PM WIB. Original sampler code is now on `wip/djs1000`; the table below is the original target, not a completion claim. See the actual stage status below. Written 2026-10-21 (WIB).
 Sources: the DJS-1000 Operating Instructions DRI1489-A (56 pp., EN). The official page https://downloads.support.alphatheta.com/manuals/DJS_1000_DRI1489A_manual/ is a client-rendered viewer that returns 404 to a plain fetch, so I used an identical mirror PDF, saved at `/workspace/djs1000/DJS-1000_DRI1489A_manual_EN.pdf` (text: `m.txt`). Photo `/workspace/djs1000/01M5ER5GN5DKHZJA891FT4GJWV.png`, used for layout only. Page refs = manual pages.
 Not used: the FW 1.10 addendum and the Splice addendum (not downloaded). Loopmasters demo samples and Splice content are excluded.
 

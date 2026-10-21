@@ -1,6 +1,6 @@
 # RMX-IGNITE implementation
 
-Owner requested 2026-10-21 while Codex resumed HANDOFF.md. Status: core browser adaptation implemented on `wip/djs1000`; validation in progress, not live.
+Owner requested 2026-10-21 while Codex resumed HANDOFF.md. Status: core browser adaptation live in v0.0.78 and retained in v0.0.79. Remaining gaps are listed below.
 
 Reference: AlphaTheta RMX-IGNITE operating instructions DRI2033-A EN (72 pages), https://downloads.support.alphatheta.com/manuals/dj-effectors/RMX-IGNITE/RMX-IGNITE_DRI2033-A_EN_manual.pdf . Supplied product photo is a layout reference only. Do not include the photo, logos, samples, or manufacturer software in the app.
 
