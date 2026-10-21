@@ -26,6 +26,7 @@ import { openRecDialog } from './rec-dialog.js';
 import { MidiMapper, MIDI_MAP_ACTIONS } from '../core/midi-map.js';
 import { createMidiMapMode } from '../ui/midi-map-mode.js';
 import { createDjmIo } from './djm-io.js';
+import { createMpPanel } from './mp-panel.js';
 import { buildSettingsFile, parseSettingsFile, applySettingsFile, describeLoad, settingsFileName } from '../core/settings-file.js';
 
 const AUDIO_ACCEPT = 'audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.oga,.opus,.webm,.aif,.aiff';
@@ -1453,6 +1454,10 @@ setInterval(() => { if (mixRecorder.recording) recLabel(); }, 250);
 // PRO DJ LINK between this page's tabs (extra): switched in MIXER SETTINGS -> EXTRA.
 const proLink = new ProLink(rig);
 const djmIo = createDjmIo({ engine, rig, proLink, mixerPanel: null });
+// Multiplayer (B2B, browser extra): off until a room is created or joined.
+const mpPanel = createMpPanel({ engine, rig, button: document.getElementById('mp-toggle'), invalidate: () => invalidate(),
+  deckRoots: () => new Map([...deckPanels.entries()].map(([id, p]) => [id, p.root])),
+  ensureAudio: async () => { if (!engine.chains || !engine.chains.size) await powerOn(); } });
 rig.mixer.onProDjLink = (on) => { if (on) proLink.enable(); else proLink.disable(); invalidate(); };
 // ON AIR DISPLAY (CDJ p.76): each deck's screen knows whether its DJM channel is on air
 // (channel fader up and the crossfader open for its side).
@@ -1608,6 +1613,7 @@ window.__cdj = {
   midiMapper,
   midiMapMode,
   get djmIo() { return djmIo; },
+  get mpPanel() { return mpPanel; },
   proLink,
   joinLinkRelay,
   mixRecorder,

@@ -1,3 +1,1 @@
 # One test file name per line: runs in CI but does not fail the build (flaky). Note why.
-# e2e_utility_items.py: MENU hold/tap timing flakes on the CI runner (passes locally in Chromium+WebKit; failed runs 39518749015 webkit hold, local chromium tap once). Owner of the test should de-flake, then remove this line.
-e2e_utility_items.py

@@ -1,5 +1,6 @@
 // DJPRO3000, (c) 2026 M3DS AI. Portions derived from "CDJ-3000 In Browser", Copyright (c) 2026 Dinkum, MIT License (see public/LICENSE).
 export { LinkRoom, LinkBudget } from './link-room.js';
+export { MpRoom } from './mp-room.js';
 import { LINK_LIMIT_TEXT, utcDay } from './link-room.js';
 import { normalizePhone, phoneFields } from './phone.js';
 // Per-isolate memo of a day whose relay budget is spent: refuse without touching a Durable Object.
@@ -331,6 +332,21 @@ export default {
       const res = await env.LINK.get(env.LINK.idFromName(name)).fetch(req);
       if (res.status === 503 && res.headers.get('x-link-limit')) linkLimitDay = res.headers.get('x-link-limit');
       return res;
+    }
+    // Multiplayer (B2B) room (extra): signed-in, same-origin WebSocket upgrades only. The
+    // Worker names the user to the room; a client cannot claim to be someone else.
+    if (p === '/mp/ws') {
+      if (!user) return new Response('Sign in required', { status: 401, headers: SEC });
+      if (verifyRequired(env) && !isVerified(user)) return new Response(null, { status: 403, headers: SEC });
+      if (!user.phone) return new Response(null, { status: 403, headers: SEC });
+      if (req.headers.get('origin') !== url.origin) return new Response('Bad origin', { status: 403, headers: SEC });
+      const room = url.searchParams.get('room') || '';
+      if (!/^[A-HJ-NP-Z2-9]{6}$/.test(room)) return new Response('Bad room code', { status: 400, headers: SEC });
+      if (!env.MP) return new Response('Multiplayer not enabled', { status: 503, headers: SEC });
+      if ((req.headers.get('upgrade') || '').toLowerCase() !== 'websocket') return new Response(JSON.stringify({ ok: true }), { headers: { 'content-type': 'application/json', ...SEC } });
+      const headers = new Headers(req.headers); headers.delete('x-mp-uid'); headers.delete('x-mp-name');
+      headers.set('x-mp-uid', String(user.id)); headers.set('x-mp-name', String(user.full_name || user.email.split('@')[0]));
+      return env.MP.get(env.MP.idFromName(`mp:${room}`)).fetch(new Request(req.url, { headers, method: 'GET' }));
     }
     if (user && !user.phone && !(verifyRequired(env) && !isVerified(user))) {
       if (req.method === 'GET' && (req.headers.get('accept') || '').includes('text/html')) return Response.redirect(`${url.origin}/auth/phone`, 302);

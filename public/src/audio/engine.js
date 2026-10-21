@@ -281,6 +281,37 @@ export class AudioEngine {
     return { ok: true, label: cap.label };
   }
 
+  // ------------------------------------------------ MULTIPLAYER (browser extra)
+
+  /** The deck's own audio before the mixer (what a guest sends to the host). */
+  deckStream(deckId) {
+    const chain = this.chains.get(deckId); if (!chain) return null;
+    if (!chain.outStream) { chain.outStream = this.ctx.createMediaStreamDestination(); chain.node.connect(chain.outStream, 0); }
+    return chain.outStream.stream;
+  }
+
+  /** The final mix (what the host sends back to a guest). */
+  masterStream() {
+    if (!this.masterFormat) return null;
+    if (!this.mpMaster) { this.mpMaster = this.ctx.createMediaStreamDestination(); this.masterFormat.connect(this.mpMaster); }
+    return this.mpMaster.stream;
+  }
+
+  /** A guest's deck arriving over WebRTC replaces this deck's audio on the host's channel. */
+  setRemoteDeck(deckId, stream) {
+    this.remoteDecks = this.remoteDecks || {}; this.remoteSources = this.remoteSources || {};
+    const old = this.remoteSources[deckId]; if (old) { try { old.disconnect(); } catch {} }
+    delete this.remoteSources[deckId]; this.remoteDecks[deckId] = false;
+    const chain = this.chains.get(deckId);
+    if (!stream || !chain) return false;
+    const src = this.ctx.createMediaStreamSource(stream); src.connect(chain.extIn);
+    this.remoteSources[deckId] = src; this.remoteDecks[deckId] = true;
+    return true;
+  }
+
+  /** Guest: mute the local speakers (the host's mix is played instead). */
+  setLocalOutputMuted(muted) { if (this.localOut) this.localOut.gain.setTargetAtTime(muted ? 0 : 1, this.ctx.currentTime, 0.02); this.localMuted = Boolean(muted); return this.localMuted; }
+
   /** BLUETOOTH input (DJM-A9 p59): a capture device feeds every channel whose INPUT
    *  SELECTOR is on BLUETOOTH. */
   async setBluetoothInput(deviceId, enabled = true) {
@@ -517,7 +548,9 @@ export class AudioEngine {
     // before this, so a recording is never delayed.
     this.masterDelay = ctx.createDelay(0.35);
     this.masterDelay.delayTime.value = 0;
-    this.masterFormat.connect(this.masterDelay).connect(ctx.destination);
+    // localOut (Multiplayer guest): the guest hears the host's final mix instead of its own.
+    this.localOut = ctx.createGain();
+    this.masterFormat.connect(this.masterDelay).connect(this.localOut).connect(ctx.destination);
     // A browser exposes one output. Both headphone monitor sections and the
     // master monitor are summed into it, so each section's MIX knob decides what
     // you hear rather than where it goes.
@@ -1346,7 +1379,7 @@ export class AudioEngine {
       // meter, which taps after the colour FX, reads that silence.
       // The CDJ's OUTPUT ATT. (CDJ-3000 p.77) sits ahead of the mixer's TRIM.
       const att = deck && !deck.midiControlActive && Number.isFinite(deck.outputAttDb) ? 10 ** (deck.outputAttDb / 20) : 1;
-      const ext = channel.inputSource === 'Bluetooth' && this.externalIn && this.externalIn.bluetooth;
+      const ext = (channel.inputSource === 'Bluetooth' && this.externalIn && this.externalIn.bluetooth) || Boolean(this.remoteDecks && this.remoteDecks[deck.id]);
       if (chain.deckGate) { glide(chain.deckGate.gain, ext ? 0 : 1, now, SMOOTH); glide(chain.extIn.gain, ext ? 1 : 0, now, SMOOTH); }
       glide(chain.trim.gain, channel.trimGain * (ext ? 1 : channel.inputSourceGain * att), now, SMOOTH);
       glide(chain.low.gain, channel.eq.low, now, SMOOTH);

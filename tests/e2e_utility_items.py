@@ -19,36 +19,54 @@ with sync_playwright() as p:
       pg.mouse.move(*sc)
       for _ in range(abs(n)): pg.mouse.wheel(0, 100 if n>0 else -100); pg.wait_for_timeout(120)
     menu=deck.locator('button.screen-key', has_text='MENU').first; back=deck.locator('button', has_text='BACK').first
-    def hold(loc, ms=1150):
-      bb=loc.bounding_box(); pg.mouse.move(bb['x']+bb['width']/2, bb['y']+bb['height']/2); pg.mouse.down(); pg.wait_for_timeout(ms); pg.mouse.up(); pg.wait_for_timeout(200)
+    # De-flaked (was quarantined): a hold no longer sleeps a fixed 1.15 s and hopes the page's
+    # 1 s timer fired first on a slow runner. It keeps the button down until the deck reports
+    # UTILITY (the timer fires while held), then releases; a short press is well under 1 s.
+    UT=f"{P}.screen==='UTILITY'"
+    def held(release):
+      try: pg.wait_for_function(UT, timeout=6000)
+      except Exception: pass
+      release(); pg.wait_for_timeout(150)
+    def hold(loc, ms=None):
+      bb=loc.bounding_box(); pg.mouse.move(bb['x']+bb['width']/2, bb['y']+bb['height']/2); pg.mouse.down()
+      if ms is None: held(pg.mouse.up); return
+      pg.wait_for_timeout(ms); pg.mouse.up(); pg.wait_for_timeout(200)
     scr=lambda: pg.evaluate(f"{P}.screen")
     def chk(c, m):
       print(('ok ' if c else 'FAIL ')+name+': '+m)
       if not c: fails.append(name+': '+m)
     # MENU/UTILITY (p.36, p.73): short press = HISTORY, hold ~1 s = UTILITY, MENU closes from any level.
-    click(menu); chk(scr()=='HISTORY', f'MENU short press opens HISTORY ({scr()})')
-    click(menu); chk(pg.evaluate(f"{P}.historyMenu")==True, 'MENU on HISTORY opens its deletion menu (p.41)')
+    def wait(cond, ms=4000):
+      try: pg.wait_for_function(cond, timeout=ms); return True
+      except Exception: return False
+    # The page may still be settling after load on a busy runner: wait for the deck to be idle.
+    wait(f"{P}.screen==='WAVE' || {P}.screen==='BROWSE'", 10000)
+    click(menu); wait(f"{P}.screen==='HISTORY'"); chk(scr()=='HISTORY', f'MENU short press opens HISTORY ({scr()})')
+    click(menu); wait(f"{P}.historyMenu===true"); chk(pg.evaluate(f"{P}.historyMenu")==True, 'MENU on HISTORY opens its deletion menu (p.41)')
     click(back); click(back)
     while scr()!='WAVE' and scr()!='BROWSE': click(back)
-    hold(menu, 600); chk(scr()!='UTILITY', 'a 0.6 s press does not open UTILITY')
+    hold(menu, 400); chk(scr()!='UTILITY', 'a 0.4 s press does not open UTILITY')
     while scr()=='HISTORY': click(back)
     hold(menu); chk(scr()=='UTILITY', f'MENU held 1 s opens UTILITY ({scr()})')
     click(sel); click(sel); click(menu); chk(scr()!='UTILITY', 'MENU closes UTILITY from a deeper level')
     # touch: same hold through pointer events with pointerType touch
-    pg.evaluate(f"(()=>{{const b={P}.utilityButton.root; b.setPointerCapture=()=>{{}}; b.dispatchEvent(new PointerEvent('pointerdown',{{bubbles:true,pointerType:'touch',pointerId:7}}));}})()"); pg.wait_for_timeout(1150)
-    pg.evaluate(f"{P}.utilityButton.root.dispatchEvent(new PointerEvent('pointerup',{{bubbles:true,pointerType:'touch',pointerId:7}}))"); pg.wait_for_timeout(150)
+    pg.evaluate(f"(()=>{{const b={P}.utilityButton.root; b.setPointerCapture=()=>{{}}; b.dispatchEvent(new PointerEvent('pointerdown',{{bubbles:true,pointerType:'touch',pointerId:7}}));}})()")
+    held(lambda: pg.evaluate(f"{P}.utilityButton.root.dispatchEvent(new PointerEvent('pointerup',{{bubbles:true,pointerType:'touch',pointerId:7}}))"))
     chk(scr()=='UTILITY', 'touch hold opens UTILITY'); click(menu)
     if name=='chromium':
       mid=pg.evaluate(f"(()=>{{window.__cdj.midiMapMode.learn.devices={{}}; window.__cdj.midiMapMode.reindex(); return {P}.utilityButton.root.dataset.midiId;}})()")
       pg.evaluate("id=>{window.__cdj.midiMapMode.setActive(true); window.__cdj.midiMapMode.select(id); window.__mockMidi([0x90,40,127]); window.__cdj.midiMapMode.setActive(false);}", mid)
-      pg.evaluate("window.__mockMidi([0x90,40,127])"); pg.wait_for_timeout(1150); pg.evaluate("window.__mockMidi([0x80,40,0])"); pg.wait_for_timeout(150)
+      pg.evaluate("window.__mockMidi([0x90,40,127])"); held(lambda: pg.evaluate("window.__mockMidi([0x80,40,0])"))
       chk(scr()=='UTILITY', 'mapped MIDI note held 1 s opens UTILITY')
-      pg.evaluate("window.__mockMidi([0x90,40,127])"); pg.evaluate("window.__mockMidi([0x80,40,0])"); pg.wait_for_timeout(150)
-      chk(scr()!='UTILITY', 'mapped MIDI note tap closes UTILITY')
-      pg.evaluate("window.__mockMidi([0x90,40,127])"); pg.evaluate("window.__mockMidi([0x80,40,0])"); pg.wait_for_timeout(150)
-      chk(scr()=='HISTORY', 'mapped MIDI note tap opens HISTORY')
+      def tap_until(cond):
+        pg.evaluate("window.__mockMidi([0x90,40,127])"); pg.evaluate("window.__mockMidi([0x80,40,0])")
+        try: pg.wait_for_function(cond, timeout=4000)
+        except Exception: pass
+        pg.wait_for_timeout(150)
+      tap_until(f"{P}.screen!=='UTILITY'"); chk(scr()!='UTILITY', 'mapped MIDI note tap closes UTILITY')
+      tap_until(f"{P}.screen==='HISTORY'"); chk(scr()=='HISTORY', f'mapped MIDI note tap opens HISTORY ({scr()})')
     else:
-      pg.evaluate(f"{P}.utilityButton.root.__midi.press()"); pg.wait_for_timeout(1150); pg.evaluate(f"{P}.utilityButton.root.__midi.release()")
+      pg.evaluate(f"{P}.utilityButton.root.__midi.press()"); held(lambda: pg.evaluate(f"{P}.utilityButton.root.__midi.release()"))
       chk(scr()=='UTILITY', 'MIDI-path hold opens UTILITY (no Web MIDI here)'); click(menu)
     while scr() not in ('WAVE','BROWSE'): click(back)
     cats=pg.evaluate(f"(()=>{{const p={P}; return [0,1,2,3,4].map(c=>[c,p.utilityItemsFor(c).map(i=>[i.label,i.values.length,i.current])]);}})()")

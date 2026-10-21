@@ -2,6 +2,20 @@
  "title": "DJPRO3000 changelog",
  "entries": [
   {
+   "date": "2026-10-21 08:40 WIB",
+   "version": "0.0.59",
+   "title": "Multiplayer (B2B): two DJs, one rig",
+   "added": [
+    "MULTIPLAYER button: create a room and share its link. Each signed-in DJ claims DECK 1 or DECK 2; the other deck is locked for you, and the server refuses control of a deck that is not yours.",
+    "The DJM-A9 mixer (faders, trim, EQ, crossfader, CH SELECT, Beat FX, Color FX, cue) is shared live between both DJs.",
+    "Audio: the host's computer plays the final mix. The guest's deck streams to the host and the host's mix streams back (peer to peer, music is never uploaded). If no direct path can be made, the host plays both decks and the guest's buttons drive the host's copy.",
+    "The room panel shows who is on which deck, ping and audio status, with KICK for the host and LEAVE. Solo mode is unchanged and stays the default."
+   ],
+   "changed": [
+    "Test: the MENU-hold test waits for the deck instead of fixed timings and is back in the required CI set."
+   ]
+  },
+  {
    "date": "2026-10-21 08:20 WIB",
    "version": "0.0.58",
    "title": "Own code, stage 1: core utilities rewritten by M3DS AI",
