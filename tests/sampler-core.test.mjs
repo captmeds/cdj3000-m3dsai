@@ -28,3 +28,16 @@ test('generated kits are deterministic local audio and not silent', () => {
     const a=makePadSound(kind)[0];assert.deepEqual(a,makePadSound(kind)[0]);assert.ok(a.some(x=>Math.abs(x)>0.1));assert.ok(a.every(Number.isFinite));
   }
 });
+import { Djs1000 } from '../public/src/core/djs1000.js';
+test('sampler schedules pattern hits and queued scene changes without losing track parameters', () => {
+  const events=[];const d=new Djs1000({onEvent:e=>events.push(e)});d.setStep(0,0,{velocity:0.5});d.setStep(1,4,true);d.setTrack(0,{pitch:7,choke:2});
+  d.play(0);d.tick(0,1);assert.deepEqual(events.map(e=>[e.slot,e.time,e.velocity]),[[0,0,0.5],[1,0.5,1]]);assert.equal(events[0].pitch,7);
+  d.selectPattern(1,2);assert.equal(d.scene,0);d.tick(1,2.1);assert.equal(d.scene,1);assert.equal(d.pattern,2);assert.equal(d.pendingPattern,null);
+});
+test('project import validates structure before mutation; pad modes, undo and local roundtrip work',()=>{
+  const events=[];const d=new Djs1000({onEvent:e=>events.push(e)});d.setStep(2,12,true);const state=d.settings();
+  assert.throws(()=>d.load({...state,patterns:{bad:{}}}));assert.deepEqual(d.settings(),state);
+  d.clearTrack(2);assert.equal(d.current().steps[2][12],null);d.undo();assert.ok(d.current().steps[2][12]);
+  const other=new Djs1000();other.load(state);assert.deepEqual(other.settings().patterns,state.patterns);
+  d.setMode('MUTE');d.pad(0);assert.equal(d.tracks[0].mute,true);d.setMode('SLICE');d.selected=1;d.pad(8,1,0);assert.equal(events.at(-1).start,0.5);assert.equal(events.at(-1).slot,1);
+});
