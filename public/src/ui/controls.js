@@ -6,6 +6,20 @@ import { fitScale } from './fit.js';
 import { isSideways, pointerFraction } from './orient.js';
 import { invalidate } from './redraw.js';
 
+// Preserve the pressed control when a layout change moves it before the browser click.
+// Click-only/keyboard input has no pending pointer release and follows the native target.
+let pendingButtonClick = null;
+if (typeof document !== 'undefined' && document.addEventListener) {
+  document.addEventListener('pointerdown', () => { pendingButtonClick = null; }, true);
+  document.addEventListener('click', (ev) => {
+    const pending = pendingButtonClick; pendingButtonClick = null;
+    if (!pending || ev.detail === 0 || performance.now() - pending.at > 100 || (ev.pointerId && ev.pointerId !== pending.id)) return;
+    if (pending.root !== ev.target && !pending.root.contains(ev.target)) {
+      ev.preventDefault(); ev.stopImmediatePropagation();
+      if (pending.root.isConnected) pending.activate();
+    }
+  }, true);
+}
 const TAU = Math.PI * 2;
 const KNOB_SWEEP_DEG = 280;
 const KNOB_DRAG_PX = 140;
@@ -57,27 +71,29 @@ export function createButton({ label, hint, size = 'normal', className = '', tog
   // `pressed` is the press itself, apart from the LED: a panel that redraws its LEDs
   // from the model every frame (the EFX-1000) turns `lit` off between a real mouse's
   // down and up, and the release must still count as a press.
-  let pressed = false, pointerClick = false;
+  let pressed = false, clickReady = false;
   const setLed = (on) => { lit = !!on; root.classList.toggle('on', lit); };
-  const press = () => { pressed = true; setLed(toggle ? !lit : true); onDown && onDown(); };
+  const press = (ev) => { pressed = true; clickReady = false; setLed(toggle ? !lit : true); onDown && onDown(ev); };
   const letGo = (ev) => {
-    const was = pressed; pressed = false;
-    if (toggle ? !lit : !was) return;
+    if (!pressed) return false;
+    pressed = false;
     if (!toggle) setLed(false);
     onUp && onUp(ev);
-    if (!toggle && onClick) onClick();
+    return true;
   };
-  const finish = (ev) => { letGo(ev); if (toggle && onClick) onClick(); if (ev?.type === 'pointerup') pointerClick = true; };
-  root.addEventListener('pointerdown', (ev) => { ev.preventDefault(); root.setPointerCapture(ev.pointerId); press(); });
-  root.addEventListener('pointerup', finish);
-  root.addEventListener('pointercancel', () => { pressed = false; pointerClick = false; if (!toggle) setLed(false); onUp && onUp(); });
-  // Keyboard/assistive activation and click-only touch input (including macOS WebKit).
-  // Pointer releases already ran the action; consume their following native click once.
+  root.addEventListener('pointerdown', (ev) => { ev.preventDefault(); root.setPointerCapture(ev.pointerId); press(ev); });
+  root.addEventListener('pointerup', (ev) => { clickReady = letGo(ev); if (clickReady) pendingButtonClick = {root,id:ev.pointerId,at:performance.now(),activate:()=>{clickReady=false;onClick&&onClick();}}; });
+  root.addEventListener('pointercancel', (ev) => { letGo(ev); clickReady = false; });
+  // Activate on the browser click, after its target is fixed. Reflowing a panel
+  // during pointerup could otherwise retarget the following click to a new button.
+  // Keyboard/assistive clicks and click-only WebKit taps still get a full press/release.
   root.addEventListener('click', (ev) => {
-    if (ev.detail === 0 || !pointerClick) { press(); finish(); }
-    pointerClick = false;
+    if (!clickReady) { press(ev); letGo(ev); }
+    clickReady = false;
+    onClick && onClick(ev);
   });
-  midiHandle(root, { kind: 'button', toggle, get label() { return label || hint || ''; }, press, release: () => finish() });
+  midiHandle(root, { kind: 'button', toggle, get label() { return label || hint || ''; }, press,
+    release: () => { const active = letGo(); clickReady = false; if (active && onClick) onClick(); } });
   return { root, setLed, setLabel: (v) => setText(caption, v), get led() { return lit; } };
 }
 

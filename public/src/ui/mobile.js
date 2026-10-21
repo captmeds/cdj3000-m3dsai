@@ -7,7 +7,8 @@
  * "Load to Deck 1 / Deck 2" pair on every row, so loading never depends on reaching
  * the small browse screen.
  */
-const ORDER = ['A', 'mixer', 'efx', 'B'];
+export const MOBILE_ORDER = ['A', 'mixer', 'efx', 'B', 'djs', 'ignite'];
+const ORDER = MOBILE_ORDER;
 const CONTROL = 'button, input, select, textarea, canvas, .knob-dial, .rotary-dial, .slider, .x-pad, .hw, [data-control]';
 
 export function isPhonePortrait() {

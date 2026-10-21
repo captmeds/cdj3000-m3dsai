@@ -1260,6 +1260,7 @@ function buildHelp() {
  * the panel's root element.
  */
 function viewPart(name) {
+  const extra = window.__cdj?.samplerRack?.views[name]; if (extra) return extra;
   if (name === 'mixer') return mixerPanel ? mixerPanel.root : null;
   if (name === 'efx') return efxPanel ? efxPanel.root : null;
   const panel = deckPanels.get(name);
@@ -1638,16 +1639,19 @@ function openMidiMapDialog() {
 const efxStore = browserStore('cdj:efx1000');
 { const saved = efxStore.read('settings'); if (saved) efxUnit.applySettings(saved); }
 let efxSaved = JSON.stringify(efxUnit.settingsSnapshot());
+let samplerSaved = '';
 let efxCloudTimer = 0;
 const efxCloud = { enabled: false, blob: null };
 function efxPersist() {
   const snap = efxUnit.settingsSnapshot(); const text = JSON.stringify(snap);
-  if (text === efxSaved) return;
+  const sampler = window.__cdj?.samplerRack?.preferences(); const samplerText = JSON.stringify(sampler || null);
+  if (text === efxSaved && samplerText === samplerSaved) return;
+  samplerSaved = samplerText;
   efxSaved = text; efxStore.write('settings', snap);
   if (!efxCloud.enabled) return;
   clearTimeout(efxCloudTimer);
   efxCloudTimer = setTimeout(() => {
-    const payload = { ...(efxCloud.blob && typeof efxCloud.blob === 'object' ? efxCloud.blob : {}), efx1000: snap };
+    const payload = { ...(efxCloud.blob && typeof efxCloud.blob === 'object' ? efxCloud.blob : {}), efx1000: snap, ...(sampler ? {samplers: sampler} : {}) };
     efxCloud.blob = payload;
     saveCloudSettings(payload).catch(() => {});
   }, 2000);
@@ -1659,6 +1663,7 @@ async function efxCloudInit() {
     const blob = row && row.payload ? (typeof row.payload === 'string' ? JSON.parse(row.payload) : row.payload) : {};
     efxCloud.blob = blob && typeof blob === 'object' && !Array.isArray(blob) ? blob : {};
     if (efxCloud.blob.efx1000 && efxUnit.applySettings(efxCloud.blob.efx1000)) { efxSaved = JSON.stringify(efxUnit.settingsSnapshot()); efxStore.write('settings', efxUnit.settingsSnapshot()); }
+    if (efxCloud.blob.samplers) { const rack = window.__cdj?.samplerRack; if (rack) rack.applyPreferences(efxCloud.blob.samplers); else window.__samplerSettingsPending = efxCloud.blob.samplers; }
     efxCloud.enabled = true;
   } catch { /* signed out or offline: browser storage only */ }
 }
@@ -1670,7 +1675,7 @@ const settingsFileNote = (message) => {
   return message;
 };
 const settingsFile = {
-  build: () => ({ ...buildSettingsFile({ settings: mixerPanel.settings, beatFx: rig.mixer.beatFx, decks: settingsFileTargets() }), midiMap: midiMapMode.exportData(), efx1000: efxUnit.settingsSnapshot() }),
+  build: () => ({ ...buildSettingsFile({ settings: mixerPanel.settings, beatFx: rig.mixer.beatFx, decks: settingsFileTargets() }), midiMap: midiMapMode.exportData(), efx1000: efxUnit.settingsSnapshot(), samplers: window.__cdj?.samplerRack?.preferences() }),
   save() {
     const text = JSON.stringify(settingsFile.build(), null, 2);
     const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
@@ -1690,6 +1695,7 @@ const settingsFile = {
     try { const raw = JSON.parse(text).midiMap; if (raw) report.midiMap = midiMapMode.importData(raw).ok; } catch {}
     // The EFX-1000's settings ride along too; a damaged section is skipped as a whole.
     try { const fx = JSON.parse(text).efx1000; if (fx) report.efx1000 = efxUnit.applySettings(fx); } catch {}
+    try { const sampler = JSON.parse(text).samplers; if (sampler) { const rack=window.__cdj?.samplerRack; if(rack) report.samplers=rack.applyPreferences(sampler); else window.__samplerSettingsPending=sampler; } } catch {}
     return { ok: true, report, message: settingsFileNote(describeLoad(report)) };
   },
   async loadFile(file) {

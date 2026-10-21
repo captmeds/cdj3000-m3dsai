@@ -2,6 +2,19 @@
  "title": "DJPRO3000 changelog",
  "entries": [
 {
+  "date": "2026-10-21 17:58 WIB",
+  "version": "0.0.78",
+  "title": "Performance sampler core and RMX-IGNITE browser effects",
+  "added": [
+    "PADS: original sixteen-track sampler, local/generated audio, 64-step patterns and scenes, record/undo, equal slices, pitch and repeat strip, mixer CH3 LINE routing and deck beat sync.",
+    "IGNITE: original six lever and six isolate effects, independent source switches, release echo, four local sample slots, roll/hold/overdub and six sampler color effects.",
+    "Local sampler project export/import with audio; metadata-only MY SETTINGS; responsive PADS and IGNITE views with native pointer, touch and keyboard controls."
+  ],
+  "changed": [
+    "This is the first sampler stage. Full live sampling/rendering, track FX/LFO, local master takeover, complete MIDI and hardware bank/utility functions remain pending; see the gap documents."
+  ]
+},
+{
    "date": "2026-10-21 15:59 WIB",
    "version": "0.0.77",
    "title": "EFX MIDI THRU and fader control",
