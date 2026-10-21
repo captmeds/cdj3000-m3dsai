@@ -1260,6 +1260,7 @@ function buildHelp() {
  * the panel's root element.
  */
 function viewPart(name) {
+  const extra = window.__cdj?.samplerRack?.views[name]; if (extra) return extra;
   if (name === 'mixer') return mixerPanel ? mixerPanel.root : null;
   if (name === 'efx') return efxPanel ? efxPanel.root : null;
   const panel = deckPanels.get(name);

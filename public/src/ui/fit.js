@@ -1,13 +1,13 @@
 // Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 // Stage placement: the rig is laid out once at native size and shown through a single
 // translate (+ quarter turn when the phone is sideways) + uniform scale. Rest state is
-// "fit whole rig, centred". Users may pinch / ctrl-wheel zoom (1x..6x of the fit),
+// "fit whole rig, centred". Users may pinch / ctrl-wheel zoom (1x..12x of the fit),
 // drag the bare metal, wheel-scroll a zoomed rig, double-tap to reset, and the header
 // view switch frames one unit to the screen width (showView). fitScale() is the
 // current screen-px per stage-px; isGesturing() is true while the rig is being moved.
 import { isSideways } from './orient.js';
 
-const ZOOM_CEIL = 6;
+const ZOOM_CEIL = 12;
 const EDGE = 0.03;
 const EPS = 1.001;
 const KNOB_WHEEL = '.knob-dial, .rotary-dial';
@@ -25,14 +25,16 @@ const isEl = (t) => t instanceof Element;
 /** Height of fixed, click-catching bars along the bottom edge (e.g. the support footer). */
 export function bottomBar(doc = globalThis.document, vh = globalThis.innerHeight) {
   if (!doc || !doc.querySelectorAll) return 0;
-  let h = 0;
-  for (const n of doc.querySelectorAll('footer, .m3-credit, [data-bottom-bar]')) {
+  const bars = [];
+  for (const n of doc.querySelectorAll('footer, .m3-credit, .view-switch, [data-bottom-bar]')) {
     const cs = getComputedStyle(n);
     if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden' || cs.pointerEvents === 'none') continue;
     const r = n.getBoundingClientRect();
-    if (r.height > 0 && r.height < vh / 3 && r.bottom >= vh - 2) h = Math.max(h, vh - r.top);
+    if (r.height > 0 && r.height < vh / 3) bars.push(r);
   }
-  return Math.max(0, Math.round(h));
+  let top = vh;
+  for (const r of bars.sort((a,b) => b.bottom - a.bottom)) if (r.bottom >= top - 2) top = Math.min(top, r.top);
+  return Math.max(0, Math.round(vh - top));
 }
 
 export function attachFit(stage, { onView = () => {} } = {}) {
