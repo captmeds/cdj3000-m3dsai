@@ -297,10 +297,61 @@ export class AudioEngine {
     await this.ctx.audioWorklet.addModule(new URL('./worklet/efx1000-processor.js', import.meta.url));
     const node = new AudioWorkletNode(this.ctx, 'efx1000', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: 'explicit' });
     node.port.onmessage = (e) => { if (e.data && e.data.type === 'meter') { this.efxMeter = e.data.meter; if (onMeter) onMeter(e.data.meter); } };
-    this.insertSendSum.connect(node);
-    node.connect(this.efxReturnBus);
     this.efx = { node, last: '', anchor: null };
+    this.patchFxLoop();
     return this.efx;
+  }
+
+  /**
+   * Patch the RMX-1000 into the same MULTI I/O loop (RMX-1000 p6: DJ mixer SEND to the
+   * unit's INPUT, its OUTPUT to RETURN). `onMeter` gets its INPUT / OUTPUT peaks.
+   */
+  async attachRmx1000({ onMeter = null } = {}) {
+    if (this.rmx) return this.rmx;
+    if (!this.ctx || !this.insertSendSum) return null;
+    await this.ctx.audioWorklet.addModule(new URL('./worklet/rmx1000-processor.js', import.meta.url));
+    const node = new AudioWorkletNode(this.ctx, 'rmx1000', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: 'explicit' });
+    node.port.onmessage = (e) => { if (e.data && e.data.type === 'meter') { this.rmxMeter = e.data.meter; if (onMeter) onMeter(e.data.meter); } };
+    this.rmx = { node, last: '', anchor: null };
+    this.patchFxLoop();
+    return this.rmx;
+  }
+
+  /** Push the RMX-1000's parameters (when changed), its one-shot events and the beat anchor. */
+  updateRmx1000(params, events = [], anchor = null) {
+    const rmx = this.rmx; if (!rmx) return false;
+    const text = JSON.stringify(params);
+    if (text !== rmx.last) { rmx.last = text; rmx.node.port.postMessage({ type: 'params', params }); }
+    if (events.length) {
+      // Bank samples are copied, not moved: the model keeps its own copy.
+      rmx.node.port.postMessage({ type: 'events', events: events.map((e) => (e.type === 'bank' ? { ...e, slots: e.slots.map((d) => (d ? d.slice() : null)) } : e)) });
+    }
+    if (anchor !== null && Number.isFinite(anchor) && (rmx.anchor === null || Math.abs(anchor - rmx.anchor) > 0.004)) { rmx.anchor = anchor; rmx.node.port.postMessage({ type: 'anchor', time: anchor }); }
+    return true;
+  }
+
+  /**
+   * The FX LOOP patch (browser extra; the cables between the DJM-A9's SEND/RETURN and
+   * the units): 'EFX', 'RMX', 'EFX>RMX' or 'RMX>EFX'. A unit that is not attached yet
+   * drops out of the chain, so the loop is never broken.
+   */
+  setFxLoop(order) {
+    if (!['EFX', 'RMX', 'EFX>RMX', 'RMX>EFX'].includes(order)) return this.fxLoop;
+    this.fxLoop = order; this.patchFxLoop(); return order;
+  }
+  patchFxLoop() {
+    if (!this.insertSendSum || !this.efxReturnBus) return [];
+    const units = { EFX: this.efx && this.efx.node, RMX: this.rmx && this.rmx.node };
+    for (const n of [this.insertSendSum, units.EFX, units.RMX]) if (n) { try { n.disconnect(); } catch { /* not connected */ } }
+    // The send keeps its patch gain and any SEND device it already fed.
+    this.insertSendSum.connect(this.insertPatch);
+    if (this.sendStream && this.sendDevice) this.insertSendSum.connect(this.sendStream);
+    const chain = (this.fxLoop || 'EFX>RMX').split('>').map((k) => units[k]).filter(Boolean);
+    let from = this.insertSendSum;
+    for (const node of chain) { from.connect(node); from = node; }
+    if (chain.length) from.connect(this.efxReturnBus);
+    this.fxChain = (this.fxLoop || 'EFX>RMX').split('>').filter((k) => units[k]);
+    return this.fxChain;
   }
 
   /** Push the unit's parameters (only when they changed) and the beat anchor (ctx seconds). */
@@ -1363,7 +1414,7 @@ export class AudioEngine {
       // The CDJ's OUTPUT ATT. (CDJ-3000 p.77) sits ahead of the mixer's TRIM.
       const att = deck && !deck.midiControlActive && Number.isFinite(deck.outputAttDb) ? 10 ** (deck.outputAttDb / 20) : 1;
       const ext = (channel.inputSource === 'Bluetooth' && this.externalIn && this.externalIn.bluetooth) || Boolean(this.remoteDecks && this.remoteDecks[deck.id]);
-      const ret = !ext && channel.inputSource === 'RETURN' && Boolean(this.efx);
+      const ret = !ext && channel.inputSource === 'RETURN' && Boolean(this.efx || this.rmx);
       if (chain.deckGate) { glide(chain.deckGate.gain, ext || ret ? 0 : 1, now, SMOOTH); glide(chain.extIn.gain, ext ? 1 : 0, now, SMOOTH); }
       if (chain.returnIn) glide(chain.returnIn.gain, ret ? 1 : 0, now, SMOOTH);
       glide(chain.trim.gain, channel.trimGain * (ext || ret ? 1 : channel.inputSourceGain * att), now, SMOOTH);

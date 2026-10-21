@@ -1802,3 +1802,128 @@ html.wallpaper-ds:not(.wallpaper-off) body { background: #0b0b0d; }
 body.phone-portrait .efx1000 { touch-action: manipulation; }
 .efx-switch-legend { font-size: 7.5px; }
 .efx-meterbox .efx-round .btn-label { font-size: 7px; }
+
+/* ======================================================== RMX-1000 (src/ui/rmx-panel.js)
+   Original M3DS drawing of the remix station's top panel: positions follow the unit's
+   layout on a 1024-wide grid scaled to a 900 x 405 face; nothing here is a photograph
+   and no maker logo is drawn. Controls are centred on their grid point. */
+.rmx1000 { position: relative; flex: none; width: 900px; height: 445px; font-family: "Helvetica Neue", Arial, sans-serif; color: #d9dbdf; user-select: none; -webkit-user-select: none; }
+.rmx-face { position: absolute; left: 0; top: 0; width: 900px; height: 405px; }
+.rmx-face > * { position: absolute; transform: translate(-50%, -50%); }
+.rmx-face > .rmx-chassis, .rmx-face > .rmx-isoband { transform: none; }
+.rmx-chassis { inset: 0; border-radius: 16px; background: linear-gradient(180deg, #2a2b2f 0, #18191c 38%, #111214 100%); border: 1px solid #000; box-shadow: 0 18px 40px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.09); }
+.rmx-silk { font-size: 9px; letter-spacing: .06em; color: #d3d5da; text-align: center; white-space: nowrap; line-height: 1.05; }
+.rmx-dark { color: #c7c9ce; }
+.rmx-tag { font-size: 8.5px; }
+.rmx-plate { font-size: 7.5px; background: #d9dbdf; color: #18191c; padding: 1px 4px; border-radius: 2px; font-weight: 700; }
+.rmx-knob .knob-value, .rmx-knob .knob-label:empty { display: none; }
+.rmx-knob .knob-label { color: #d3d5da; font-size: 8.5px; letter-spacing: .05em; white-space: nowrap; }
+.rmx-knob .knob-dial { background: radial-gradient(circle at 50% 35%, #3a3c42, #121316 70%); border: 2px solid #050506; box-shadow: 0 3px 6px rgba(0,0,0,.7); }
+.rmx-knob .knob-pointer { background: #f4f4f4; }
+.rmx-knob-s .knob-dial { width: 34px; height: 34px; }
+.rmx-knob-s, .rmx-knob-m { flex-direction: column-reverse; gap: 3px; }
+.rmx-knob-m .knob-dial { width: 44px; height: 44px; }
+.rmx-knob-l .knob-dial { width: 64px; height: 64px; box-shadow: 0 0 0 5px #3b3d43, 0 0 0 7px #0d0e10, 0 6px 12px rgba(0,0,0,.8); }
+.rmx-iso-knob .knob-label { position: absolute; left: 100%; top: 50%; transform: translateY(-50%); margin-left: 8px; color: #26282c; font-size: 13px; font-weight: 600; }
+/* meters */
+.rmx-meters { display: flex; flex-direction: column; gap: 4px; }
+.rmx-meter-row { display: flex; align-items: center; gap: 2px; }
+.rmx-meter-tag { width: 40px; font-size: 7.5px; text-align: center; border: 1px solid #8c8f96; border-radius: 2px; color: #d3d5da; margin-right: 4px; }
+.rmx-meter-row i { width: 9px; height: 6px; background: #1d2a17; border-radius: 1px; }
+.rmx-meter-row i.lit { background: #9dff3a; box-shadow: 0 0 4px #9dff3a; }
+.rmx-meter-row i.warm.lit { background: #ffd23a; box-shadow: 0 0 4px #ffd23a; }
+.rmx-meter-row i.hot.lit { background: #ff3b30; box-shadow: 0 0 4px #ff3b30; }
+.rmx-meter-scale { display: flex; gap: 2px; padding-left: 34px; font-size: 6px; color: #a8abb2; }
+.rmx-meter-scale span { width: 9px; text-align: center; }
+.rmx-meter-scale span:first-child { width: 14px; }
+/* key families */
+.rmx-btn { padding: 0 !important; justify-content: center; border-radius: 4px !important; }
+.rmx-btn .btn-label { font-size: 8px; line-height: 1.05; white-space: normal; text-align: center; font-weight: 700; }
+.rmx-red { width: 50px; height: 22px; background: #2a0c0b !important; border: 1px solid #5a1b18 !important; color: #ff8a80 !important; }
+.rmx-red.on { background: #c8261f !important; color: #fff !important; border-color: #ff6a5a !important; }
+.rmx-nudge { width: 26px; height: 22px; background: #1b1c1f !important; border: 1px solid #45474d !important; }
+.rmx-nudge .btn-label { font-size: 12px; }
+.rmx-round { border-radius: 50% !important; }
+.rmx-tap { width: 34px; height: 34px; background: #1d1e22 !important; border: 2px solid #50535a !important; }
+.rmx-bpm { width: 84px; height: 34px; background: #0a0405; border: 1px solid #000; border-radius: 3px; display: flex; align-items: center; justify-content: flex-end; gap: 4px; padding-right: 6px; box-sizing: border-box; }
+.rmx-bpm-num { font: 700 22px/1 "DSEG7 Classic", "Courier New", monospace; color: #ff2a1f; text-shadow: 0 0 6px rgba(255,42,31,.7); letter-spacing: .04em; }
+.rmx-bpm-unit { font-size: 7.5px; color: #c9ccd2; align-self: flex-end; margin-bottom: 4px; }
+.rmx-amber { background: #3a2a08 !important; border: 1px solid #6b4e12 !important; color: #ffcf6a !important; }
+.rmx-amber.on { background: linear-gradient(#ffd25a, #e3a21a) !important; color: #2a1a00 !important; border-color: #ffe08a !important; }
+.rmx-amber.sel { box-shadow: 0 0 12px #ffc040 !important; }
+.rmx-src { width: 44px; height: 28px; }
+.rmx-iso { width: 46px; height: 26px; }
+.rmx-iso .btn-label { font-size: 7px; }
+.rmx-green { width: 46px; height: 24px; background: #0f2a08 !important; border: 1px solid #2f5a1a !important; color: #b6ff8a !important; }
+.rmx-green.on { background: linear-gradient(#b9ff7a, #6fd23a) !important; color: #102a00 !important; border-color: #d8ffb0 !important; }
+.rmx-green.muted { opacity: .45; text-decoration: line-through; }
+.rmx-sound .btn-label { font-size: 8px; }
+.rmx-bank { width: 24px; height: 22px; background: #1b1c1f !important; border: 1px solid #50535a !important; }
+.rmx-square { width: 24px; height: 24px; background: #12210c !important; border: 1px solid #3a6a20 !important; }
+.rmx-square.on { background: radial-gradient(#d8ffb0, #6fd23a) !important; }
+.rmx-hold { width: 40px; height: 40px; background: #141518 !important; border: 3px solid #3c6a24 !important; }
+.rmx-hold.on { border-color: #9dff3a !important; box-shadow: 0 0 14px #9dff3a !important; }
+.rmx-hold .btn-label { font-size: 8px; }
+.rmx-bankrule { width: 290px; height: 1px; background: #8c8f96; }
+.rmx-bankled { width: 15px; height: 13px; font-size: 8px; line-height: 13px; text-align: center; border: 1px solid #8c8f96; border-radius: 2px; background: #18191c; color: #c9ccd2; }
+.rmx-bankled.lit { background: #9dff3a; color: #102a00; box-shadow: 0 0 6px #9dff3a; }
+/* the ISOLATE FX band: a brushed-silver arrow pointing into the SCENE FX ring */
+.rmx-isoband { left: 14px; top: 140px; width: 548px; height: 116px; background: linear-gradient(180deg, #e4e6ea, #b7bac0 45%, #9fa2a9); clip-path: polygon(0 0, 88% 0, 100% 50%, 88% 100%, 0 100%); border-radius: 6px 0 0 6px; }
+.rmx-iso-title { color: #26282c !important; font-size: 9.5px; font-weight: 700; }
+.rmx-src-title { color: #26282c !important; font-size: 9.5px; font-weight: 700; }
+/* the SCENE FX ring */
+.rmx-ring { width: 282px; height: 282px; border-radius: 50%; background: radial-gradient(circle, #1a1b1e 0 32%, #0b0b0d 33% 34%, #202125 35% 58%, #2d2e33 59% 96%, #8c8f96 97% 100%); box-shadow: 0 6px 18px rgba(0,0,0,.7); }
+.rmx-ring > * { position: absolute; transform: translate(-50%, -50%); }
+.rmx-scene-title { font-size: 10.5px; font-weight: 700; }
+.rmx-scene { width: 46px; height: 38px; padding: 0 !important; border-radius: 6px !important; justify-content: center; transform: translate(-50%, -50%) rotate(var(--rot)) !important; background: #141518 !important; border: 1px solid #000 !important; }
+.rmx-scene .btn-label { font-size: 7.5px; line-height: 1.05; white-space: normal; text-align: center; font-weight: 700; }
+.rmx-up .btn-label { color: #ff5a4a; }
+.rmx-down .btn-label { color: #4aa0ff; }
+.rmx-scene.sel { box-shadow: 0 0 14px var(--led) !important; border-color: var(--led) !important; }
+.rmx-build, .rmx-break { left: 50%; font-size: 7.5px; }
+.rmx-build { top: 32%; } .rmx-break { top: 68%; }
+.rmx-glow { left: 50%; top: 50%; width: 118px; height: 118px; border-radius: 50%; border: 5px solid var(--glow); box-shadow: 0 0 22px var(--glow), inset 0 0 18px var(--glow); transition: opacity 80ms linear; }
+.rmx-sceneknob { left: 50%; top: 50%; }
+.rmx-sceneknob .knob-dial { width: 86px; height: 86px; border: 3px solid #060607; box-shadow: 0 6px 12px rgba(0,0,0,.8); }
+/* SETTING / RELEASE FX column */
+.rmx-brand b { font-size: 15px; font-style: italic; letter-spacing: .03em; color: #f1f1f1; }
+.rmx-name { text-align: center; line-height: 1.1; }
+.rmx-name { white-space: nowrap; }
+.rmx-name span { display: block; font-size: 7.5px; letter-spacing: .08em; color: #c9ccd2; }
+.rmx-name b { font-size: 13px; letter-spacing: .04em; color: #f1f1f1; }
+.rmx-rel-title { font-size: 10px; font-weight: 700; }
+.rmx-switch { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.rmx-switch-body { position: relative; width: 46px; height: 16px; border-radius: 3px; background: #050506; border: 1px solid #45474d; padding: 0; cursor: pointer; }
+.rmx-switch-knob { position: absolute; top: 1px; width: 16px; height: 12px; margin-left: -8px; background: linear-gradient(#f0f0f0, #9a9a9a); border-radius: 2px; }
+.rmx-switch-body[data-pos="0"] .rmx-switch-knob { margin-left: 1px; }
+.rmx-switch-body[data-pos="1"]:not(:only-child) .rmx-switch-knob { }
+.rmx-switch-legend { display: flex; gap: 6px; font-size: 6.5px; color: #8c8f96; }
+.rmx-switch-legend .sel { color: #f1f1f1; font-weight: 700; }
+.rmx-relsel .rmx-switch-body { width: 64px; }
+.rmx-relsel .rmx-switch-legend { gap: 3px; }
+.rmx-relsel .rmx-switch-legend span { width: 30px; text-align: center; white-space: normal; line-height: 1; }
+.rmx-switch-body[data-pos] .rmx-switch-knob { }
+.rmx-lever { width: 34px; height: 84px; cursor: ns-resize; touch-action: none; }
+.rmx-lever .slider-slot { position: absolute; left: 50%; top: 4px; bottom: 4px; width: 10px; margin-left: -5px; border-radius: 3px; background: #050506; border: 1px solid #3a3c42; }
+.rmx-lever .slider-cap { position: absolute; left: 0; right: 0; height: 22px; margin-top: -11px; border-radius: 4px; background: linear-gradient(#5a5d64, #24262a); border: 1px solid #000; box-shadow: 0 3px 6px rgba(0,0,0,.8); }
+.rmx-rel-lamp { width: 6px; height: 66px; border-radius: 2px; background: linear-gradient(to top, #ff2a1f calc(var(--lvl, 0) * 100%), #2a0c0b 0); }
+.rmx-rel-lamp.lit { box-shadow: 0 0 8px #ff2a1f; }
+/* the X-PAD */
+.rmx-xpad-title { font-size: 9.5px; font-weight: 700; }
+.rmx-xpad { width: 200px; height: 46px; border-radius: 8px; background: #050506; border: 2px solid #2d2e33; display: flex; gap: 4px; padding: 5px; box-sizing: border-box; cursor: pointer; touch-action: none; }
+.rmx-xpad::before { content: ""; position: absolute; inset: -8px -6px; }
+.rmx-zone { flex: 1; position: relative; border-radius: 3px; background: radial-gradient(circle, #3a3c42 1.2px, transparent 1.6px) 0 0 / 6px 6px; }
+.rmx-zone-label { position: absolute; bottom: -1px; right: 2px; font-size: 6.5px; color: #6b6e75; }
+.rmx-zone.lit { background: radial-gradient(circle, #f4f6ff 1.4px, transparent 1.9px) 0 0 / 6px 6px, rgba(180,200,255,.12); box-shadow: 0 0 10px rgba(200,215,255,.5); }
+.rmx-xpad.held .rmx-zone.lit { box-shadow: 0 0 10px rgba(157,255,58,.6); }
+/* rear strip */
+.rmx-rear { position: absolute; left: 10px; right: 10px; top: 411px; height: 30px; border-radius: 6px; background: #0d0e10; border: 1px solid #26282c; display: flex; align-items: center; gap: 14px; padding: 0 10px; font-size: 9px; }
+.rmx-rear .rmx-switch { flex-direction: row; gap: 6px; }
+.rmx-conn .rmx-switch-body { width: 34px; }
+.rmx-sd { display: flex; align-items: center; gap: 6px; }
+.rmx-sd-note { color: #9dff3a; font-size: 8.5px; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rmx-bank-select, .rmx-loop-select { background: #1b1c1f; color: #d9dbdf; border: 1px solid #45474d; border-radius: 3px; font-size: 9px; padding: 1px 2px; }
+.rmx-mini { padding: 3px 7px !important; font-size: 8.5px !important; border-radius: 4px !important; }
+.rmx-loop { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+
+.rmx1000{height:480px}.rmx-route{position:absolute;top:448px;left:10px;right:10px;min-height:26px;display:flex;align-items:center;justify-content:center;gap:12px;font:11px system-ui;color:#cbd7df}.rmx-route button{padding:5px 10px;background:#182d35;color:#eee;border:1px solid #66908d;border-radius:4px}.rmx1000 [role=slider]:focus-visible{outline:3px solid #7ddbc4;outline-offset:4px}

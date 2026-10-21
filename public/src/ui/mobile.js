@@ -1,13 +1,13 @@
 // Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
- * Phones. Upright, the screen shows one unit at a time (Deck 1 | Mixer | FX | Deck 2),
+ * Phones. Upright, the screen shows one unit at a time (Deck 1 | Mixer | FX | RMX | Deck 2),
  * picked from a segmented bar at the bottom or with a horizontal swipe over the
  * metal; on its side the whole rig is scaled to fit (src/ui/fit.js). A TRACKS sheet
  * lists the browse list (files, demos and the rekordbox collection) with a
  * "Load to Deck 1 / Deck 2" pair on every row, so loading never depends on reaching
  * the small browse screen.
  */
-export const MOBILE_ORDER = ['A', 'mixer', 'efx', 'B', 'djs', 'ignite'];
+export const MOBILE_ORDER = ['A', 'mixer', 'efx', 'rmx', 'B', 'djs', 'ignite'];
 const ORDER = MOBILE_ORDER;
 const CONTROL = 'button, input, select, textarea, canvas, .knob-dial, .rotary-dial, .slider, .x-pad, .hw, [data-control]';
 

@@ -75,6 +75,23 @@
         ]
       },
       {
+        "id": "rmx1000",
+        "heading": "RMX-1000 remix station",
+        "body": [
+          "The RMX-1000 sits under the mixer on the same DJM-A9 SEND and RETURN as the EFX-1000. FX LOOP (strip under the unit) picks the patch: EFX-1000 then RMX-1000 (default), the other way round, or one unit alone. The SEND CH switch, SEND LEVEL, INSERT and RETURN work as they do for the EFX-1000.",
+          "Levels: INPUT LEVEL and OUTPUT LEVEL, with the INPUT and OUTPUT meters. CONNECTION (strip) is the rear switch: SEND/RETURN (-10 dB) or MASTER (+4 dB).",
+          "BPM: AUTO follows the deck on the send, or the PRO DJ LINK master (70-180 BPM; the number flashes when nothing can be measured). Press AUTO for TAP and tap at least twice in quarter notes. Hold TAP and press NUDGE to set the BPM, and hold AUTO as well for 0.1 steps.",
+          "QUANTIZE locks the X-PAD repeats and the ISOLATE TRANS/ROLL cycle to the deck's beat; NUDGE - / + moves that timing earlier or later. KICK, SNARE, CLAP and HI HAT always sound at once.",
+          "SCENE FX: press one of the ten buttons (BUILD UP: BPF ECHO, ECHO, NOISE, SPIRAL UP, REVERB UP; BREAK DOWN: HPF ECHO, LPF ECHO, CRUSH ECHO, SPIRAL DOWN, REVERB DOWN), then turn the big control up from zero. SUB PARAMETER 1 and 2 shape it (usually the echo time and a filter or modulation). Press the lit button again to turn it off.",
+          "ISOLATE FX: choose ISOLATOR, CUT/ADD, TRANS/ROLL or GATE/DRIVE and turn LOW, MID and HI away from the centre: left cuts, gates or chops; right boosts, adds delay, rolls or drives.",
+          "X-PAD FX: press KICK, SNARE, CLAP or HI HAT to play it, then touch the X-PAD to repeat it at 1/8 to 2/1 of a beat. Choose ROLL and touch the pad to loop what is playing. X-PAD LEVEL sets the volume (with ROLL, the balance) and PITCH tunes it. HOLD keeps the pad running after you let go.",
+          "OVERDUB records four beats of the sounds you play and loops them; press it again to stop and erase. Hold OVERDUB and press a sound to delete it from the loop, or hold HOLD and press a sound to mute it.",
+          "BANK: under SD CARD choose a BANK and LOAD SLOTS (up to four sounds, 16 s per BANK), then hold BANK and press KICK, SNARE, CLAP or HI HAT for BANK 1-4. Press the lit one again for the built-in sounds. Bank files are session-only: reload them after refreshing; they are never sent to MY SETTINGS.",
+          "FX SOURCE: INPUT and X-PAD choose what goes through SCENE, ISOLATE and RELEASE FX. RELEASE FX: set VINYL BRAKE, ECHO or BACK SPIN and pull the lever down. Back at the top, it switches off every SCENE, ISOLATE and X-PAD effect too.",
+          "On a phone, the RMX tab at the bottom shows the unit. Its settings are kept with MY SETTINGS (file and account), MIDI MAP can bind its controls, and MIDI SETUP sets the unit's MIDI channel, button type and MIDI out."
+        ]
+      },
+      {
         "id": "mixing",
         "heading": "Mixing",
         "body": [
@@ -471,6 +488,23 @@
           "OVERDUB merekam pad dan durasi roll ke loop empat ketuk. Saat overdub, tahan HOLD/MUTE sambil menekan pad untuk mute rekamannya; tahan OVERDUB/DELETE dan tekan pad atau roll untuk menghapus event terkait.",
           "COLOR FX sampler menyediakan ECHO, SPACE, FILTER, PITCH, DECAY dan SWING. AUTO mengikuti BPM sumber send; SYNC juga mengikuti fase ketukannya; TAP mengatur tempo sendiri. DSP orisinal ini berbeda dari perangkat fisik.",
           "UTILITY bisa mengaktifkan audition pilihan lewat cue A. Preferensi ikut MY SETTINGS; audio slot tetap lokal. Browser bank perangkat, utility lengkap dan peta MIDI produsen masih menunggu. Di ponsel gunakan halaman LEVER, ISOLATE, SAMPLER dan SETUP."
+        ]
+      },
+      {
+        "id": "rmx1000",
+        "heading": "Remix station RMX-1000",
+        "body": [
+          "RMX-1000 ada di bawah mixer, pada SEND dan RETURN DJM-A9 yang sama dengan EFX-1000. FX LOOP (strip di bawah unit) memilih sambungannya: EFX-1000 lalu RMX-1000 (bawaan), urutan sebaliknya, atau satu unit saja. Sakelar SEND CH, SEND LEVEL, INSERT dan RETURN bekerja seperti untuk EFX-1000.",
+          "Level: INPUT LEVEL dan OUTPUT LEVEL, dengan meter INPUT dan OUTPUT. CONNECTION (strip) adalah sakelar belakang: SEND/RETURN (-10 dB) atau MASTER (+4 dB).",
+          "BPM: AUTO mengikuti deck di send, atau master PRO DJ LINK (70-180 BPM; angka berkedip bila tidak bisa diukur). Tekan AUTO untuk TAP lalu ketuk minimal dua kali per ketukan. Tahan TAP dan tekan NUDGE untuk mengatur BPM, tahan juga AUTO untuk langkah 0,1.",
+          "QUANTIZE mengunci pengulangan X-PAD dan siklus ISOLATE TRANS/ROLL ke ketukan deck; NUDGE - / + menggeser waktunya lebih awal atau lebih lambat. KICK, SNARE, CLAP dan HI HAT selalu langsung berbunyi.",
+          "SCENE FX: tekan salah satu dari sepuluh tombol (BUILD UP: BPF ECHO, ECHO, NOISE, SPIRAL UP, REVERB UP; BREAK DOWN: HPF ECHO, LPF ECHO, CRUSH ECHO, SPIRAL DOWN, REVERB DOWN), lalu putar kontrol besar dari nol. SUB PARAMETER 1 dan 2 membentuk efeknya (biasanya waktu echo dan filter atau modulasi). Tekan lagi tombol yang menyala untuk mematikannya.",
+          "ISOLATE FX: pilih ISOLATOR, CUT/ADD, TRANS/ROLL atau GATE/DRIVE lalu putar LOW, MID dan HI dari tengah: ke kiri memotong, nge-gate atau mencacah; ke kanan menaikkan, menambah delay, me-roll atau men-drive.",
+          "X-PAD FX: tekan KICK, SNARE, CLAP atau HI HAT untuk membunyikannya, lalu sentuh X-PAD untuk mengulanginya pada 1/8 sampai 2/1 ketukan. Pilih ROLL dan sentuh pad untuk me-loop yang sedang diputar. X-PAD LEVEL mengatur volume (dengan ROLL, keseimbangannya) dan PITCH mengatur nadanya. HOLD membuat pad tetap jalan setelah dilepas.",
+          "OVERDUB merekam empat ketukan suara yang Anda mainkan dan me-loop-nya; tekan lagi untuk berhenti dan menghapus. Tahan OVERDUB dan tekan suara untuk menghapusnya dari loop, atau tahan HOLD dan tekan suara untuk membisukannya.",
+          "BANK: di SD CARD pilih BANK lalu LOAD SLOTS (hingga empat suara, 16 detik per BANK), kemudian tahan BANK dan tekan KICK, SNARE, CLAP atau HI HAT untuk BANK 1-4. Tekan lagi yang menyala untuk suara bawaan. Berkas bank hanya untuk sesi ini: muat ulang setelah refresh; audio bank tidak ikut MY SETTINGS.",
+          "FX SOURCE: INPUT dan X-PAD memilih apa yang melewati SCENE, ISOLATE dan RELEASE FX. RELEASE FX: pilih VINYL BRAKE, ECHO atau BACK SPIN lalu tarik tuasnya ke bawah. Saat kembali ke atas, semua efek SCENE, ISOLATE dan X-PAD ikut mati.",
+          "Di ponsel, tab RMX di bawah menampilkan unit ini. Pengaturannya disimpan bersama MY SETTINGS (file dan akun), MIDI MAP bisa memetakan kontrolnya, dan MIDI SETUP mengatur kanal MIDI, jenis tombol dan MIDI out unit."
         ]
       },
       {

@@ -52,6 +52,8 @@ export const MIDI_MAP_ACTIONS = [
   { id: 'fx.onOff', label: 'BEAT FX ON/OFF', kind: 'button', press: (rig) => rig.mixer.beatFx.toggle() },
   // EFX-1000 (src/core/efx1000.js): the rig's effects unit, when it is patched in (rig.efx).
   ...efxActions(),
+  // RMX-1000 (src/core/rmx1000.js): the remix station on the same FX LOOP (rig.rmx).
+  ...rmxActions(),
 ];
 
 function efxActions() {
@@ -68,6 +70,27 @@ function efxActions() {
     act('depth', 'BEAT DEPTH', 'absolute', knobAct('depth')), act('character', 'BEAT CHARACTER', 'absolute', knobAct('character')), act('mix', 'BEAT MIX', 'absolute', knobAct('mix')),
     act('jogDepth', 'JOG DEPTH', 'absolute', knobAct('jogDepth')), act('jogCharacter', 'JOG CHARACTER', 'absolute', knobAct('jogCharacter')), act('jogMix', 'JOG MIX', 'absolute', knobAct('jogMix')),
     act('bypass', 'BYPASS', 'button', { press: (rig) => { const e = u(rig); if (e) e.toggleBypass(); } }),
+  ];
+}
+
+function rmxActions() {
+  const u = (rig) => rig.rmx;
+  const act = (id, label, kind, fn) => ({ id: `rmx.${id}`, label: `RMX ${label}`, kind, ...fn });
+  const knobAct = (key) => ({ value: (rig, v) => { const r = u(rig); if (r) r.setKnob(key, v / 127); } });
+  const press = (fn) => ({ press: (rig) => { const r = u(rig); if (r) fn(r); } });
+  return [
+    act('sceneLevel', 'SCENE FX', 'absolute', knobAct('sceneLevel')), act('sub1', 'SUB PARAMETER 1', 'absolute', knobAct('sub1')), act('sub2', 'SUB PARAMETER 2', 'absolute', knobAct('sub2')),
+    act('low', 'ISOLATE LOW', 'absolute', knobAct('low')), act('mid', 'ISOLATE MID', 'absolute', knobAct('mid')), act('hi', 'ISOLATE HI', 'absolute', knobAct('hi')),
+    act('xpadLevel', 'X-PAD LEVEL', 'absolute', knobAct('xpadLevel')), act('pitch', 'PITCH', 'absolute', knobAct('pitch')),
+    act('release', 'RELEASE FX LEVER', 'absolute', { value: (rig, v) => { const r = u(rig); if (r) r.setRelease(v / 127); } }),
+    act('pad', 'X-PAD (position, 0 = release)', 'absolute', { value: (rig, v) => { const r = u(rig); if (!r) return; if (v === 0) r.releasePad(); else if (r.padTouch) r.movePad(v / 127); else r.touchPad(v / 127); } }),
+    act('quantize', 'QUANTIZE', 'button', press((r) => r.toggleQuantize())),
+    act('tap', 'TAP', 'button', { press: (rig) => { const r = u(rig); if (r) r.tapDown(); }, release: (rig) => { const r = u(rig); if (r) r.tapUp(); } }),
+    act('kick', 'KICK', 'button', press((r) => r.pressSound('KICK'))), act('snare', 'SNARE', 'button', press((r) => r.pressSound('SNARE'))),
+    act('clap', 'CLAP', 'button', press((r) => r.pressSound('CLAP'))), act('hihat', 'HI HAT', 'button', press((r) => r.pressSound('HI HAT'))),
+    act('roll', 'ROLL', 'button', press((r) => r.pressSound('ROLL'))),
+    act('hold', 'HOLD', 'button', { press: (rig) => { const r = u(rig); if (r) r.holdDown(); }, release: (rig) => { const r = u(rig); if (r) r.holdUp(); } }),
+    act('overdub', 'OVERDUB', 'button', { press: (rig) => { const r = u(rig); if (r) r.overdubDown(); }, release: (rig) => { const r = u(rig); if (r) r.overdubUp(); } }),
   ];
 }
 
