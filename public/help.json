@@ -4,6 +4,15 @@
     "intro": "Welcome! Here's everything you need to start mixing in a minute or two.",
     "sections": [
       {
+        "id": "headphone-prepared",
+        "heading": "Headphone cue setup and saved hot cues",
+        "body": [
+          "Open HEADPHONE SETUP after MASTER ON. Choose two distinct outputs where supported, or split mono (CUE left / MASTER right) with a stereo breakout cable. APPLY CUE SETUP, then listen to TEST MASTER and TEST CUE. Reapply separate routing after reload; headphones start muted until then.",
+          "CUE ONLY DECK A/B closes its fader and selects headphone CUE without starting the deck. Press PLAY to preview, then raise its fader to mix. Check pre-fader FX sends. ADVANCED AUDIO opens device and permission controls.",
+          "PREP LIBRARY → SAVED HOT CUES & LOOPS stores eight named local slots. Enter cue seconds or loop start/end, capture cues or an active loop from the matching loaded deck, then load the prepared track again. Press a saved loop hot cue to activate it. Markers remain in this browser. Paid storage stays disabled."
+        ]
+      },
+      {
         "id": "track-preparation",
         "heading": "Prepare and search tracks",
         "body": [
@@ -458,6 +467,15 @@
     "title": "Cara pakai M3DS CDJ3000 kamu",
     "intro": "Selamat datang! Ini semua yang kamu perlukan untuk mulai nge-mix dalam satu-dua menit.",
     "sections": [
+      {
+        "id": "headphone-prepared",
+        "heading": "Pengaturan headphone dan hot cue tersimpan",
+        "body": [
+          "Setelah MASTER ON, buka HEADPHONE SETUP. Pilih dua output terpisah jika didukung, atau split mono (CUE kiri / MASTER kanan) dengan kabel breakout stereo. APPLY CUE SETUP lalu dengarkan TEST MASTER dan TEST CUE. Terapkan lagi output terpisah setelah memuat ulang; level headphone awalnya dimatikan.",
+          "CUE ONLY DECK A/B menutup fader dan mengaktifkan CUE tanpa memutar deck. Tekan PLAY untuk mendengarkan pratinjau, lalu naikkan fader untuk mixing. Periksa FX send pre-fader. ADVANCED AUDIO membuka kontrol perangkat.",
+          "PREP LIBRARY → SAVED HOT CUES & LOOPS menyimpan delapan slot lokal bernama. Masukkan waktu cue atau awal/akhir loop, atau tangkap cue/loop aktif dari deck dengan lagu yang sama. Muat kembali lagu untuk menerapkan hasil. Tekan hot cue loop untuk mengaktifkannya. Penyimpanan berbayar tetap dinonaktifkan."
+        ]
+      },
       {
         "id": "track-preparation",
         "heading": "Persiapan dan pencarian lagu",
