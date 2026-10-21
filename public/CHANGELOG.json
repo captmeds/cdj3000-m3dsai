@@ -2,6 +2,33 @@
  "title": "DJPRO3000 changelog",
  "entries": [
 {
+  "date": "2026-10-21",
+  "version": "0.0.81",
+  "title": "Master power, disconnect and movable DJ workspace",
+  "added": [
+    "Arrange Gear workspace with seven real live devices, drag handles, keyboard movement, zoom, per-device sizes, local layout persistence and reset.",
+    "One always-visible master control bar: MASTER ON, MASTER OFF, CONNECT FULL RIG and DISCONNECT RIG.",
+    "Master Off stops audio, clears repeating notes and makes every device cold, dark and inactive. Master On restores all device displays."
+  ],
+  "changed": [
+    "Disconnect removes the sampler and effect return links, disables the insert and clock follow, while Connect restores the complete chain including IGNITE.",
+    "Visible power and connection state with keyboard and native touch controls."
+  ]
+},
+{
+  "date": "2026-10-21",
+  "version": "0.0.80",
+  "title": "Full rig power and connection controls",
+  "added": [
+    "Full Power On, Full Power Off and Connect full rig in each sampler/effects panel.",
+    "One preset connects CH1/CH2 decks and CH3 sampler through EFX, RMX-1000 and IGNITE with shared master tempo and routing status."
+  ],
+  "changed": [
+    "Removes RETURN inputs before MASTER send to prevent feedback; individual effect settings remain under your control.",
+    "Bounded CI sync and EFX tab waits include audio-context teardown and timing diagnostics."
+  ]
+},
+{
   "date": "2026-10-21 18:11 WIB",
   "version": "0.0.79",
   "title": "RMX-1000 loop integration and transport rewrite",
