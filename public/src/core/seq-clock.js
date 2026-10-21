@@ -3,7 +3,7 @@
 const finite = (n, fallback) => Number.isFinite(Number(n)) ? Number(n) : fallback;
 export class SeqClock {
   constructor({ bpm = 120, division = 4 } = {}) {
-    this.bpm = Math.max(20, Math.min(300, finite(bpm, 120)));
+    this.bpm = Math.max(0.01, Math.min(600, finite(bpm, 120)));
     this.division = Math.max(1, Math.min(32, Math.round(finite(division, 4))));
     this.running = false; this.anchorTime = 0; this.anchorBeat = 0; this.cursor = 0; this.swing = 0;
   }
@@ -12,11 +12,11 @@ export class SeqClock {
   start(time, beat = 0) { this.anchorTime = finite(time, 0); this.anchorBeat = finite(beat, 0); this.cursor = Math.ceil(this.anchorBeat * this.division - 1e-8); this.running = true; }
   stop() { this.running = false; }
   setBpm(bpm, time = this.anchorTime) {
-    const beat = this.beatAt(time); this.bpm = Math.max(20, Math.min(300, finite(bpm, this.bpm)));
+    const beat = this.beatAt(time); this.bpm = Math.max(0.01, Math.min(600, finite(bpm, this.bpm)));
     this.anchorBeat = beat; this.anchorTime = time;
   }
   sync(bpm, beat, time, bar = false) {
-    this.bpm = Math.max(20, Math.min(300, finite(bpm, this.bpm)));
+    this.bpm = Math.max(0.01, Math.min(600, finite(bpm, this.bpm)));
     this.anchorBeat = bar ? Math.floor(beat / 4) * 4 : finite(beat, 0); this.anchorTime = finite(time, 0);
     this.cursor = Math.ceil(this.anchorBeat * this.division - 1e-8);
   }

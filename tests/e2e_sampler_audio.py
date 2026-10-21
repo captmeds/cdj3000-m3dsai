@@ -15,7 +15,14 @@ with sync_playwright() as p:
   context=browser.new_context(viewport={'width':1440,'height':900},accept_downloads=True);pg=context.new_page();errors=[];pg.on('pageerror',lambda e:errors.append(str(e)))
   pg.goto(APP_URL);pg.wait_for_function('window.__cdj?.samplerRack')
   def press(sel):
-   loc=pg.locator(sel).first;bb=loc.bounding_box();x,y=bb['x']+bb['width']/2,bb['y']+bb['height']/2
+   loc=pg.locator(sel).first;loc.scroll_into_view_if_needed()
+   # The fitted panel may still be settling after initialisation or a view switch.
+   # Wait for a stable native hit target; retain the centre-point assertion below.
+   for attempt in range(30):
+    bb=loc.bounding_box();pg.wait_for_timeout(100);after=loc.bounding_box()
+    if bb and after and all(abs(bb[k]-after[k])<.5 for k in ['x','y','width','height']) and loc.evaluate('(n)=>{const b=n.getBoundingClientRect();return n.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))}'):
+     bb=after;break
+   x,y=bb['x']+bb['width']/2,bb['y']+bb['height']/2
    assert loc.evaluate('(n,[x,y])=>{const t=document.elementFromPoint(x,y);return n===t||n.contains(t)}',[x,y]),f'{name} covered {sel}'
    pg.mouse.move(x,y);pg.mouse.down();pg.wait_for_timeout(120);pg.mouse.up();pg.wait_for_timeout(100)
   press('[data-view=djs]');pg.wait_for_timeout(700)
