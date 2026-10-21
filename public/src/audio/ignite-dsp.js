@@ -16,6 +16,14 @@ export class IgniteDsp {
   read(buf,delay){const p=(this.pos-limit(delay,1,this.size-2,1)+this.size)%this.size;const a=Math.floor(p),f=p-a;return buf[a]*(1-f)+buf[(a+1)%this.size]*f;}
   verb(buf,scale){return (this.read(buf,this.rate*0.043*scale)+this.read(buf,this.rate*0.071*scale)*0.7+this.read(buf,this.rate*0.113*scale)*0.5)/2.2;}
   process(input,sampler,output,frame=0){
+    const u=this.state.utility||{};
+    if(u.monoIn&&input.length>1){const n=input[0].length;if(!this.monoBuf||this.monoBuf.length!==n)this.monoBuf=new Float32Array(n);for(let i=0;i<n;i++)this.monoBuf[i]=(input[0][i]+input[1][i])*0.5;input=[this.monoBuf,this.monoBuf];}
+    this.core(input,sampler,output,frame);
+    const tune=u.analogTune==='WARM'?1:u.analogTune==='COOL'?-1:0;
+    if(tune){const a=1-Math.exp(-2*Math.PI*800/this.rate);this.tilt||=[0,0];for(let ch=0;ch<output.length;ch++){const o=output[ch];let lp=this.tilt[Math.min(ch,1)];for(let i=0;i<o.length;i++){lp+=a*(o[i]-lp);const hp=o[i]-lp;o[i]=lp*(1+0.12*tune)+hp*(1-0.12*tune);}this.tilt[Math.min(ch,1)]=lp;}}
+    if(u.monoOut&&output.length>1){const l=output[0],r=output[1];for(let i=0;i<l.length;i++){const m=(l[i]+r[i])*0.5;l[i]=m;r[i]=m;}}
+  }
+  core(input,sampler,output,frame=0){
     const s=this.state,bpm=limit(s.bpm,20,300,120),beatFrames=this.rate*60/bpm,delay=beatFrames*limit(s.echoBeat,1/16,1,0.25);
     const a1=1-Math.exp(-2*Math.PI*400/this.rate),a2=1-Math.exp(-2*Math.PI*2500/this.rate);
     const sub=limit(s.leverSub,0,1,0.5),isub=limit(s.isolateSub,0,1,0.5),color=limit(s.color,-1,1);

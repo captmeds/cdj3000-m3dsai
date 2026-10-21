@@ -61,3 +61,5 @@ body.rig-powered-off :is(.deck,.mixer,.efx1000,.rmx1000,.djs-unit,.ignite-unit){
 @media(max-width:500px){.master-rig-controls{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}.master-rig-controls button{padding:4px 3px;font-size:10px;min-height:42px}.master-rig-state{font-size:9px}}
 
 body.rig-powered-off :is(.deck,.mixer,.efx1000,.rmx1000,.djs-unit,.ignite-unit) *{box-shadow:none!important;text-shadow:none!important}
+
+.ignite-unit[data-display='1'] .ignite-screen{filter:brightness(.45)}.ignite-unit[data-display='2'] .ignite-screen{filter:brightness(.6)}.ignite-unit[data-display='3'] .ignite-screen{filter:brightness(.75)}.ignite-unit[data-display='4'] .ignite-screen{filter:brightness(.88)}.ignite-unit[data-display=WHITE] .ignite-screen{background:#e9f1ee}.ignite-unit[data-display=WHITE] .ignite-screen :is(.ignite-bpm,.ignite-bank,.ignite-brand){color:#13201c}.ignite-unit[data-led='1'] .ignite-button.on{box-shadow:inset 0 -3px #ff632b66;color:#c58867}.ignite-unit[data-led='2'] .ignite-button.on{box-shadow:inset 0 -3px #ff632baa;color:#e09a72}
