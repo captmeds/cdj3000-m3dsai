@@ -12,3 +12,5 @@ Source references:
 
 - https://downloads.support.alphatheta.com/manuals/DJS_1000_DRI1489A_manual/
 - https://downloads.support.alphatheta.com/manuals/dj-effectors/RMX-IGNITE/RMX-IGNITE_DRI2033-A_EN_manual.pdf
+
+- `core/rig-patch.js`: original full-rig power and patch controller, written from the owner's requested behavior and black-box public mixer/engine/model methods. It changes configuration through those methods and does not copy the existing rig or engine implementation.

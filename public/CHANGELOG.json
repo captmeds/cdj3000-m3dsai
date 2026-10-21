@@ -6,7 +6,7 @@
   "version": "0.0.80",
   "title": "Full rig power and connection controls",
   "added": [
-    "Power on full rig, Power off and Connect full rig in each sampler/effects panel.",
+    "Full Power On, Full Power Off and Connect full rig in each sampler/effects panel.",
     "One preset connects CH1/CH2 decks and CH3 sampler through EFX, RMX-1000 and IGNITE with shared master tempo and routing status."
   ],
   "changed": [

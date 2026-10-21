@@ -7,7 +7,7 @@
         "id": "full-rig",
         "heading": "Full rig power and connection",
         "body": [
-          "POWER ON FULL RIG starts the shared audio engine. POWER OFF stops both decks and the sampler, releases IGNITE loops, and suspends audio. Loaded tracks and settings are kept.",
+          "FULL POWER ON starts the shared audio engine. FULL POWER OFF stops both decks and the sampler, releases IGNITE loops, and suspends audio. Loaded tracks and settings are kept.",
           "CONNECT FULL RIG patches decks to CH1/CH2 and the sampler to CH3 LINE, opens those faders, centres the crossfader and enables the MASTER insert through EFX-1000 → RMX-1000 → IGNITE. It removes RETURN inputs to prevent return feedback.",
           "The preset clears bypass, enables input/sample sources and shares master tempo. Individual effect levers and amounts stay as you set them. Load music or play pads; connection does not start a deck."
         ]
@@ -432,7 +432,7 @@
         "id": "full-rig",
         "heading": "Daya dan koneksi seluruh rig",
         "body": [
-          "POWER ON FULL RIG menyalakan mesin audio bersama. POWER OFF menghentikan kedua deck dan sampler, melepas loop IGNITE, lalu menangguhkan audio. Trek dan pengaturan tetap tersimpan.",
+          "FULL POWER ON menyalakan mesin audio bersama. FULL POWER OFF menghentikan kedua deck dan sampler, melepas loop IGNITE, lalu menangguhkan audio. Trek dan pengaturan tetap tersimpan.",
           "CONNECT FULL RIG menghubungkan deck ke CH1/CH2 dan sampler ke CH3 LINE, membuka ketiga fader, memusatkan crossfader, dan mengaktifkan insert MASTER melalui EFX-1000 → RMX-1000 → IGNITE. Input RETURN dilepas untuk mencegah umpan balik.",
           "Preset mematikan bypass, mengaktifkan sumber input dan sampel, serta membagikan tempo master. Tuas dan jumlah efek tetap sesuai pilihan Anda. Muat musik atau mainkan pad; koneksi tidak otomatis memutar deck."
         ]
