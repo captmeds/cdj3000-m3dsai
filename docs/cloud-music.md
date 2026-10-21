@@ -6,7 +6,7 @@ Owner-approved plan: every registered account gets **100 MB** (100,000,000 bytes
 
 - Private R2 bucket `djpro3000-user-music`, binding `MUSIC`. The bucket has been created; public access is not enabled. Do not reuse another business bucket.
 - Apply additive `migrate-007.sql` to `cdj3000-users` before deploying the music routes. It creates only music account/track/billing-event tables; no existing users, CRM records or audio are changed.
-- Merge the newer master-power/Arrange Gear main before releasing this branch; the branch started from v0.0.80.
+- The newer master-power/Arrange Gear main is merged and retained.
 - Free storage works without Stripe. Paid controls stay disabled until all three Stripe values below are configured. No user is automatically subscribed or charged.
 
 ## Stripe setup still required
@@ -25,7 +25,7 @@ Use a protected terminal/secret-entry flow for secrets; do not paste them into c
 
 ## Entitlement and privacy behavior
 
-Only a fresh verified Stripe signature plus an authoritative paid invoice for the configured live subscription price grants the paid quota. A success URL, client-supplied plan flag or Checkout completion alone grants nothing. Events are idempotent; already-open Checkout is resumed to avoid creating repeated subscriptions.
+Only a fresh verified Stripe signature plus an authoritative paid invoice for the configured live subscription price grants the paid quota through the matching paid invoice line’s period end. A delayed old invoice cannot grant a newer unpaid subscription period. A success URL, client-supplied plan flag or Checkout completion alone grants nothing. Events are idempotent; already-open Checkout is resumed to avoid creating repeated subscriptions.
 
 Every track read, range request, upload and delete checks the authenticated owner. Objects have private owner-scoped random keys, no public URLs, and private/no-store responses. D1 atomically counts ready and pending bytes before accepting an upload, so simultaneous uploads cannot exceed the quota. Stream lengths and MP3 headers are checked without buffering a full song in the Worker. Failed reservations are released; interrupted complete objects can be recovered later.
 
@@ -39,6 +39,6 @@ Sources: [Spotify DJ integrations](https://support.spotify.com/ae-en/article/dj-
 
 ## Validation
 
-`tests/music.test.mjs` checks exact/fresh webhook signatures, payment authority and replay, ownership/origin gating, bounded streams and cancellation, and range parsing. `tests/e2e_music.py` uses an original generated sine MP3 and disposable local fixture accounts against the local Worker/R2 runtime for byte roundtrip, byte ranges, owner isolation, malformed-file cleanup, concurrent quota, plan expiry and native library/deck-loading controls in both browsers at six sizes. Browser checks use a separate local HTTPS Worker with real Secure/HttpOnly disposable session cookies in both engines. Only the generated localhost development certificate is ignored; production authentication and CSP remain unchanged. Physical MIDI and live Stripe payments are separate checks.
+`tests/music.test.mjs` checks exact/fresh webhook signatures, payment authority and replay, ownership/origin gating, bounded streams and cancellation, and range parsing. `tests/e2e_music.py` uses an original generated sine MP3 and disposable local fixture accounts against the local Worker/R2 runtime for byte roundtrip, byte ranges, owner isolation, malformed-file cleanup, concurrent quota, plan expiry and native library/deck-loading controls in both browsers at six sizes. Browser checks use an isolated local database/R2 persistence directory and HTTPS Worker with real Secure/HttpOnly disposable session cookies in both engines. Only the generated localhost development certificate is ignored; production authentication and CSP remain unchanged. Physical MIDI and live Stripe payments are separate checks.
 
 The MP3 fixture was generated from a 440 Hz sine wave with ffmpeg/libmp3lame; it contains no third-party music.
