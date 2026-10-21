@@ -9,7 +9,7 @@ Reference: RMX-1000 Operating Instructions, English p5–25; prior executor's or
 | SCENE FX, p11/15–16 | Adapted: ten original DSP types, depth and two sub parameters; second press deselects |
 | ISOLATE FX, p12/16–17 | Adapted: four types and low/mid/high controls |
 | X-PAD, p12–13/17 | Adapted: five beat divisions, generated drums, input roll, pitch, HOLD and four-beat overdub/mute/delete |
-| BANK, p13 | Adapted: four banks × four mono local files, capped/truncated to sixteen seconds per bank. Session-only: reload files after refresh. Portable bank persistence remains open |
+| BANK, p13 | Adapted: four banks × four mono local files, capped/truncated to sixteen seconds per bank. Portable/local bank persistence is implemented in the v0.0.86 candidate below |
 | RELEASE, p14/17 | Adapted: original vinyl brake, echo and reverse-buffer spin; reset of FX when released |
 | MIDI, p21–23 | Adapted: documented note/CC transmission and channel/button/out setup; generic MIDI MAP input. No physical device validation |
 | FX LOOP | Browser extra: EFX→RMX, RMX→EFX, RMX only or EFX only; IGNITE follows the selected chain. Visible INSERT/RETURN hint |
@@ -19,4 +19,4 @@ Reference: RMX-1000 Operating Instructions, English p5–25; prior executor's or
 Original DSP approximates the functions and is not claimed bit-identical to the hardware. Physical SD/USB, firmware, remixbox and plugin host integration are held. The remaining third-party MIT notice stays in place for unrelated derived modules.
 
 ## Portable bank candidate (not deployed)
-Local bank PCM now saves to IndexedDB and restores after reload. BANK FILES exports/imports one selected four-slot bank using the original `.m3bank.json` browser format. Import validates mono PCM, matching sample rates and the 16-second bank budget before replacement. No bank audio enters cloud settings. Native desktop export/import/exact PCM/reload passes in Chromium/WebKit; six-size/built regression remains pending. SD/remixbox formats and physical MIDI are still held/unverified.
+Local bank PCM now saves to IndexedDB and restores after reload. BANK FILES exports/imports one selected four-slot bank using the original `.m3bank.json` browser format. Import validates mono PCM, matching sample rates and the 16-second bank budget before replacement. No bank audio enters cloud settings. Source and production native six-size import/export/exact PCM/reload pass in Chromium/WebKit; restored audio is measured on the mixer return in both. Pitch/duration are preserved across device rates and invalid files leave the existing bank intact. Original RMX and return-loop regression passes. SD/remixbox formats and physical MIDI are still held/unverified.

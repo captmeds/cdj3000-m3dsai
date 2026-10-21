@@ -3,6 +3,19 @@
  "entries": [
 {
   "date": "2026-10-21",
+  "version": "0.0.86",
+  "title": "Portable local banks for IGNITE and RMX-1000",
+  "added": [
+    "IGNITE UTILITY exports and imports a four-slot bank with its local samples.",
+    "RMX-1000 BANK FILES moves a selected bank between browsers; bank audio saves on this device and restores after refresh."
+  ],
+  "changed": [
+    "RMX bank playback preserves sample pitch and duration across audio device rates.",
+    "Bank files are an original browser format. Audio remains local; paid cloud storage stays disabled."
+  ]
+},
+{
+  "date": "2026-10-21",
   "version": "0.0.85",
   "title": "Original waveform and beat timing models",
   "changed": [

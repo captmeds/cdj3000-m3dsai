@@ -46,7 +46,13 @@ with sync_playwright() as p:
     chosen.value.set_files(invalid);g.wait_for_function('document.querySelector("dialog .fx-bank-status")?.textContent.includes("missing")');assert g.evaluate('__cdj.rmx.bankData[1][0].data.length')==8000
    with g.expect_download() as saved:press('dialog button:has-text("EXPORT RMX BANK")',True)
    rmx=json.loads(Path(saved.value.path()).read_text());assert base64.b64decode(rmx['samples'][0]['planes'][0])==pcm;press('dialog button:has-text("DONE")');g.evaluate('__cdj.samplerRack.banks.flush()')
-   g.reload();g.wait_for_function('window.__cdj?.samplerRack?.banks');assert g.evaluate('__cdj.samplerRack.ignite.slots[0].sample')==new;assert g.evaluate('__cdj.rmx.bankData[1][0].data.length')==8000
+   g.reload();g.wait_for_function('window.__cdj?.samplerRack?.banks');assert not g.evaluate('__cdj.samplerRack.audio.ready'),'Restoring saved banks must not start audio';assert g.evaluate('__cdj.samplerRack.ignite.slots[0].sample')==new;assert g.evaluate('__cdj.rmx.bankData[1][0].data.length')==8000
+   if w==1440:
+    press('[data-control=power-on-rig]');press('[data-control=connect-full-rig]');view('rmx');g.evaluate('''()=>{const e=__cdj.engine,a=e.ctx.createAnalyser();a.fftSize=16384;e.masterSum.connect(a);window.bankMeter=a;__cdj.rmx.bank=2;}''');press('.rmx1000 button:has-text("KICK")');g.wait_for_timeout(350)
+    measured=g.evaluate('''()=>{const a=new Float32Array(16384);bankMeter.getFloatTimeDomainData(a);let peak=0,cross=0;for(let i=1;i<a.length;i++){peak=Math.max(peak,Math.abs(a[i]));if(a[i-1]<=0&&a[i]>0)cross++;}return{peak,hz:cross*__cdj.engine.ctx.sampleRate/a.length};}''');assert measured['peak']>.01 and abs(measured['hz']-8000*.1/(2*math.pi))<12,(name,'restored RMX bank audio pitch',measured);print(name,'restored RMX return',measured,flush=True)
+    press('[data-control=arrange-gear]',True);g.get_by_label('Focus gear',exact=True).select_option('rmx');press('.gear-card[data-gear=rmx] [data-control=bank-files]');g.get_by_label('Bank file destination',exact=True).select_option('2')
+    with g.expect_download() as saved:press('dialog button:has-text("EXPORT RMX BANK")',True)
+    assert base64.b64decode(json.loads(Path(saved.value.path()).read_text())['samples'][0]['planes'][0])==pcm;press('dialog button:has-text("DONE")');press('.gear-workspace button:has-text("CLOSE ARRANGEMENT")',True)
    assert not errors,(name,w,h,errors);print(name,w,h,'native bank import/export/exact PCM/reload PASS',flush=True)
    if g.evaluate('!!__cdj.engine.ctx'):g.evaluate('__cdj.engine.ctx.close()')
    c.close()
