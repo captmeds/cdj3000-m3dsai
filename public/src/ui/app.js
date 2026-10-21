@@ -1446,8 +1446,10 @@ const efxLink = {
   thru(data) { const out = this.port(); if (!out || !data || !data.length || data[0] === 0xf0) return false; try { out.send(data); this.sent += 1; return true; } catch { return false; } },
   async open() {
     document.querySelector('.efx-link-dialog')?.remove();
-    const box = document.createElement('div'); box.className = 'efx-link-dialog';
-    box.style.cssText = 'position:fixed;inset:auto 0 0 0;margin:auto;top:0;width:min(440px,92vw);height:fit-content;background:#16181c;color:#e6e6e6;border:1px solid #444;border-radius:8px;padding:14px;z-index:9999;font:13px system-ui';
+    const opener = document.activeElement;
+    const box = document.createElement('dialog'); box.className = 'efx-link-dialog'; box.setAttribute('aria-label', 'EFX-1000 MIDI THRU and fader effects');
+    box.addEventListener('close', () => { box.remove(); opener?.focus(); });
+    box.style.cssText = 'position:fixed;inset:auto 0 0 0;margin:auto;top:0;width:min(440px,92vw);height:fit-content;max-height:calc(100dvh - 24px);overflow-y:auto;background:#16181c;color:#e6e6e6;border:1px solid #444;border-radius:8px;padding:14px;z-index:9999;font:13px system-ui';
     const h = (t) => { const d = document.createElement('div'); d.textContent = t; d.style.cssText = 'font-weight:600;margin:6px 0 4px'; return d; };
     const line = (t) => { const d = document.createElement('div'); d.textContent = t; d.style.cssText = 'color:#9aa;margin:2px 0 6px'; return d; };
     const check = (label, value, on) => { const l = document.createElement('label'); l.style.cssText = 'display:flex;gap:8px;align-items:center;margin:4px 0'; const c = document.createElement('input'); c.type = 'checkbox'; c.checked = value; c.onchange = () => on(c.checked); l.append(c, document.createTextNode(label)); return { l, c }; };
@@ -1455,15 +1457,15 @@ const efxLink = {
     box.append(h('EFX-1000 MIDI OUT/THRU (browser extra)'));
     const thruNote = line(''); const thruOn = check('THRU on: echo incoming MIDI to this output', efxUnit.midiThru, (v) => { efxUnit.setMidiThru(v); status(); });
     const ports = pick([['', 'Choose a MIDI output…']], efxUnit.midiThruPort, (v) => { efxUnit.setMidiThruPort(v); status(); });
-    box.append(thruNote, thruOn.l, ports);
+    ports.setAttribute('aria-label', 'MIDI THRU output'); box.append(thruNote, thruOn.l, ports);
     box.append(h('EFX-1000 FADER EFFECT (digital link, p19)'));
     const fx = check('Fader effect on (default off)', efxUnit.faderFx, (v) => { efxUnit.setFaderFx(v); status(); });
     const src = pick(FADER_SOURCES.map((v) => [v, v === 'SEND CH' ? 'Fader: the channel on SEND CH (MULTI I/O)' : 'Fader: the crossfader (left = closed)']), efxUnit.faderSource, (v) => { efxUnit.setFaderSource(v); status(); });
     const tgt = pick(FADER_TARGETS.map((v) => [v, v === 'JOG BREAK' ? 'Drives: the digital jog break (fader down = more)' : `Drives: beat effect ${v}`]), efxUnit.faderTarget, (v) => { efxUnit.setFaderTarget(v); status(); });
-    box.append(fx.l, src, tgt);
+    src.setAttribute('aria-label', 'Fader source'); tgt.setAttribute('aria-label', 'Fader target'); box.append(fx.l, src, tgt);
     const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:8px;justify-content:flex-end;margin-top:8px';
-    const done = document.createElement('button'); done.textContent = 'DONE'; done.onclick = () => box.remove(); row.append(done); box.append(row);
-    document.body.append(box);
+    const done = document.createElement('button'); done.textContent = 'DONE'; done.onclick = () => box.close(); row.append(done); box.append(row);
+    document.body.append(box); box.showModal();
     const status = () => efxLinkNote(`THRU ${efxUnit.thruActive ? `→ ${efxUnit.midiThruPort}` : 'OFF'} · FADER FX ${efxUnit.faderFx ? `${efxUnit.faderSource} → ${efxUnit.faderTarget}` : 'OFF'}`);
     if (!this.supported) {
       thruNote.textContent = 'MIDI THRU: unsupported in this browser (no Web MIDI, e.g. Safari). Use Chrome or Edge.';
