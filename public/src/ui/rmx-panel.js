@@ -21,7 +21,7 @@ const at = (node, x, y) => { node.style.left = `${x * S}px`; node.style.top = `$
 function slide({ title, positions, get, set, className = '' }) {
   const root = el('div', 'rmx-switch ' + className);
   if (title) root.append(el('div', 'rmx-silk', title));
-  const body = el('button', 'rmx-switch-body hw'); body.type = 'button'; const knob = el('span', 'rmx-switch-knob'); body.append(knob);
+  const body = el('button', 'rmx-switch-body hw'); body.type = 'button';body.setAttribute('aria-label',title||positions.join(' / ')); const knob = el('span', 'rmx-switch-knob'); body.append(knob);
   const legend = el('div', 'rmx-switch-legend'); for (const p of positions) legend.append(el('span', '', p));
   root.append(body, legend);
   const step = () => { const i = positions.indexOf(get()); set(positions[(i + 1) % positions.length]); invalidate(); };
@@ -31,7 +31,7 @@ function slide({ title, positions, get, set, className = '' }) {
 }
 
 export class RmxPanel {
-  constructor(unit, { getMeter = () => null, onLoadBank = null, getFxLoop = () => 'EFX>RMX', onFxLoop = null } = {}) {
+  constructor(unit, { getMeter = () => null, onLoadBank = null, returnConnected = () => false, enableReturn = () => {}, getFxLoop = () => 'EFX>RMX', onFxLoop = null } = {}) {
     this.unit = unit; this.getMeter = getMeter; this.renders = [];
     const u = unit; const r = (fn) => this.renders.push(fn);
     const root = el('section', 'rmx1000'); root.setAttribute('aria-label', 'RMX-1000 remix station'); root.dataset.midiScope = 'rmx';
@@ -41,7 +41,7 @@ export class RmxPanel {
     const put = (node, x, y) => { face.append(at(node, x, y)); return node; };
     const knob = (label, key, x, y, cls = '', def = 0.5) => {
       const k = createKnob({ label, value: u[key], defaultValue: def, format: () => '', onInput: (v) => u.setKnob(key, v) });
-      k.root.classList.add('rmx-knob'); if (cls) k.root.classList.add(...cls.split(' ')); put(k.root, x, y); r(() => k.set(u[key])); return k;
+      k.root.classList.add('rmx-knob'); if (cls) k.root.classList.add(...cls.split(' ')); put(k.root, x, y); k.root.tabIndex=0;k.root.setAttribute('role','slider');k.root.setAttribute('aria-label',label);k.root.setAttribute('aria-valuemin','0');k.root.setAttribute('aria-valuemax','1');k.root.addEventListener('keydown',e=>{let v=u[key];if(e.key==='Home')v=0;else if(e.key==='End')v=1;else if(['ArrowRight','ArrowUp'].includes(e.key))v+=0.02;else if(['ArrowLeft','ArrowDown'].includes(e.key))v-=0.02;else return;e.preventDefault();u.setKnob(key,v);invalidate();});r(() => {k.set(u[key]);k.root.setAttribute('aria-valuenow',String(u[key]));}); return k;
     };
     const button = (label, x, y, cls, opts) => { const b = createButton({ label, className: 'rmx-btn ' + cls, ...opts }); put(b.root, x, y); return b; };
 
@@ -107,13 +107,15 @@ export class RmxPanel {
     put(el('div', 'rmx-silk rmx-rel-title', 'RELEASE FX'), 966, 138);
     const relSel = slide({ title: '', positions: RELEASE_FX, get: () => u.releaseFx, set: (v) => u.setReleaseFx(v), className: 'rmx-relsel' }); put(relSel.root, 962, 172); r(relSel.render);
     const lever = createSlider({ className: 'rmx-lever', axis: 'y', start: 10, travel: 62, value: u.release, onInput: (v) => { u.setRelease(v); invalidate(); } });
+    lever.root.tabIndex=0;lever.root.setAttribute('role','slider');lever.root.setAttribute('aria-label','Release lever');lever.root.setAttribute('aria-valuemin','0');lever.root.setAttribute('aria-valuemax','1');lever.root.addEventListener('keydown',e=>{if(e.key==='Home')u.setRelease(0);else if(e.key==='End')u.setRelease(1);else if(['ArrowUp','ArrowDown'].includes(e.key))u.setRelease(u.release+(e.key==='ArrowDown'?0.1:-0.1));else return;e.preventDefault();invalidate();});
     put(lever.root, 968, 238); const lamp = put(el('div', 'rmx-rel-lamp'), 928, 240);
-    r(() => { lever.set(u.release); lamp.style.setProperty('--lvl', String(u.release)); lamp.classList.toggle('lit', u.release > 0); });
+    r(() => { lever.set(u.release);lever.root.setAttribute('aria-valuenow',String(u.release)); lamp.style.setProperty('--lvl', String(u.release)); lamp.classList.toggle('lit', u.release > 0); });
     const name = put(el('div', 'rmx-name'), 955, 305); name.append(el('span', '', 'REMIX STATION'), el('b', '', 'RMX-1000'));
 
     // --------------------------------------------------- X-PAD FX (p12-13)
     put(el('div', 'rmx-silk rmx-xpad-title', 'X-PAD FX'), 335, 345);
     const bank = button('', 112, 323, 'rmx-bank', { onDown: () => u.bankDown(), onUp: () => { u.bankUp(); invalidate(); } }); put(el('div', 'rmx-silk rmx-tag', 'BANK'), 112, 300);
+    bank.root.setAttribute('aria-label','BANK');
     bank.root.title = 'BANK: hold + KICK / SNARE / CLAP / HI HAT loads BANK 1-4 (load samples with SD CARD below); hold + NUDGE = MIDI channel';
     const bankLeds = [];
     put(el('div', 'rmx-bankrule'), 335, 300);
@@ -122,6 +124,7 @@ export class RmxPanel {
     const soundX = [190, 252, 309, 367, 424];
     XPAD_SOUNDS.forEach((s, i) => { const b = button(s, soundX[i], 325, 'rmx-green rmx-sound', { color: '#7dff4a', onDown: () => { u.pressSound(s); invalidate(); }, onUp: () => u.releaseSound(s) }); r(() => { b.setLed(u.sound === s); b.root.classList.toggle('muted', u.odMuted.includes(i)); }); });
     const od = button('', 512, 322, 'rmx-square rmx-od', { color: '#7dff4a', onDown: () => u.overdubDown(), onUp: () => { u.overdubUp(); invalidate(); } });
+    od.root.setAttribute('aria-label','OVERDUB DELETE');
     put(el('div', 'rmx-silk rmx-tag', 'OVERDUB'), 512, 297); put(el('div', 'rmx-silk rmx-plate', 'DELETE'), 512, 347);
     const hold = button('HOLD', 512, 390, 'rmx-round rmx-hold', { color: '#7dff4a', onDown: () => u.holdDown(), onUp: () => { u.holdUp(); invalidate(); } });
     put(el('div', 'rmx-silk rmx-plate', 'MUTE'), 512, 420);
@@ -136,14 +139,16 @@ export class RmxPanel {
     pad.addEventListener('pointermove', (e) => { if (padId !== e.pointerId) return; u.movePad(posOf(e)); invalidate(); });
     const padEnd = (e) => { if (padId !== e.pointerId) return; padId = null; u.releasePad(); invalidate(); };
     pad.addEventListener('pointerup', padEnd); pad.addEventListener('pointercancel', padEnd);
+    pad.tabIndex=0;pad.setAttribute('role','slider');pad.setAttribute('aria-label','X-PAD beat position');pad.setAttribute('aria-valuemin','0');pad.setAttribute('aria-valuemax','1');pad.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){u.touchPad(Math.min(1,Math.max(0,u.padPos+(e.key==='ArrowRight'?0.2:-0.2))));}else if(e.key===' '||e.key==='Enter')u.touchPad(u.padPos);else return;e.preventDefault();invalidate();});pad.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'||e.key.startsWith('Arrow')){u.releasePad();invalidate();}});
     midiHandle(pad, { kind: 'knob', label: 'X-PAD', get norm() { return u.padPos; }, setNorm: (n) => { if (!u.padTouch) u.touchPad(n); else u.movePad(n); clearTimeout(this.padT); this.padT = setTimeout(() => { u.releasePad(); invalidate(); }, 400); } });
-    r(() => { const z = u.padActive ? padZone(u.padTouch ? u.padPos : u.heldPos) : -1; zones.forEach((n, i) => n.classList.toggle('lit', i === z)); pad.classList.toggle('held', u.hold && !u.padTouch && u.padActive); });
+    r(() => { pad.setAttribute('aria-valuenow',String(u.padPos));const z = u.padActive ? padZone(u.padTouch ? u.padPos : u.heldPos) : -1; zones.forEach((n, i) => n.classList.toggle('lit', i === z)); pad.classList.toggle('held', u.hold && !u.padTouch && u.padActive); });
 
     // ------------------------------------------- rear strip / SD / patch
     const rear = el('div', 'rmx-rear'); root.append(rear);
     const conn = slide({ title: 'CONNECTION', positions: CONNECTIONS, get: () => u.connection, set: (v) => u.setConnection(v), className: 'rmx-conn' }); rear.append(conn.root); r(conn.render);
     const sd = el('div', 'rmx-sd'); sd.append(el('span', 'rmx-silk', 'SD CARD'));
     const bankSel = el('select', 'rmx-bank-select'); for (let b = 1; b <= BANKS; b += 1) { const o = el('option', '', `BANK${b}`); o.value = String(b); bankSel.append(o); }
+    bankSel.setAttribute('aria-label','Sample bank');
     const file = el('input'); file.type = 'file'; file.accept = 'audio/*,.wav'; file.multiple = true; file.hidden = true;
     const load = createButton({ label: 'LOAD SLOTS', className: 'rmx-mini', onClick: () => file.click() });
     load.root.title = 'Load up to 4 sounds into the chosen BANK (SLOT1-4, 16 s per BANK). Then hold BANK and press KICK / SNARE / CLAP / HI HAT.';
@@ -154,10 +159,11 @@ export class RmxPanel {
     setupBtn.root.title = 'MIDI settings mode (the unit starts in it with HOLD + TAP held at power-on): NUDGE picks CH / btn / out, TAP enters and stores, AUTO goes back';
     rear.append(setupBtn.root); r(() => setupBtn.setLed(Boolean(u.setup)));
     const loop = el('label', 'rmx-loop'); loop.append(el('span', 'rmx-silk', 'FX LOOP (DJM-A9 SEND/RETURN)'));
-    const loopSel = el('select', 'rmx-loop-select');
+    const loopSel = el('select', 'rmx-loop-select');loopSel.setAttribute('aria-label','Effects loop order');
     for (const [v, t] of [['EFX>RMX', 'EFX-1000 → RMX-1000'], ['RMX>EFX', 'RMX-1000 → EFX-1000'], ['RMX', 'RMX-1000 only'], ['EFX', 'EFX-1000 only']]) { const o = el('option', '', t); o.value = v; loopSel.append(o); }
     loopSel.addEventListener('change', () => { if (onFxLoop) onFxLoop(loopSel.value); invalidate(); });
     loop.append(loopSel); rear.append(loop);
+    const hint=el('div','rmx-route'),message=el('span'),enable=el('button','','ENABLE MIXER INSERT');enable.type='button';enable.addEventListener('click',enableReturn);hint.append(message,enable);root.append(hint);r(()=>{const connected=returnConnected();message.textContent=connected?'Mixer return connected · IGNITE follows the selected loop':'Select INSERT or a channel RETURN to hear this unit';enable.hidden=connected;});
     r(() => { const v = getFxLoop(); if (loopSel.value !== v) loopSel.value = v; });
   }
 

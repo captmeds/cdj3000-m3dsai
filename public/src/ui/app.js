@@ -332,9 +332,12 @@ function build() {
   rmxPanel = new RmxPanel(rmxUnit, {
     getMeter: () => engine.rmxMeter || null,
     onLoadBank: (bank, files) => loadRmxBank(bank, files),
+    returnConnected: () => (typeof rig.mixer.insertOn === 'function' ? rig.mixer.insertOn() : rig.mixer.insertOn) || rig.mixer.channels.some(c => c.inputSource === 'RETURN' && c.fader > 0),
+    enableReturn: () => rig.mixer.setInsert(true),
     getFxLoop: () => rmxUnit.fxLoop,
     onFxLoop: (v) => { rmxUnit.setFxLoop(v); engine.setFxLoop(rmxUnit.fxLoop); },
   });
+  for (const type of ['pointerdown','click']) rmxPanel.root.addEventListener(type, () => powerOn(), true);
   centre.append(efxPanel.root, mixerPanel.root, rmxPanel.root);
   stage.append(leftDeck.root, centre, rightDeck.root);
   // MIDI MAP mode scopes (browser extra): binding ids are relative to these.
@@ -771,8 +774,8 @@ const runRmx = () => {
     const anchor = anchorDeck && anchorDeck.bpm > 0 ? ctx.currentTime - (anchorDeck.phase || 0) * (60 / anchorDeck.bpm) : null;
     engine.updateRmx1000(rmxUnit.params(), rmxUnit.drainEvents(), anchor);
   } else if (rmxUnit.events.length) {
-    // Before the processor exists: one-shots are dropped, BANK loads wait for it.
-    rmxUnit.events = rmxUnit.events.filter((e) => e.type === 'bank');
+    // Keep the first user's pad hit while audio starts, bounded during a failed init.
+    rmxUnit.events = rmxUnit.events.slice(-256);
   }
   if (rmxPanel) rmxPanel.render();
   rmxPersist();
@@ -796,7 +799,7 @@ async function loadRmxBank(bank, files) {
     } catch { slots.push(null); }
   }
   const kept = rmxUnit.loadBank(bank, slots, rate);
-  return `BANK${bank}: ${kept} SLOT${kept === 1 ? '' : 'S'}`;
+  return `BANK${bank}: ${kept} SLOT${kept === 1 ? '' : 'S'} · session only`;
 }
 /**
  * The rig's blink phases (src/ui/styles.css, "Blinking"): every element the panels mark

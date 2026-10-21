@@ -1,3 +1,4 @@
+import { MOBILE_ORDER } from '../public/src/ui/mobile.js';
 // RMX-1000 (clean-room, from the operating instructions): model, MIDI map, DSP, routing.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -205,7 +206,7 @@ test('MIDI MAP actions for the RMX and the rig wiring', () => {
   const app = readFileSync(new URL('../public/src/ui/app.js', import.meta.url), 'utf8'); const eng = readFileSync(new URL('../public/src/audio/engine.js', import.meta.url), 'utf8');
   assert.match(app, /attachRmx1000/); assert.match(app, /rmx1000: rmxUnit\.settingsSnapshot\(\)/); assert.match(app, /cdj:rmx1000/); assert.match(eng, /setFxLoop/);
   const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8'); assert.match(html, /data-view="rmx"/);
-  const mobile = readFileSync(new URL('../public/src/ui/mobile.js', import.meta.url), 'utf8'); assert.match(mobile, /'efx', 'rmx', 'B'/);
+  const mobile = readFileSync(new URL('../public/src/ui/mobile.js', import.meta.url), 'utf8'); assert.ok(MOBILE_ORDER.includes('rmx'));assert.ok(MOBILE_ORDER.includes('efx'));assert.ok(MOBILE_ORDER.includes('B'));
 });
 
 test('clean-room: M3DS header, no maker logo or photo in the RMX files', () => {

@@ -1925,3 +1925,5 @@ body.phone-portrait .efx1000 { touch-action: manipulation; }
 .rmx-bank-select, .rmx-loop-select { background: #1b1c1f; color: #d9dbdf; border: 1px solid #45474d; border-radius: 3px; font-size: 9px; padding: 1px 2px; }
 .rmx-mini { padding: 3px 7px !important; font-size: 8.5px !important; border-radius: 4px !important; }
 .rmx-loop { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+
+.rmx1000{height:480px}.rmx-route{position:absolute;top:448px;left:10px;right:10px;min-height:26px;display:flex;align-items:center;justify-content:center;gap:12px;font:11px system-ui;color:#cbd7df}.rmx-route button{padding:5px 10px;background:#182d35;color:#eee;border:1px solid #66908d;border-radius:4px}.rmx1000 [role=slider]:focus-visible{outline:3px solid #7ddbc4;outline-offset:4px}

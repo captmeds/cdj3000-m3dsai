@@ -30,7 +30,7 @@ export class SamplerRackAudio {
   await this.store.put({id,planes,rate:buffer.sampleRate});if(unit==='ignite')this.ignite.assign(index,{sample:id,name:file.name,duration:buffer.duration});else this.djs.setTrack(index,{sample:id,name:file.name});this.install(id,planes,buffer.sampleRate,unit);this.status(`Loaded ${file.name} locally.`);return id;
  }
  update(){if(!this.ready)return;const e=this.app.engine,ctx=e.ctx;this.channel.update();
-  const last=e.rmx?.node||e.efx?.node;if(last&&last!==this.lastFx){try{this.lastFx?.disconnect(this.igniteNode);}catch{}try{last.disconnect(e.efxReturnBus);}catch{}last.connect(this.igniteNode,0,0);this.lastFx=last;}
+  const loop=e.fxLoop||'EFX',last=(loop==='RMX>EFX'||loop==='EFX'?e.efx?.node:e.rmx?.node)||e.efx?.node;if(last&&(last!==this.lastFx||loop!==this.lastLoop)){try{this.lastFx?.disconnect(this.igniteNode);}catch{}try{last.disconnect(e.efxReturnBus);}catch{}last.connect(this.igniteNode,0,0);this.lastFx=last;this.lastLoop=loop;}
   this.sampleGain.gain.setTargetAtTime(this.ignite.volume,ctx.currentTime,0.01);
   const state={...this.ignite.settings(),levers:{...this.ignite.levers},releasing:this.ignite.releasing,phaseOffset:+(this.ignite.clock.beatAt(ctx.currentTime)-ctx.currentTime*this.ignite.bpm/60).toFixed(8)};
   const performance={djs:{type:'performance',pitch:this.djs.stripMode==='PITCH'?this.djs.strip*12:0},ignite:{type:'performance',pitch:this.ignite.colorFx==='PITCH'?this.ignite.color*12:0,durationFactor:this.ignite.colorFx==='DECAY'?2**(this.ignite.color*2):1}};const performanceKey=JSON.stringify(performance);if(performanceKey!==this.lastPerformance){this.djsNode.port.postMessage(performance.djs);this.ignitePad.port.postMessage(performance.ignite);this.lastPerformance=performanceKey;}

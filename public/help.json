@@ -86,7 +86,7 @@
           "ISOLATE FX: choose ISOLATOR, CUT/ADD, TRANS/ROLL or GATE/DRIVE and turn LOW, MID and HI away from the centre: left cuts, gates or chops; right boosts, adds delay, rolls or drives.",
           "X-PAD FX: press KICK, SNARE, CLAP or HI HAT to play it, then touch the X-PAD to repeat it at 1/8 to 2/1 of a beat. Choose ROLL and touch the pad to loop what is playing. X-PAD LEVEL sets the volume (with ROLL, the balance) and PITCH tunes it. HOLD keeps the pad running after you let go.",
           "OVERDUB records four beats of the sounds you play and loops them; press it again to stop and erase. Hold OVERDUB and press a sound to delete it from the loop, or hold HOLD and press a sound to mute it.",
-          "BANK: under SD CARD choose a BANK and LOAD SLOTS (up to four sounds, 16 s per BANK), then hold BANK and press KICK, SNARE, CLAP or HI HAT for BANK 1-4. Press the lit one again for the built-in sounds.",
+          "BANK: under SD CARD choose a BANK and LOAD SLOTS (up to four sounds, 16 s per BANK), then hold BANK and press KICK, SNARE, CLAP or HI HAT for BANK 1-4. Press the lit one again for the built-in sounds. Bank files are session-only: reload them after refreshing; they are never sent to MY SETTINGS.",
           "FX SOURCE: INPUT and X-PAD choose what goes through SCENE, ISOLATE and RELEASE FX. RELEASE FX: set VINYL BRAKE, ECHO or BACK SPIN and pull the lever down. Back at the top, it switches off every SCENE, ISOLATE and X-PAD effect too.",
           "On a phone, the RMX tab at the bottom shows the unit. Its settings are kept with MY SETTINGS (file and account), MIDI MAP can bind its controls, and MIDI SETUP sets the unit's MIDI channel, button type and MIDI out."
         ]
@@ -502,7 +502,7 @@
           "ISOLATE FX: pilih ISOLATOR, CUT/ADD, TRANS/ROLL atau GATE/DRIVE lalu putar LOW, MID dan HI dari tengah: ke kiri memotong, nge-gate atau mencacah; ke kanan menaikkan, menambah delay, me-roll atau men-drive.",
           "X-PAD FX: tekan KICK, SNARE, CLAP atau HI HAT untuk membunyikannya, lalu sentuh X-PAD untuk mengulanginya pada 1/8 sampai 2/1 ketukan. Pilih ROLL dan sentuh pad untuk me-loop yang sedang diputar. X-PAD LEVEL mengatur volume (dengan ROLL, keseimbangannya) dan PITCH mengatur nadanya. HOLD membuat pad tetap jalan setelah dilepas.",
           "OVERDUB merekam empat ketukan suara yang Anda mainkan dan me-loop-nya; tekan lagi untuk berhenti dan menghapus. Tahan OVERDUB dan tekan suara untuk menghapusnya dari loop, atau tahan HOLD dan tekan suara untuk membisukannya.",
-          "BANK: di SD CARD pilih BANK lalu LOAD SLOTS (hingga empat suara, 16 detik per BANK), kemudian tahan BANK dan tekan KICK, SNARE, CLAP atau HI HAT untuk BANK 1-4. Tekan lagi yang menyala untuk suara bawaan.",
+          "BANK: di SD CARD pilih BANK lalu LOAD SLOTS (hingga empat suara, 16 detik per BANK), kemudian tahan BANK dan tekan KICK, SNARE, CLAP atau HI HAT untuk BANK 1-4. Tekan lagi yang menyala untuk suara bawaan. Berkas bank hanya untuk sesi ini: muat ulang setelah refresh; audio bank tidak ikut MY SETTINGS.",
           "FX SOURCE: INPUT dan X-PAD memilih apa yang melewati SCENE, ISOLATE dan RELEASE FX. RELEASE FX: pilih VINYL BRAKE, ECHO atau BACK SPIN lalu tarik tuasnya ke bawah. Saat kembali ke atas, semua efek SCENE, ISOLATE dan X-PAD ikut mati.",
           "Di ponsel, tab RMX di bawah menampilkan unit ini. Pengaturannya disimpan bersama MY SETTINGS (file dan akun), MIDI MAP bisa memetakan kontrolnya, dan MIDI SETUP mengatur kanal MIDI, jenis tombol dan MIDI out unit."
         ]
