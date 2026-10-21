@@ -23,6 +23,7 @@ with sync_playwright() as p:
   for width,height in SIZES:
    context=browser.new_context(viewport={'width':width,'height':height},has_touch=True)
    page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+   page.route('**/auth/me',lambda route:route.fulfill(status=401,json={'error':'Not signed in'}))
    def press(locator,touch=False):
     locator.scroll_into_view_if_needed();r=locator.bounding_box();x=r['x']+r['width']/2;y=r['y']+r['height']/2
     if touch:page.touchscreen.tap(x,y)
