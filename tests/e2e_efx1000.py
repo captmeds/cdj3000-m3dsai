@@ -26,14 +26,14 @@ with sync_playwright() as p:
     for w, h, mob, tag in SIZES:
       ctx = b.new_context(viewport={'width': w, 'height': h}, is_mobile=mob and name == 'chromium', has_touch=mob, device_scale_factor=2 if mob else 1)
       pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-      pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig && window.__cdj.efxPanel'); pg.wait_for_timeout(1200)
+      pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig && window.__cdj.efxPanel'); pg.evaluate('document.fonts.ready'); pg.wait_for_timeout(300)
       lay = pg.evaluate(LAYOUT)
       check(lay['above'] and lay['inCentre'] and not lay['deckOverlap'] and not lay['outside'] and lay['buttons'] >= 40, f'{name} {tag} layout {lay}')
       # Phone portrait: the FX tab is tappable above the footer and frames the unit.
       portrait = pg.evaluate("document.body.classList.contains('phone-portrait')")
       if portrait:
         pg.locator('.view-switch [data-view="efx"]').click(timeout=5000)
-        pg.wait_for_timeout(900)
+        pg.wait_for_function("(()=>{const r=document.querySelector('.efx1000').getBoundingClientRect();return r.left>-2&&r.right<innerWidth+2&&r.width>innerWidth*0.85})()",timeout=10000)
         fr = pg.evaluate("(()=>{const r=document.querySelector('.efx1000').getBoundingClientRect();return {l:r.left,r:r.right,w:innerWidth,cur:__cdj.mobile.current}})()")
         check(fr['l'] > -2 and fr['r'] < fr['w'] + 2 and fr['r'] - fr['l'] > fr['w'] * 0.85, f'{name} {tag} FX tab frame {fr}')
       else:
@@ -47,10 +47,11 @@ with sync_playwright() as p:
         pg.wait_for_function('window.__cdj.engine.efx', timeout=15000)
         def click_text(sel, text): pg.locator(sel, has_text=text).first.click()
         click_text('.efx-beat .efx-fx', 'ECHO'); click_text('.efx-band', 'MID'); click_text('.efx-beatbtn', '3/4')
-        pg.locator('.efx-tap').click(); pg.wait_for_timeout(500); pg.locator('.efx-tap').click()
+        pg.locator('.efx-tap').click(delay=120); pg.wait_for_timeout(500); pg.locator('.efx-tap').click(delay=120)
+        taps=pg.evaluate('__cdj.efx.taps'); expected_bpm=60000/(taps[-1]-taps[0]) if len(taps)==2 else None
         click_text('.efx-lever-beat .efx-lever-pos', 'ON/LOCK'); click_text('.efx-jog .efx-fx', 'VOCODER')
         st = pg.evaluate(f"{U}.state()")
-        check(st['beatEffect'] == 'ECHO' and st['bands']['MID'] is False and st['beatLever'] == 'LOCK' and st['jogEffect'] == 'VOCODER' and st['bpmMode'] == 'TAP' and 80 <= st['bpm'] <= 160 and st['beat'] == '1/1', f'{name} {tag} controls {st}')
+        check(st['beatEffect'] == 'ECHO' and st['bands']['MID'] is False and st['beatLever'] == 'LOCK' and st['jogEffect'] == 'VOCODER' and st['bpmMode'] == 'TAP' and expected_bpm is not None and abs(st['bpm']-expected_bpm)<0.1 and st['beat'] == '1/1', f'{name} {tag} controls {st}')
         box = pg.locator('.efx-jogpad').bounding_box(); cx, cy, rad = box['x'] + box['width'] / 2, box['y'] + box['height'] / 2, box['width'] * 0.4
         click_text('.efx-lever-jog .efx-lever-pos', 'ON/LOCK')
         pg.mouse.move(cx + rad, cy); pg.mouse.down(); pg.mouse.move(cx, cy + rad, steps=6); pg.mouse.move(cx - rad, cy, steps=6)
