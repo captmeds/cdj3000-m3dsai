@@ -1728,6 +1728,8 @@ export class MixerPanel {
     s('START/STOP', 220, 398, 'tiny');
     key(createButton({ label: '▶︎/■', onClick: () => {
       // MIDI START/STOP (p58): Start and Stop alternately, sent even while MIDI is off.
+      // The page's MIDI clock output (browser extra) sends START/STOP on the chosen port.
+      if (this.onMidiStartStop) { this.midiStarted = !this.midiStarted; const r = this.onMidiStartStop(this.midiStarted); if (r === false) { this.midiStarted = !this.midiStarted; this.faceNote('MIDI START/STOP: no MIDI port open (p58)'); } else this.faceNote(`MIDI ${this.midiStarted ? 'START' : 'STOP'} sent (p58)`); return; }
       const out = this.midiOut;
       if (!out || !out.port) { this.faceNote('MIDI START/STOP: no MIDI port open (p58)'); return; }
       this.midiStarted = !this.midiStarted;
@@ -2123,6 +2125,14 @@ export class MixerPanel {
     });
   }
 
+  /** Wi-Fi/LAN status line (p74, p83): the browser link stands in for the LAN. */
+  lanLine() {
+    const st = String(this.linkStatus || '');
+    if (!st.startsWith('LINKED')) return 'WIRELESS LAN: none (browser)';
+    const m = st.match(/players ([\d, ]+)/); const relay = /RELAY/.test(st) ? ' RELAY' : '';
+    return `LINK${relay}: PLAYERS ${m ? m[1] : '-'}`;
+  }
+
   /** A line of feedback on the Beat FX screen, for a key that has nothing to do here. */
   faceNote(text) {
     this.screenNote = text;
@@ -2339,7 +2349,7 @@ export class MixerPanel {
     ctx.fillStyle = '#1b1e25';
     ctx.fillRect(0, 0, FX_SCREEN_W, 30);
     text('UTILITY', 12, 21, 15, ink, 'left', 700);
-    text('WIRELESS LAN: none', 488, 21, 11, '#7a7d83', 'right');
+    text(this.lanLine(), 488, 21, 11, '#7a7d83', 'right');
     if (settings.locked) text('🔒', 340, 21, 13, '#ffb020');
     const rows = (entries, cursor, valueOf) => {
       const perPage = 10;

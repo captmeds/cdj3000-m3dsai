@@ -74,7 +74,7 @@ export function estimateHeadphoneLatency({ phonesLabel = '', phonesSeparate = fa
   return Math.max(0, Math.min(300, Math.round(phones - master)));
 }
 
-export function createAudioPanel({ engine, rig, phonesOutput, mixerPanel, button, phonesKey = 'cdj:phonesOutput', onDevicesChanged = null }) {
+export function createAudioPanel({ engine, rig, phonesOutput, mixerPanel, button, phonesKey = 'cdj:phonesOutput', onDevicesChanged = null, extras = () => [] }) {
   const mixer = rig.mixer;
   const saved = readAudioConfig();
   const state = { open: false, box: null, refill: null, lastNote: '' };
@@ -187,6 +187,7 @@ export function createAudioPanel({ engine, rig, phonesOutput, mixerPanel, button
       writeAudioConfig({ latencyMs: ms }); applyLat();
     };
     lat();
+    for (const section of extras()) if (section) box.append(section);
     box.querySelector('.ap-x').onclick = close;
     return box;
   }

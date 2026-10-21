@@ -224,6 +224,76 @@ export class AudioEngine {
     }
   }
 
+  // ------------------------------------------------ MULTI I/O + BLUETOOTH (browser extra)
+
+  /** Audio inputs the browser lists (labels blank until a capture permission). */
+  async listInputDevices() {
+    if (!navigator.mediaDevices?.enumerateDevices) return [];
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    return devices.filter((d) => d.kind === 'audioinput').map((d, i) => ({ deviceId: d.deviceId, label: d.label || `Input ${i + 1}` }));
+  }
+
+  /** A raw capture (no echo cancellation, noise suppression or AGC: the mixer processes it). */
+  async captureInput(deviceId) {
+    const media = navigator.mediaDevices;
+    if (!media || typeof media.getUserMedia !== 'function') return { ok: false, error: 'this browser cannot capture audio (no getUserMedia)' };
+    try {
+      const audio = { echoCancellation: false, noiseSuppression: false, autoGainControl: false, ...(deviceId ? { deviceId: { exact: deviceId } } : {}) };
+      const stream = await media.getUserMedia({ audio });
+      return { ok: true, stream, source: this.context().createMediaStreamSource(stream), label: stream.getAudioTracks()[0]?.label || '' };
+    } catch (error) {
+      return { ok: false, error: error && error.name === 'NotAllowedError' ? 'permission to use the audio input was refused' : `could not open that input (${error && error.name ? error.name : 'error'})` };
+    }
+  }
+
+  stopCapture(cap) { if (cap) { try { cap.source.disconnect(); } catch {} for (const t of cap.stream.getTracks()) t.stop(); } return null; }
+
+  /**
+   * MULTI I/O SEND (DJM-A9 p42-45): the insert's SEND bus (SEND CH, SEND LEVEL and the
+   * auto-off rules are the mixer's) goes out on `deviceId`, or nowhere with ''/null.
+   */
+  async setSendOutput(deviceId) {
+    if (!this.insertSendSum) return { ok: false, error: 'start the audio first' };
+    if (!deviceId) { if (this.sendElement) { this.sendElement.pause(); this.sendElement.srcObject = null; } if (this.sendStream) { try { this.insertSendSum.disconnect(this.sendStream); } catch {} } this.sendDevice = null; return { ok: true, deviceId: null }; }
+    if (!this.phonesOutputSupported()) return { ok: false, error: 'this browser cannot pick an output device (no setSinkId, e.g. Safari): SEND has nowhere to go' };
+    try {
+      if (!this.sendStream) this.sendStream = this.ctx.createMediaStreamDestination();
+      if (!this.sendElement) { this.sendElement = new Audio(); this.sendElement.autoplay = true; }
+      await this.sendElement.setSinkId(deviceId);
+      this.sendElement.srcObject = this.sendStream.stream;
+      try { this.insertSendSum.disconnect(this.sendStream); } catch {}
+      this.insertSendSum.connect(this.sendStream);
+      await this.sendElement.play().catch(() => {});
+      this.sendDevice = deviceId;
+      return { ok: true, deviceId };
+    } catch (error) { this.sendDevice = null; return { ok: false, error: `could not open that output (${error && error.name ? error.name : 'error'})` }; }
+  }
+
+  /** MULTI I/O RETURN (p42-45): an input device comes back into the RETURN bus. */
+  async setReturnInput(deviceId, enabled = true) {
+    this.returnCapture = this.stopCapture(this.returnCapture);
+    if (!enabled) { this.returnDevice = null; return { ok: true }; }
+    if (!this.insertReturnIn) return { ok: false, error: 'start the audio first' };
+    const cap = await this.captureInput(deviceId);
+    if (!cap.ok) return cap;
+    cap.source.connect(this.insertReturnIn);
+    this.returnCapture = cap; this.returnDevice = deviceId || 'default';
+    return { ok: true, label: cap.label };
+  }
+
+  /** BLUETOOTH input (DJM-A9 p59): a capture device feeds every channel whose INPUT
+   *  SELECTOR is on BLUETOOTH. */
+  async setBluetoothInput(deviceId, enabled = true) {
+    if (this.btCapture) this.btCapture = this.stopCapture(this.btCapture);
+    this.externalIn = { ...(this.externalIn || {}), bluetooth: false };
+    if (!enabled) { this.btDevice = null; return { ok: true }; }
+    const cap = await this.captureInput(deviceId);
+    if (!cap.ok) return cap;
+    for (const chain of this.chains.values()) if (chain.extIn) cap.source.connect(chain.extIn);
+    this.btCapture = cap; this.btDevice = deviceId || 'default'; this.externalIn.bluetooth = true;
+    return { ok: true, label: cap.label };
+  }
+
   /**
    * Hand the mixer's settings model in. The panel owns the instance — it is the
    * screen's model — so it is attached rather than built here; until it is, the graph
@@ -625,7 +695,13 @@ export class AudioEngine {
     // to process even while the insert has replaced the channel's own path.
     const insertSend = ctx.createGain();
 
-    node.connect(trim).connect(low).connect(mid).connect(high).connect(colorFx.input);
+    // deckGate / extIn (browser extra, DJM-A9 p24-25, p59): the INPUT SELECTOR picks the
+    // deck or an external capture (BLUETOOTH) at the channel's input, ahead of TRIM.
+    const deckGate = ctx.createGain();
+    const extIn = ctx.createGain(); extIn.gain.value = 0;
+    node.connect(deckGate).connect(trim);
+    extIn.connect(trim);
+    trim.connect(low).connect(mid).connect(high).connect(colorFx.input);
     // The meter and the two cue sends tap the channel at the same node the BEAT FX
     // send taps: after the EQ/ISO and SOUND COLOR FX, before the fader. All three
     // are on the *send* side of the insert — the meter because the manual reads the
@@ -647,7 +723,7 @@ export class AudioEngine {
     touchCue.connect(this.cueSumA);
 
     const chain = {
-      deck, node, trim, low, mid, high, colorFx, meter, fader, beatFxDry, beatFxSend,
+      deck, node, deckGate, extIn, trim, low, mid, high, colorFx, meter, fader, beatFxDry, beatFxSend,
       crossfader, insertSend, cueSendA, cueSendB, touchCue, monitor: null, loop: null, seq: 0,
       // The track this deck's processor is playing (`bindTrack`).
       pcmId: null,
@@ -1270,7 +1346,9 @@ export class AudioEngine {
       // meter, which taps after the colour FX, reads that silence.
       // The CDJ's OUTPUT ATT. (CDJ-3000 p.77) sits ahead of the mixer's TRIM.
       const att = deck && !deck.midiControlActive && Number.isFinite(deck.outputAttDb) ? 10 ** (deck.outputAttDb / 20) : 1;
-      glide(chain.trim.gain, channel.trimGain * channel.inputSourceGain * att, now, SMOOTH);
+      const ext = channel.inputSource === 'Bluetooth' && this.externalIn && this.externalIn.bluetooth;
+      if (chain.deckGate) { glide(chain.deckGate.gain, ext ? 0 : 1, now, SMOOTH); glide(chain.extIn.gain, ext ? 1 : 0, now, SMOOTH); }
+      glide(chain.trim.gain, channel.trimGain * (ext ? 1 : channel.inputSourceGain * att), now, SMOOTH);
       glide(chain.low.gain, channel.eq.low, now, SMOOTH);
       glide(chain.mid.gain, channel.eq.mid, now, SMOOTH);
       glide(chain.high.gain, channel.eq.high, now, SMOOTH);

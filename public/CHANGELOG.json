@@ -2,6 +2,22 @@
  "title": "DJPRO3000 changelog",
  "entries": [
   {
+   "date": "2026-10-21 07:10 WIB",
+   "version": "0.0.57",
+   "title": "DJM-A9: MIDI clock, Multi I/O, Bluetooth and LAN made active",
+   "added": [
+    "MIDI clock (DJM-A9 p.57–58): AUDIO › DJM-A9 I/O sends timing clock (24 per beat) at the master BPM to the MIDI output you choose; the mixer's MIDI START/STOP button sends Start/Stop on it.",
+    "External MIDI clock in: the Beat FX BPM can follow a clock from a chosen MIDI input.",
+    "Multi I/O made audible (p.42–45): SEND goes to an audio output you choose (e.g. a USB interface to an FX unit) and RETURN comes back from an input you choose, unprocessed (no echo cancellation, noise suppression or auto gain). SEND CH, SEND LEVEL, INSERT and the auto-off rules work as on the mixer. Input permission is asked only when RETURN is first turned on.",
+    "Bluetooth (p.59): a Bluetooth (or any) audio input plays on channels whose INPUT SELECTOR is on BLUETOOTH; Bluetooth outputs are listed for MASTER/HEADPHONES.",
+    "Wi-Fi/LAN (p.60–73): the mixer's screen and the I/O panel show the live link status (connected devices, player numbers, relay)."
+   ],
+   "changed": [
+    "Limits: pairing happens in the operating system's Bluetooth settings; there is no real Wi-Fi/LAN or Ethernet PRO DJ LINK in a browser; Safari cannot pick output devices or use Web MIDI, so SEND and MIDI clock are disabled there."
+   ],
+   "fixed": []
+  },
+  {
    "date": "2026-10-21 06:55 WIB",
    "version": "0.0.56",
    "title": "MENU press/hold, PRO DJ LINK and MIDI in UTILITY",

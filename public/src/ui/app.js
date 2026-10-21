@@ -25,6 +25,7 @@ import { StreamRecorder } from '../audio/stream-recorder.js';
 import { openRecDialog } from './rec-dialog.js';
 import { MidiMapper, MIDI_MAP_ACTIONS } from '../core/midi-map.js';
 import { createMidiMapMode } from '../ui/midi-map-mode.js';
+import { createDjmIo } from './djm-io.js';
 import { buildSettingsFile, parseSettingsFile, applySettingsFile, describeLoad, settingsFileName } from '../core/settings-file.js';
 
 const AUDIO_ACCEPT = 'audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.oga,.opus,.webm,.aif,.aiff';
@@ -299,6 +300,7 @@ function build() {
   // MY SETTINGS SAVE TO FILE / LOAD FROM FILE (browser extra for the storage device,
   // DJM-A9 p79, p85-86; CDJ-3000 p.81-82).
   mixerPanel.onMidiMapping = () => { openMidiMapDialog(); return null; };
+  mixerPanel.onMidiStartStop = (start) => djmIo.startStop(start);
   mixerPanel.onProDjLinkRemote = () => promptLinkRelay();
   mixerPanel.onPhonesOutput = () => { phonesOutput.open(); return null; };
   mixerPanel.onSettingsFile = (key) => settingsFile[key === 'my.saveFile' ? 'save' : 'pick']();
@@ -319,7 +321,7 @@ function build() {
         // MIDI controller input (extra): every input port drives the rig through the mapper.
         const listen = () => {
           for (const input of access.inputs.values()) {
-            input.onmidimessage = (event) => { if (midiMapMode.handle(event.data, input.name)) { invalidate(); return; } if (midiMapMode.active) return; const r = midiMapper.handle(event.data); if (r) { midiMapLast = `${midiMapper.last} → ${r.action || r.learned}`; invalidate(); midiMapDialogRefresh(); } };
+            input.onmidimessage = (event) => { if (djmIo.handleIn(event.data, input.name, event.timeStamp)) return; if (midiMapMode.handle(event.data, input.name)) { invalidate(); return; } if (midiMapMode.active) return; const r = midiMapper.handle(event.data); if (r) { midiMapLast = `${midiMapper.last} → ${r.action || r.learned}`; invalidate(); midiMapDialogRefresh(); } };
           }
           midiInputNames = [...access.inputs.values()].map((i) => i.name);
           midiMapMode.setInputs(midiInputNames);
@@ -327,6 +329,7 @@ function build() {
         };
         listen();
         access.onstatechange = listen;
+        djmIo.setMidiAccess(access);
         const output = access.outputs.values().next().value;
         if (output) {
           const port = { send: (data) => output.send(data), name: output.name };
@@ -1442,13 +1445,14 @@ const recordToggle = async (setup = null, options = {}) => {
 };
 if (recButton) recButton.addEventListener('click', () => { recordToggle(); });
 // AUDIO (extra): master/headphones devices, test tones, headphones MIX/LEVEL/MONO SPLIT.
-const audioPanel = createAudioPanel({ engine, rig, phonesOutput, mixerPanel: () => mixerPanel, button: document.getElementById('audio-toggle'), phonesKey: PHONES_OUT_KEY,
+const audioPanel = createAudioPanel({ extras: () => [djmIo.section()], engine, rig, phonesOutput, mixerPanel: () => mixerPanel, button: document.getElementById('audio-toggle'), phonesKey: PHONES_OUT_KEY,
   onDevicesChanged: (message) => { if (phonesOutput.refill) phonesOutput.refill(); if (message) phonesOutputNote(message); } });
 globalThis.__cdjAudioPanel = audioPanel;
 setInterval(() => { if (mixRecorder.recording) recLabel(); }, 250);
 
 // PRO DJ LINK between this page's tabs (extra): switched in MIXER SETTINGS -> EXTRA.
 const proLink = new ProLink(rig);
+const djmIo = createDjmIo({ engine, rig, proLink, mixerPanel: null });
 rig.mixer.onProDjLink = (on) => { if (on) proLink.enable(); else proLink.disable(); invalidate(); };
 // ON AIR DISPLAY (CDJ p.76): each deck's screen knows whether its DJM channel is on air
 // (channel fader up and the crossfader open for its side).
@@ -1603,6 +1607,7 @@ window.__cdj = {
   settingsFile,
   midiMapper,
   midiMapMode,
+  get djmIo() { return djmIo; },
   proLink,
   joinLinkRelay,
   mixRecorder,
