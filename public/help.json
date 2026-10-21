@@ -84,9 +84,9 @@
           "The sampler uses mixer CH3 with input LINE. Use its trim, EQ, colour FX, fader, crossfader, CUE and sends. If CH3 was changed, PATCH CH3 TO LINE reconnects it.",
           "TRACK plays/selects a track. MUTE toggles track mutes; SLICE and HOT SLICE use sixteen equal portions of the selected sample; SCALE plays sixteen semitones. Track controls set level, pan, pitch, crop, envelope and choke group.",
           "Choose a scene/pattern, length and bar, then enter steps. REC captures pads while playing; SHIFT + REC undoes the last sequence edit. STOP returns to the start; hold STOP while stopped for gate playback. REPEAT repeats held pads at 1, 1/2, 1/4 or 1/8 beat while the strip is active.",
-          "BEAT SYNC follows the playing master deck BPM and beat phase; SYNC WAIT means no playing master is available. MIDI MASTER sends clock/start/stop only to the Web MIDI output chosen in UTILITY. It does not make the sampler the local deck master. Safari has no Web MIDI.",
+          "BEAT SYNC follows a playing master deck. Choose BEAT or four-beat BAR alignment in UTILITY > TEMPO / INPUT / MIDI SETUP. SYNC WAIT means no playing master is available; standalone sampler playback keeps its own BPM. MIDI MASTER sends clock/transport to the selected Web MIDI output; external MIDI clock and track notes/chords/CC are configured in UTILITY. It does not make the sampler the local deck master. Safari has no Web MIDI.",
           "PROJECT saves locally or exports/imports a .m3djs.json file with used samples. MY SETTINGS stores control preferences only; audio is never uploaded. Keep an exported project as a backup.",
-          "On phones, choose PADS, SEQUENCE, TRACK or SETUP inside the unit. This is the first sampler stage: live sampling, audio rendering, per-track FX/LFO, full hardware MIDI and local master takeover remain pending."
+          "Open UTILITY for track insert FX/LFO/MIDI, performance effects, tempo ranges and USER strip assignments, input/recording sources, scene management and 44.1 kHz 24-bit WAV rendering. Live sampling can record the selected INPUT, mixer MASTER or internal RESAMPLE into the selected track; only one recording/save runs at a time. On phones use PADS, SEQUENCE, TRACK or SETUP. Local deck master takeover and physical MIDI validation remain pending."
         ]
       },
       {
@@ -528,9 +528,9 @@
           "Sampler memakai CH3 mixer dengan input LINE. Trim, EQ, colour FX, fader, crossfader, CUE dan send kanal ini berfungsi. PATCH CH3 TO LINE menghubungkan kembali jika input CH3 diubah.",
           "TRACK memainkan/memilih trek. MUTE mengubah mute trek; SLICE dan HOT SLICE memakai enam belas bagian sama panjang dari sampel terpilih; SCALE memainkan enam belas semiton. Kontrol trek mengatur level, pan, pitch, potongan, envelope dan grup choke.",
           "Pilih scene/pattern, panjang dan bar, lalu masukkan step. REC merekam pad saat berjalan; SHIFT + REC membatalkan edit sequence terakhir. STOP kembali ke awal; tahan STOP saat berhenti untuk gate playback. REPEAT mengulang pad yang ditahan setiap 1, 1/2, 1/4 atau 1/8 ketuk saat strip aktif.",
-          "BEAT SYNC mengikuti BPM dan fase ketukan deck master yang sedang bermain; SYNC WAIT berarti master belum tersedia. MIDI MASTER hanya mengirim clock/start/stop ke output Web MIDI pilihan di UTILITY, belum menjadikan sampler master deck lokal. Safari tidak mendukung Web MIDI.",
+          "BEAT SYNC mengikuti deck master yang sedang bermain. Pilih penyelarasan BEAT atau BAR empat ketuk di UTILITY > TEMPO / INPUT / MIDI SETUP. SYNC WAIT berarti master belum bermain; sampler mandiri mempertahankan BPM sendiri. MIDI MASTER mengirim clock/transport ke output Web MIDI pilihan; clock MIDI masuk serta not/akor/CC trek diatur di UTILITY. Sampler belum menjadi master deck lokal. Safari tidak mendukung Web MIDI.",
           "PROJECT menyimpan di perangkat atau mengekspor/mengimpor .m3djs.json beserta sampel yang dipakai. MY SETTINGS hanya menyimpan preferensi kontrol; audio tidak diunggah. Simpan hasil ekspor sebagai cadangan.",
-          "Di ponsel, pilih halaman PADS, SEQUENCE, TRACK atau SETUP. Ini tahap awal sampler: live sampling, render audio, FX/LFO per trek, MIDI perangkat lengkap dan master lokal masih menunggu."
+          "Buka UTILITY untuk insert FX/LFO/MIDI per trek, efek performa, rentang tempo dan penetapan strip USER, sumber input/rekaman, pengelola scene serta render WAV 44,1 kHz 24-bit. Live sampling merekam INPUT, MASTER mixer atau RESAMPLE internal ke trek terpilih; satu proses rekam/simpan berjalan setiap kali. Di ponsel gunakan PADS, SEQUENCE, TRACK atau SETUP. Pengambilalihan master deck lokal dan pengujian MIDI fisik masih menunggu."
         ]
       },
       {
