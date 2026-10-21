@@ -39,10 +39,13 @@ with sync_playwright() as p:
    if tag=='desktop':
     # The external meter measures the final bus through every loop reorder, including
     # two successive orders with the same final unit (the previous double-return bug).
-    pg.evaluate('__cdj.samplerRack.audio.ensure()');pg.wait_for_function('__cdj.samplerRack.audio.ready');pg.evaluate("__cdj.rig.mixer.setInsert(true);const a=__cdj.engine.ctx.createAnalyser();a.fftSize=256;__cdj.engine.masterSum.connect(a);window.returnMeter=a")
+    pg.evaluate('__cdj.samplerRack.audio.ensure()');pg.wait_for_function('__cdj.samplerRack.audio.ready');pg.evaluate("()=>{__cdj.rig.mixer.setInsert(true);const r=__cdj.samplerRack,c=__cdj.engine.ctx,a=c.createAnalyser();a.fftSize=1024;__cdj.engine.masterSum.connect(a);window.returnMeter=a;const tone=Float32Array.from({length:Math.round(c.sampleRate*.2)},(_,i)=>.05*Math.sin(2*Math.PI*440*i/c.sampleRate));r.audio.install('ci-return-tone',[tone,tone],c.sampleRate,'ignite');r.ignite.assign(0,{sample:'ci-return-tone',duration:.2,mode:'loop'});}");levels=[]
     for loop in ['EFX>RMX','RMX','RMX>EFX','EFX','EFX>RMX']:
      pg.locator('.rmx-loop-select').select_option(loop);pg.wait_for_timeout(200);assert pg.evaluate('__cdj.engine.fxLoop')==loop
-     pg.evaluate("__cdj.samplerRack.ignite.pad(0)");pg.wait_for_timeout(50);peak=pg.evaluate('(()=>{const d=new Float32Array(256);returnMeter.getFloatTimeDomainData(d);return Math.max(...d.map(Math.abs))})()');assert .01<peak<1,(name,loop,peak);pg.wait_for_timeout(600)
+     # A continuous local loop cannot expire between the pad and a delayed runner poll.
+     peak=pg.evaluate('''async()=>{const r=__cdj.samplerRack;await __cdj.engine.ctx.resume();r.ignite.pad(0);let peak=0;try{for(let i=0;i<20;i++){await new Promise(r=>setTimeout(r,25));const d=new Float32Array(1024);returnMeter.getFloatTimeDomainData(d);for(const x of d)peak=Math.max(peak,Math.abs(x));}return peak;}finally{if(r.ignite.slots[0].playing)r.ignite.pad(0);}}''');assert .01<peak<1,(name,loop,peak);levels.append(peak)
+    assert all(abs(x/levels[0]-1)<.1 for x in levels),(name,'return continuity between loop orders',levels)
+    print(name,'all return loop levels',levels,flush=True)
     settings=pg.evaluate('__cdj.settingsFile.build()');pg.evaluate('s=>{__cdj.rmx.setKnob("outputLevel",1);__cdj.settingsFile.loadText(JSON.stringify(s))}',settings);assert pg.evaluate('__cdj.rmx.outputLevel')==settings['rmx1000']['outputLevel']
    pg.screenshot(path=f'{TEST_WORKSPACE}/cdj-mobile/rmx-{name}-{tag}.png');assert not errors,(name,tag,errors);print(name,tag,'RMX PASS',flush=True);c.close()
   b.close()
