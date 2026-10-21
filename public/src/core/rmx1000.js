@@ -249,7 +249,7 @@ export class Rmx1000 {
       const data = s.data.length > budget ? s.data.subarray(0, budget) : s.data; budget -= data.length;
       kept[i] = { name: String(s.name || `SLOT${i + 1}`).slice(0, 40), data, sampleRate };
     });
-    this.bankData[b - 1] = kept; this.events.push({ type: 'bank', bank: b, slots: kept.map((k) => (k ? k.data : null)) });
+    this.bankData[b - 1] = kept; this.events.push({ type: 'bank', bank: b, sampleRate, slots: kept.map((k) => (k ? k.data : null)) });
     return kept.filter(Boolean).length;
   }
 

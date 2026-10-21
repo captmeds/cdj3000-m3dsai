@@ -93,7 +93,7 @@ class Chan {
 
 export class Rmx1000Dsp {
   constructor(sampleRate) {
-    this.sr = sampleRate; this.ch = [new Chan(sampleRate), new Chan(sampleRate)]; this.kit = drumKit(sampleRate); this.banks = [null, null, null, null];
+    this.sr = sampleRate; this.ch = [new Chan(sampleRate), new Chan(sampleRate)]; this.kit = drumKit(sampleRate); this.banks = [null, null, null, null]; this.bankRates = Array(4).fill(sampleRate);
     this.anchor = 0; this.n = 0; this.t = 0; this.voices = []; this.seed = 22222;
     this.g = { scene: 0, iso: 0, rel: 0, out: 1, roll: 0 }; this.sceneType = -1; this.tail = 0; this.isoType = -1;
     this.pad = { on: false, next: 0, beat: 0, sound: -1 }; this.roll = { on: false, start: 0, len: 1 };
@@ -105,7 +105,7 @@ export class Rmx1000Dsp {
   }
   setParams(p) { this.p = p; }
   setAnchor(t) { this.anchor = t; }
-  setBank(b, slots) { if (b >= 1 && b <= 4) this.banks[b - 1] = slots; }
+  setBank(b, slots, rate = this.sr) { if (b >= 1 && b <= 4) { this.banks[b - 1] = slots; this.bankRates[b - 1] = Number.isFinite(rate) && rate >= 8000 && rate <= 384000 ? rate : this.sr; } }
   get beatS() { return 60 / clamp(this.p.bpm || 120, 20, 300); }
   /** Grid origin: the deck's beat with QUANTIZE, plus NUDGE. */
   get origin() { return this.anchor + (this.p.nudgeMs || 0) / 1000; }
@@ -122,7 +122,7 @@ export class Rmx1000Dsp {
     const buf = this.soundBuf(i); if (!buf) return;
     if (this.voices.length > 24) this.voices.shift();
     for (const v of this.voices) if (v.sound === i && v.pos >= 0) v.choke = true; // a re-hit chokes the ringing one
-    this.voices.push({ buf, pos: -Math.max(0, Math.round(when * this.sr)), rate: 2 ** ((this.p.xpad.pitch || 0) / 12), sound: i, g: 1, choke: false });
+    this.voices.push({ buf, pos: -Math.max(0, Math.round(when * this.sr)), rate: 2 ** ((this.p.xpad.pitch || 0) / 12) * (this.banks[this.p.xpad.bank - 1]?.[i - 1] ? this.bankRates[this.p.xpad.bank - 1] / this.sr : 1), sound: i, g: 1, choke: false });
     if (record) this.odRecord(i, this.t + when);
   }
   odRecord(i, at) {
@@ -139,7 +139,7 @@ export class Rmx1000Dsp {
     else if (e.type === 'odStop') { this.od = { state: 'OFF', start: 0, events: [], muted: new Set(), last: 0 }; }
     else if (e.type === 'odDelete') { this.od.events = this.od.events.filter((v) => v.sound !== e.sound); }
     else if (e.type === 'odMute') { if (e.on) this.od.muted.add(e.sound); else this.od.muted.delete(e.sound); }
-    else if (e.type === 'bank') this.setBank(e.bank, e.slots);
+    else if (e.type === 'bank') this.setBank(e.bank, e.slots, e.sampleRate);
   }
 
   /** Block-rate X-PAD scheduling: pad repeats and the OVERDUB loop. */

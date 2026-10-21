@@ -40,6 +40,10 @@ with sync_playwright() as p:
    with g.expect_file_chooser() as chosen:press('dialog button:has-text("IMPORT RMX BANK")')
    chosen.value.set_files(rmxfile);g.wait_for_function('__cdj.rmx.bankData[1][0]?.data.length===8000');g.wait_for_function('!document.querySelector("dialog.sampler-dialog")')
    press('.rmx1000 [data-control=bank-files]');g.get_by_label('Bank file destination',exact=True).select_option('2')
+   if w==1440:
+    invalid=root/('invalid-bank-'+name+'.json');payload=json.loads(rmxfile.read_text());payload['samples']=[];invalid.write_text(json.dumps(payload))
+    with g.expect_file_chooser() as chosen:press('dialog button:has-text("IMPORT RMX BANK")',True)
+    chosen.value.set_files(invalid);g.wait_for_function('document.querySelector("dialog .fx-bank-status")?.textContent.includes("missing")');assert g.evaluate('__cdj.rmx.bankData[1][0].data.length')==8000
    with g.expect_download() as saved:press('dialog button:has-text("EXPORT RMX BANK")',True)
    rmx=json.loads(Path(saved.value.path()).read_text());assert base64.b64decode(rmx['samples'][0]['planes'][0])==pcm;press('dialog button:has-text("DONE")');g.evaluate('__cdj.samplerRack.banks.flush()')
    g.reload();g.wait_for_function('window.__cdj?.samplerRack?.banks');assert g.evaluate('__cdj.samplerRack.ignite.slots[0].sample')==new;assert g.evaluate('__cdj.rmx.bankData[1][0].data.length')==8000
