@@ -2,8 +2,10 @@
 import json, re, subprocess
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent
-def sql(query):
-    result=subprocess.run(['npx','-y','wrangler@4.86.0','d1','execute','cdj3000-users','--local','--json','--command',query],cwd=ROOT,capture_output=True,text=True)
+def sql(query, persist_to=None):
+    command=['npx','-y','wrangler@4.86.0','d1','execute','cdj3000-users','--local','--json','--command',query]
+    if persist_to is not None:command+=['--persist-to',str(persist_to)]
+    result=subprocess.run(command,cwd=ROOT,capture_output=True,text=True)
     if result.returncode:
         raise RuntimeError('Local D1 command failed: '+(result.stderr or result.stdout)[-2000:])
     decoder=json.JSONDecoder()

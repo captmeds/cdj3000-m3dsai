@@ -4,6 +4,16 @@
     "intro": "Welcome! Here's everything you need to start mixing in a minute or two.",
     "sections": [
       {
+        "id": "cloud-music",
+        "heading": "Your private MP3 library",
+        "body": [
+          "MY MUSIC opens your account library. Every registered user gets 100 MB free. Only files explicitly chosen with UPLOAD MP3 upload to your account; normal deck loading and sampler projects stay on your device.",
+          "Upload MP3 files up to 100 MB each. LOAD A or LOAD B downloads your own stored file into that deck; press PLAY and use the mixer as usual. Other users cannot access your private tracks.",
+          "The optional plan is USD $5/month for 1 GB total storage. Paid buttons are disabled until billing is available. Use MANAGE SUBSCRIPTION for an existing plan. When a paid period expires, existing files remain available; uploads stop if you are above the free allowance.",
+          "REMOVE frees a cloud track’s storage after confirmation; audio already loaded in a deck is kept. Spotify streaming is not connected to this rig; the library links to Spotify’s supported DJ options."
+        ]
+      },
+      {
         "id": "arrange-gear",
         "heading": "Arrange your DJ gear",
         "body": [
@@ -437,6 +447,16 @@
     "title": "Cara pakai M3DS CDJ3000 kamu",
     "intro": "Selamat datang! Ini semua yang kamu perlukan untuk mulai nge-mix dalam satu-dua menit.",
     "sections": [
+      {
+        "id": "cloud-music",
+        "heading": "Perpustakaan MP3 pribadi",
+        "body": [
+          "MY MUSIC membuka perpustakaan akun Anda. Setiap pengguna terdaftar mendapat 100 MB gratis. Hanya berkas yang dipilih melalui UPLOAD MP3 yang diunggah; pemuatan langsung ke deck dan proyek sampler tetap di perangkat Anda.",
+          "Unggah MP3 hingga 100 MB per berkas. LOAD A atau LOAD B mengunduh berkas Anda sendiri ke deck tersebut; tekan PLAY dan gunakan mixer seperti biasa. Pengguna lain tidak dapat mengakses trek pribadi Anda.",
+          "Paket opsional berharga USD $5 per bulan untuk total penyimpanan 1 GB. Tombol berbayar dinonaktifkan sampai layanan pembayaran tersedia. Gunakan MANAGE SUBSCRIPTION untuk paket yang sudah ada. Setelah masa berbayar berakhir, berkas tetap tersedia; unggahan berhenti jika pemakaian melebihi batas gratis.",
+          "REMOVE membebaskan ruang trek di cloud setelah konfirmasi; audio yang sudah dimuat ke deck tetap ada. Streaming Spotify belum terhubung ke rig ini; perpustakaan menyediakan tautan ke opsi DJ yang didukung Spotify."
+        ]
+      },
       {
         "id": "arrange-gear",
         "heading": "Atur posisi perangkat DJ",
