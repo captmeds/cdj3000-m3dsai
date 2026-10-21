@@ -4,12 +4,12 @@ Written 2026-10-21 15:20 WIB by Grok Bot (the Delivery executor). This brief is 
 self-contained. All times are WIB (UTC+7).
 
 ## 1. Live state — current Codex checkpoint
-- **Live: `live-v80-eef5b56d`, v0.0.89**, Cloudflare `eef5b56d-c024-4a33-b698-c9ab32905c5f` at 100%. Release commit `566593f` (PR #29).
-- **Rollback:** `b6dc7ada-7ce0-42a1-8f25-924dcb4fb1aa`, v0.0.88 (`live-v79-b6dc7ada`). Do not roll back before the MpRoom migration.
+- **Live: `live-v82-e6f1c546`, v0.0.91**, Cloudflare `e6f1c546-e40e-47fc-9a82-52b69ecfc59c` at 100%. Release commit `176972a` (PR #32). Includes the intervening IGNITE utility/MIDI release v0.0.90.
+- **Rollback:** `6bc9b419-9b22-4dac-80b4-3722389ce70e`, v0.0.90 (`live-v81-6bc9b419`). Do not roll back before the MpRoom migration.
 - Main includes the deployed CRM/consent reconciliation from `cleanroom` (`653baec`); no production D1 migration or CRM backfill was performed by Codex.
-- Next free release tag is **v81**; check remote tags and `wrangler deployments status` immediately before every deploy. Preserve any intervening deployment.
-- Local validation: 159 unit entries and production build pass. Native Chromium/WebKit six-size headphone setup and prepared cue/loop editing/capture/load/activation/reload pass. Final controlled sink fixtures cover cold-rig preservation, distinct-device rejection, disconnect mute and advanced shortcut; actual PCM measures cue signal with zero master signal at fader zero and separate cue/master split-channel spectra. Existing six-size preparation/full-rig, legacy audio panel persistence and CH3/cue/send/IGNITE audio regressions pass. Runtime CI `39661730571` cannot start because of account billing/spending; no fresh Linux green.
-- Live public checks: login 200, healthz `ok`, protected app 302. Functional audio/UI verification was local, not an authenticated production browser session.
+- Next free release tag is **v83**; check remote tags and `wrangler deployments status` immediately before every deploy. Preserve any intervening deployment.
+- Local validation: 163 unit entries, production build and Wrangler dry run pass. Native Chromium/WebKit wallpaper default, picker and saved-choice reload checks pass at all six phone/tablet/desktop sizes; shared auth wallpaper checks also pass at all six sizes. Prior audio/functional evidence remains in the progress log.
+- Live checks: login 200 with M3DS AI tile, tile asset 200, healthz `ok`; authenticated Chrome rig visibly renders the M3DS AI watermark. Wallpaper-only visual verification, no new physical audio/MIDI claim.
 
 ## Current continuation priorities
 Completed and live: EFX real-input/framing repair, MIDI THRU/fader extras; original shared sampler engine/clock and CH3 strip; DJS core; RMX-IGNITE core adaptation; RMX-1000 adaptation; strict clean-room S4b transport. All runtime changes are merged and tagged.
@@ -67,7 +67,7 @@ curl -s https://cdj3000.m3dsai.com/healthz                                     #
 echo <previous-live-id> > ROLLBACK_VERSION.txt; git commit -am "live vNN = <id>; rollback <prev>"
 git tag live-vNN-<8hex>; git push origin HEAD:main --tags        # never force-push
 ```
-- **Rollback:** `b6dc7ada-7ce0-42a1-8f25-924dcb4fb1aa`, v0.0.88 (`live-v79-b6dc7ada`). Do not roll back before the MpRoom migration.
+- **Rollback:** `6bc9b419-9b22-4dac-80b4-3722389ce70e`, v0.0.90 (`live-v81-6bc9b419`). Do not roll back before the MpRoom migration.
 - **Worker secrets** (names only, never write the values anywhere): `BOOT_HMAC`, `CRM_API_KEY`, `CRM_CONSENT_KEY`, `MAIL_RELAY_SECRET`, `MAIL_RELAY_URL`.
 
 ## 4. D1 and Durable Objects
@@ -245,3 +245,5 @@ git tag live-vNN-<8hex>; git push origin HEAD:main --tags        # never force-p
 - v0.0.90 candidate (`feature/ignite-utility-midi`): IGNITE UTILITY now exposes every manual p54-55 item; mono in/out, original ANALOG OUT TUNE tilt and AUTO REF. PLAYER act on the FX-loop unit; MIXER DELAY SYNC / POWER MANAGEMENT stored only. New MIDI tempo mode follows external clock; a selected output always receives timing clock; original note map (pads 36-39, rolls 48-57) on MIDI CH. Manufacturer MIDI list and Sample Manager/USB bank formats are not reproduced (proprietary, not available) — those browse methods stay unimplemented. Evidence: 163 unit entries; source and production-build six-size Chromium/WebKit `e2e_ignite_utility.py` (real mouse/touch, MIDI fixture, measured mono L=R audio, reload persistence). Regressions fx_banks, sampler_audio, sampler_expanded, full_rig, rig_session, gear_workspace pass. Note: Playwright WebKit was updated to build 2287 on the Mac; `e2e_sampler_rack.py` webkit tablet-land (22) and `e2e_efx_click.py` (flaky) also fail on unmodified main with this WebKit, so they are pre-existing environment failures, not regressions; to be investigated. No physical MIDI claim; CI blocked by billing.
 
 - 2026-10-22 06:24 WIB: IGNITE utility + MIDI clock LIVE v0.0.90 / `live-v81-6bc9b419`, Cloudflare `6bc9b419-9b22-4dac-80b4-3722389ce70e` at 100%, release `8a761a9` / PR #31. Predeploy check confirmed v0.0.89 and preserved rollback `eef5b56d-c024-4a33-b698-c9ab32905c5f`. Login 200, healthz ok, app 302. Paid storage disabled; no Stripe config.
+
+- 2026-10-22 wallpaper LIVE v0.0.91 / `live-v82-e6f1c546`, Cloudflare `e6f1c546-e40e-47fc-9a82-52b69ecfc59c` at 100%, PR #32 / release `176972a`. Replaces the Deck Society default with the supplied silver M3DS AI logo tiled at -15 degrees across the rig and shared login/account pages. SVG luminance mask removes the white photo backdrop; default dimming keeps the controls readable. Saved wallpaper choices remain intact. Intervening live IGNITE v0.0.90 was merged and preserved as rollback `6bc9b419-9b22-4dac-80b4-3722389ce70e`. 163 unit entries, production build, dry run and both browsers at six sizes pass; authenticated production Chrome visibly confirmed the fully loaded rig and new default wallpaper. Public login/tile 200 and healthz ok. No billing/DB/resource changes.
