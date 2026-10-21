@@ -22,6 +22,19 @@ export function isGesturing() { return handMoving; }
 const within = (lo, hi, v) => (v < lo ? lo : v > hi ? hi : v);
 const isEl = (t) => t instanceof Element;
 
+/** Height of fixed, click-catching bars along the bottom edge (e.g. the support footer). */
+export function bottomBar(doc = globalThis.document, vh = globalThis.innerHeight) {
+  if (!doc || !doc.querySelectorAll) return 0;
+  let h = 0;
+  for (const n of doc.querySelectorAll('footer, .m3-credit, [data-bottom-bar]')) {
+    const cs = getComputedStyle(n);
+    if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden' || cs.pointerEvents === 'none') continue;
+    const r = n.getBoundingClientRect();
+    if (r.height > 0 && r.height < vh / 3 && r.bottom >= vh - 2) h = Math.max(h, vh - r.top);
+  }
+  return Math.max(0, Math.round(h));
+}
+
 export function attachFit(stage, { onView = () => {} } = {}) {
   const st = {
     base: 1, z: 1, px: 0, py: 0, part: null, told: null, pending: false,
@@ -63,18 +76,25 @@ export function attachFit(stage, { onView = () => {} } = {}) {
     const k = sb.width / stage.offsetWidth || currentScale;
     const eb = el.getBoundingClientRect();
     const ex = (eb.left - sb.left) / k, ey = (eb.top - sb.top) / k, ew = eb.width / k;
-    st.z = within(1, ZOOM_CEIL, (st.vw.w * (1 - 2 * EDGE)) / (ew * st.base));
+    const eh = eb.height / k;
+    // Fit the whole unit: by width, but never taller than the visible band, so its lower
+    // controls are neither off screen nor under the fixed footer (they would get no clicks).
+    const byW = (st.vw.w * (1 - 2 * EDGE)) / (ew * st.base);
+    const byH = eh > 0 ? (st.vw.h * (1 - 2 * EDGE)) / (eh * st.base) : byW;
+    st.z = within(1, ZOOM_CEIL, Math.min(byW, byH));
     const fp = footprint(st.z);
     const s = st.base * st.z;
     st.px = st.vw.x + st.vw.w / 2 - fp.x - (ex + ew / 2) * s;
-    st.py = st.vw.y + st.vw.h * EDGE - fp.y - ey * s;
+    st.py = st.vw.y + Math.max(st.vw.h * EDGE, (st.vw.h - eh * s) / 2) - fp.y - ey * s;
   }
 
   function remeasure() {
     const hdr = document.querySelector('.app-header');
     const band = hdr && getComputedStyle(hdr).position !== 'fixed' ? hdr.offsetHeight : 0;
     const turned = isSideways();
-    st.vw = turned ? { x: 0, y: 0, w: innerWidth, h: innerHeight } : { x: 0, y: band, w: innerWidth, h: innerHeight - band };
+    // A fixed bar along the bottom (the support footer) covers the rig: keep out of it.
+    const foot = bottomBar();
+    st.vw = turned ? { x: 0, y: 0, w: innerWidth, h: innerHeight - foot } : { x: 0, y: band, w: innerWidth, h: innerHeight - band - foot };
     st.dims = { w: stage.offsetWidth, h: stage.offsetHeight };
     if (!st.dims.w || !st.dims.h || st.vw.h <= 0) return;
     st.base = turned

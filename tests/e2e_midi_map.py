@@ -1,9 +1,10 @@
+from browser_support import CHROME, TEST_WORKSPACE, APP_URL
 # MIDI MAP mode (Ableton-style): mocked Web MIDI in Chromium, no Web MIDI in WebKit.
 from playwright.sync_api import sync_playwright
 import fixture_tracks
 import sys
 import os
-URL=os.environ.get('CDJ_URL','http://localhost:8766/index.html')
+URL=os.environ.get('CDJ_URL',APP_URL)
 MOCK = """
 (() => {
   const listeners = [];
@@ -20,7 +21,7 @@ def check(cond, msg):
   if not cond: fails.append(msg)
 with sync_playwright() as p:
   for name in ['chromium', 'webkit']:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome') if name == 'chromium' else p.webkit.launch()
+    b = p.chromium.launch(executable_path=CHROME) if name == 'chromium' else p.webkit.launch()
     ctx = b.new_context(viewport={'width': 1440, 'height': 900}); pg = ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.add_init_script(MOCK if name == 'chromium' else NOMIDI)
@@ -62,7 +63,7 @@ with sync_playwright() as p:
       pg.evaluate("id => window.__cdj.midiMapMode.select(id)", jid)
       pg.evaluate("window.__mockMidi([0xb1, 16, 1])")
       check(pg.evaluate("id => window.__cdj.midiMapMode.learn.bindingsFor(id)[0].binding.mode", jid) == 'relative', f'{name}: jog relative')
-      pg.screenshot(path='/workspace/cdj-mobile/midimap-chromium.png')
+      pg.screenshot(path=f'{TEST_WORKSPACE}/cdj-mobile/midimap-chromium.png')
       # Delete clears
       pg.evaluate("id => window.__cdj.midiMapMode.select(id)", bid); pg.keyboard.press('Delete')
       check(pg.evaluate("id => window.__cdj.midiMapMode.learn.labelFor(id)", bid) == '', f'{name}: Delete clears')

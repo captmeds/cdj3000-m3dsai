@@ -1,8 +1,9 @@
+from browser_support import CHROME, TEST_WORKSPACE, APP_URL
 # DJM-A9 I/O (browser extra): MIDI clock out/in, MULTI I/O SEND/RETURN, BLUETOOTH input, LINK status.
 import os, sys
 from playwright.sync_api import sync_playwright
 import fixture_tracks
-URL=os.environ.get('CDJ_URL','http://localhost:8766/index.html')
+URL=os.environ.get('CDJ_URL',APP_URL)
 MOCK="""(()=>{ const sent=[]; window.__midiSent=sent; const input={name:'Clock Src',onmidimessage:null};
  const output={name:'Mock Out', send:(d,ts)=>sent.push([d[0], ts||0])};
  navigator.requestMIDIAccess=()=>Promise.resolve({inputs:new Map([['i',input]]),outputs:new Map([['o',output]]),onstatechange:null,addEventListener(){}});
@@ -16,7 +17,7 @@ def chk(c,m):
   if not c: fails.append(m)
 with sync_playwright() as p:
   for name in ['chromium','webkit']:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--autoplay-policy=no-user-gesture-required','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']) if name=='chromium' else p.webkit.launch()
+    b = p.chromium.launch(executable_path=CHROME, args=['--autoplay-policy=no-user-gesture-required','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']) if name=='chromium' else p.webkit.launch()
     ctx=b.new_context(viewport={'width':1440,'height':900})
     if name=='chromium': ctx.add_init_script(MOCK)
     pg=ctx.new_page(); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)))

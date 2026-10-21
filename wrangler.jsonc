@@ -9,5 +9,6 @@
   "vars": { "CRM_BASE": "https://wa.m3dsai.com", "CRM_BUSINESS_ID": "d4a8b55a-9c5d-4a61-baf4-d914610a806f" },
   "durable_objects": { "bindings": [{ "name": "LINK", "class_name": "LinkRoom" }, { "name": "LINK_BUDGET", "class_name": "LinkBudget" }, { "name": "MP", "class_name": "MpRoom" }] },
   "migrations": [{ "tag": "v1-link-room", "new_sqlite_classes": ["LinkRoom", "LinkBudget"] }, { "tag": "v2-mp-room", "new_sqlite_classes": ["MpRoom"] }],
+  "triggers": { "crons": ["* * * * *"] },
   "observability": { "enabled": true }
 }

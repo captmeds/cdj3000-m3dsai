@@ -1,0 +1,143 @@
+# HANDOFF: DJPRO3000 / cdj3000.m3dsai.com (to Codex)
+
+Written 2026-10-21 15:20 WIB by Grok Bot (the Delivery executor). This brief is meant to be
+self-contained. All times are WIB (UTC+7).
+
+## 1. Live state
+- **Main is live as `live-v66-9aa6be91`** (v0.0.75, S4a strict clean-room `core/tempo.js` + `core/loop.js`).
+  - Commit `951741c` on main.
+  - **Rollback:** `8457bbde` (live-v65, v0.0.74, the EFX-1000 release).
+- Caveat: at 14:47 WIB, `wrangler deployments status` showed 100% on **`229f4b81`**, message
+  "CRM retry on account visit while cron propagates; rollback e10027bb".
+  - That was deployed by the CRM worker from a tree that is **not on main** (branch `fix/cdj-crm-signup-sync`, probably).
+  - Before any deploy, run `npx -y wrangler@4.86.0 deployments status` and use the live version as the rollback.
+  - Get that CRM change merged into main, so that main matches live.
+- Tags follow the pattern `live-vNN-<8hex of the version id>`. The next free one is **v67**; check `git ls-remote --tags origin` first.
+
+## 2. Repo layout
+| Path | Contents |
+|---|---|
+| `public/` | Readable source (what git keeps). `public/src/core/*` is the model, `audio/*` the engine and AudioWorklets, `ui/*` the panels. Also `help.json` (en and id), `CHANGELOG.json`, `version.json`. |
+| `build/build.mjs` | `public/` → `dist/` (minify, obfuscate, CFF). Source maps go to `build/.maps`, which is git-ignored. Hot files are minify-only (HOT list). |
+| `worker/` | Cloudflare Worker: auth gate, `/auth/*`, `/healthz`, cloud settings API, Durable Objects `LinkRoom`, `LinkBudget`, `MpRoom`. |
+| `tests/` | Unit tests are `*.test.mjs` (node:test). Browser e2e tests are `e2e_*.py` (Playwright: Chromium and WebKit). Fixtures in `tests/fixtures`. |
+| `schema.sql`, `migrate-00N.sql` | D1 schema and migrations. |
+| `ROLLBACK_VERSION.txt` | The rollback version ID for the current live release. |
+
+The app version lives in three places: `public/version.json`, the `app-version` meta in `public/index.html`, and a `public/CHANGELOG.json` entry.
+
+## 3. Run, test, deploy
+```bash
+npm ci
+npm run build                          # dist/
+node --test tests/*.test.mjs           # unit (all must pass)
+# Static app for most e2e:
+(cd public && python3 -m http.server 8766)
+# Worker for auth/multiplayer/optin/phone e2e (local D1):
+npx -y wrangler@4.86.0 dev -c wrangler.ci.json --local --port 8797
+APP_URL=http://localhost:8766/index.html python tests/e2e_<name>.py    # BASE=http://localhost:8797 for worker tests
+```
+- **e2e:** every UI change runs in Chromium AND WebKit, at the 6 sizes 390×844, 430×932, 844×390, 820×1180, 1180×820 and 1440×900.
+- **Real-click rule (new):** button tests must use real `page.mouse.down()` → wait about 120 ms → `up()` at the element's centre, and real touch on phones.
+  - Do not use `dispatchEvent`, and do not use instant clicks only.
+  - See `tests/e2e_efx_click.py` on `fix/efx-buttons`.
+  - Instant clicks hid a bug that broke every EFX button for real users.
+- **Deploy** (from a clean tree, rebased on origin/main):
+```bash
+git fetch && git rebase origin/main && npm run build && node --test tests/*.test.mjs
+npx -y wrangler@4.86.0 deployments status          # note the current live version = rollback
+set -e; git fetch -q && git merge-base --is-ancestor origin/main HEAD && [ -z "$(git status --porcelain)" ] \
+  && npx -y wrangler@4.86.0 deploy --message "vX.Y.Z ...; rollback <id>"
+curl -s -o /dev/null -w '%{http_code}' https://cdj3000.m3dsai.com/auth/login   # 200
+curl -s https://cdj3000.m3dsai.com/healthz                                     # ok (other paths 302 to auth: expected)
+echo <previous-live-id> > ROLLBACK_VERSION.txt; git commit -am "live vNN = <id>; rollback <prev>"
+git tag live-vNN-<8hex>; git push origin HEAD:main --tags        # never force-push
+```
+- **Rollback:** `npx -y wrangler@4.86.0 rollback <version-id>`.
+- **Worker secrets** (names only, never write the values anywhere): `BOOT_HMAC`, `CRM_API_KEY`, `CRM_CONSENT_KEY`, `MAIL_RELAY_SECRET`, `MAIL_RELAY_URL`.
+
+## 4. D1 and Durable Objects
+- D1 `cdj3000-users` (binding `DB`). Apply migrations in order (`migrate-002`…`005`), and never drop data.
+- DO migrations: `v1-link-room` (LinkRoom, LinkBudget), then `v2-mp-room` (MpRoom).
+  - **Never roll back to a version older than the `v2-mp-room` migration.** Cloudflare can't un-migrate a DO class, so pick a rollback target after it.
+
+## 5. Branches (`git branch -a`, 15:20 WIB)
+| Branch | Status |
+|---|---|
+| `main` (951741c) | = live-v66 (except the CRM caveat in §1) |
+| `fix/efx-buttons` (48a2102) | **EFX button fix. Not deployed and not yet verified by the new real-click e2e.** |
+| `wip/efx-thru-fader` (d8f0306) | EFX MIDI THRU + fader effect (approved). Based on 2de93e4. 63/63 unit and `e2e_efx_link.py` green there. Needs a rebase, the version bump and the gap doc. |
+| `wip/rmx1000` (9c527a5) | RMX-1000 model, DSP, panel, MIDI map, settings, mobile tab. 20 unit tests. Based on 2de93e4. Unfinished. |
+| `wip/rewrite-s4-transport` (6cf3ff9) | Clean-room `transport.js`. Needs the full unit run, e2e, a rebase and a deploy. Open choice: the scratch stop threshold (now 1e-5). |
+| `wip/djs1000` (243e8b6) | `docs/djs1000-plan.md` (see §7). |
+| `fix/cdj-crm-signup-sync` | The CRM worker's branch; probably what is live as 229f4b81. Merge it into main. |
+| `feat/protect`, `feat/r2-usb-export` | Older remote feature branches; check them before deleting anything (don't delete without the owner). |
+| Local only on the owner's Mac | `cleanroom`, `cleanroom2`, `prov/*`, `feat/m*`, `feat/r*`, `s2deploy`, `deploy/manuals`, `master` (history). |
+
+`~/dev/cdj-clean` (branch `cleanroom`) on the Mac has **no uncommitted changes** (checked 15:15 WIB). It is 4 commits ahead of origin/main, last commit `653baec fix(crm): require matching consent acknowledgement…`, and has a stash `protect-wip` from feat/protect. Push it to a `wip/` branch, or confirm with the CRM worker.
+
+## 6. Open tasks, in priority order
+1. **EFX-1000 buttons do nothing (live bug, owner on a Mac desktop with Safari/Chrome and a mouse or trackpad).** Fix on `fix/efx-buttons`.
+   - **Root cause 1:** `createButton` (`public/src/ui/controls.js`) used the LED flag `lit` as the "pressed" flag. The EFX panel re-renders its LEDs from the model every frame, so between a real mouse down and up the LED was reset and the release was ignored. It always hit the beat buttons 1/8…8/1, and every button whose lamp the model had off. Playwright's instant clicks slipped between frames, so the old tests passed. Fix: a separate `pressed` flag.
+   - **Root cause 2:** the view presets (`fit.js frameOn`) fit by width only, and `remeasure()` ignored the fixed support footer (`footer.m3-credit`, z-index 50). On 16:9 screens the lower controls fell off-screen or under the footer. Fix: fit by min(width, height) of the visible band, minus the footer (`bottomBar()`).
+   - On the old build the new `tests/e2e_efx_click.py` fails 531 checks. **TODO:** run it on the fix (expect FAILS 0), then the full e2e, then bump to v0.0.76, add a CHANGELOG entry, deploy with a rollback, and take screenshots of the lit buttons.
+   - Also check that the MIXER and DECK presets still frame correctly.
+2. **EFX MIDI THRU + fader effect** (approved), on `wip/efx-thru-fader`.
+   - THRU: UTILITY > MIXER SETTINGS > "EFX-1000 MIDI THRU / FADER FX (extra)". A Web MIDI output picker echoes all input unchanged (SysEx skipped). Safari shows "unsupported".
+   - Fader effect (manual p19, DJM-1000 digital link): the SEND CH channel fader (CF.A/CF.B = that crossfader side) or the crossfader drives JOG BREAK, DEPTH or MIX. Default OFF; saved in MY SETTINGS.
+   - help.json en/id updated. The gap doc rows (`efx1000-manual-gap.md` in the m3ds-os notes) become DONE/ADAPTED, with stats 73/8/4.
+   - Deploy only after task 1 is live.
+3. **DJS-1000** (approved). Details in §7. Build it in stages, core first: pads, sequencer, sync, mobile.
+4. **RMX-1000** (requested by the owner), on `wip/rmx1000`.
+   - Done:
+     - the model `core/rmx1000.js`: SCENE FX ×10 (BUILD UP/BREAK DOWN), ISOLATE FX, X-PAD (ROLL plus 4 drum sounds), 4×4 banks capped at 16 s, RELEASE FX, AUTO/TAP/NUDGE BPM, the MIDI settings mode and the manual's full note/CC map;
+     - the AudioWorklet `rmx1000-processor.js`;
+     - `ui/rmx-panel.js` (original art, no logos);
+     - the engine FX LOOP chain (EFX>RMX default, because the DJM-A9 has one MULTI I/O), the cloud/MY SETTINGS section, 19 MIDI-map actions and a mobile tab.
+   - TODO:
+     - the footer overlap in ALL view (largely solved by the `fit.js` footer fix);
+     - `tests/e2e_rmx1000.py` on 6 sizes with real clicks;
+     - the gap doc `rmx1000-manual-gap.md`;
+     - help, version, deploy.
+   - Manual: the Pioneer RMX-1000 operating instructions (public PDF). Layout reference: the official product photos. Do not ship or copy them.
+5. **Rewrite S4–S7 (clean-room).**
+   - Dinkum code is still **71.1% of the app and 73.0% of public/src**.
+   - S4: transport is on the WIP branch; hotcues, waveform, beatgrid and rig haven't started. S5–S7 haven't started.
+   - S2 and S3 were not strict clean room; S4 onwards is: write from the manuals plus black-box recordings (golden fixtures), never from the Dinkum source, and record provenance per file.
+   - **Keep the Dinkum MIT notice (THIRD-PARTY-NOTICES.md) until the audit shows 0%.**
+   - CI green after the worker-start fix is **not confirmed**; check it.
+6. **Maschine MK2:** ON HOLD (plan in the m3ds-os notes). The DJS-1000's pad engine and clock will be reused there.
+7. **Help:** every feature updates `public/help.json` in **English and Indonesian**, keeping the file's 2-space formatting (no full reformat).
+
+## 7. DJS-1000 notes
+- Plan: branch `wip/djs1000` (243e8b6), `docs/djs1000-plan.md`. 78 rows: 44 done, 30 adapted, 4 held (targets).
+- Effort: about **4–5 days** for a first version, **10–13 days** for the full build. The shared pad engine and clock save about 7–9 days on the Maschine later.
+- Manual: https://downloads.support.alphatheta.com/manuals/DJS_1000_DRI1489A_manual/ (the box copy isn't reachable from Codex).
+- **KEY: CH3 and CH4 have no audio path today.** The DJS-1000 needs a new mixer channel path in the engine. That clashes with the rewrite (S4–S7 rewrites the engine and rig) and with the RMX placement (FX LOOP). Agree the order first.
+- The "DJS-1000" name is a trademark risk: use a neutral name or descriptor in the UI.
+- **Don't deploy it until the EFX fix is live.**
+
+## 8. Rules
+- Proprietary licence (LICENSE, © M3DS AI). No Pioneer, AlphaTheta or NI logos, photos or copied art; draw original art from the official photos.
+- The user's music is never uploaded; audio stays in the browser.
+- Mobile must work: the phone tabs and the 6 sizes.
+- No emails are sent by agents. Never force-push. Never delete client or business data. Never print secrets.
+- Don't touch SkyNet or the `m3dsai-cf-production` tunnel. Spending, DMARC/SPF changes and hard CRM deletes need the owner's OK.
+
+## 9. CRM (wa-m3dsai)
+- PR **#80**: the consent:write key. Live `2af66606`.
+- PR **#81**: the Backfill button. Live `1875410c`, rollback `2af66606`.
+- `CRM_CONSENT_KEY` is set. **The backfill hasn't been applied yet** (needs the owner's go).
+
+## 10. Return to Grok
+- Keep commits small and pushed. Use `wip/` branches for anything unfinished.
+- Keep **main deployable and equal to live**: tag every deploy and write `ROLLBACK_VERSION.txt`.
+- As you go, update the progress log below and `public/CHANGELOG.json`.
+- Grok will update this file later for the cleanroom worktree and the DJS branch.
+
+## Progress log
+- 2026-10-21 15:20 WIB: handoff written. live-v66-9aa6be91 (rollback 8457bbde); 229f4b81 is the CRM deploy (see §1). `fix/efx-buttons` is pushed but not deployed.
+
+- 2026-10-21 Codex resumed in `/Users/neo/dev/cdj-protect`, branch `fix/handoff-resume`. Actual live at takeover: `3befed69-a795-47cc-8666-bdd6cc590af5`, with CRM code from local `cleanroom` (`653baec`), not the older CRM branch. Merged all four CRM commits and EFX fix without rewriting existing branches. Remote D1 read-only schema check confirms migration 006 columns already exist. All 68 unit tests pass. EFX real-input and full browser validation in progress; no Codex deployment yet.
+- New owner request: add RMX-IGNITE from the official DRI2033-A EN manual and supplied product photo. Original artwork only. Official PDF retrieved locally as implementation reference. Add after urgent EFX work; preserve existing DJS/RMX-1000/rewrite tasks.
+- Integration order resolved: EFX buttons -> THRU/fader -> shared sampler clock and CH3 audio path -> DJS sampler stages -> RMX-1000 and RMX-IGNITE serial FX integration -> remaining strict clean-room rewrites. Keep new sampler/effects code original; retain MIT notice for remaining derived modules.

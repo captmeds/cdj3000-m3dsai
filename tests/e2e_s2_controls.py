@@ -1,7 +1,8 @@
+from browser_support import CHROME, TEST_WORKSPACE, APP_URL
 # S2 clean-room: control kit + fit/quality/diagnostics HUD spec checks in Chromium and WebKit.
 import sys
 from playwright.sync_api import sync_playwright
-URL = 'http://localhost:8766/index.html?debug'
+URL = (APP_URL + '?debug')
 JS = """async () => {
   const C = await import('./src/ui/controls.js'); const out = {};
   const k = C.createKnob({ label: 'T', min: -1, max: 1, value: 0, onInput: (v) => out.kin = v }); document.body.append(k.root);
@@ -24,7 +25,7 @@ WANT = {'k0': 'rotate(0deg)', 'k1': [1, 'rotate(140deg)'], 'kw': 0.96, 'kd': 0, 
 bad = 0
 with sync_playwright() as p:
   for name in ['chromium', 'webkit']:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome') if name == 'chromium' else p.webkit.launch()
+    b = p.chromium.launch(executable_path=CHROME) if name == 'chromium' else p.webkit.launch()
     pg = b.new_page(viewport={'width': 1440, 'height': 900}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig', timeout=30000); pg.wait_for_timeout(800)
     got = pg.evaluate(JS); diff = {k: (got.get(k), v) for k, v in WANT.items() if got.get(k) != v}

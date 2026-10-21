@@ -1,3 +1,4 @@
+from browser_support import CHROME, TEST_WORKSPACE, APP_URL
 # Product-updates opt-in: unticked checkbox on sign-up, stored in D1 with dates, /auth/account toggle,
 # legacy users default NOT opted in, CRM consent change kept pending (never lost) when the CRM is
 # unreachable. Needs a local `wrangler dev --local` (BASE env, default :8797). No email is sent.
@@ -5,7 +6,7 @@ import os, sys, time, subprocess, json
 from playwright.sync_api import sync_playwright
 BASE = os.environ.get('BASE', 'http://localhost:8797'); HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def sql(q):
-  out = subprocess.run(['npx', 'wrangler', 'd1', 'execute', 'cdj3000-users', '--local', '--json', '--command', q], cwd=HERE, capture_output=True, text=True).stdout
+  out = subprocess.run(['npx', '-y', 'wrangler@4.86.0', 'd1', 'execute', 'cdj3000-users', '--local', '--json', '--command', q], cwd=HERE, capture_output=True, text=True).stdout
   try: return json.loads(out)[0]['results']
   except Exception: return []
 fails = []
@@ -13,7 +14,7 @@ import urllib.request
 try: urllib.request.urlopen(BASE + '/healthz', timeout=5).read()
 except Exception as e: print(f'SKIP e2e_optin: needs the Worker at {BASE}: {e}'); sys.exit(0)
 sql('DELETE FROM rate_limits')
-os.makedirs('/workspace/cdj-mobile', exist_ok=True)
+os.makedirs(f'{TEST_WORKSPACE}/cdj-mobile', exist_ok=True)
 LABEL = 'Send me DJPRO3000 product updates and news (unsubscribe anytime)'
 def signup(pg, em, tick):
   pg.goto(BASE + '/auth/register')
@@ -22,12 +23,12 @@ def signup(pg, em, tick):
   pg.click('button[type=submit]'); pg.wait_for_load_state()
 with sync_playwright() as p:
   for name in ['chromium', 'webkit']:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome') if name == 'chromium' else p.webkit.launch()
+    b = p.chromium.launch(executable_path=CHROME) if name == 'chromium' else p.webkit.launch()
     ctx = b.new_context(viewport={'width': 390, 'height': 844}); pg = ctx.new_page()
     pg.goto(BASE + '/auth/register')
     if LABEL not in pg.inner_text('body'): fails.append((name, 'label missing'))
     if pg.is_checked('#marketing_opt_in'): fails.append((name, 'checkbox ticked by default'))
-    pg.screenshot(path=f'/workspace/cdj-mobile/optin-signup-{name}.png', full_page=True)
+    pg.screenshot(path=f'{TEST_WORKSPACE}/cdj-mobile/optin-signup-{name}.png', full_page=True)
     t = int(time.time())
     em0 = f'optin-no-{name}-{t}@example.test'; signup(pg, em0, False)
     r = sql(f"SELECT marketing_opt_in, opt_in_at FROM users WHERE email='{em0}'")
@@ -50,7 +51,7 @@ with sync_playwright() as p:
     pg.check('#marketing_opt_in'); pg.click('button[type=submit]'); pg.wait_for_load_state()
     r = sql(f"SELECT marketing_opt_in, opt_in_at FROM users WHERE email='{em1}'")
     if not r or r[0]['marketing_opt_in'] != 1: fails.append((name, 'opt-in again not stored', r))
-    pg.screenshot(path='/workspace/cdj-mobile/optin-account-toggle.png', full_page=True)
+    pg.screenshot(path=f'{TEST_WORKSPACE}/cdj-mobile/optin-account-toggle.png', full_page=True)
     # cross-site POST refused
     st = pg.evaluate("fetch('/auth/account',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:'marketing_opt_in=1'}).then(r=>r.status)")
     if st not in (200, 403): fails.append((name, 'unexpected POST status', st))
