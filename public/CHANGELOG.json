@@ -2,6 +2,14 @@
  "title": "DJPRO3000 changelog",
  "entries": [
   {
+   "date": "2026-10-21 14:38 WIB",
+   "version": "0.0.75",
+   "title": "Engine internals rewritten (part 3): tempo and loops",
+   "changed": [
+    "The tempo slider, tempo ranges, master tempo, key shift and key sync, and the loop controls are rewritten as M3DS AI code. Behaviour is unchanged."
+   ]
+  },
+  {
    "date": "2026-10-21 13:46 WIB",
    "version": "0.0.74",
    "title": "EFX-1000 effects unit",
