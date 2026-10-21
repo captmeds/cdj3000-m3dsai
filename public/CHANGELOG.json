@@ -3,6 +3,16 @@
  "entries": [
 {
   "date": "2026-10-21",
+  "version": "0.0.85",
+  "title": "Original waveform and beat timing models",
+  "changed": [
+    "Original waveform band analysis, overview/detail peaks, streaming and segment merge match 215 recorded public states.",
+    "Original beat positioning, bar/phase/snap and tap tempo match 432 recorded public states.",
+    "Remaining audio onset/tempo analysis, rig and later rewrites are still pending; third-party attribution is retained."
+  ]
+},
+{
+  "date": "2026-10-21",
   "version": "0.0.84",
   "title": "Sampler track tools, live recording and WAV rendering",
   "added": [

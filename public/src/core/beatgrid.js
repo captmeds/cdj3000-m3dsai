@@ -1,3 +1,5 @@
+import {BeatGrid,TapTempo} from './grid-timing.js';
+export {BeatGrid,TapTempo};
 // Portions (c) Dinkum, MIT, see THIRD-PARTY-NOTICES.md. Other parts Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 import { clamp } from './units.js';
 
@@ -520,93 +522,7 @@ export function gridFromEnvelopes(envelope, fineEnvelope, fineHop, sampleRate, o
 /**
  * The live grid used by a loaded deck. `offset` is the audio position of beat 1.
  */
-export class BeatGrid {
-  constructor(bpm = 120, offset = 0) {
-    this.bpm = bpm;
-    this.offset = offset;
-  }
 
-  get beatSeconds() {
-    return 60 / this.bpm;
-  }
-
-  /** Beat index (fractional) at an audio position. Beat 1 is index 0. */
-  positionToBeat(position) {
-    return (position - this.offset) / this.beatSeconds;
-  }
-
-  beatToPosition(beat) {
-    return this.offset + beat * this.beatSeconds;
-  }
-
-  nearestBeat(position) {
-    return this.beatToPosition(Math.round(this.positionToBeat(position)));
-  }
-
-  snap(position) {
-    return Math.max(0, this.nearestBeat(position));
-  }
-
-  /** Musical position inside the bar, 1-based: beat 3 of bar 7 → { beat: 3, bar: 7 }. */
-  barPosition(position) {
-    const beat = this.positionToBeat(position);
-    const index = Math.floor(beat + 1e-9);
-    return {
-      beat: ((index % 4) + 4) % 4 + 1,
-      bar: Math.floor(index / 4) + 1,
-      beatIndex: index,
-    };
-  }
-
-  /** 0..1 position inside the current beat — used for the phase meter. */
-  phase(position) {
-    const beat = this.positionToBeat(position);
-    return beat - Math.floor(beat);
-  }
-
-  half() {
-    return new BeatGrid(this.bpm / 2, this.offset);
-  }
-
-  double() {
-    return new BeatGrid(this.bpm * 2, this.offset);
-  }
-
-  shiftBars(bars) {
-    return new BeatGrid(this.bpm, this.offset + bars * 4 * this.beatSeconds);
-  }
-
-  toJSON() {
-    return { bpm: this.bpm, offset: this.offset };
-  }
-}
 
 /** TAP tempo: median of the recent tap intervals. */
-export class TapTempo {
-  constructor({ window: windowSize = 8, minBpm = 60, maxBpm = 200 } = {}) {
-    this.taps = [];
-    this.windowSize = windowSize;
-    this.minBpm = minBpm;
-    this.maxBpm = maxBpm;
-  }
 
-  tap(timeSeconds) {
-    const last = this.taps[this.taps.length - 1];
-    if (last !== undefined && timeSeconds - last > 60 / this.minBpm * 2) this.taps = [];
-    this.taps.push(timeSeconds);
-    if (this.taps.length > this.windowSize + 1) this.taps.shift();
-    if (this.taps.length < 2) return null;
-    const intervals = [];
-    for (let i = 1; i < this.taps.length; i += 1) intervals.push(this.taps[i] - this.taps[i - 1]);
-    intervals.sort((a, b) => a - b);
-    const median = intervals[Math.floor(intervals.length / 2)];
-    if (!median) return null;
-    const bpm = 60 / median;
-    if (bpm < this.minBpm || bpm > this.maxBpm) return null;
-    return bpm;
-  }
-
-  reset() {
-    this.taps = [];
-  }
-}
