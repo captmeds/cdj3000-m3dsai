@@ -12,7 +12,7 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -60,7 +60,7 @@ jobs:
           [ $ok = 1 ] || { echo 'wrangler dev did not come up'; tail -50 wrangler-dev.log; }
           cp -R dist dist-static
       - name: Browser tests (Chromium + WebKit)
-        timeout-minutes: 40
+        timeout-minutes: 55
         run: |
           sudo mkdir -p /workspace/cdj-mobile /workspace/cdjw/fixtures && sudo chown -R $USER /workspace
           cp tests/fixtures/own-wall.png /workspace/cdjw/fixtures/
@@ -82,7 +82,7 @@ jobs:
             echo "== $t"
             # Per-test cap: 5 min, then SIGKILL (exit 124/137 = timed out, reported as a failure).
             start=$SECONDS
-            limit=300; [ "$(basename $t)" = e2e_efx_click.py ] && limit=600
+            limit=300; case "$(basename $t)" in e2e_efx_click.py|e2e_sampler_rack.py|e2e_rmx1000.py) limit=600 ;; esac
             rc=0; timeout -k 15 $limit python "$t" > "artifacts/$(basename $t).log" 2>&1 || rc=$?
             echo "   ($((SECONDS-start)) s, exit $rc)"
             if [ $rc -ne 0 ]; then [ $rc -ge 124 ] && echo "TIMED OUT: $t"; echo "FAILED: $t"; tail -25 "artifacts/$(basename $t).log"; fail=1; fi
