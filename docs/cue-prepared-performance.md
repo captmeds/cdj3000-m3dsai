@@ -8,6 +8,8 @@ Separate-route choices remember the desired mix/level, while the engine's persis
 
 PREP LIBRARY → SAVED HOT CUES & LOOPS provides eight named local slots per prepared track. Save cue seconds or loop start/end, clear a slot, CAPTURE CUES FROM a matching loaded deck, or CAPTURE LOOP FROM its active loop into the selected slot. Invalid/out-of-track positions and cross-track capture are rejected. Existing cue colours are preserved on capture. LOAD A/B restores the saved slots and names; loops do not autoplay on load. Press their normal deck hot-cue key to activate them. Saving edits changes the local prepared record, not a currently playing deck; load again to apply.
 
+New cloud preparations remember their server track ID so repeat preparation reuses saved markers; distinct cloud files with the same filename remain separate. Existing unlinked local entries are not automatically merged by filename.
+
 Performance metadata lives in the existing browser preparation index alongside its cached audio and is lost if site data is cleared. It is not uploaded or synced to the cloud account, and the free 100 MB account allowance is unchanged. Paid storage remains disabled. No billing variables, Stripe secrets, subscriptions or DB migrations are added.
 
 Original modules: `audio/cue-setup.js`, `ui/cue-setup.js`, `core/prepared-performance.js`, `ui/prepared-performance.js`. They adapt observed public engine/deck APIs and the original S4c cue-bank module. The legacy audio-panel, engine, deck, loop and device-routing implementations were not opened or replaced; retain the existing MIT notices and clean-room boundaries.
