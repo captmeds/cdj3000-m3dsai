@@ -20,6 +20,8 @@ with sync_playwright() as p:
       check(st['faderFx'] is False and st['midiThru'] is False, f'{name} {tag} defaults {st}')
       pg.evaluate("__cdj.mixerPanel.runUtilityAction('efxLink')")
       pg.wait_for_selector('.efx-link-dialog[data-thru]', timeout=8000)
+      bounds=pg.locator('.efx-link-dialog').bounding_box()
+      check(bounds['x']>=0 and bounds['y']>=0 and bounds['x']+bounds['width']<=w+1 and bounds['y']+bounds['height']<=h+1, f'{name} {tag} dialog bounds {bounds}')
       thru = pg.evaluate("document.querySelector('.efx-link-dialog').dataset.thru")
       txt = pg.inner_text('.efx-link-dialog')
       if name == 'webkit':
@@ -32,7 +34,7 @@ with sync_playwright() as p:
           __cdj.efx.setMidiThru(false); __cdj.efxLink.thru(new Uint8Array([0x80,60,0])); return sent;})()""")
         check(echo == [[0x90, 60, 100], [0xf8]], f'{name} {tag} THRU echo {echo}')
       pg.screenshot(path=f'{OUT}/efx-link-{name}-{tag}.png')
-      done=pg.locator('.efx-link-dialog button', has_text='DONE'); bb=done.bounding_box(); x,y=bb['x']+bb['width']/2,bb['y']+bb['height']/2
+      done=pg.locator('.efx-link-dialog button', has_text='DONE'); done.scroll_into_view_if_needed(); bb=done.bounding_box(); x,y=bb['x']+bb['width']/2,bb['y']+bb['height']/2
       if mob: pg.touchscreen.tap(x,y)
       else: pg.mouse.move(x,y); pg.mouse.down(); pg.wait_for_timeout(120); pg.mouse.up()
       # Fader effect through the live frame loop.
