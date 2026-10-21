@@ -3,6 +3,15 @@
  "entries": [
 {
   "date": "2026-10-22",
+  "version": "0.0.92",
+  "title": "Reachable headphone setup menu",
+  "fixed": [
+    "HELP now includes Headphone setup so it remains reachable when the view toolbar is crowded.",
+    "The setup panel uses compact action columns and a scrolling body; Close and Done stay visible on small screens."
+  ]
+},
+{
+  "date": "2026-10-22",
   "version": "0.0.91",
   "title": "M3DS AI logo wallpaper",
   "changed": [
