@@ -2,6 +2,14 @@
  "title": "DJPRO3000 changelog",
  "entries": [
   {
+   "date": "2026-10-21 12:41 WIB",
+   "version": "0.0.73",
+   "title": "Help updated for empty decks",
+   "changed": [
+    "HELP (English and Bahasa Indonesia) now says decks start empty and explains how to load a track: drag audio files onto a deck, or press USB/SD."
+   ]
+  },
+  {
    "date": "2026-10-21 12:14 WIB",
    "version": "0.0.72",
    "title": "Removed demo tracks",
