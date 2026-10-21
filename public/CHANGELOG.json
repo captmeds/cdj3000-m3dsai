@@ -3,6 +3,18 @@
  "entries": [
 {
   "date": "2026-10-22",
+  "version": "0.0.90",
+  "title": "IGNITE utility settings and MIDI clock",
+  "added": [
+    "IGNITE UTILITY lists the manual's settings: mixer delay sync, AUTO REF. PLAYER, analog out tune, input/output mono, display and indicator brightness, MIDI CH and power management.",
+    "MIDI tempo mode follows an external MIDI timing clock; a selected MIDI output always sends timing clock. Pads and rolls respond to an original M3DS note map on the chosen channel."
+  ],
+  "changed": [
+    "Mono, tune and AUTO REF. apply to the effector in the mixer FX loop. Mixer delay sync and power management are stored only. The manufacturer MIDI message list is not reproduced."
+  ]
+},
+{
+  "date": "2026-10-22",
   "version": "0.0.89",
   "title": "Headphone cue setup and saved prepared hot cues/loops",
   "added": [
