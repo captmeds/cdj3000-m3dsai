@@ -8,4 +8,4 @@ The public contract is PCM channels to normalized overview/detail peaks and thre
 
 During a malformed empty-merge probe, an uncaught error emitted a stack frame containing one old property-access statement. No implementation file was inspected; later probes catch errors and print only their message. This incidental exposure is recorded rather than claiming no implementation text ever appeared in tool output.
 
-This stage replaces waveform analysis only. Beatgrid/onset estimation, rig, deck, engine and the remaining S5–S7 work are still pending. The MIT attribution stays in place. Sampler-specific additions do not count their reused licensed dependencies as rewritten.
+This stage replaces waveform analysis only. Audio onset/tempo estimation, rig, deck, engine and the remaining S5–S7 work are still pending. The MIT attribution stays in place. Sampler-specific additions do not count their reused licensed dependencies as rewritten.
