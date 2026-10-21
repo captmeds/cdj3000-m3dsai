@@ -11,6 +11,8 @@ import { DeckPanel } from './deck-panel.js';
 import { MixerPanel } from './mixer-panel.js';
 import { EfxPanel } from './efx-panel.js';
 import { Efx1000 } from '../core/efx1000.js';
+import { RmxPanel } from './rmx-panel.js';
+import { Rmx1000 } from '../core/rmx1000.js';
 import { MidiSettings, MidiOut, PlayerMidi } from '../core/midi.js';
 import { el } from './controls.js';
 import { attachOrientation } from './orient.js';
@@ -101,6 +103,11 @@ const efxUnit = new Efx1000();
 rig.efx = efxUnit;
 let efxPanel = null;
 let efxAttaching = false;
+// The RMX-1000 remix station (src/core/rmx1000.js), on the same MULTI I/O loop (FX LOOP patch).
+const rmxUnit = new Rmx1000();
+rig.rmx = rmxUnit;
+let rmxPanel = null;
+let rmxAttaching = false;
 // The unit's MIDI section and its output (manual p57, p80): the settings model is
 // handed to the mixer panel, the output is what a port is attached to.
 const midiSettings = new MidiSettings();
@@ -320,7 +327,14 @@ function build() {
   efxPanel = new EfxPanel(efxUnit, { getMeter: () => engine.efxMeter || null });
   const centre = document.createElement('div');
   centre.className = 'rig-centre';
-  centre.append(efxPanel.root, mixerPanel.root);
+  // The RMX-1000 sits under the mixer, patched into the same SEND/RETURN (FX LOOP).
+  rmxPanel = new RmxPanel(rmxUnit, {
+    getMeter: () => engine.rmxMeter || null,
+    onLoadBank: (bank, files) => loadRmxBank(bank, files),
+    getFxLoop: () => rmxUnit.fxLoop,
+    onFxLoop: (v) => { rmxUnit.setFxLoop(v); engine.setFxLoop(rmxUnit.fxLoop); },
+  });
+  centre.append(efxPanel.root, mixerPanel.root, rmxPanel.root);
   stage.append(leftDeck.root, centre, rightDeck.root);
   // MIDI MAP mode scopes (browser extra): binding ids are relative to these.
   for (const [id, panel] of deckPanels) panel.root.dataset.midiScope = `deck${id}`;
@@ -345,6 +359,8 @@ function build() {
         djmIo.setMidiAccess(access);
         // EFX-1000 MIDI TRANSMIT (p24-26) goes out of the DJM I/O's chosen MIDI OUT port.
         efxUnit.onMidi = (bytes) => { const port = djmIo.clock.port; if (port) port.send(bytes); };
+        // RMX-1000 MIDI messages (p22-23) go out of the same port when its MIDI out is on.
+        rmxUnit.onMidi = (bytes) => { const port = djmIo.clock.port; if (port) port.send(bytes); };
         const output = access.outputs.values().next().value;
         if (output) {
           const port = { send: (data) => output.send(data), name: output.name };
@@ -730,6 +746,55 @@ const runEfx = () => {
   efxPersist();
 };
 /**
+ * RMX-1000 every frame: NUDGE, the AUTO BPM feed (the deck on the MULTI I/O send, or
+ * the PRO DJ LINK master), attach, the FX LOOP patch, parameters + one-shot events +
+ * the beat anchor for the processor (QUANTIZE locks to it), the face and MY SETTINGS.
+ */
+const runRmx = () => {
+  rmxUnit.tick();
+  const deck = rig.multiIoDeck();
+  let bpm = deck ? deck.bpm : null;
+  let anchorDeck = deck;
+  if (!deck && proLink && proLink.enabled) { const remote = proLink.remoteMaster(); if (remote && remote.playing) bpm = remote.bpm; }
+  rmxUnit.feedAutoBpm(bpm);
+  if (powered && engine.ctx && !engine.rmx && !rmxAttaching) {
+    rmxAttaching = true;
+    engine.attachRmx1000().catch((error) => diagnostics.error('rmx1000.attach', error)).finally(() => { rmxAttaching = false; });
+  }
+  if (engine.rmx) {
+    if (engine.fxLoop !== rmxUnit.fxLoop) engine.setFxLoop(rmxUnit.fxLoop);
+    const ctx = engine.ctx;
+    const anchor = anchorDeck && anchorDeck.bpm > 0 ? ctx.currentTime - (anchorDeck.phase || 0) * (60 / anchorDeck.bpm) : null;
+    engine.updateRmx1000(rmxUnit.params(), rmxUnit.drainEvents(), anchor);
+  } else if (rmxUnit.events.length) {
+    // Before the processor exists: one-shots are dropped, BANK loads wait for it.
+    rmxUnit.events = rmxUnit.events.filter((e) => e.type === 'bank');
+  }
+  if (rmxPanel) rmxPanel.render();
+  rmxPersist();
+};
+/**
+ * SD card stand-in (RMX-1000 p12-13): decode up to four audio files into a BANK's SLOT1-4
+ * at the engine's rate, mixed to mono; the model caps the BANK at 16 s.
+ */
+async function loadRmxBank(bank, files) {
+  const rate = engine.ctx ? engine.ctx.sampleRate : 48000;
+  const Offline = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext;
+  const decoder = engine.ctx || (Offline ? new Offline(1, 1, rate) : null);
+  if (!decoder) return 'NO AUDIO DECODER';
+  const slots = [];
+  for (const file of files) {
+    try {
+      const audio = await decoder.decodeAudioData(await file.arrayBuffer());
+      const mono = new Float32Array(audio.length);
+      for (let c = 0; c < audio.numberOfChannels; c += 1) { const d = audio.getChannelData(c); for (let i = 0; i < d.length; i += 1) mono[i] += d[i] / audio.numberOfChannels; }
+      slots.push({ name: file.name, data: mono });
+    } catch { slots.push(null); }
+  }
+  const kept = rmxUnit.loadBank(bank, slots, rate);
+  return `BANK${bank}: ${kept} SLOT${kept === 1 ? '' : 'S'}`;
+}
+/**
  * The rig's blink phases (src/ui/styles.css, "Blinking"): every element the panels mark
  * .blink carries .blink-fast-dim through the dim half of a 600 ms blink and
  * .blink-slow-dim through the dim half of a 900 ms one, and the stylesheet picks the one
@@ -782,6 +847,7 @@ function frame(now) {
   for (const [id, panel] of deckPanels) timed(deckPhase.get(id), renderDeck, panel, dt);
   timed('mixer', renderMixer);
   timed('efx', runEfx);
+  timed('rmx', runRmx);
   blinkClock(now);
   if (drawCount() !== drawsSeen) {
     drawsSeen = drawCount();
@@ -1258,6 +1324,7 @@ function buildHelp() {
 function viewPart(name) {
   if (name === 'mixer') return mixerPanel ? mixerPanel.root : null;
   if (name === 'efx') return efxPanel ? efxPanel.root : null;
+  if (name === 'rmx') return rmxPanel ? rmxPanel.root : null;
   const panel = deckPanels.get(name);
   return panel ? panel.root : null;
 }
@@ -1591,10 +1658,27 @@ function efxPersist() {
   if (!efxCloud.enabled) return;
   clearTimeout(efxCloudTimer);
   efxCloudTimer = setTimeout(() => {
-    const payload = { ...(efxCloud.blob && typeof efxCloud.blob === 'object' ? efxCloud.blob : {}), efx1000: snap };
-    efxCloud.blob = payload;
-    saveCloudSettings(payload).catch(() => {});
+    cloudPushUnits();
   }, 2000);
+}
+/** One cloud MY SETTINGS write carries both units' sections, merged into the blob. */
+function cloudPushUnits() {
+  const payload = { ...(efxCloud.blob && typeof efxCloud.blob === 'object' ? efxCloud.blob : {}), efx1000: efxUnit.settingsSnapshot(), rmx1000: rmxUnit.settingsSnapshot() };
+  efxCloud.blob = payload;
+  saveCloudSettings(payload).catch(() => {});
+}
+/** RMX-1000 MY SETTINGS: browser store cdj:rmx1000 and the cloud blob's `rmx1000`. */
+const rmxStore = browserStore('cdj:rmx1000');
+{ const saved = rmxStore.read('settings'); if (saved) rmxUnit.applySettings(saved); }
+let rmxSaved = JSON.stringify(rmxUnit.settingsSnapshot());
+let rmxCloudTimer = 0;
+function rmxPersist() {
+  const snap = rmxUnit.settingsSnapshot(); const text = JSON.stringify(snap);
+  if (text === rmxSaved) return;
+  rmxSaved = text; rmxStore.write('settings', snap);
+  if (!efxCloud.enabled) return;
+  clearTimeout(rmxCloudTimer);
+  rmxCloudTimer = setTimeout(cloudPushUnits, 2000);
 }
 async function efxCloudInit() {
   if (globalThis.__DJ_SKIP_BOOT === 1 || /^(localhost|127\.0\.0\.1)$/.test(location.hostname || '')) return;
@@ -1603,6 +1687,7 @@ async function efxCloudInit() {
     const blob = row && row.payload ? (typeof row.payload === 'string' ? JSON.parse(row.payload) : row.payload) : {};
     efxCloud.blob = blob && typeof blob === 'object' && !Array.isArray(blob) ? blob : {};
     if (efxCloud.blob.efx1000 && efxUnit.applySettings(efxCloud.blob.efx1000)) { efxSaved = JSON.stringify(efxUnit.settingsSnapshot()); efxStore.write('settings', efxUnit.settingsSnapshot()); }
+    if (efxCloud.blob.rmx1000 && rmxUnit.applySettings(efxCloud.blob.rmx1000)) { rmxSaved = JSON.stringify(rmxUnit.settingsSnapshot()); rmxStore.write('settings', rmxUnit.settingsSnapshot()); }
     efxCloud.enabled = true;
   } catch { /* signed out or offline: browser storage only */ }
 }
@@ -1614,7 +1699,7 @@ const settingsFileNote = (message) => {
   return message;
 };
 const settingsFile = {
-  build: () => ({ ...buildSettingsFile({ settings: mixerPanel.settings, beatFx: rig.mixer.beatFx, decks: settingsFileTargets() }), midiMap: midiMapMode.exportData(), efx1000: efxUnit.settingsSnapshot() }),
+  build: () => ({ ...buildSettingsFile({ settings: mixerPanel.settings, beatFx: rig.mixer.beatFx, decks: settingsFileTargets() }), midiMap: midiMapMode.exportData(), efx1000: efxUnit.settingsSnapshot(), rmx1000: rmxUnit.settingsSnapshot() }),
   save() {
     const text = JSON.stringify(settingsFile.build(), null, 2);
     const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
@@ -1634,6 +1719,7 @@ const settingsFile = {
     try { const raw = JSON.parse(text).midiMap; if (raw) report.midiMap = midiMapMode.importData(raw).ok; } catch {}
     // The EFX-1000's settings ride along too; a damaged section is skipped as a whole.
     try { const fx = JSON.parse(text).efx1000; if (fx) report.efx1000 = efxUnit.applySettings(fx); } catch {}
+    try { const rx = JSON.parse(text).rmx1000; if (rx) report.rmx1000 = rmxUnit.applySettings(rx); } catch {}
     return { ok: true, report, message: settingsFileNote(describeLoad(report)) };
   },
   async loadFile(file) {
@@ -1702,6 +1788,8 @@ window.__cdj = {
   engine,
   efx: efxUnit,
   get efxPanel() { return efxPanel; },
+  rmx: rmxUnit,
+  get rmxPanel() { return rmxPanel; },
   deckPanels,
   powerOn,
   loadFile: (deckId, file) => loadFile(rig.deck(deckId), deckPanels.get(deckId), file),

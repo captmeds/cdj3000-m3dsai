@@ -20,7 +20,7 @@ export const BUILD_ID = process.env.DJ_BUILD_ID || `${sha}-${Date.now().toString
 // Minify only: real-time audio, timing/sync maths and per-frame drawing. Obfuscator output
 // (string-array lookups, flattened control flow) would cost CPU on the audio thread and
 // could move beat-sync timing, so these are only minified.
-const HOT = [/^src\/audio\//, /^src\/core\/(transport|tempo|beatgrid|beatjump|loop|units|waveform|midi-clock|deck|mixer|fx|rig|hotcues|media|efx1000)\.js$/, /^src\/ui\/(deck-panel|mixer-panel|efx-panel|redraw|controls)\.js$/, /^src\/dev\//, /^src\/core\/watermark\.js$/];
+const HOT = [/^src\/audio\//, /^src\/core\/(transport|tempo|beatgrid|beatjump|loop|units|waveform|midi-clock|deck|mixer|fx|rig|hotcues|media|efx1000|rmx1000)\.js$/, /^src\/ui\/(deck-panel|mixer-panel|efx-panel|rmx-panel|redraw|controls)\.js$/, /^src\/dev\//, /^src\/core\/watermark\.js$/];
 // Control-flow flattening as well: UI and business logic that only runs on user action.
 const CFF = [/^src\/ui\/(about|help-menu|phone-prompt|rekordbox-import|midi-map-mode|wallpaper|rec-dialog|mp-panel|audio-panel|djm-io|ds-logo|mobile|orient)\.js$/,
   /^src\/core\/(settings-file|midi-learn|midi-map|usb-export|pdb|anlz|rekordbox|prolink|mp|keydetect|diagnostics|guard)\.js$/];
