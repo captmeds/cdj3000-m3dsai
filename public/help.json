@@ -9,7 +9,7 @@
         "body": [
           "Press a deck's green PLAY/PAUSE. The first press switches the rig on.",
           "The deck plays as soon as its track is ready.",
-          "Each deck boots with a demo track and every fader is up, so you hear it straight away."
+          "Each deck starts empty and shows LOAD A TRACK. Drag audio files onto a deck, or press its USB or SD slot to choose files. Every fader is up, so a loaded track is heard straight away."
         ],
         "tip": "On an iPhone, turn the volume up. The silent switch does not mute the rig."
       },
@@ -19,7 +19,7 @@
         "body": [
           "Press a deck's USB port or SD slot (left of its screen) to pick files.",
           "Or just drop files on a deck.",
-          "One file loads and plays. Several files go onto the deck's list for BROWSE, where the demo tracks are too."
+          "One file loads onto the deck. Several files go onto the deck's list for BROWSE, where you pick the one to load."
         ]
       },
       {
@@ -367,7 +367,7 @@
         "body": [
           "Tekan tombol hijau PLAY/PAUSE di salah satu deck. Tekanan pertama menyalakan rig.",
           "Deck langsung main begitu lagunya siap.",
-          "Setiap deck menyala dengan lagu demo dan semua fader sudah naik, jadi kamu langsung bisa dengar."
+          "Setiap deck mulai kosong dan menampilkan LOAD A TRACK. Seret file audio ke deck, atau tekan slot USB atau SD-nya untuk memilih file. Semua fader sudah naik, jadi lagu yang dimuat langsung terdengar."
         ],
         "tip": "Di iPhone, besarkan volumenya. Tombol silent tidak membisukan rig."
       },
@@ -377,7 +377,7 @@
         "body": [
           "Tekan port USB atau slot SD di deck (sebelah kiri layarnya) untuk memilih file.",
           "Atau cukup seret dan lepas file ke deck.",
-          "Satu file langsung dimuat dan diputar. Beberapa file masuk ke daftar deck untuk BROWSE, tempat lagu demo juga berada."
+          "Satu file langsung dimuat ke deck. Beberapa file masuk ke daftar deck untuk BROWSE, tempat kamu memilih lagu yang akan dimuat."
         ]
       },
       {
