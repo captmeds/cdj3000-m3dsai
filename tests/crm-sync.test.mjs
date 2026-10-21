@@ -29,7 +29,7 @@ function fixture(t,{optedIn=0,verified=true,pending=1}={}) {
     const row=remote.get(email); row.optedIn=body.optedIn;
     row.tags=row.tags.filter(tag=>tag!=='djpro3000-updates');
     if(body.optedIn) row.tags.push('djpro3000-updates');
-    return Response.json({data:{state:body.optedIn?'opted_in':'opted_out'}});
+    return Response.json({data:{contactId:row.id,state:body.optedIn?'opted_in':'opted_out'}});
   };
   t.mock.method(globalThis,'fetch',network);
   const user=()=>db.prepare('SELECT * FROM users WHERE id=?').get(id);
@@ -103,4 +103,11 @@ test('missing credentials never clear pending work and profile keys cannot encod
   assert.equal(f.user().crm_sync_pending,1);assert.equal(f.calls.length,0);
   const profile=crmContactBody(f.user());assert.deepEqual(profile.tags,['cdj3000']);
   assert.equal(Object.hasOwn(profile.metadata,'djpro3000_updates'),false);
+});
+
+test('a success status without matching consent acknowledgement does not clear pending work',async t=>{
+  const f=fixture(t);
+  t.mock.method(globalThis,'fetch',async(url,init)=>url.endsWith('/consent')?Response.json({data:{state:'no_contact'}}):f.network(url,init));
+  assert.equal(await pushToCrm(f.env,{id}),false);
+  assert.equal(f.user().crm_sync_pending,1);assert.equal(f.user().crm_consent_pending,1);
 });

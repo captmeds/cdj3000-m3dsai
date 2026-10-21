@@ -38,7 +38,9 @@ export async function pushToCrm(env, account) {
     const id = profile?.data?.id;
     if (!id) throw new Error('CRM did not acknowledge a contact ID');
     await env.DB.prepare('UPDATE users SET crm_contact_id = ? WHERE id = ? AND crm_sync_lease_token = ?').bind(id, user.id, token).run();
-    await send(env, 'consent', env.CRM_CONSENT_KEY, crmConsentBody(user));
+    const consent = await send(env, 'consent', env.CRM_CONSENT_KEY, crmConsentBody(user));
+    if (consent?.data?.contactId !== id || !['opted_in', 'opted_out', 'unchanged'].includes(consent.data.state))
+      throw new Error('CRM did not acknowledge consent for the same contact');
     // A change made while the request was running stays pending for a fresh snapshot.
     await env.DB.prepare(`UPDATE users SET crm_sync_pending = CASE WHEN crm_sync_version = ? THEN 0 ELSE 1 END,
       crm_consent_pending = CASE WHEN crm_sync_version = ? THEN 0 ELSE 1 END,
