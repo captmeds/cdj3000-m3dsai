@@ -41,7 +41,7 @@ def run(pg, name, tag, touch, cdp, shots):
     elif touch: pg.touchscreen.tap(x, y)
     else:
       pg.mouse.move(x, y); pg.mouse.down(); pg.wait_for_timeout(120); pg.mouse.up()
-    pg.wait_for_timeout(120)
+    pg.wait_for_timeout(30)
     after = pg.evaluate(READ, expr)
     ok = (after != before) if want is None else (after == (str(want).lower() if isinstance(want, bool) else str(want)))
     check(ok, f'{name} {tag} {lab}: {before} -> {after} (want {want})'); done += 1
@@ -56,8 +56,8 @@ with sync_playwright() as p:
       cdp = ctx.new_cdp_session(pg) if (mob and name == 'chromium') else None
       pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.efxPanel'); pg.wait_for_timeout(1200)
       counts = {}
-      if not mob:
-        counts['fit'] = run(pg, name, tag + ' fit', False, None, False)
+      if not mob or not pg.locator('.view-switch [data-view="efx"]').is_visible():
+        counts['fit'] = run(pg, name, tag + ' fit', mob, cdp, False)
       sw = pg.locator('.view-switch [data-view="efx"]')
       if sw.is_visible():
         (sw.tap() if mob else sw.click()); pg.wait_for_timeout(900)
@@ -76,6 +76,10 @@ with sync_playwright() as p:
       lamps = pg.evaluate("[...document.querySelectorAll('.efx-beatbtn')].map(b=>b.classList.contains('on')?1:0)")
       check(lamps == [1, 0, 0, 0, 0, 0, 0, 0], f'{name} {tag} beat lamps {lamps}')
       pg.locator('.efx1000').screenshot(path=f'{OUT}/efx-click-unit-{name}-{tag}.png')
+      # Native keyboard activation follows the same model action exactly once.
+      key = pg.locator('.efx-beatbtn', has_text=re.compile('^\\s*1/4\\s*$')).first
+      key.focus(); pg.keyboard.press('Enter'); pg.wait_for_timeout(50)
+      check(pg.evaluate('__cdj.efx.state().beat') == '1/4', f'{name} {tag} keyboard Enter')
       print(name, tag, counts)
       check(not errs, f'{name} {tag} errors {errs}')
       ctx.close()

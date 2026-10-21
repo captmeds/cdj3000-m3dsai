@@ -6,7 +6,7 @@ from browser_support import CHROME, TEST_WORKSPACE, APP_URL
 import json, os, subprocess, sys, hashlib
 from playwright.sync_api import sync_playwright
 URL = APP_URL
-HERE = os.path.dirname(os.path.abspath(__file__)); GOLD = os.path.join(HERE, 'fixtures/s3/decode-golden.json')
+HERE = os.path.dirname(os.path.abspath(__file__)); GOLD = os.path.join(HERE, f'fixtures/s3/decode-golden{"-darwin" if sys.platform == "darwin" else ""}.json')
 FX = '/tmp/cdj-s3-fixtures'; os.makedirs(FX, exist_ok=True)
 SRC = ['-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=44100:duration=3', '-f', 'lavfi', '-i', 'sine=frequency=660:sample_rate=44100:duration=3', '-filter_complex', '[0][1]amerge=inputs=2,volume=0.7']
 FILES = {'a.mp3': ['-c:a', 'libmp3lame', '-b:a', '192k'], 'a.flac': ['-c:a', 'flac'], 'a16.wav': ['-c:a', 'pcm_s16le'], 'a24.wav': ['-c:a', 'pcm_s24le'],

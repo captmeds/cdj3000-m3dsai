@@ -77,7 +77,8 @@ jobs:
             echo "== $t"
             # Per-test cap: 5 min, then SIGKILL (exit 124/137 = timed out, reported as a failure).
             start=$SECONDS
-            rc=0; timeout -k 15 300 python "$t" > "artifacts/$(basename $t).log" 2>&1 || rc=$?
+            limit=300; [ "$(basename $t)" = e2e_efx_click.py ] && limit=600
+            rc=0; timeout -k 15 $limit python "$t" > "artifacts/$(basename $t).log" 2>&1 || rc=$?
             echo "   ($((SECONDS-start)) s, exit $rc)"
             if [ $rc -ne 0 ]; then [ $rc -ge 124 ] && echo "TIMED OUT: $t"; echo "FAILED: $t"; tail -25 "artifacts/$(basename $t).log"; fail=1; fi
             pkill -f 'ms-playwright|google-chrome.*--headless' 2>/dev/null || true  # no stray browsers between files

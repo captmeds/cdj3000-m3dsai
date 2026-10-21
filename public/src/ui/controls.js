@@ -57,7 +57,7 @@ export function createButton({ label, hint, size = 'normal', className = '', tog
   // `pressed` is the press itself, apart from the LED: a panel that redraws its LEDs
   // from the model every frame (the EFX-1000) turns `lit` off between a real mouse's
   // down and up, and the release must still count as a press.
-  let pressed = false;
+  let pressed = false, pointerClick = false;
   const setLed = (on) => { lit = !!on; root.classList.toggle('on', lit); };
   const press = () => { pressed = true; setLed(toggle ? !lit : true); onDown && onDown(); };
   const letGo = (ev) => {
@@ -67,10 +67,16 @@ export function createButton({ label, hint, size = 'normal', className = '', tog
     onUp && onUp(ev);
     if (!toggle && onClick) onClick();
   };
-  const finish = (ev) => { letGo(ev); if (toggle && onClick) onClick(); };
+  const finish = (ev) => { letGo(ev); if (toggle && onClick) onClick(); if (ev?.type === 'pointerup') pointerClick = true; };
   root.addEventListener('pointerdown', (ev) => { ev.preventDefault(); root.setPointerCapture(ev.pointerId); press(); });
   root.addEventListener('pointerup', finish);
-  root.addEventListener('pointercancel', () => { pressed = false; if (!toggle) setLed(false); onUp && onUp(); });
+  root.addEventListener('pointercancel', () => { pressed = false; pointerClick = false; if (!toggle) setLed(false); onUp && onUp(); });
+  // Keyboard/assistive activation and click-only touch input (including macOS WebKit).
+  // Pointer releases already ran the action; consume their following native click once.
+  root.addEventListener('click', (ev) => {
+    if (ev.detail === 0 || !pointerClick) { press(); finish(); }
+    pointerClick = false;
+  });
   midiHandle(root, { kind: 'button', toggle, get label() { return label || hint || ''; }, press, release: () => finish() });
   return { root, setLed, setLabel: (v) => setText(caption, v), get led() { return lit; } };
 }
