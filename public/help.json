@@ -14,12 +14,21 @@
         ]
       },
       {
+        "id": "arrange-gear",
+        "heading": "Arrange your DJ gear",
+        "body": [
+          "Choose ARRANGE GEAR in the view menu to open a workspace containing the seven actual live devices. Drag a device by its name bar; its audio controls remain usable.",
+          "Use Workspace zoom, Focus gear and Gear size to reach and resize a device. Focus a name bar and use arrow keys to move it; hold Shift for larger movements.",
+          "Positions, sizes and zoom save automatically on this browser. RESET LAYOUT restores the starting arrangement. CLOSE ARRANGEMENT returns every device to the normal rig view. The master power and connect/disconnect controls remain available in the workspace."
+        ]
+      },
+      {
         "id": "full-rig",
         "heading": "Full rig power and connection",
         "body": [
-          "FULL POWER ON starts the shared audio engine. FULL POWER OFF stops both decks and the sampler, releases IGNITE loops, and suspends audio. Loaded tracks and settings are kept.",
+          "Use the master bar at the bottom of every view. MASTER ON powers all device displays and audio. MASTER OFF stops playback and repeating pads, suspends audio, and makes every device cold, dark and inactive. Loaded tracks and settings are kept.",
           "CONNECT FULL RIG patches decks to CH1/CH2 and the sampler to CH3 LINE, opens those faders, centres the crossfader and enables the MASTER insert through EFX-1000 → RMX-1000 → IGNITE. It removes RETURN inputs to prevent return feedback.",
-          "The preset clears bypass, enables input/sample sources and shares master tempo. Individual effect levers and amounts stay as you set them. Load music or play pads; connection does not start a deck."
+          "The preset clears bypass, enables input/sample sources and shares master tempo. DISCONNECT RIG removes the sampler/effect return patch and clock links. Individual effect levers and amounts stay as you set them. Load music or play pads; connection does not start a deck."
         ]
       },
       {
@@ -449,12 +458,21 @@
         ]
       },
       {
+        "id": "arrange-gear",
+        "heading": "Atur posisi perangkat DJ",
+        "body": [
+          "Pilih ARRANGE GEAR pada menu tampilan untuk membuka ruang kerja berisi tujuh perangkat aktif. Seret bilah nama untuk memindahkan perangkat; kontrol audionya tetap dapat dipakai.",
+          "Gunakan Workspace zoom, Focus gear, dan Gear size untuk memilih dan mengubah ukuran perangkat. Fokuskan bilah nama lalu gunakan tombol panah untuk memindahkannya; tahan Shift untuk langkah lebih besar.",
+          "Posisi, ukuran, dan zoom disimpan otomatis di browser ini. RESET LAYOUT mengembalikan susunan awal. CLOSE ARRANGEMENT mengembalikan semua perangkat ke tampilan rig normal. Kontrol daya master dan koneksi tetap tersedia di ruang kerja."
+        ]
+      },
+      {
         "id": "full-rig",
         "heading": "Daya dan koneksi seluruh rig",
         "body": [
-          "FULL POWER ON menyalakan mesin audio bersama. FULL POWER OFF menghentikan kedua deck dan sampler, melepas loop IGNITE, lalu menangguhkan audio. Trek dan pengaturan tetap tersimpan.",
+          "Gunakan panel master di bawah setiap tampilan. MASTER ON menyalakan tampilan semua perangkat dan audio. MASTER OFF menghentikan pemutaran dan pad berulang, menangguhkan audio, serta membuat semua perangkat gelap dan tidak aktif. Trek dan pengaturan tetap tersimpan.",
           "CONNECT FULL RIG menghubungkan deck ke CH1/CH2 dan sampler ke CH3 LINE, membuka ketiga fader, memusatkan crossfader, dan mengaktifkan insert MASTER melalui EFX-1000 → RMX-1000 → IGNITE. Input RETURN dilepas untuk mencegah umpan balik.",
-          "Preset mematikan bypass, mengaktifkan sumber input dan sampel, serta membagikan tempo master. Tuas dan jumlah efek tetap sesuai pilihan Anda. Muat musik atau mainkan pad; koneksi tidak otomatis memutar deck."
+          "Preset mematikan bypass, mengaktifkan sumber input dan sampel, serta membagikan tempo master. DISCONNECT RIG memutus jalur sampler/efek dan sinkronisasi tempo. Tuas dan jumlah efek tetap sesuai pilihan Anda. Muat musik atau mainkan pad; koneksi tidak otomatis memutar deck."
         ]
       },
       {

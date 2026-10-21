@@ -70,7 +70,7 @@ try:
      with g.expect_file_chooser() as chooser:press('.music-library button:has-text("UPLOAD MP3")')
      chooser.value.set_files(fixture);g.get_by_role('status').filter(has_text='MP3 upload complete.').wait_for();press('.music-library-list li:first-child button:has-text("LOAD A")',True);g.get_by_role('status').filter(has_text='loaded on deck A.').wait_for(timeout=30000)
      assert g.evaluate('()=>__cdj.rig.deckA.track.duration')>0
-    signal=g.evaluate('''async()=>{const e=__cdj.engine,ctx=e.ctx,an=ctx.createAnalyser();an.fftSize=1024;e.masterSum.connect(an);await ctx.resume();__cdj.rig.deckA.play();let peak=0;for(let i=0;i<7;i++){await new Promise(r=>setTimeout(r,60));const x=new Float32Array(1024);an.getFloatTimeDomainData(x);peak=Math.max(peak,Math.sqrt(x.reduce((s,v)=>s+v*v,0)/x.length));}__cdj.rig.stopAll();e.masterSum.disconnect(an);return peak;}''');assert signal>.005,(name,'stored MP3 mixer signal',signal)
+    mixer_signal=g.evaluate('''async()=>{const e=__cdj.engine,ctx=e.ctx,an=ctx.createAnalyser();an.fftSize=1024;e.masterSum.connect(an);await ctx.resume();__cdj.rig.deckA.play();let peak=0;for(let i=0;i<7;i++){await new Promise(r=>setTimeout(r,60));const x=new Float32Array(1024);an.getFloatTimeDomainData(x);peak=Math.max(peak,Math.sqrt(x.reduce((s,v)=>s+v*v,0)/x.length));}__cdj.rig.stopAll();e.masterSum.disconnect(an);return peak;}''');assert mixer_signal>.005,(name,'stored MP3 mixer signal',mixer_signal)
     press('.music-library>button:has-text("DONE")');assert not errors,(name,w,h,errors);print(name,w,h,'private library native controls/deck load PASS',flush=True)
     if g.evaluate('()=>!!__cdj.engine.ctx'):g.evaluate('()=>__cdj.engine.ctx.close()')
     c.close()
