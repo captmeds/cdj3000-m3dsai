@@ -5,7 +5,7 @@ Owner-approved plan: every registered account gets **100 MB** (100,000,000 bytes
 ## Deployment prerequisites
 
 - Private R2 bucket `djpro3000-user-music`, binding `MUSIC`. The bucket has been created; public access is not enabled. Do not reuse another business bucket.
-- Apply additive `migrate-007.sql` to `cdj3000-users` before deploying the music routes. It creates only music account/track/billing-event tables; no existing users, CRM records or audio are changed.
+- Additive `migrate-007.sql` is applied to `cdj3000-users`; it created only music account/track/billing-event tables. The free library is live in v0.0.82 / `live-v73-eb0a989e`.
 - The newer master-power/Arrange Gear main is merged and retained.
 - Free storage works without Stripe. Paid controls stay disabled until all three Stripe values below are configured. No user is automatically subscribed or charged.
 
