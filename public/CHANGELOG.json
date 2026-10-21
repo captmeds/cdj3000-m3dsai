@@ -2,6 +2,14 @@
  "title": "DJPRO3000 changelog",
  "entries": [
   {
+   "date": "2026-10-21 10:33 WIB",
+   "version": "0.0.65",
+   "title": "Engine internals rewritten (part 2): file loading",
+   "changed": [
+    "File decoding, loading and the track list are rewritten as M3DS AI code. The built-in demo tracks have a new sound (same names, tempo, key and length)."
+   ]
+  },
+  {
    "date": "2026-10-21 10:32 WIB",
    "version": "0.0.64",
    "title": "Engine internals rewritten (part 1)",
