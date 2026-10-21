@@ -1,4 +1,4 @@
-# Deck Society watermark: a fixed full-viewport layer of repeating -9deg logos BEHIND the rig.
+# Deck Society watermark: a fixed full-viewport layer of repeating -15deg logos BEHIND the rig.
 # Checks it covers the viewport, sits behind (controls stay on top / clickable), is faint, and
 # that the old small logo is gone. iPhone/iPad/desktop sizes, Chromium + WebKit.
 import os, sys

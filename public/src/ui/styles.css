@@ -1684,5 +1684,5 @@ section.deck.mp-locked::after { content: "OTHER DJ'S DECK · " attr(data-mp-owne
 /* Deck Society (default wallpaper): plain near-black background; the logo is its own element
    is a faint repeating watermark of tilted logos covering the whole page behind the rig (src/ui/ds-logo.js). */
 html.wallpaper-ds:not(.wallpaper-off) body { background: #0b0b0d; }
-.ds-logo { position: fixed; inset: 0; z-index: -1; pointer-events: none; background-color: transparent; background-image: url(/brand/decksociety/ds-tile.png); background-image: image-set(url(/brand/decksociety/ds-tile.webp) type('image/webp'), url(/brand/decksociety/ds-tile.png) type('image/png')); background-repeat: repeat; background-size: 300px 230px; background-position: 0 0; }
+.ds-logo { position: fixed; inset: 0; z-index: -1; pointer-events: none; background-color: transparent; background-image: url(/brand/decksociety/ds-tile.png); background-image: image-set(url(/brand/decksociety/ds-tile.webp) type('image/webp'), url(/brand/decksociety/ds-tile.png) type('image/png')); background-repeat: repeat; background-size: 300px 240px; background-position: 0 0; }
 .ds-logo[hidden] { display: none; }

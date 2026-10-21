@@ -2,6 +2,14 @@
  "title": "DJPRO3000 changelog",
  "entries": [
   {
+   "date": "2026-10-21 10:47 WIB",
+   "version": "0.0.68",
+   "title": "Deck Society watermark angle",
+   "changed": [
+    "The repeating Deck Society logos behind the rig are now tilted at about -15 degrees."
+   ]
+  },
+  {
    "date": "2026-10-21 10:43 WIB",
    "version": "0.0.67",
    "title": "Deck Society watermark",
