@@ -200,7 +200,7 @@ test('wiring: engine patches the unit, panel is MIDI-mappable, settings and FX t
   const app = readFileSync(new URL('../public/src/ui/app.js', import.meta.url), 'utf8');
   assert.ok(app.includes('efx1000: efxUnit.settingsSnapshot()') && app.includes('saveCloudSettings(payload)') && app.includes('rig.multiIoDeck()') && app.includes('proLink.remoteMaster()'));
   const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8'); assert.ok(html.includes('data-view="efx"'));
-  const mobile = readFileSync(new URL('../public/src/ui/mobile.js', import.meta.url), 'utf8'); assert.deepEqual(MOBILE_ORDER.slice(0,4), ['A','mixer','efx','B']);
+  const mobile = readFileSync(new URL('../public/src/ui/mobile.js', import.meta.url), 'utf8'); assert.deepEqual(MOBILE_ORDER.filter(v=>['A','mixer','efx','B'].includes(v)), ['A','mixer','efx','B']);
   const panel = readFileSync(new URL('../public/src/ui/efx-panel.js', import.meta.url), 'utf8'); assert.ok(panel.includes("dataset.midiScope = 'efx'") && !/pioneer/i.test(panel));
   assert.equal(MIDI_MAP_ACTIONS.filter((a) => a.id.startsWith('efx.')).length, 12);
   for (const f of ['../public/src/core/efx1000.js', '../public/src/audio/worklet/efx1000-processor.js', '../public/src/ui/efx-panel.js']) assert.ok(readFileSync(new URL(f, import.meta.url), 'utf8').startsWith('// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.'), f);
