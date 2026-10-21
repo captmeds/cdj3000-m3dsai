@@ -1,3 +1,4 @@
+import { pushToCrm, syncConsent, retryCrmSync } from './crm.js';
 // Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 // DJPRO3000. Portions derived from "CDJ-3000 In Browser" by Dinkum (MIT); that notice is in THIRD-PARTY-NOTICES.md.
 export { LinkRoom, LinkBudget } from './link-room.js';
@@ -177,53 +178,17 @@ async function sendReset(env, origin, user) {
   });
 }
 
-const OPTIN_TAG = 'djpro3000-updates';
-function crmContactBody(user) {
-  const on = !!user.marketing_opt_in;
-  const tags = on ? ['cdj3000', OPTIN_TAG] : ['cdj3000'];
-  return { displayName: user.full_name, email: user.email, phone: user.phone || undefined, whatsapp: user.phone || undefined, source: 'cdj3000', acquisitionSource: 'Website', tags, metadata: { tags, signup: 'cdj3000.m3dsai.com', whatsapp: user.phone || undefined, djpro3000_updates: { opted_in: on, consent_at: on ? user.opt_in_at : null } } };
-}
-/** Sync a consent change to the CRM (wa-m3dsai POST /platform/api/businesses/<id>/consent, needs a consent:write key in CRM_CONSENT_KEY).
- *  Until the CRM side is live this fails softly: the change stays in D1 with crm_consent_pending = 1
- *  and is retried on the next account visit. Never sends any email. */
-async function syncConsent(env, user) {
-  const log = (status, detail) => env.DB.prepare('INSERT INTO crm_push_log (user_id, status, detail) VALUES (?, ?, ?)').bind(user.id, status, String(detail).slice(0, 500)).run();
-  const setPending = (n) => env.DB.prepare('UPDATE users SET crm_consent_pending = ? WHERE id = ?').bind(n, user.id).run();
-  try {
-    if (!env.CRM_API_KEY || !env.CRM_BUSINESS_ID) { await setPending(1); return log('consent_skipped', 'not configured'); }
-    const on = !!user.marketing_opt_in;
-    const res = await fetch(`${env.CRM_BASE}/platform/api/businesses/${encodeURIComponent(env.CRM_BUSINESS_ID)}/consent`, {
-      method: 'POST', headers: { authorization: `Bearer ${env.CRM_CONSENT_KEY || env.CRM_API_KEY}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ email: user.email, displayName: user.full_name, tag: OPTIN_TAG, optedIn: on, at: on ? user.opt_in_at : user.opt_out_at, source: 'cdj3000' }),
-    });
-    if (!res.ok) { await setPending(1); return log('consent_pending', `${res.status}`); }
-    await setPending(0); return log('consent_ok', on ? 'opt-in' : 'opt-out');
-  } catch (e) { await setPending(1); return log('consent_error', e?.message || e); }
-}
 function accountPage(me, msg = '') {
   const on = !!me.marketing_opt_in;
   const since = on ? me.opt_in_at : me.opt_out_at;
   return page('Account', `<h1>Your account</h1>${msg ? `<div class="ok" style="background:#1d3b2a;border:1px solid #2e7a4f;color:#b4ffd0;padding:9px 12px;border-radius:8px;font-size:14px">${esc(msg)}</div>` : ''}<p style="font-size:14px;color:#b9b3c7">${esc(me.full_name || '')}<br>${esc(me.email)}</p><form method="post" action="/auth/account"><label class="optin" style="display:flex;gap:8px;align-items:flex-start;font-size:14px;color:#eaf2ff"><input type="checkbox" id="marketing_opt_in" name="marketing_opt_in" value="1" style="width:auto;margin-top:3px"${on ? ' checked' : ''}> <span>Send me DJPRO3000 product updates and news (unsubscribe anytime)</span></label>${since ? `<p class="alt" style="font-size:12px">${on ? 'Subscribed' : 'Unsubscribed'} on ${esc(String(since).slice(0, 10))}.</p>` : ''}<button type="submit">Save</button></form><div class="alt"><a href="/">Back to DJPRO3000</a> · <a href="/auth/logout">Sign out</a></div>`);
 }
 
-async function pushToCrm(env, user) {
-  const log = (status, detail) => env.DB.prepare('INSERT INTO crm_push_log (user_id, status, detail) VALUES (?, ?, ?)').bind(user.id, status, String(detail).slice(0, 500)).run();
-  try {
-    if (!env.CRM_API_KEY || !env.CRM_BUSINESS_ID) { console.log('crm_push skipped: CRM_API_KEY/CRM_BUSINESS_ID not configured'); return log('skipped', 'not configured'); }
-    const res = await fetch(`${env.CRM_BASE}/platform/api/businesses/${encodeURIComponent(env.CRM_BUSINESS_ID)}/contacts`, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${env.CRM_API_KEY}`, 'content-type': 'application/json' },
-      body: JSON.stringify(crmContactBody(user)),
-    });
-    const text = await res.text();
-    if (!res.ok) { console.error('crm_push failed', res.status, text.slice(0, 200)); return log('failed', `${res.status} ${text.slice(0, 200)}`); }
-    let id = null; try { const j = JSON.parse(text); id = j?.data?.id || j?.id || j?.contact?.id || null; } catch {}
-    if (id) await env.DB.prepare('UPDATE users SET crm_contact_id = ? WHERE id = ?').bind(id, user.id).run();
-    return log('ok', id || 'created');
-  } catch (e) { console.error('crm_push error', e?.message); return log('error', e?.message || e); }
-}
 
 export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(retryCrmSync(env));
+  },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const p = url.pathname;
