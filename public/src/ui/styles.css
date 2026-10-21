@@ -1682,7 +1682,7 @@ section.deck.mp-locked { position: relative; }
 section.deck.mp-locked::after { content: "OTHER DJ'S DECK · " attr(data-mp-owner); position: absolute; inset: 0; background: rgba(10, 8, 20, .55); color: #d9c8ff; font: 700 16px system-ui; display: flex; align-items: flex-start; justify-content: center; padding-top: 12px; z-index: 60; pointer-events: all; }
 
 /* Deck Society (default wallpaper): plain near-black background; the logo is its own element
-   in the band between the header and the rig (src/ui/ds-logo.js), never behind controls. */
+   is a faint repeating watermark of tilted logos covering the whole page behind the rig (src/ui/ds-logo.js). */
 html.wallpaper-ds:not(.wallpaper-off) body { background: #0b0b0d; }
-.ds-logo { position: fixed; z-index: 1; pointer-events: none; user-select: none; object-fit: contain; opacity: .9; transform-origin: 50% 50%; filter: drop-shadow(0 6px 10px rgba(0,0,0,.55)); }
+.ds-logo { position: fixed; inset: 0; z-index: -1; pointer-events: none; background-color: transparent; background-image: url(/brand/decksociety/ds-tile.png); background-image: image-set(url(/brand/decksociety/ds-tile.webp) type('image/webp'), url(/brand/decksociety/ds-tile.png) type('image/png')); background-repeat: repeat; background-size: 300px 230px; background-position: 0 0; }
 .ds-logo[hidden] { display: none; }

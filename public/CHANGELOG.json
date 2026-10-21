@@ -2,6 +2,14 @@
  "title": "DJPRO3000 changelog",
  "entries": [
   {
+   "date": "2026-10-21 10:43 WIB",
+   "version": "0.0.67",
+   "title": "Deck Society watermark",
+   "changed": [
+    "The Deck Society wallpaper is now a faint repeating pattern of tilted logos covering the whole page behind the rig, on desktop and mobile. The small logo above the rig is gone."
+   ]
+  },
+  {
    "date": "2026-10-21 10:45 WIB",
    "version": "0.0.66",
    "title": "Deck Society logo tilt",
