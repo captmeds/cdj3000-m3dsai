@@ -4,11 +4,11 @@ Written 2026-10-21 15:20 WIB by Grok Bot (the Delivery executor). This brief is 
 self-contained. All times are WIB (UTC+7).
 
 ## 1. Live state — current Codex checkpoint
-- **Live: `live-v75-95fd2933`, v0.0.84**, Cloudflare `95fd2933-ac40-4468-9915-20f107c1fb7b` at 100%. Release commit `d48e6a6` (PR #19).
-- **Rollback:** `dca02288-1858-4c5d-bc0d-8c22ae2e93da`, v0.0.83 (`live-v74-dca02288`). Do not roll back before the MpRoom migration.
+- **Live: `live-v76-35f705e2`, v0.0.85**, Cloudflare `35f705e2-9c55-4385-b13a-35a24841f0be` at 100%. Release commit `d67de9b` (PR #20).
+- **Rollback:** `95fd2933-ac40-4468-9915-20f107c1fb7b`, v0.0.84 (`live-v75-95fd2933`). Do not roll back before the MpRoom migration.
 - Main includes the deployed CRM/consent reconciliation from `cleanroom` (`653baec`); no production D1 migration or CRM backfill was performed by Codex.
-- Next free release tag is **v76**; check remote tags and `wrangler deployments status` immediately before every deploy. Preserve any intervening deployment.
-- Local validation: 136 unit entries; all 2,135 transport golden states; six-size Chromium/WebKit native input for RMX, DJS and IGNITE; measured audio through every loop order; project PCM roundtrip; EFX regression and deck sync. New Linux CI jobs are blocked by account billing; the previous run failed the now-repaired return probe and overall step timeout. Do not claim a fresh green.
+- Next free release tag is **v77**; check remote tags and `wrangler deployments status` immediately before every deploy. Preserve any intervening deployment.
+- Local validation: 138 unit entries; all 2,135 transport golden states; six-size Chromium/WebKit native input for RMX, DJS and IGNITE; measured audio through every loop order; project PCM roundtrip; EFX regression and deck sync. New Linux CI jobs are blocked by account billing; the previous run failed the now-repaired return probe and overall step timeout. Do not claim a fresh green.
 - Live public checks: login 200, healthz `ok`, protected app 302. Functional audio/UI verification was local, not an authenticated production browser session.
 
 ## Current continuation priorities
@@ -18,7 +18,7 @@ Continue in stages:
 1. **Full DJS build:** local rig master takeover and physical MIDI verification remain. v0.0.84 delivers MIDI tracks/clock input, Through/capture, insert FX/LFO, USER assignments, scene tools, recording/render and tempo controls as browser adaptations. Actual scope is in `docs/djs1000-plan.md`; its original 78-row target totals are NOT completed totals.
 2. **IGNITE remaining adaptations:** portable banks/full browse, full utility UI, manufacturer MIDI implementation/clock input. See `docs/rmx-ignite-plan.md`. Existing local slots persist on this device; no audio upload.
 3. **RMX-1000 follow-up:** portable/local bank persistence (currently session-only) and physical MIDI validation. See `docs/rmx1000-manual-gap.md`.
-4. **Strict rewrite S4–S7:** waveform, beatgrid and rig remain (hot cues are live in S4c); S5–S7 remain. Transport is live; preserve the MIT notice. New sampler adapters invoke the existing licensed SoundColorFx; do not count that class as rewritten. See `docs/sampler-provenance.md`.
+4. **Strict rewrite S4–S7:** audio onset/tempo estimation in beatgrid and rig remain; S5–S7 remain. Hot cues, waveform analysis and BeatGrid/TapTempo timing classes are live (S4c/d/e). Transport is live; preserve the MIT notice. New sampler adapters invoke the existing licensed SoundColorFx; do not count that class as rewritten. See `docs/sampler-provenance.md`.
 5. **CI:** current jobs cannot start because GitHub account billing/spending is blocked. The prior audio-return probe and overall timeout failures were repaired and locally verified. Do not claim current CI green or remove/quarantine tests.
 6. Maschine MK2 stays ON HOLD. External m3ds-os full manual gap matrices were unavailable; do not invent their counts. No agents sent emails or messages to Grok.
 
@@ -213,3 +213,5 @@ git tag live-vNN-<8hex>; git push origin HEAD:main --tags        # never force-p
 - Waveform/grid timing candidate PR #20: original waveform replacement matches 215 recorded public states; original BeatGrid/TapTempo matches 432 recorded states. Audio onset/tempo analysis in beatgrid remains old. Built existing S3 track/waveform goldens and deck-sync precision pass in Chromium/WebKit; six-size native cue matrix passes. See rewrite-s4d/e provenance. Portable bank work is separate PR #22.
 
 - Rewrite candidate v0.0.85 (PR #20) is reconciled with live v0.0.84. All 138 unit entries and production build pass; built S3 track/waveform goldens, sync precision, native six-size cue recall, expanded sampler and full-rig power/patch pass in Chromium/WebKit. Rollback prepared as `95fd2933-ac40-4468-9915-20f107c1fb7b`. Onset/tempo estimation, rig and S5–S7 are still pending. No fresh green CI: account billing prevents startup.
+
+- Original waveform and grid timing LIVE v0.0.85 / `live-v76-35f705e2`, Cloudflare `35f705e2-9c55-4385-b13a-35a24841f0be` at 100%, release `d67de9b` / PR #20. Rollback v0.0.84 `95fd2933-ac40-4468-9915-20f107c1fb7b`. All 138 unit entries, 215 waveform/432 timing states, production build, original track/waveform goldens, sync precision and native six-size cue/sampler/full-rig checks pass locally. Public login 200, healthz ok, app 302. Remaining onset/tempo estimation, rig and S5–S7 are not complete; MIT notice retained. Paid storage remains disabled. Portable banks are PR #22, not yet live.
