@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <!-- The page's own version, mirrored from version.json: the INFO screen's VERSION No.
          row shows what a page can truthfully know about itself (manual p.77). -->
-    <meta name="app-version" content="0.0.81" />
+    <meta name="app-version" content="0.0.82" />
     <title>DJPRO3000 — two decks and a mixer in your browser</title>
     <meta name="description" content="DJPRO3000: two CDJ-style decks and a mixer, emulated in your browser. Load your own tracks and mix with beat sync, hot cues, loops, slip, vinyl scratch, master tempo, Beat FX and Sound Color FX. Nothing to install." />
     <link rel="canonical" href="https://cdj3000.m3dsai.com/" />
@@ -108,6 +108,7 @@
     <script>try{var d=document.documentElement,w=localStorage.getItem("cdj:wallpaper")||"decksociety",m=Number(localStorage.getItem("cdj:wallpaperDim"));if(w==="none"||w==="off")d.classList.add("wallpaper-off");else if(w==="decksociety"){d.classList.add("wallpaper-ds");d.style.setProperty("--wall-img","none")}else if(w==="astro"||w==="crowd"){var p=innerWidth*(devicePixelRatio||1),b="/brand/wallpaper/wall-"+w+"-"+(w==="decksociety"?(innerHeight>innerWidth?"portrait":p>1920?3840:1920):(p>1400?2560:1280));d.style.setProperty("--wall-img",'image-set(url("'+b+'.webp") type("image/webp"), url("'+b+'.jpg") type("image/jpeg"))')}if(m>=0.3&&m<=0.9)d.style.setProperty("--wall-dim",m)}catch(e){}</script>
   <link rel="stylesheet" href="/src/ui/sampler-styles.css" />
   <link rel="stylesheet" href="/src/ui/gear-workspace.css" />
+  <link rel="stylesheet" href="/src/ui/cloud-music.css" />
   </head>
   <body>
     <header class="app-header">
@@ -196,6 +197,6 @@
     <!-- data-cfasync="false": Cloudflare's Rocket Loader rewrites and defers scripts it
          does not recognise; the rig's module must load as a plain ES module. -->
     <script>try{if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__DJ_SKIP_BOOT=1}catch(e){}</script>
-    <script type="module" data-cfasync="false" src="./src/ui/app.js"></script><footer class="m3-credit" style="position:fixed;left:0;right:0;bottom:0;z-index:50;padding:3px 10px;font:11px/1.4 system-ui,sans-serif;color:#9ca3af;background:rgba(20,18,28,.85);text-align:center;pointer-events:auto">Support: <a href="mailto:meds@m3dsai.com" style="color:#e8845a">meds@m3dsai.com</a> · <a href="/auth/logout" style="color:#9ca3af">Sign out</a> · <span class="m3-disclaimer" style="font-size:10px;color:#9ca3af">CDJ, DJM and rekordbox are trademarks of AlphaTheta Corporation (Pioneer DJ). DJPRO3000 is an independent M3DS AI product and is not affiliated with, endorsed or sponsored by them.</span> · <a href="https://m3dsai.com/privacy-policy" target="_blank" rel="noopener" style="color:#9ca3af">Privacy Policy</a> · <a href="https://m3dsai.com/terms-of-service" target="_blank" rel="noopener" style="color:#9ca3af">Terms</a></footer><script type="module" src="/src/ui/sampler-rack.js"></script>
+    <script type="module" data-cfasync="false" src="./src/ui/app.js"></script><footer class="m3-credit" style="position:fixed;left:0;right:0;bottom:0;z-index:50;padding:3px 10px;font:11px/1.4 system-ui,sans-serif;color:#9ca3af;background:rgba(20,18,28,.85);text-align:center;pointer-events:auto">Support: <a href="mailto:meds@m3dsai.com" style="color:#e8845a">meds@m3dsai.com</a> · <a href="/auth/logout" style="color:#9ca3af">Sign out</a> · <span class="m3-disclaimer" style="font-size:10px;color:#9ca3af">CDJ, DJM and rekordbox are trademarks of AlphaTheta Corporation (Pioneer DJ). DJPRO3000 is an independent M3DS AI product and is not affiliated with, endorsed or sponsored by them.</span> · <a href="https://m3dsai.com/privacy-policy" target="_blank" rel="noopener" style="color:#9ca3af">Privacy Policy</a> · <a href="https://m3dsai.com/terms-of-service" target="_blank" rel="noopener" style="color:#9ca3af">Terms</a></footer><script type="module" src="/src/ui/sampler-rack.js"></script><script type="module" src="/src/ui/cloud-music.js"></script>
   </body>
 </html>

@@ -3,6 +3,20 @@
  "entries": [
 {
   "date": "2026-10-21",
+  "version": "0.0.82",
+  "title": "Private MP3 library connected to both decks",
+  "added": [
+    "MY MUSIC private MP3 uploads with 100 MB free storage per registered account and LOAD A / LOAD B deck controls.",
+    "Storage usage, upload progress and cancellation, private track deletion and owner-only audio downloads.",
+    "Prepared optional 1 GB total storage for USD $5/month; checkout stays disabled until Stripe is configured."
+  ],
+  "changed": [
+    "Concurrent uploads reserve quota atomically; paid expiry keeps existing tracks available.",
+    "Spotify DJ partner options are linked from the library; direct streaming into this rig requires partner authorization."
+  ]
+},
+{
+  "date": "2026-10-21",
   "version": "0.0.81",
   "title": "Master power, disconnect and movable DJ workspace",
   "added": [

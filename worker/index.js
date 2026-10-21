@@ -1,3 +1,5 @@
+import { musicRoutes } from './music.js';
+import { billingRoutes, stripeWebhook } from './music-billing.js';
 import { pushToCrm, syncConsent, retryCrmSync } from './crm.js';
 // Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 // DJPRO3000. Portions derived from "CDJ-3000 In Browser" by Dinkum (MIT); that notice is in THIRD-PARTY-NOTICES.md.
@@ -192,6 +194,7 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const p = url.pathname;
+    if(p==='/api/music-billing/webhook')return stripeWebhook(req,env);
     const ip = req.headers.get('cf-connecting-ip') || 'unknown';
     if (PUBLIC.has(p)) return env.ASSETS.fetch(req);
 
@@ -399,6 +402,9 @@ export default {
       if (req.method === 'GET' && (req.headers.get('accept') || '').includes('text/html')) return Response.redirect(`${url.origin}/auth/check-email`, 302);
       return new Response(null, { status: 403, headers: SEC });
     }
+
+    if(p.startsWith('/api/music-billing/'))return (await billingRoutes(req,env,user,url))||new Response('Not found',{status:404});
+    if(p==='/api/music'||p.startsWith('/api/music/'))return musicRoutes(req,env,user,url);
 
     // ---- Protect APIs (signed-in only) ----
     if (p === '/api/boot' && req.method === 'GET') {
