@@ -34,3 +34,6 @@ test('all original effects remain finite over sustained input and release MUTE r
 test('recorded rolls retain their duration and release follows the originally pressed slot',()=>{
  const events=[];const u=new RmxIgnite({onEvent:e=>events.push(e)});u.deletePress();u.deleteRelease();u.roll('1/4',true,0);u.selected=1;u.roll('1/4',false,0.5);assert.equal(u.rolls.size,0);events.length=0;u.tick(2,2.5);assert.equal(events.length,4);assert.ok(events.every(e=>e.slot==='ignite-0'));assert.deepEqual(events.map(e=>e.time),[2,2.125,2.25,2.375]);
 });
+test('SYNC follows master phase across beat wraps without resetting live roll counters',()=>{
+ const u=new RmxIgnite();u.bpmMode='SYNC';u.feed(120,0.9,0);const a=u.clock.beatAt(0);u.feed(120,0.1,0.1);const b=u.clock.beatAt(0.1);assert.ok(b>a);assert.ok(Math.abs((b%1+1)%1-0.1)<1e-8);u.feed(120,undefined,0.2);assert.equal(u.syncWaiting,true);
+});

@@ -52,3 +52,13 @@ test('portable local project preserves PCM and rejects missing or non-finite sam
 test('duration color extends a sample beyond its source length while pitch remains independent',()=>{
  const e=new PadEngine(8000);e.setSample(0,[Float32Array.from({length:800},(_,i)=>Math.sin(i*2*Math.PI*200/8000))],8000);e.setPerformance({durationFactor:2});e.trigger({slot:0});const out=[new Float32Array(1800),new Float32Array(1800)];e.render(out);assert.ok(out[0].slice(900,1400).some(x=>Math.abs(x)>0.2));assert.ok(out[0].slice(1650).every(x=>x===0));assert.ok(out[0].every(Number.isFinite));
 });
+test('manual repeat strip uses 1 to 1/8 beat only while a performance pad is held',()=>{
+ const events=[],d=new Djs1000({onEvent:e=>events.push(e)});d.stripMode='REPEAT';d.strip=1;d.stripActive=true;d.pad(0,1,0);events.length=0;d.tick(0,0.25);assert.equal(events.length,3);assert.deepEqual(events.map(e=>e.time),[0.0625,0.125,0.1875]);assert.ok(events.every(e=>e.tag==='repeat'));d.releasePad(0,0.25);events.length=0;d.tick(0.25,0.5);assert.equal(events.length,0);
+});
+test('beat sync quantizes start and follows a wrapped master phase without duplicating polls',()=>{
+ const events=[],d=new Djs1000({onEvent:e=>events.push(e)});d.syncOn=true;d.followClock(120,0.25,0);d.setStep(0,0,true);events.length=0;d.play(0);d.tick(0,0.5);assert.equal(events.filter(e=>e.type==='on')[0].time,0.375);d.followClock(120,0.05,0.4);assert.ok(Math.abs(((d.clock.beatAt(0.4)%1)+1)%1-0.05)<1e-8);
+});
+
+test('lifting repeat strip cancels only its lookahead events',()=>{
+ const events=[],d=new Djs1000({onEvent:e=>events.push(e)});d.stripMode='REPEAT';d.strip=1;d.stripActive=true;d.pad(0,1,0);d.tick(0,0.1);d.stripActive=false;events.length=0;d.tick(0.04,0.14);assert.deepEqual(events,[{type:'clear',tag:'repeat',time:0.04}]);
+});

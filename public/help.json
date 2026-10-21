@@ -49,6 +49,32 @@
         ]
       },
       {
+        "id": "djs1000",
+        "heading": "Performance sampler (PADS)",
+        "body": [
+          "Open PADS for the DJS-1000 style sampler. The generated kit is ready to play. Press LOAD SAMPLE to put your own audio on the selected track; files stay in this browser.",
+          "The sampler uses mixer CH3 with input LINE. Use its trim, EQ, colour FX, fader, crossfader, CUE and sends. If CH3 was changed, PATCH CH3 TO LINE reconnects it.",
+          "TRACK plays/selects a track. MUTE toggles track mutes; SLICE and HOT SLICE use sixteen equal portions of the selected sample; SCALE plays sixteen semitones. Track controls set level, pan, pitch, crop, envelope and choke group.",
+          "Choose a scene/pattern, length and bar, then enter steps. REC captures pads while playing; SHIFT + REC undoes the last sequence edit. STOP returns to the start; hold STOP while stopped for gate playback. REPEAT repeats held pads at 1, 1/2, 1/4 or 1/8 beat while the strip is active.",
+          "BEAT SYNC follows the playing master deck BPM and beat phase; SYNC WAIT means no playing master is available. MIDI MASTER sends clock/start/stop only to the Web MIDI output chosen in UTILITY. It does not make the sampler the local deck master. Safari has no Web MIDI.",
+          "PROJECT saves locally or exports/imports a .m3djs.json file with used samples. MY SETTINGS stores control preferences only; audio is never uploaded. Keep an exported project as a backup.",
+          "On phones, choose PADS, SEQUENCE, TRACK or SETUP inside the unit. This is the first sampler stage: live sampling, audio rendering, per-track FX/LFO, full hardware MIDI and local master takeover remain pending."
+        ]
+      },
+      {
+        "id": "rmx-ignite",
+        "heading": "RMX-IGNITE style effects",
+        "body": [
+          "Open IGNITE for the original browser adaptation based on the RMX-IGNITE manual. Its input sits after EFX-1000 in the mixer FX loop. Turn on mixer INSERT, or use a channel set to RETURN. The routing hint shows when the return is disconnected.",
+          "INPUT and SMPLR independently choose which sounds enter the band effects. Select a LEVER FX and use momentary ON or latched HOLD for LOW, MID or HI. ISOLATE FX uses three bipolar knobs; clicking the selected effect again deselects it.",
+          "RELEASE adds an echo while held, with DRY or MUTE underneath. Letting go deselects the band effects and stops sampler playback; the physical knob/lever positions stay where you left them.",
+          "The four sample pads play generated sounds or locally loaded files. Select a slot, then BROWSE to replace it. Total bank audio is limited to sixteen seconds; UTILITY selects one-shot or loop. Use the ten roll divisions and HOLD to latch rolls.",
+          "OVERDUB records pad hits and held rolls into a four-beat loop. While recording, hold HOLD/MUTE and press a pad to mute its recorded hits; hold OVERDUB/DELETE and press a pad or roll to delete those events.",
+          "Sampler COLOR FX offers ECHO, SPACE, FILTER, PITCH, DECAY and SWING. AUTO follows the send source BPM; SYNC also follows its beat phase; TAP sets your own tempo. Audio processing is original and differs from the hardware.",
+          "UTILITY can enable selection audition through cue A. Preferences are in MY SETTINGS; slot audio stays on this device. Hardware bank browsing, complete utility controls and the manufacturer MIDI map are pending. On phones use LEVER, ISOLATE, SAMPLER and SETUP pages."
+        ]
+      },
+      {
         "id": "mixing",
         "heading": "Mixing",
         "body": [
@@ -419,6 +445,32 @@
           "Bagian atas: INPUT LEVEL, SIGNAL FLOW (bagian mana lebih dulu), FOOT SW dengan tombol pedal FOOT, MIDI TRANSMIT/RECEIVE/OFF, METER MODE (tahan saat TRANSMIT untuk mengirim snapshot), MIDI START, LINK MODE, BYPASS dan EFFECT OUT LEV.",
           "Gunakan tampilan FX untuk memuat seluruh unit di atas footer; tombol merespons mouse, trackpad, dan sentuhan yang ditahan. Di ponsel, tab FX di bawah menampilkan unit ini. Pengaturannya disimpan bersama MY SETTINGS (file dan akun), dan MIDI MAP bisa memetakan semua kontrolnya.",
           "Ekstra di UTILITY > MIXER SETTINGS > EFX-1000 MIDI THRU / FADER FX. MIDI THRU meneruskan setiap pesan MIDI yang masuk, tanpa diubah, ke output yang kamu pilih, seperti jack MIDI OUT/THRU (hanya Chrome dan Edge; Safari menampilkan 'unsupported'). Efek fader (mati secara default) membuat fader channel SEND CH atau crossfader memainkan jog break saat ditarik turun, atau mengatur DEPTH atau MIX."
+        ]
+      },
+      {
+        "id": "djs1000",
+        "heading": "Sampler performa (PADS)",
+        "body": [
+          "Buka PADS untuk sampler bergaya DJS-1000. Kit suara buatan sudah siap dimainkan. LOAD SAMPLE memuat audio kamu ke trek terpilih; berkas tetap di browser ini.",
+          "Sampler memakai CH3 mixer dengan input LINE. Trim, EQ, colour FX, fader, crossfader, CUE dan send kanal ini berfungsi. PATCH CH3 TO LINE menghubungkan kembali jika input CH3 diubah.",
+          "TRACK memainkan/memilih trek. MUTE mengubah mute trek; SLICE dan HOT SLICE memakai enam belas bagian sama panjang dari sampel terpilih; SCALE memainkan enam belas semiton. Kontrol trek mengatur level, pan, pitch, potongan, envelope dan grup choke.",
+          "Pilih scene/pattern, panjang dan bar, lalu masukkan step. REC merekam pad saat berjalan; SHIFT + REC membatalkan edit sequence terakhir. STOP kembali ke awal; tahan STOP saat berhenti untuk gate playback. REPEAT mengulang pad yang ditahan setiap 1, 1/2, 1/4 atau 1/8 ketuk saat strip aktif.",
+          "BEAT SYNC mengikuti BPM dan fase ketukan deck master yang sedang bermain; SYNC WAIT berarti master belum tersedia. MIDI MASTER hanya mengirim clock/start/stop ke output Web MIDI pilihan di UTILITY, belum menjadikan sampler master deck lokal. Safari tidak mendukung Web MIDI.",
+          "PROJECT menyimpan di perangkat atau mengekspor/mengimpor .m3djs.json beserta sampel yang dipakai. MY SETTINGS hanya menyimpan preferensi kontrol; audio tidak diunggah. Simpan hasil ekspor sebagai cadangan.",
+          "Di ponsel, pilih halaman PADS, SEQUENCE, TRACK atau SETUP. Ini tahap awal sampler: live sampling, render audio, FX/LFO per trek, MIDI perangkat lengkap dan master lokal masih menunggu."
+        ]
+      },
+      {
+        "id": "rmx-ignite",
+        "heading": "Efek bergaya RMX-IGNITE",
+        "body": [
+          "Buka IGNITE untuk adaptasi browser dengan kode dan gambar orisinal berdasarkan manual RMX-IGNITE. Input terhubung setelah EFX-1000 dalam loop FX mixer. Nyalakan INSERT atau pakai kanal berinput RETURN. Petunjuk routing menunjukkan jika return belum tersambung.",
+          "INPUT dan SMPLR memilih suara yang masuk efek band secara terpisah. Pilih LEVER FX lalu gunakan ON sesaat atau HOLD terkunci untuk LOW, MID atau HI. ISOLATE FX memakai tiga knob bipolar; menekan efek terpilih lagi membatalkan pilihan.",
+          "Tahan RELEASE untuk echo dengan pilihan DRY atau MUTE. Saat dilepas, pilihan efek band dibatalkan dan sampler berhenti; posisi knob/lever tetap.",
+          "Empat pad memainkan suara buatan atau berkas lokal. Pilih slot lalu BROWSE untuk menggantinya. Total audio bank dibatasi enam belas detik; UTILITY memilih one-shot atau loop. Sepuluh pembagian roll dan HOLD tersedia.",
+          "OVERDUB merekam pad dan durasi roll ke loop empat ketuk. Saat overdub, tahan HOLD/MUTE sambil menekan pad untuk mute rekamannya; tahan OVERDUB/DELETE dan tekan pad atau roll untuk menghapus event terkait.",
+          "COLOR FX sampler menyediakan ECHO, SPACE, FILTER, PITCH, DECAY dan SWING. AUTO mengikuti BPM sumber send; SYNC juga mengikuti fase ketukannya; TAP mengatur tempo sendiri. DSP orisinal ini berbeda dari perangkat fisik.",
+          "UTILITY bisa mengaktifkan audition pilihan lewat cue A. Preferensi ikut MY SETTINGS; audio slot tetap lokal. Browser bank perangkat, utility lengkap dan peta MIDI produsen masih menunggu. Di ponsel gunakan halaman LEVER, ISOLATE, SAMPLER dan SETUP."
         ]
       },
       {

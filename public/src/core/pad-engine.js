@@ -16,7 +16,7 @@ export class PadEngine {
     if (!event || !Number.isFinite(event.frame)) return;
     this.queue.push({ ...event, frame: Math.max(0, Math.round(event.frame)) }); this.queue.sort((a, b) => a.frame - b.frame);
   }
-  clearQueue(from = 0, slot = null) { this.queue = this.queue.filter(e => e.frame < from || (slot !== null && e.slot !== slot)); }
+  clearQueue(from = 0, slot = null, tag = null) { this.queue = this.queue.filter(e => e.frame < from || (slot !== null && e.slot !== slot) || (tag !== null && e.tag !== tag)); }
   stop(slot = null) { for (const v of this.voices) if (slot === null || v.slot === slot) { v.releasing = true; v.releaseAge = 0; } }
   trigger(e) {
     if (e.type === 'stop') { this.stop(e.slot ?? null); return; }

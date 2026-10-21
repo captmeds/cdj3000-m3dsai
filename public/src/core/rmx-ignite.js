@@ -23,7 +23,14 @@ export class RmxIgnite {
   }
   get bpm(){return this.clock.bpm;}
   setBpm(v,mode='TAP',at=this.now()){this.clock.setBpm(v,at);this.bpmMode=mode;}
-  feed(bpm,beat,at=this.now()) { if(this.bpmMode==='SYNC' && Number.isFinite(beat))this.clock.sync(bpm,beat,at);else if(this.bpmMode==='AUTO'&&bpm>=70&&bpm<=180)this.clock.setBpm(bpm,at); }
+  feed(bpm,phase,at=this.now()) {
+    this.syncWaiting=this.bpmMode==='SYNC'&&!Number.isFinite(phase);
+    if(this.bpmMode==='SYNC'&&Number.isFinite(bpm)){
+      this.clock.setBpm(bpm,at);
+      if(Number.isFinite(phase)){const beat=this.clock.beatAt(at),target=Math.round(beat-phase)+phase;if(Math.abs(target-beat)>0.01){this.clock.nudge(target-beat,at);this.cursors.clear();for(let i=0;i<4;i++)this.onEvent({type:'clear',slot:`ignite-${i}`,time:at});}}
+    }else if(this.bpmMode==='AUTO'&&bpm>=70&&bpm<=180)this.clock.setBpm(bpm,at);
+  }
+
   tap(at=this.now()){if(this.bpmMode!=='TAP'){this.taps=[];this.bpmMode='TAP';}if(this.taps.length&&at-this.taps.at(-1)>2)this.taps=[];this.taps.push(at);if(this.taps.length>8)this.taps.shift();if(this.taps.length>=3)this.setBpm(60*(this.taps.length-1)/(at-this.taps[0]),'TAP',at);return this.bpm;}
   phaseReset(at=this.now()){this.clock.sync(this.bpm,0,at);this.cursors.clear();this.lastLoopTick=-1;}
   nudge(amount,at=this.now()){this.clock.nudge(amount,at);this.cursors.clear();}
@@ -40,13 +47,13 @@ export class RmxIgnite {
     Object.assign(current,{name:String(patch.name??current.name).slice(0,80),duration,sample:patch.sample??current.sample,mode:['oneshot','loop'].includes(patch.mode)?patch.mode:current.mode});return current;
   }
   holdPress(){this.holdDown=true;this.holdUsed=false;}
-  holdRelease(){this.holdDown=false;if(!this.holdUsed&&!this.overdub){this.hold=!this.hold;if(!this.hold){this.heldRolls.clear();this.cursors.clear();}}}
+  holdRelease(){this.holdDown=false;if(!this.holdUsed&&!this.overdub){this.hold=!this.hold;if(!this.hold){this.heldRolls.clear();this.cursors.clear();this.onEvent({type:'clear',tag:'roll',time:this.now()});}}}
   deletePress(){this.deleteDown=true;this.deleteUsed=false;}
   deleteRelease(){this.deleteDown=false;if(!this.deleteUsed){this.overdub=!this.overdub;this.hold=false;this.heldRolls.clear();if(!this.overdub){this.overdubStart=null;this.lastLoopTick=-1;this.replayCursors?.clear();}}}
   record(op,at){if(!this.overdub)return null;const absolute=this.clock.beatAt(at);if(this.overdubStart===null){this.overdubStart=absolute;for(const old of this.recorded)old.createdCycle=-1;}const elapsed=absolute-this.overdubStart;
     const entry={...op,beat:((elapsed%4)+4)%4,createdCycle:Math.floor(elapsed/4),startedBeat:absolute,duration:op.kind==='roll'?4:0};if(this.recorded.length<512){this.recorded.push(entry);return entry;}return null;}
 
-  emit(i,at,extras={}){const s=this.slots[i];if(s.muted&&extras.recorded)return;this.onEvent({type:'on',slot:`ignite-${i}`,sample:s.sample,time:at,velocity:1,volume:this.volume,mode:s.mode,...extras});}
+  emit(i,at,extras={}){const s=this.slots[i];if(s.muted&&extras.recorded)return;this.onEvent({type:'on',slot:`ignite-${i}`,sample:s.sample,time:at,velocity:1,volume:this.volume,mode:s.mode,choke:`ignite-${i}`,...extras});}
   pad(i,at=this.now()){
     const s=this.slots[slotIndex(i)];this.selected=i;
     if(this.deleteDown){this.deleteUsed=true;this.recorded=this.recorded.filter(e=>e.slot!==i||e.kind!=='pad');return;}
@@ -60,7 +67,7 @@ export class RmxIgnite {
       if(this.deleteDown){this.deleteUsed=true;this.recorded=this.recorded.filter(e=>e.slot!==i||e.kind!=='roll');return true;}
       if(this.holdDown&&this.overdub){this.holdUsed=true;for(const e of this.recorded)if(e.slot===i&&e.kind==='roll')e.muted=!e.muted;return true;}
       this.rolls.set(key,{slot:i,division});this.rollOwners.set(division,key);this.heldRolls.delete(key);this.cursors.set(key,Math.floor(this.clock.beatAt(at)/fraction(division)+1e-8)+1);this.emit(i,at);this.rolls.get(key).recorded=this.record({kind:'roll',slot:i,division},at);
-    }else {const owner=this.rollOwners.get(division)||key,op=this.rolls.get(owner);this.rolls.delete(owner);this.rollOwners.delete(division);if(op?.recorded)op.recorded.duration=Math.max(1/32,Math.min(4,this.clock.beatAt(at)-op.recorded.startedBeat));if(this.hold&&op)this.heldRolls.set(owner,op);else this.cursors.delete(owner);}
+    }else {const owner=this.rollOwners.get(division)||key,op=this.rolls.get(owner);this.rolls.delete(owner);this.rollOwners.delete(division);if(op?.recorded)op.recorded.duration=Math.max(1/32,Math.min(4,this.clock.beatAt(at)-op.recorded.startedBeat));if(this.hold&&op)this.heldRolls.set(owner,op);else {this.cursors.delete(owner);if(op)this.onEvent({type:'clear',slot:`ignite-${op.slot}`,tag:'roll',time:at});}}
     return true;
   }
   release(down,at=this.now()){
@@ -75,14 +82,14 @@ export class RmxIgnite {
     for(const [key,op] of rolls){const interval=fraction(op.division);let n=this.cursors.get(key)??Math.ceil(start/interval-1e-8);
       for(let guard=0;guard<1024&&n*interval<end-1e-9;guard++,n++){let beat=n*interval;if(beat<start-1e-9)continue;
         if(this.colorFx==='SWING'&&n%2)beat+=this.color*interval*0.4;
-        this.emit(op.slot,Math.max(from,this.clock.timeAt(beat)),{velocity:1/Math.sqrt(rolls.size),mode:'oneshot'});}
+        this.emit(op.slot,Math.max(from,this.clock.timeAt(beat)),{velocity:1/Math.sqrt(rolls.size),mode:'oneshot',tag:'roll'});}
       this.cursors.set(key,n);
     }
     if(this.overdubStart===null)return;
     // Scheduled loop positions are absolute beats, not frame-rate-dependent counters.
-    const a=Math.max(Math.floor((start-this.overdubStart-4)/4),0),b=Math.floor((end-this.overdubStart)/4);
+    const a=Math.max(Math.floor((start-this.overdubStart-4)/4),0),b=Math.floor((end-this.overdubStart)/4),liveRecorded=new Set([...this.rolls.values()].map(r=>r.recorded));
     for(let loop=a;loop<=Math.min(a+16,b);loop++)for(const op of this.recorded){
-      if(loop<=(op.createdCycle??-1)||op.muted||[...this.rolls.values()].some(r=>r.recorded===op))continue;
+      if(loop<=(op.createdCycle??-1)||op.muted||liveRecorded.has(op))continue;
       const interval=op.kind==='roll'?fraction(op.division):4,count=op.kind==='roll'?Math.max(1,Math.ceil(op.duration/interval)):1;
       for(let n=0;n<count;n++){const beat=this.overdubStart+loop*4+op.beat+n*interval;
         if(beat<start-1e-9||beat>=end-1e-9||beat<=(this.replayCursors.get(op)??-Infinity)+1e-9)continue;

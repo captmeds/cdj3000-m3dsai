@@ -33,7 +33,7 @@ export function bottomBar(doc = globalThis.document, vh = globalThis.innerHeight
     if (r.height > 0 && r.height < vh / 3) bars.push(r);
   }
   let top = vh;
-  for (const r of bars.sort((a,b) => b.bottom - a.bottom)) if (r.bottom >= top - 2) top = Math.min(top, r.top);
+  for (const r of bars.sort((a,b) => b.bottom - a.bottom)) if (r.bottom >= top - 16) top = Math.min(top, r.top);
   return Math.max(0, Math.round(vh - top));
 }
 
@@ -74,11 +74,10 @@ export function attachFit(stage, { onView = () => {} } = {}) {
 
   function frameOn(el) {
     if (!el || isSideways()) { home(); return; }
-    const sb = stage.getBoundingClientRect();
-    const k = sb.width / stage.offsetWidth || currentScale;
-    const eb = el.getBoundingClientRect();
-    const ex = (eb.left - sb.left) / k, ey = (eb.top - sb.top) / k, ew = eb.width / k;
-    const eh = eb.height / k;
+    // Native offsets remain stable while an earlier view's transform is animating.
+    let ex = 0, ey = 0, parent = el;
+    while (parent && parent !== stage) { ex += parent.offsetLeft; ey += parent.offsetTop; parent = parent.offsetParent; }
+    const ew = el.offsetWidth, eh = el.offsetHeight;
     // Fit the whole unit: by width, but never taller than the visible band, so its lower
     // controls are neither off screen nor under the fixed footer (they would get no clicks).
     const byW = (st.vw.w * (1 - 2 * EDGE)) / (ew * st.base);

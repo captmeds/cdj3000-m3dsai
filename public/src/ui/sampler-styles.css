@@ -53,3 +53,5 @@ body.sampler-landscape .djs-unit[data-mobile-page=setup] .djs-top{display:grid;g
 body.sampler-landscape .djs-unit[data-mobile-page=setup] .djs-transport{grid-column:1;grid-row:1/3;align-content:start}
 body.sampler-landscape .djs-unit[data-mobile-page=setup] .djs-transport .djs-strip,body.sampler-landscape .djs-unit[data-mobile-page=setup] .djs-transport .djs-row,body.sampler-landscape .djs-unit[data-mobile-page=setup] .djs-transport>[data-control=strip-hold]{display:flex}
 body.sampler-landscape .djs-unit[data-mobile-page=setup] .djs-screen{grid-column:2;grid-row:1}body.sampler-landscape .djs-unit[data-mobile-page=setup] .djs-tempo{grid-column:2;grid-row:2;flex-direction:row;flex-wrap:wrap;align-items:center}
+
+body.sampler-landscape .app-header{transform:none;left:0;top:0;width:100vw;box-sizing:border-box;border-radius:0;justify-content:center}

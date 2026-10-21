@@ -1,6 +1,6 @@
 # DJS-1000 — manual gap list + integration plan (DJPRO3000) — PLAN (build handed off)
 
-Status: **PLAN ONLY.** The owner approved the build at 3:12 PM WIB, then the build was handed off to Codex at 3:14 PM WIB. No code has been written. Written 2026-10-21 (WIB).
+Status: **S1 implementation in progress; not yet live.** The owner approved the build at 3:12 PM WIB, then the build was handed off to Codex at 3:14 PM WIB. Original sampler code is now on `wip/djs1000`; the table below is the original target, not a completion claim. See the actual stage status below. Written 2026-10-21 (WIB).
 Sources: the DJS-1000 Operating Instructions DRI1489-A (56 pp., EN). The official page https://downloads.support.alphatheta.com/manuals/DJS_1000_DRI1489A_manual/ is a client-rendered viewer that returns 404 to a plain fetch, so I used an identical mirror PDF, saved at `/workspace/djs1000/DJS-1000_DRI1489A_manual_EN.pdf` (text: `m.txt`). Photo `/workspace/djs1000/01M5ER5GN5DKHZJA891FT4GJWV.png`, used for layout only. Page refs = manual pages.
 Not used: the FW 1.10 addendum and the Splice addendum (not downloaded). Loopmasters demo samples and Splice content are excluded.
 
@@ -157,3 +157,11 @@ Savings: the Maschine plan's 17–21 d drops to about **10–12 d** if built aft
 4. Trade dress: original art and no logo, but the name "DJS-1000" is the maker's model name, which the owner asked for. Flag the trademark risk.
 5. CPU with decks + EFX + 16 tracks on phones.
 6. Before deploying, wait for the EFX button fix to go live, deploy from a clean tree up to date with origin/main, and use the next free tag with a rollback.
+
+## Actual stage status — Codex, 2026-10-21
+
+Implemented: original shared pad/clock engine; sixteen tracks/pads; five pad modes with equal slices; sample crop, envelope, pitch, pan, volume and choke; lazy 16×16 scene/pattern storage, 1–64 steps, realtime record/undo, queued pattern change; project files with local PCM; CH3 LINE strip including EQ, colour FX, cue, crossfader, beat FX and insert send; deck beat-phase follower; MIDI clock output; local autosave; metadata-only MY SETTINGS; original responsive panel and MIDI MAP handles. The repeat strip follows manual p13 (1, 1/2, 1/4, 1/8 beat), correcting the original plan's 1/32 target.
+
+Validation: model/PCM tests; real pointer/touch six-size UI matrix in Chromium and WebKit; generated WAV import/export/reload and master/channel/cue/send/IGNITE-return measurements in both engines. No physical MIDI device validation.
+
+Pending for the full build: local rig master takeover; external MIDI clock input and complete MIDI track UI; Through tracks/capture; performance and per-track insert FX/LFO; USER strip assignments; full scene manager; live sampling/render; tempo range/slider/reset; hardware bank browsing. Model fields without a working UI/audio path are not counted as delivered. The target table's original totals must not be reported as actual completion. No copyrighted sample library is included.
