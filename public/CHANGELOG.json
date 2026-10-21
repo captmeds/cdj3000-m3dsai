@@ -3,6 +3,19 @@
  "entries": [
 {
   "date": "2026-10-22",
+  "version": "0.0.89",
+  "title": "Headphone cue setup and saved prepared hot cues/loops",
+  "added": [
+    "HEADPHONE SETUP guides separate stereo or split-mono routing, cue/master test tones and cue-only deck selection.",
+    "Prepared tracks store eight named hot cues or loops, with manual edits and capture from the matching deck; slots restore on LOAD A/B."
+  ],
+  "changed": [
+    "Separate headphone routes mute on detected disconnect and require reapply after reload. Split mono works without browser sink selection.",
+    "Prepared markers stay local. Paid storage remains disabled."
+  ]
+},
+{
+  "date": "2026-10-22",
   "version": "0.0.88",
   "title": "Track preparation, beatgrids, key and library search",
   "added": [
