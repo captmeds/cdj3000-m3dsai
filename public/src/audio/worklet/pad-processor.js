@@ -5,9 +5,10 @@ class PadProcessor extends AudioWorkletProcessor {
     super(); this.renderer = new PadEngine(sampleRate);
     this.port.onmessage = ({ data }) => {
       try {
-        if (data.type === 'sample') this.renderer.setSample(data.id, data.planes, data.rate);
+        if (data.type === 'performance') this.renderer.setPerformance(data);
+        else if (data.type === 'sample') this.renderer.setSample(data.id, data.planes, data.rate);
         else if (data.type === 'clear') this.renderer.clearQueue(Math.round((data.time || 0) * sampleRate));
-        else this.renderer.schedule({ ...data, frame: Math.round(Math.max(currentTime, Number(data.time) || 0) * sampleRate) });
+        else { const frame = Math.round(Math.max(currentTime, Number(data.time) || 0) * sampleRate); if (data.type === 'stop') this.renderer.clearQueue(frame, data.slot ?? null); this.renderer.schedule({ ...data, frame }); }
       } catch (error) { this.port.postMessage({ type: 'error', message: error.message }); }
     };
   }

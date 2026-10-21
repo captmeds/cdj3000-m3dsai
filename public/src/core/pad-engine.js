@@ -4,8 +4,9 @@
 const clamp = (n, a, b, d = a) => Number.isFinite(Number(n)) ? Math.max(a, Math.min(b, Number(n))) : d;
 export class PadEngine {
   constructor(rate = 48000, maxVoices = 64) {
-    this.rate = rate; this.maxVoices = maxVoices; this.samples = new Map(); this.voices = []; this.queue = [];
+    this.rate = rate; this.maxVoices = maxVoices; this.samples = new Map(); this.voices = []; this.queue = []; this.pitchRate = 1; this.durationFactor = 1;
   }
+  setPerformance({pitch=0,durationFactor=1}={}) { this.pitchRate=2 ** (clamp(pitch,-24,24,0)/12); this.durationFactor=clamp(durationFactor,0.25,4,1); }
   setSample(id, planes, rate = this.rate) {
     if (!Array.isArray(planes) || !planes.length || !planes[0]?.length || !Number.isFinite(rate) || rate <= 0) throw new Error('Invalid sample');
     const length = Math.min(...planes.slice(0, 2).map(p => p.length));
@@ -15,7 +16,7 @@ export class PadEngine {
     if (!event || !Number.isFinite(event.frame)) return;
     this.queue.push({ ...event, frame: Math.max(0, Math.round(event.frame)) }); this.queue.sort((a, b) => a.frame - b.frame);
   }
-  clearQueue(from = 0) { this.queue = this.queue.filter(e => e.frame < from); }
+  clearQueue(from = 0, slot = null) { this.queue = this.queue.filter(e => e.frame < from || (slot !== null && e.slot !== slot)); }
   stop(slot = null) { for (const v of this.voices) if (slot === null || v.slot === slot) { v.releasing = true; v.releaseAge = 0; } }
   trigger(e) {
     if (e.type === 'stop') { this.stop(e.slot ?? null); return; }
@@ -25,12 +26,12 @@ export class PadEngine {
     const start = Math.round(clamp(e.start, 0, 1) * (sample.length - 1));
     const end = Math.max(start + 1, Math.round(clamp(e.end, 0, 1, 1) * sample.length));
     const loopStart = Math.max(start, Math.min(end - 1, Math.round(clamp(e.loopStart, 0, 1) * sample.length)));
-    const pitch = clamp(e.pitch, -48, 48); const pan = clamp(e.pan, -1, 1, 0);
+    const pitch = clamp(e.pitch, -48, 48, 0); const pan = clamp(e.pan, -1, 1, 0);
     this.voices.push({ sample, slot: e.slot, choke: e.choke || 0, pos: start, start, end, loopStart,
       mode: ['loop', 'gate'].includes(e.mode) ? e.mode : 'oneshot', speed: sample.rate / this.rate * 2 ** (pitch / 12),
       gain: clamp(e.velocity, 0, 1, 1) * clamp(e.volume, 0, 2, 1), pan, age: 0,
       attack: Math.round(clamp(e.attack, 0, 10) * this.rate), release: Math.max(16, Math.round(clamp(e.release, 0, 10, 0.01) * this.rate)),
-      releasing: false, releaseAge: 0 });
+      releasing: false, releaseAge: 0, grainStarts: new Float64Array([-1e9,-1e9]), grainPositions: new Float64Array(2) });
     if (this.voices.length > this.maxVoices) this.voices.shift();
   }
   render(output, frame = 0) {
@@ -48,9 +49,17 @@ export class PadEngine {
         const env = (v.attack ? Math.min(1, v.age / v.attack) : 1) * (v.releasing ? Math.max(0, 1 - v.releaseAge / v.release) : 1);
         const x = v.sample.planes[0], y = v.sample.planes[1] || x;
         const g = v.gain * env;
-        left += (x[a] + (x[b] - x[a]) * f) * g * Math.min(1, 1 - v.pan);
-        right += (y[a] + (y[b] - y[a]) * f) * g * Math.min(1, 1 + v.pan);
-        v.pos += v.speed; v.age++;
+        let l=x[a]+(x[b]-x[a])*f,r=y[a]+(y[b]-y[a])*f;
+        if (this.durationFactor !== 1) {
+          const hop=128;if(v.age%hop===0||v.grainStarts[0]<-1e8){const slot=Math.floor(v.age/hop)%2;v.grainStarts[slot]=v.age;v.grainPositions[slot]=v.pos;}
+          l=0;r=0;
+          for(let k=0;k<2;k++){const age=v.age-v.grainStarts[k];if(age<0||age>=hop*2)continue;let pos=v.grainPositions[k]+age*v.speed*this.pitchRate;
+            if(v.mode==='loop'&&pos>=v.end)pos=v.loopStart+(pos-v.loopStart)%(v.end-v.loopStart);if(pos<v.start||pos>=v.end)continue;
+            const a=Math.floor(pos),b=Math.min(a+1,v.end-1),f=pos-a,w=Math.sin(Math.PI*age/(hop*2))**2;l+=(x[a]+(x[b]-x[a])*f)*w;r+=(y[a]+(y[b]-y[a])*f)*w;
+          }
+        }
+        left += l*g*Math.min(1,1-v.pan);right += r*g*Math.min(1,1+v.pan);
+        v.pos += v.speed*this.pitchRate/this.durationFactor; v.age++;
         if (v.releasing && ++v.releaseAge >= v.release) this.voices.splice(n, 1);
       }
       if (output[0]) output[0][i] = left;

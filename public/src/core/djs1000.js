@@ -25,7 +25,7 @@ export class Djs1000 {
   }
   remember() { this.undoState = { patterns: copy(this.patterns), scene: this.scene, pattern: this.pattern }; }
   undo() { if (!this.undoState) return false; const old = { patterns: this.patterns, scene: this.scene, pattern: this.pattern }; Object.assign(this, this.undoState); this.undoState = old; return true; }
-  setBpm(bpm, at = this.now()) { this.clock.setBpm(bpm, at); }
+  setBpm(bpm, at = this.now()) { this.clock.setBpm(bpm, at); if (this.playing) { this.clock.cursor=Math.ceil(this.clock.beatAt(at)*this.clock.division-1e-8); this.onEvent({type:'clear',time:at}); } }
   play(at = this.now()) { if (this.playing) { this.pausedBeat = this.clock.beatAt(at); this.clock.stop(); this.onEvent({ type: 'stop', time: at }); } else this.clock.start(at, this.pausedBeat); }
   stop(at = this.now()) { this.clock.stop(); this.pausedBeat = 0; this.pendingPattern = null; this.onEvent({ type: 'stop', time: at }); }
   setMode(mode) { if (!['TRACK', 'MUTE', 'SLICE', 'HOT SLICE', 'SCALE'].includes(mode)) return false; this.mode = mode; return true; }
@@ -56,7 +56,7 @@ export class Djs1000 {
   emitTrack(i, velocity, at, extras = {}) {
     const t=this.tracks[i]; if(t.mute || (this.tracks.some(t=>t.solo) && !t.solo)) return false;
     this.onEvent({type:t.type==='MIDI'?'midi':'on',slot:i,sample:t.sample,time:at,velocity,volume:t.volume,pan:t.pan,
-      pitch:t.pitch + (this.stripMode==='PITCH'?this.strip*12:0),mode:t.playback,start:t.start,end:t.end,loopStart:t.loopStart,attack:t.attack,release:t.release,choke:t.choke,
+      pitch:t.pitch,mode:t.playback,start:t.start,end:t.end,loopStart:t.loopStart,attack:t.attack,release:t.release,choke:t.choke,
       midiChannel:t.midiChannel,midiNote:t.midiNote,...extras});return true;
   }
   pad(i, velocity=1, at=this.now()) {
@@ -78,7 +78,7 @@ export class Djs1000 {
       for(let i=0;i<16;i++)if(p.steps[i][step]){const hit=p.steps[i][step];this.emitTrack(i,hit.velocity,e.time,{pitch:this.tracks[i].pitch+hit.pitch});}
     }
   }
-  settings() { return { version:1,name:this.name,bpm:this.bpm,scene:this.scene,pattern:this.pattern,tracks:copy(this.tracks),patterns:copy(this.patterns),quantize:this.quantize,stripMode:this.stripMode,fxOn:this.fxOn,fxType:this.fxType,fxDepth:this.fxDepth }; }
+  settings() { return { version:1,name:this.name,bpm:this.bpm,scene:this.scene,pattern:this.pattern,tracks:copy(this.tracks),patterns:copy(this.patterns),quantize:this.quantize,midiPort:this.midiPort||'',syncSource:this.syncSource||'DECK',stripMode:this.stripMode,fxOn:this.fxOn,fxType:this.fxType,fxDepth:this.fxDepth }; }
   load(data) {
     if(!data || data.version!==1 || !Array.isArray(data.tracks) || data.tracks.length!==16 || data.tracks.some(t=>!t||typeof t!=='object') || !data.patterns || typeof data.patterns!=='object')throw new Error('Invalid sampler project');
     const next={};const keys=Object.keys(data.patterns);if(keys.length>256)throw new Error('Too many patterns');
@@ -86,6 +86,6 @@ export class Djs1000 {
       if(!p || !Array.isArray(p.steps) || p.steps.length!==16 || p.steps.some(t=>!Array.isArray(t)||t.length!==64))throw new Error('Invalid steps');
       next[k]={length:Math.round(clamp(p.length,1,64,16)),steps:p.steps.map(t=>t.map(h=>h?{velocity:clamp(h.velocity,0,1,1),pitch:clamp(h.pitch,-48,48,0)}:null))};}
     index(data.scene,16);index(data.pattern,16);this.stop();this.patterns=next;this.scene=data.scene;this.pattern=data.pattern;
-    this.name=String(data.name||'Untitled').slice(0,80);data.tracks.forEach((t,i)=>this.setTrack(i,t));this.setBpm(data.bpm);this.quantize=data.quantize!==false;this.stripMode=['PITCH','REPEAT','USER1','USER2'].includes(data.stripMode)?data.stripMode:'PITCH';this.fxOn=!!data.fxOn;this.fxType=String(data.fxType||'LPF').slice(0,24);this.fxDepth=clamp(data.fxDepth,0,1,0);this.current();
+    this.name=String(data.name||'Untitled').slice(0,80);data.tracks.forEach((t,i)=>this.setTrack(i,t));this.setBpm(data.bpm);this.quantize=data.quantize!==false;this.midiPort=String(data.midiPort||'').slice(0,200);this.syncSource=data.syncSource==='MIDI'?'MIDI':'DECK';this.stripMode=['PITCH','REPEAT','USER1','USER2'].includes(data.stripMode)?data.stripMode:'PITCH';this.fxOn=!!data.fxOn;this.fxType=String(data.fxType||'LPF').slice(0,24);this.fxDepth=clamp(data.fxDepth,0,1,0);this.current();
   }
 }

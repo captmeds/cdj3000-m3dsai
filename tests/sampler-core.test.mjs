@@ -41,3 +41,14 @@ test('project import validates structure before mutation; pad modes, undo and lo
   const other=new Djs1000();other.load(state);assert.deepEqual(other.settings().patterns,state.patterns);
   d.setMode('MUTE');d.pad(0);assert.equal(d.tracks[0].mute,true);d.setMode('SLICE');d.selected=1;d.pad(8,1,0);assert.equal(events.at(-1).start,0.5);assert.equal(events.at(-1).slot,1);
 });
+test('clearing a stopped lane removes future hits without dropping other sampler slots',()=>{
+ const e=new PadEngine(1000);e.setSample(0,[new Float32Array(100).fill(1)],1000);e.schedule({frame:20,slot:0,sample:0});e.schedule({frame:40,slot:1,sample:0});e.clearQueue(0,0);const out=[new Float32Array(120),new Float32Array(120)];e.render(out);assert.ok(out[0].slice(0,40).every(x=>x===0));assert.equal(out[0][40],1);
+});
+import {packProject,unpackProject} from '../public/src/core/sampler-project.js';
+test('portable local project preserves PCM and rejects missing or non-finite samples',()=>{
+ const d=new Djs1000();d.setTrack(0,{sample:'local:one'});const samples=new Map([['local:one',{id:'local:one',rate:48000,planes:[new Float32Array([0,0.5,-0.5,0])]}]]);
+ const packed=packProject(d.settings(),samples),restored=unpackProject(JSON.parse(JSON.stringify(packed)));assert.deepEqual(restored.samples[0].planes,samples.get('local:one').planes);assert.throws(()=>unpackProject({...packed,samples:[]}));assert.throws(()=>unpackProject({...packed,samples:[{...packed.samples[0],rate:0}]}));
+});
+test('duration color extends a sample beyond its source length while pitch remains independent',()=>{
+ const e=new PadEngine(8000);e.setSample(0,[Float32Array.from({length:800},(_,i)=>Math.sin(i*2*Math.PI*200/8000))],8000);e.setPerformance({durationFactor:2});e.trigger({slot:0});const out=[new Float32Array(1800),new Float32Array(1800)];e.render(out);assert.ok(out[0].slice(900,1400).some(x=>Math.abs(x)>0.2));assert.ok(out[0].slice(1650).every(x=>x===0));assert.ok(out[0].every(Number.isFinite));
+});
