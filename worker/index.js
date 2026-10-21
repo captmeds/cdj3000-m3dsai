@@ -322,7 +322,14 @@ export default {
     if (p === '/auth/account') {
       const me = await currentUser(req, env);
       if (!me) return new Response(null, { status: 302, headers: { location: '/auth/login?next=%2Fauth%2Faccount', ...SEC } });
-      if (req.method === 'GET') { if (me.crm_consent_pending) ctx.waitUntil(syncConsent(env, me)); return accountPage(me); }
+      if (req.method === 'GET') {
+        if (me.crm_consent_pending) ctx.waitUntil(syncConsent(env, me));
+        // A signed-in visit can recover the bounded backlog while a new cron propagates.
+        ctx.waitUntil((async () => {
+          if (!(await limited(env, 'crm-reconcile', 1, 60))) await retryCrmSync(env);
+        })());
+        return accountPage(me);
+      }
       if (req.method !== 'POST' || !sameOrigin(req, url)) return new Response('Forbidden', { status: 403 });
       if (await limited(env, `account:${me.id}`, 20, 3600)) return page('Slow down', '<h1>Too many changes</h1><p>Please try again later.</p>', 429);
       const f = await req.formData();
