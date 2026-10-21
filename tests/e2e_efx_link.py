@@ -39,7 +39,7 @@ with sync_playwright() as p:
       else: pg.mouse.move(x,y); pg.mouse.down(); pg.wait_for_timeout(120); pg.mouse.up()
       # Fader effect through the live frame loop.
       pg.evaluate("__cdj.powerOn && __cdj.powerOn()"); pg.wait_for_function('window.__cdj.engine.efx', timeout=15000)
-      r = pg.evaluate("""(async()=>{const u=__cdj.efx, m=__cdj.rig.mixer, wait=(t)=>new Promise(r=>setTimeout(r,t));
+      r = pg.evaluate("""(async()=>{const u=__cdj.efx, m=__cdj.rig.mixer, wait=(t)=>new Promise(r=>setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(r)),t));
         m.insert.sendChannel='CH1'; m.channels[0].fader=0.5; await wait(300); const off=u.jog;
         u.setFaderFx(true); await wait(300); const on=u.jog, jogOn=u.jogOn;
         m.channels[0].fader=1; await wait(300); const up=u.jogOn;

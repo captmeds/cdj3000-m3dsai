@@ -5,8 +5,8 @@ import os, sys, time, subprocess
 from playwright.sync_api import sync_playwright
 BASE = os.environ.get('BASE', 'http://localhost:8797'); HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB = 'cdj3000-users'
-def sql(q):
-  return subprocess.run(['npx', '-y', 'wrangler@4.86.0', 'd1', 'execute', DB, '--local', '--json', '--command', q], cwd=HERE, capture_output=True, text=True).stdout
+from local_d1 import sql
+
 fails = []
 import urllib.request
 try: urllib.request.urlopen(BASE + '/healthz', timeout=5).read()
@@ -26,7 +26,7 @@ with sync_playwright() as p:
     if 'Indonesian' not in txt: fails.append((name, 'junk accepted', txt))
     pg.fill('#password', 'correct-horse-9'); pg.fill('#phone', '0812-3456-7890'); pg.click('button[type=submit]'); pg.wait_for_load_state()
     out = sql(f"SELECT phone FROM users WHERE email='{em}'")
-    if '+6281234567890' not in out: fails.append((name, 'not stored E.164', out[-200:]))
+    if not out or out[0].get('phone') != '+6281234567890': fails.append((name, 'not stored E.164', out[-200:]))
     if name == 'webkit':  # WebKit drops Secure session cookies on http://localhost; session flow covered in Chromium
       print(name, 'done (form + server validation)', flush=True); b.close(); continue
     # legacy account without a number: held at /auth/phone, app blocked on the server, no dismiss, logout works
@@ -44,7 +44,7 @@ with sync_playwright() as p:
     if '/auth/phone' not in pg.url or not pg.query_selector('.err'): fails.append((name, 'invalid number accepted'))
     pg.goto(BASE + '/auth/phone'); pg.select_option('#phone_cc', '61'); pg.fill('#phone', '0412 345 679'); pg.click('button[type=submit]'); pg.wait_for_load_state()
     out = sql(f"SELECT phone FROM users WHERE email='{em}'")
-    if '+61412345679' not in out: fails.append((name, 'phone add failed', out[-200:]))
+    if not out or out[0].get('phone') != '+61412345679': fails.append((name, 'phone add failed', out[-200:]))
     pg.goto(BASE + '/'); pg.wait_for_load_state()
     if '/auth/' in pg.url: fails.append((name, 'app still blocked after save', pg.url))
     # logout still works while blocked
