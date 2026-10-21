@@ -43,6 +43,6 @@ with sync_playwright() as p:
     for loop in ['EFX>RMX','RMX','RMX>EFX','EFX','EFX>RMX']:
      pg.locator('.rmx-loop-select').select_option(loop);pg.wait_for_timeout(200);assert pg.evaluate('__cdj.engine.fxLoop')==loop
      pg.evaluate("__cdj.samplerRack.ignite.pad(0)");pg.wait_for_timeout(50);peak=pg.evaluate('(()=>{const d=new Float32Array(256);returnMeter.getFloatTimeDomainData(d);return Math.max(...d.map(Math.abs))})()');assert .01<peak<1,(name,loop,peak);pg.wait_for_timeout(600)
-    settings=pg.evaluate('__cdj.settingsFile.build()');pg.evaluate('s=>{__cdj.rmx.setKnob("sceneLevel",1);__cdj.settingsFile.loadText(JSON.stringify(s))}',settings);assert pg.evaluate('__cdj.rmx.sceneLevel')==settings['rmx1000']['sceneLevel']
+    settings=pg.evaluate('__cdj.settingsFile.build()');pg.evaluate('s=>{__cdj.rmx.setKnob("outputLevel",1);__cdj.settingsFile.loadText(JSON.stringify(s))}',settings);assert pg.evaluate('__cdj.rmx.outputLevel')==settings['rmx1000']['outputLevel']
    pg.screenshot(path=f'{TEST_WORKSPACE}/cdj-mobile/rmx-{name}-{tag}.png');assert not errors,(name,tag,errors);print(name,tag,'RMX PASS',flush=True);c.close()
   b.close()

@@ -134,10 +134,11 @@ export class RmxPanel {
     const pad = put(el('div', 'rmx-xpad hw'), 335, 385); const zones = [];
     XPAD_BEAT_LABELS.forEach((label) => { const z = el('div', 'rmx-zone'); z.append(el('span', 'rmx-zone-dots'), el('span', 'rmx-zone-label', label)); zones.push(pad.appendChild(z)); });
     const posOf = (e) => { const b = pad.getBoundingClientRect(); return Math.min(1, Math.max(0, (e.clientX - b.left) / Math.max(1, b.width))); };
-    let padId = null;
-    pad.addEventListener('pointerdown', (e) => { e.preventDefault(); padId = e.pointerId; pad.setPointerCapture(e.pointerId); u.touchPad(posOf(e)); invalidate(); });
+    let padId = null, padClickReady = false;
+    pad.addEventListener('pointerdown', (e) => { e.preventDefault();padClickReady=false; padId = e.pointerId; pad.setPointerCapture(e.pointerId); u.touchPad(posOf(e)); invalidate(); });
     pad.addEventListener('pointermove', (e) => { if (padId !== e.pointerId) return; u.movePad(posOf(e)); invalidate(); });
-    const padEnd = (e) => { if (padId !== e.pointerId) return; padId = null; u.releasePad(); invalidate(); };
+    const padEnd = (e) => { if (padId !== e.pointerId) return; padId = null;padClickReady=true; u.releasePad(); invalidate(); };
+    pad.addEventListener('click',e=>{if(!padClickReady){u.touchPad(e.detail?posOf(e):u.padPos);u.releasePad();invalidate();}padClickReady=false;});
     pad.addEventListener('pointerup', padEnd); pad.addEventListener('pointercancel', padEnd);
     pad.tabIndex=0;pad.setAttribute('role','slider');pad.setAttribute('aria-label','X-PAD beat position');pad.setAttribute('aria-valuemin','0');pad.setAttribute('aria-valuemax','1');pad.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){u.touchPad(Math.min(1,Math.max(0,u.padPos+(e.key==='ArrowRight'?0.2:-0.2))));}else if(e.key===' '||e.key==='Enter')u.touchPad(u.padPos);else return;e.preventDefault();invalidate();});pad.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'||e.key.startsWith('Arrow')){u.releasePad();invalidate();}});
     midiHandle(pad, { kind: 'knob', label: 'X-PAD', get norm() { return u.padPos; }, setNorm: (n) => { if (!u.padTouch) u.touchPad(n); else u.movePad(n); clearTimeout(this.padT); this.padT = setTimeout(() => { u.releasePad(); invalidate(); }, 400); } });
