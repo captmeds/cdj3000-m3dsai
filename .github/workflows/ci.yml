@@ -54,15 +54,16 @@ jobs:
           # -m 5: a request to a workerd still starting (build step from wrangler.jsonc) can hang without a timeout
           ok=0; for i in $(seq 1 90); do curl -sf -m 5 http://localhost:8797/healthz && { ok=1; break; }; sleep 2; done
           [ $ok = 1 ] || { echo 'wrangler dev did not come up'; tail -50 wrangler-dev.log; }
-          # wrangler dev re-runs the build into dist/; make sure dist is complete before the static server uses it
-          ls dist/index.html >/dev/null 2>&1 || node build/build.mjs
+          # wrangler dev re-runs (and watches) the build into dist/, which wipes it mid-test: the static
+          # server gets its own snapshot of a complete build instead.
+          sleep 5; rm -rf dist-static; node build/build.mjs > /dev/null && cp -R dist dist-static
       - name: Browser tests (Chromium + WebKit)
         timeout-minutes: 16
         run: |
           sudo mkdir -p /workspace/cdj-mobile /workspace/cdjw/fixtures && sudo chown -R $USER /workspace
           cp tests/fixtures/own-wall.png /workspace/cdjw/fixtures/
           mkdir -p artifacts
-          setsid python -m http.server 8766 -d dist > /dev/null 2>&1 < /dev/null &
+          setsid python -m http.server 8766 -d dist-static > /dev/null 2>&1 < /dev/null &
           echo $! > static.pid
           sleep 2
           fail=0
