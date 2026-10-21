@@ -17,3 +17,5 @@ The local preparation cache holds up to 100 MB of original file bytes plus metad
 ## Validation
 
 `tests/x24-track-preparation.test.mjs`: fractional 72–174 BPM, beat phase, quiet audio, detuned progressions in all 24 keys, single tone, silence/noise, and variable-tempo review. Existing exact legacy analysis/decoder goldens remain unchanged. `tests/e2e_track_preparation.py`: real WAV/MP3 decoding, search, manual corrections, load A/B, reload persistence, remove and native cancel; held mouse and touch in Chromium/WebKit at six sizes. Confidence does not substitute for listening and checking a grid against the actual track.
+
+The cloud search browser check uses a controlled private-library API fixture with billing unavailable; it is not an authenticated production upload/payment test. Production smoke checks cover login, health and the protected-app redirect. GitHub Actions currently cannot start because of account billing/spending limits; local validation is not a fresh Linux CI pass.
