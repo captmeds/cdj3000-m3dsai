@@ -95,7 +95,7 @@ with sync_playwright() as p:
   for name in ['webkit', 'chromium']:
     b = p.webkit.launch() if name == 'webkit' else p.chromium.launch(executable_path='/usr/bin/google-chrome'); browsers.append(b)
     pg = b.new_page(viewport={'width': 390, 'height': 844}, has_touch=True); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-    pg.goto(STATIC); pg.wait_for_function('window.__cdj && window.__cdj.rig'); fixture_tracks.load(pg)
+    pg.goto(STATIC); pg.wait_for_function('window.__cdj && window.__cdj.rig')
     chk(pg.evaluate("window.__cdj.mpPanel.client") is None, f'{name}: solo by default')
     pg.locator('#mp-toggle').click(); chk(pg.locator('.mp-panel').is_visible(), f'{name}: panel opens (mobile size)')
     pg.locator('[data-mp=create]').click(); pg.wait_for_timeout(2500)
