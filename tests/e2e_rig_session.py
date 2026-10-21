@@ -3,6 +3,8 @@ from browser_support import CHROME,APP_URL,TEST_WORKSPACE
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import fixture_tracks,json,os,subprocess,struct,math
+def decode(path):
+ return subprocess.run(['/opt/homebrew/bin/ffmpeg' if Path('/opt/homebrew/bin/ffmpeg').exists() else 'ffmpeg','-v','error','-i',str(path),'-f','f32le','-ac','1','-ar','48000','pipe:1'],capture_output=True,check=True,timeout=30).stdout
 SIZES=[(390,844),(430,932),(844,390),(820,1180),(1180,820),(1440,900)]
 with sync_playwright() as p:
  for name in os.environ.get('BROWSERS','chromium webkit').split():
@@ -46,7 +48,7 @@ with sync_playwright() as p:
    with g.expect_download() as recording:press('dialog button:has-text("DOWNLOAD MIX")')
    path=Path(recording.value.path());assert path.stat().st_size>1000
    if w==1440:
-    raw=subprocess.run(['/opt/homebrew/bin/ffmpeg' if Path('/opt/homebrew/bin/ffmpeg').exists() else 'ffmpeg','-v','error','-i',str(path),'-f','f32le','-ac','1','-ar','48000','pipe:1'],capture_output=True,check=True,timeout=30).stdout
+    raw=decode(path)
     samples=struct.unpack('<'+str(len(raw)//4)+'f',raw);segment=samples[24000:72000]
     def power(hz):return math.hypot(sum(v*math.cos(2*math.pi*hz*i/48000) for i,v in enumerate(segment)),sum(v*math.sin(2*math.pi*hz*i/48000) for i,v in enumerate(segment)))/len(segment)
     analysis={'duration':len(samples)/48000,'master':power(440),'cue':power(2000)};assert analysis['duration']>1.5 and analysis['master']>.005 and analysis['cue']<analysis['master']*.05,(name,analysis);print(name,'recorded master/cue isolation',analysis,flush=True)
@@ -58,11 +60,11 @@ with sync_playwright() as p:
     press('[data-control=power-on-rig]');press('[data-control=record-full-mix]');press('dialog button:has-text("START MIX RECORDING")');g.wait_for_timeout(1300);press('dialog button:has-text("CLOSE")');press('[data-control=power-off-rig]');g.wait_for_function('__cdj.engine.ctx.state==="suspended"&&__cdj.samplerRack.recorder.take.status==="complete"');assert g.evaluate('__cdj.samplerRack.recorder.take.chunks>0');press('[data-control=record-full-mix]')
     g.get_by_role('button',name='DOWNLOAD MIX',exact=True).focus()
     with g.expect_download() as cold_download:g.keyboard.press('Enter')
-    assert Path(cold_download.value.path()).stat().st_size>1000;press('dialog button:has-text("DELETE TAKE")');press('dialog button:has-text("CLOSE")')
+    assert len(decode(Path(cold_download.value.path())))>48000*4;press('dialog button:has-text("DELETE TAKE")');press('dialog button:has-text("CLOSE")')
    if w==1440:
     press('[data-control=power-on-rig]');press('[data-control=record-full-mix]');press('dialog button:has-text("START MIX RECORDING")');g.wait_for_function('__cdj.samplerRack.recorder.take.chunks>0');g.reload();g.wait_for_function('window.__cdj?.samplerRack?.recorder');trace();assert g.evaluate('!__cdj.samplerRack.recorder.active&&["recovered","complete"].includes(__cdj.samplerRack.recorder.take.status)&&__cdj.samplerRack.recorder.take.chunks>0');press('[data-control=record-full-mix]')
     with g.expect_download() as recovered:press('dialog button:has-text("DOWNLOAD MIX")')
-    assert Path(recovered.value.path()).stat().st_size>1000;press('dialog button:has-text("DELETE TAKE")');press('dialog button:has-text("CLOSE")')
+    assert len(decode(Path(recovered.value.path())))>4000;press('dialog button:has-text("DELETE TAKE")');press('dialog button:has-text("CLOSE")')
    press('[data-control=arrange-gear]',True);press('[data-control=rig-presets]');assert g.get_by_role('dialog',name='Rig presets',exact=True).is_visible();press('dialog[aria-label="Rig presets"] button:has-text("CLOSE")');press('[data-control=record-full-mix]',True);assert g.get_by_role('dialog',name='Full mix recording',exact=True).is_visible();press('dialog[aria-label="Full mix recording"] button:has-text("CLOSE")');press('.gear-workspace button:has-text("CLOSE ARRANGEMENT")')
    assert not errors,(name,w,h,errors);print(name,w,h,'master/preset/recording/reload PASS',flush=True)
    if g.evaluate('!!__cdj.engine.ctx'):g.evaluate('__cdj.engine.ctx.close()')
