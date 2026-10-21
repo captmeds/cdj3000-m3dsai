@@ -1,3 +1,4 @@
+from browser_support import CHROME, TEST_WORKSPACE, APP_URL
 # BEAT SYNC precision regression: renders the real rig offline (src/dev/sync-probe.js) and
 # fails if any scenario's phase error exceeds 2 ms or drift exceeds 1 ms (60 s each, Chromium + WebKit).
 import json, os, sys
@@ -8,9 +9,9 @@ ONLY = ["base 128/125", "174/172", "half 174", "fractional", "master A jog", "B 
 bad = []
 with sync_playwright() as p:
   for name in ['chromium', 'webkit']:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome') if name == 'chromium' else p.webkit.launch()
+    b = p.chromium.launch(executable_path=CHROME) if name == 'chromium' else p.webkit.launch()
     for n in ONLY:
-      pg = b.new_page(); pg.set_default_timeout(0); pg.goto('http://localhost:8766/index.html'); pg.wait_for_function('window.__cdj && window.__cdj.rig'); fixture_tracks.load(pg)
+      pg = b.new_page(); pg.set_default_timeout(0); pg.goto(APP_URL); pg.wait_for_function('window.__cdj && window.__cdj.rig'); fixture_tracks.load(pg)
       r = pg.evaluate(f"window.__SECS=70; window.__ONLY={json.dumps([n])};" + open(os.path.join(HERE, 'sync_suite.js')).read())
       for k, v in r.items():
         ok = v and abs(v['maxAbsMs']) < 2 and abs(v['driftOverRunMs']) < 1

@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Efx1000, BEAT_EFFECTS, JOG_EFFECTS, TIME_RANGE, JOG_CENTER, CC, foldBpm, knobDb, VOCODER_CHORDS } from '../public/src/core/efx1000.js';
+import { Efx1000, BEAT_EFFECTS, JOG_EFFECTS, TIME_RANGE, JOG_CENTER, CC, foldBpm, knobDb, VOCODER_CHORDS, faderPosition, FADER_SOURCES, FADER_TARGETS } from '../public/src/core/efx1000.js';
 import { Efx1000Dsp } from '../public/src/audio/worklet/efx1000-processor.js';
 import { Mixer } from '../public/src/core/mixer.js';
 import { MIDI_MAP_ACTIONS } from '../public/src/core/midi-map.js';
@@ -203,4 +203,39 @@ test('wiring: engine patches the unit, panel is MIDI-mappable, settings and FX t
   const panel = readFileSync(new URL('../public/src/ui/efx-panel.js', import.meta.url), 'utf8'); assert.ok(panel.includes("dataset.midiScope = 'efx'") && !/pioneer/i.test(panel));
   assert.equal(MIDI_MAP_ACTIONS.filter((a) => a.id.startsWith('efx.')).length, 12);
   for (const f of ['../public/src/core/efx1000.js', '../public/src/audio/worklet/efx1000-processor.js', '../public/src/ui/efx-panel.js']) assert.ok(readFileSync(new URL(f, import.meta.url), 'utf8').startsWith('// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.'), f);
+});
+
+test('fader effect (p19): off by default; JOG BREAK follows the fader down, DEPTH / MIX follow it', () => {
+  const u = unit();
+  assert.equal(u.faderFx, false); assert.equal(u.faderInput(0.2), null); assert.equal(u.jog, JOG_CENTER, 'off: the fader does nothing');
+  assert.deepEqual(FADER_SOURCES, ['SEND CH', 'CROSSFADER']); assert.deepEqual(FADER_TARGETS, ['JOG BREAK', 'DEPTH', 'MIX']);
+  u.setFaderFx(true); assert.equal(u.jogOn, false);
+  u.faderInput(1); assert.equal(u.jogOn, false, 'fully up: no break');
+  u.faderInput(0.5); assert.ok(u.jogOn, 'fader down engages the jog break without the lever'); assert.equal(u.jog, 1620); assert.ok(u.params().jog.on);
+  u.faderInput(0); assert.equal(u.jog, 2160);
+  u.faderInput(1); assert.equal(u.jogOn, false); assert.equal(u.jog, JOG_CENTER);
+  u.setFaderTarget('DEPTH'); u.faderInput(0.25); assert.equal(u.depth, 0.25); assert.equal(u.jogOn, false);
+  u.setFaderTarget('MIX'); u.faderInput(0.75); assert.equal(u.mix, 0.75); assert.equal(u.depth, 0.25);
+  u.setFaderTarget('JOG BREAK'); u.faderInput(0.3); assert.ok(u.jogOn); u.setFaderFx(false); assert.equal(u.jogOn, false, 'switching off releases the break');
+  const out = []; const t = unit(); t.onMidi = (b) => out.push(b); t.setMidiMode('TRANSMIT'); t.setFaderFx(true); t.faderInput(0.5); assert.ok(out.some((m) => m[1] === CC.JOG), 'the break is sent like a jog turn');
+});
+
+test('fader effect source: SEND CH fader, CF.A / CF.B sides, the crossfader; MASTER has none', () => {
+  const mixer = { crossfader: -0.5, insert: { sendChannel: 'CH3' }, channels: [{ fader: 1 }, { fader: 1 }, { fader: 0.4 }, { fader: 1 }] };
+  assert.equal(faderPosition(mixer, 'SEND CH'), 0.4); assert.equal(faderPosition(mixer, 'CROSSFADER'), 0.25);
+  mixer.insert.sendChannel = 'CF.A'; assert.equal(faderPosition(mixer, 'SEND CH'), 0.75);
+  mixer.insert.sendChannel = 'CF.B'; assert.equal(faderPosition(mixer, 'SEND CH'), 0.25);
+  mixer.insert.sendChannel = 'MASTER'; assert.equal(faderPosition(mixer, 'SEND CH'), null); assert.equal(faderPosition(null, 'SEND CH'), null);
+  const u = unit(); u.setFaderFx(true); u.faderInput(0.3); assert.ok(u.jogOn); u.faderInput(null); assert.equal(u.jogOn, false, 'no fader = released');
+});
+
+test('MIDI OUT/THRU (p23) and both extras ride MY SETTINGS; UTILITY item exists', () => {
+  const u = unit(); assert.equal(u.thruActive, false); u.setMidiThru(true); assert.equal(u.thruActive, false, 'no port yet'); u.setMidiThruPort('IAC Bus 1'); assert.ok(u.thruActive);
+  u.setFaderFx(true); u.setFaderSource('CROSSFADER'); u.setFaderTarget('MIX');
+  const v = unit(); assert.ok(v.applySettings(JSON.parse(JSON.stringify(u.settingsSnapshot()))));
+  assert.deepEqual([v.midiThru, v.midiThruPort, v.faderFx, v.faderSource, v.faderTarget], [true, 'IAC Bus 1', true, 'CROSSFADER', 'MIX']);
+  assert.equal(v.applySettings({ faderTarget: 'VOLUME' }), false); assert.equal(v.applySettings({ midiThruPort: 7 }), false);
+  const settings = readFileSync(new URL('../public/src/core/settings.js', import.meta.url), 'utf8'); assert.match(settings, /key: 'efxLink'/);
+  const app = readFileSync(new URL('../public/src/ui/app.js', import.meta.url), 'utf8');
+  assert.match(app, /efxLink\.thru\(event\.data\)/); assert.match(app, /unsupported in this browser/); assert.match(app, /faderInput\(faderPosition\(rig\.mixer/);
 });

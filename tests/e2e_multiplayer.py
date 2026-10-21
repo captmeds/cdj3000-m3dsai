@@ -1,10 +1,11 @@
+from browser_support import CHROME, TEST_WORKSPACE, APP_URL
 # Multiplayer (B2B): two signed-in Chromium users in one room (fake media), against a local
 # Worker (`wrangler dev --local`, BASE, default :8797); WebKit degrades gracefully on a
 # static server (CDJ_URL). Skips the two-browser part when no Worker is running.
 import os, sys, json, signal, time, subprocess, urllib.request
 from playwright.sync_api import sync_playwright
 import fixture_tracks
-BASE = os.environ.get('BASE', 'http://localhost:8797'); STATIC = os.environ.get('CDJ_URL', 'http://localhost:8766/index.html')
+BASE = os.environ.get('BASE', 'http://localhost:8797'); STATIC = os.environ.get('CDJ_URL', APP_URL)
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 fails = []
 def chk(c, m):
@@ -25,7 +26,7 @@ browsers = []
 ARGS = ['--autoplay-policy=no-user-gesture-required', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--disable-features=WebRtcHideLocalIpsWithMdns']
 with sync_playwright() as p:
   if worker_up():
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=ARGS); browsers.append(b)
+    b = p.chromium.launch(executable_path=CHROME, args=ARGS); browsers.append(b)
     sql('DELETE FROM rate_limits')
     pages = []
     for who in ['host', 'guest']:
@@ -93,7 +94,7 @@ with sync_playwright() as p:
     print(f'SKIP two-browser part: no Worker at {BASE}')
   # WebKit: graceful without a Worker (static server) — panel works, connection fails cleanly.
   for name in ['webkit', 'chromium']:
-    b = p.webkit.launch() if name == 'webkit' else p.chromium.launch(executable_path='/usr/bin/google-chrome'); browsers.append(b)
+    b = p.webkit.launch() if name == 'webkit' else p.chromium.launch(executable_path=CHROME); browsers.append(b)
     pg = b.new_page(viewport={'width': 390, 'height': 844}, has_touch=True); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(STATIC); pg.wait_for_function('window.__cdj && window.__cdj.rig')
     chk(pg.evaluate("window.__cdj.mpPanel.client") is None, f'{name}: solo by default')

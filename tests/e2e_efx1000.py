@@ -1,12 +1,13 @@
+from browser_support import CHROME, TEST_WORKSPACE, APP_URL
 # EFX-1000 in the rig: layout at the 6 sizes (no overlap with the decks/mixer, every
 # control inside the unit), the audio patch (MULTI I/O send -> unit -> insert return and
 # a channel on RETURN), panel controls, the FX tab on phones, MIDI MAP scope and the
 # settings that survive a reload. Chromium + WebKit. Screenshots: /workspace/cdj-mobile/.
 import os, sys
 from playwright.sync_api import sync_playwright
-URL = os.environ.get('APP_URL', 'http://localhost:8766/index.html'); fails = []
+URL = os.environ.get('APP_URL', APP_URL); fails = []
 SIZES = [(390, 844, True, 'iphone'), (430, 932, True, 'iphone-max'), (844, 390, True, 'iphone-land'), (820, 1180, True, 'ipad'), (1180, 820, True, 'ipad-land'), (1440, 900, False, 'desktop')]
-OUT = '/workspace/cdj-mobile'; os.makedirs(OUT, exist_ok=True)
+OUT = f'{TEST_WORKSPACE}/cdj-mobile'; os.makedirs(OUT, exist_ok=True)
 def check(ok, what):
   if not ok: fails.append(what)
 
@@ -21,7 +22,7 @@ LAYOUT = """(()=>{
 
 with sync_playwright() as p:
   for name in ['chromium', 'webkit']:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--autoplay-policy=no-user-gesture-required']) if name == 'chromium' else p.webkit.launch()
+    b = p.chromium.launch(executable_path=CHROME, args=['--autoplay-policy=no-user-gesture-required']) if name == 'chromium' else p.webkit.launch()
     for w, h, mob, tag in SIZES:
       ctx = b.new_context(viewport={'width': w, 'height': h}, is_mobile=mob and name == 'chromium', has_touch=mob, device_scale_factor=2 if mob else 1)
       pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))

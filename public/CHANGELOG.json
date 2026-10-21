@@ -1,6 +1,25 @@
 {
  "title": "DJPRO3000 changelog",
  "entries": [
+{
+   "date": "2026-10-21 15:59 WIB",
+   "version": "0.0.77",
+   "title": "EFX MIDI THRU and fader control",
+   "added": [
+    "Optional MIDI THRU forwards incoming messages to a selected Web MIDI output; SysEx is skipped.",
+    "Optional channel-fader or crossfader control for JOG BREAK, DEPTH or MIX, off by default and saved in MY SETTINGS."
+   ]
+  },
+{
+   "date": "2026-10-21 15:27 WIB",
+   "version": "0.0.76",
+   "title": "Reliable effects buttons and complete view framing",
+   "fixed": [
+    "EFX buttons now respond to held mouse, trackpad and touch presses while their LEDs refresh.",
+    "View presets fit both width and height and keep controls clear of the support footer.",
+    "Preserved deployed CRM profile and consent reconciliation, including versioned retries."
+   ]
+  },
   {
    "date": "2026-10-21 14:38 WIB",
    "version": "0.0.75",

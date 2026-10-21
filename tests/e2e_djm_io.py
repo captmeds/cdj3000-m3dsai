@@ -1,8 +1,9 @@
+from browser_support import CHROME, TEST_WORKSPACE, APP_URL
 # DJM-A9 I/O (browser extra): MIDI clock out/in, MULTI I/O SEND/RETURN, BLUETOOTH input, LINK status.
 import os, sys
 from playwright.sync_api import sync_playwright
 import fixture_tracks
-URL=os.environ.get('CDJ_URL','http://localhost:8766/index.html')
+URL=os.environ.get('CDJ_URL',APP_URL)
 MOCK="""(()=>{ const sent=[]; window.__midiSent=sent; const input={name:'Clock Src',onmidimessage:null};
  const output={name:'Mock Out', send:(d,ts)=>sent.push([d[0], ts||0])};
  navigator.requestMIDIAccess=()=>Promise.resolve({inputs:new Map([['i',input]]),outputs:new Map([['o',output]]),onstatechange:null,addEventListener(){}});
@@ -16,7 +17,7 @@ def chk(c,m):
   if not c: fails.append(m)
 with sync_playwright() as p:
   for name in ['chromium','webkit']:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--autoplay-policy=no-user-gesture-required','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']) if name=='chromium' else p.webkit.launch()
+    b = p.chromium.launch(executable_path=CHROME, args=['--autoplay-policy=no-user-gesture-required','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']) if name=='chromium' else p.webkit.launch()
     ctx=b.new_context(viewport={'width':1440,'height':900})
     if name=='chromium': ctx.add_init_script(MOCK)
     pg=ctx.new_page(); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)))
@@ -58,7 +59,8 @@ with sync_playwright() as p:
       bto=pg.locator('[data-io=btOuts]').inner_text(); chk('AirPods Max' in bto, f'{name}: Bluetooth outputs listed ({bto[:50]})')
     else:
       dis=pg.evaluate("['mout','send'].map(k=>document.querySelector(`[data-io=${k}]`).disabled)")
-      chk(all(dis), f'{name}: MIDI clock and SEND disabled without Web MIDI / setSinkId {dis}')
+      can_route=pg.evaluate('window.__cdj.engine.phonesOutputSupported()')
+      chk(dis == [True, not can_route], f'{name}: MIDI clock disabled and SEND follows output-routing support {dis}, routing={can_route}')
       chk(pg.evaluate("window.__cdj.mixerPanel.onMidiStartStop(true)")==False, f'{name}: START/STOP reports no port')
     pg.evaluate("window.__cdj.rig.mixer.proDjLinkOn=true"); pg.evaluate("window.__cdj.proLink.enable()"); pg.wait_for_timeout(1300)
     lk=pg.locator('[data-io=link]').inner_text(); chk('LINKED' in lk and 'players' in lk, f'{name}: Wi-Fi/LAN link status ({lk[:60]})')

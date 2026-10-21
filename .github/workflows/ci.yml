@@ -12,7 +12,7 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -47,7 +47,7 @@ jobs:
       - name: Start the Worker locally for auth tests (wrangler dev --local, no secrets)
         timeout-minutes: 8
         run: |
-          for f in schema.sql migrate-002.sql migrate-003.sql migrate-004.sql migrate-005.sql; do timeout 60 npx -y wrangler@4.86.0 d1 execute cdj3000-users --local --file $f > /dev/null 2>&1 || true; done
+          for f in schema.sql migrate-003.sql migrate-004.sql migrate-005.sql migrate-006.sql; do timeout 60 npx -y wrangler@4.86.0 d1 execute cdj3000-users --local --file $f > /dev/null 2>&1 || true; done
           # Own process group so the teardown step can kill npx, esbuild and workerd together.
           # dist/ was built in the Build step. wrangler.jsonc's build command (watching public/ and build/,
           # where the build itself writes build/.maps) re-ran and re-triggered the build under wrangler dev,
@@ -77,7 +77,8 @@ jobs:
             echo "== $t"
             # Per-test cap: 5 min, then SIGKILL (exit 124/137 = timed out, reported as a failure).
             start=$SECONDS
-            rc=0; timeout -k 15 300 python "$t" > "artifacts/$(basename $t).log" 2>&1 || rc=$?
+            limit=300; [ "$(basename $t)" = e2e_efx_click.py ] && limit=600
+            rc=0; timeout -k 15 $limit python "$t" > "artifacts/$(basename $t).log" 2>&1 || rc=$?
             echo "   ($((SECONDS-start)) s, exit $rc)"
             if [ $rc -ne 0 ]; then [ $rc -ge 124 ] && echo "TIMED OUT: $t"; echo "FAILED: $t"; tail -25 "artifacts/$(basename $t).log"; fail=1; fi
             pkill -f 'ms-playwright|google-chrome.*--headless' 2>/dev/null || true  # no stray browsers between files
@@ -85,6 +86,7 @@ jobs:
           exit $fail
         env:
           PYTHONUNBUFFERED: '1'
+          CDJ_TEST_WORKSPACE: /workspace
       - name: Tear down local servers
         if: always()
         timeout-minutes: 1

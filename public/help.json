@@ -44,7 +44,8 @@
           "RHYTHM MODE: tap up to 8 beats (each within 2 s) to make your own pattern; M clears it for a new one.",
           "Digital jog break (right): choose JET, WAH, PHASE SHIFTER, RING, ZIP, HUMANIZER or VOCODER, turn the lever ON, then drag round the jog. HOLD keeps the effect when you let go. Hold M while turning to record up to 8 s, then play it with SINGLE or LOOP.",
           "Top strip: INPUT LEVEL, SIGNAL FLOW (which section comes first), FOOT SW with the FOOT pedal button, MIDI TRANSMIT/RECEIVE/OFF, METER MODE (hold it in TRANSMIT to send a snapshot), MIDI START, LINK MODE, BYPASS and EFFECT OUT LEV.",
-          "On a phone, the FX tab at the bottom shows the unit. Its settings are kept with MY SETTINGS (file and account), and MIDI MAP can bind every control."
+          "Use the FX view to fit the whole unit above the support footer; normal held mouse, trackpad and touch presses work on every button. On a phone, the FX tab at the bottom shows the unit. Its settings are kept with MY SETTINGS (file and account), and MIDI MAP can bind every control.",
+          "Extras in UTILITY > MIXER SETTINGS > EFX-1000 MIDI THRU / FADER FX. MIDI THRU sends every incoming MIDI message out, unchanged, on the output you pick, like the unit's MIDI OUT/THRU jack (Chrome and Edge only; Safari shows 'unsupported'). The fader effect (off by default) lets the SEND CH channel fader or the crossfader play the jog break as you pull it down, or set DEPTH or MIX."
         ]
       },
       {
@@ -416,7 +417,8 @@
           "RHYTHM MODE: ketuk hingga 8 kali (masing-masing dalam 2 detik) untuk membuat pola sendiri; M menghapusnya untuk pola baru.",
           "Digital jog break (kanan): pilih JET, WAH, PHASE SHIFTER, RING, ZIP, HUMANIZER atau VOCODER, nyalakan tuasnya, lalu putar jog. HOLD menahan efek saat dilepas. Tahan M sambil memutar untuk merekam hingga 8 detik, lalu putar ulang dengan SINGLE atau LOOP.",
           "Bagian atas: INPUT LEVEL, SIGNAL FLOW (bagian mana lebih dulu), FOOT SW dengan tombol pedal FOOT, MIDI TRANSMIT/RECEIVE/OFF, METER MODE (tahan saat TRANSMIT untuk mengirim snapshot), MIDI START, LINK MODE, BYPASS dan EFFECT OUT LEV.",
-          "Di ponsel, tab FX di bawah menampilkan unit ini. Pengaturannya disimpan bersama MY SETTINGS (file dan akun), dan MIDI MAP bisa memetakan semua kontrolnya."
+          "Gunakan tampilan FX untuk memuat seluruh unit di atas footer; tombol merespons mouse, trackpad, dan sentuhan yang ditahan. Di ponsel, tab FX di bawah menampilkan unit ini. Pengaturannya disimpan bersama MY SETTINGS (file dan akun), dan MIDI MAP bisa memetakan semua kontrolnya.",
+          "Ekstra di UTILITY > MIXER SETTINGS > EFX-1000 MIDI THRU / FADER FX. MIDI THRU meneruskan setiap pesan MIDI yang masuk, tanpa diubah, ke output yang kamu pilih, seperti jack MIDI OUT/THRU (hanya Chrome dan Edge; Safari menampilkan 'unsupported'). Efek fader (mati secara default) membuat fader channel SEND CH atau crossfader memainkan jog break saat ditarik turun, atau mengatur DEPTH atau MIX."
         ]
       },
       {
