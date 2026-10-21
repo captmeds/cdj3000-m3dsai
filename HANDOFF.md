@@ -4,8 +4,8 @@ Written 2026-10-21 15:20 WIB by Grok Bot (the Delivery executor). This brief is 
 self-contained. All times are WIB (UTC+7).
 
 ## 1. Live state
-- **Main is live as `live-v66-9aa6be91`** (v0.0.75, S4a strict clean-room `core/tempo.js` + `core/loop.js`).
-  - Commit `951741c` on main.
+- **Current live: `live-v69-05fbb4a3`**, v0.0.78, sampler core + RMX-IGNITE adaptation. Cloudflare version `05fbb4a3-3eb7-488f-8c28-e8ceb0d46770` at 100%; rollback `82d75474-b7f0-473b-b4e6-9684d6f4d5b9`. Remaining paragraphs in this section preserve the original takeover history.
+  - Current release commit `b655746`; original handoff commit was `951741c`.
   - **Rollback:** `8457bbde` (live-v65, v0.0.74, the EFX-1000 release).
 - Caveat: at 14:47 WIB, `wrangler deployments status` showed 100% on **`229f4b81`**, message
   "CRM retry on account visit while cron propagates; rollback e10027bb".
@@ -158,3 +158,5 @@ git tag live-vNN-<8hex>; git push origin HEAD:main --tags        # never force-p
 - CI repair is PR #4: matching Playwright 1.58 runtime, robust local D1 JSON/error checks, stable FX framing and frame waits. Linux run 39586767228 is in progress; CI green is not yet confirmed.
 
 - Sampler v0.0.78 release candidate: 91 unit tests, production build, all 25 non-held-input browser files pass after the opt-in/phone reruns use this checkout's local Worker at 8898; the held-input EFX regression separately reports FAILS 0. Sampler matrix passes six sizes in both engines, project PCM persistence and audio routing pass. Previous Linux CI failed only the legacy EFX test's fixed settling/tap assumptions; PR #4 now uses bounds settling and recorded native tap intervals. Latest CI remains pending. Prepared rollback: `82d75474-b7f0-473b-b4e6-9684d6f4d5b9`. RMX-1000 + transport v0.0.79 remains separate PR #6.
+
+- 2026-10-21 18:32 WIB: sampler core + RMX-IGNITE LIVE as `live-v69-05fbb4a3`, Cloudflare version `05fbb4a3-3eb7-488f-8c28-e8ceb0d46770` at 100%. PR #5 merged (CI repair PR #4 also merged). Rollback `82d75474-b7f0-473b-b4e6-9684d6f4d5b9`. Login 200, healthz `ok`, protected app 302. Local built/browser checks passed; newest Linux CI pending, not claimed green. Full DJS S2–S4 and remaining IGNITE hardware-bank/utility/MIDI adaptations are explicitly pending in their gap docs. RMX-1000 + clean-room transport candidate is PR #6: 112 unit tests and source six-size native-input checks pass, built regression still in progress.
