@@ -780,7 +780,7 @@ export class DeckPanel {
     // The line under the glass is the rig's, not the unit's: what the last load
     // did, from NO TRACK to the tempo the analysis found. The file loader in
     // src/ui/app.js writes to it so a refused file says why where it was dropped.
-    this.loadLabel = place(el('div', 'load-label', 'NO TRACK'), 217, 485, 656, 17);
+    this.loadLabel = place(el('div', 'load-label', 'LOAD A TRACK — DRAG FILES HERE OR PRESS USB/SD'), 217, 485, 656, 17);
     face.append(this.loadLabel);
 
     // The SEARCH and TRACK FILTER screens take typed text (p.36, p.38). The unit
@@ -862,8 +862,7 @@ export class DeckPanel {
    * a press on the USB port or the SD slot opens the file picker (src/ui/app.js wires
    * it to `onInsertMedia`), because a stick in the USB port is how a DJ brings music to
    * the unit and the port is the first place anyone presses. Dropping files anywhere
-   * on the deck does the same. The demo tracks stay on the media list, where BROWSE
-   * loads them like any other row.
+   * on the deck does the same.
    */
   buildSourceColumn(face) {
     face.append(
@@ -2808,31 +2807,7 @@ export class DeckPanel {
       this.note(`LOAD: ${entry.name} — DECODE FAILED, NOT LOADED (p.19)`);
       return;
     }
-    const spec = this.specFor(entry);
-    if (!spec) {
-      this.note('LOAD: no audio for this row');
-      return;
-    }
-    this.loadLabel.textContent = 'RENDERING…';
-    // A render that fails leaves the deck on whatever it was playing, the way the
-    // file path does, rather than half way into a load.
-    try {
-      await this.engine.loadDemo(this.deck.id, spec);
-    } catch (error) {
-      this.loadLabel.textContent = 'LOAD FAILED';
-      this.note('LOAD FAILED');
-      return;
-    }
-    this.loadLabel.textContent = `${Math.round(this.deck.grid.bpm * 100) / 100} BPM DETECTED`;
-    this.rememberTrack();
-    this.closeScreens();
-  }
-
-  /** The demo spec behind a listed entry, matched on the name and artist the demo
-   *  library was seeded with. */
-  specFor(entry) {
-    const specs = (this.engine && this.engine.demoSpecs) || [];
-    return specs.find((spec) => spec.name === entry.name && (spec.artist || 'DEMO DECK') === (entry.artist || 'DEMO DECK')) || null;
+    this.note('LOAD: no audio for this row');
   }
 
   /**
@@ -4563,7 +4538,7 @@ export class DeckPanel {
     const deck = this.deck;
     const track = deck.track;
     if (!track) {
-      this.text(ctx, 'NO TRACK — LOAD FROM BROWSE, THE SD SLOT OR THE USB PORT', box.x + box.w / 2, box.y + box.h / 2 + 6, { size: 16, weight: 500, color: SCREEN.grey, align: 'center' });
+      this.text(ctx, 'NO TRACK — DRAG AUDIO FILES HERE, OR LOAD FROM THE USB PORT / SD SLOT', box.x + box.w / 2, box.y + box.h / 2 + 6, { size: 16, weight: 500, color: SCREEN.grey, align: 'center' });
       return;
     }
     const anchor = this.waveAnchor;

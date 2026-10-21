@@ -1,11 +1,10 @@
 // Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
-// Page-side client of the track worker. Jobs (demo render, AudioBuffer ingest, file
+// Page-side client of the track worker. Jobs (AudioBuffer ingest, file
 // open) are promises of { meta, analysis }; `want`/`close` are fire-and-forget. Jobs
 // queue until the worker announces { ready }. Each new worker gets a fresh feed port
 // from `connect()`. A job with no progress for its timeout restarts the worker (all
-// pending jobs fail, onRestart fires). With no module workers, demos and whole-file
+// pending jobs fail, onRestart fires). With no module workers, whole-file
 // decodes are processed on the page and `open` rejects as unsupported.
-import { renderDemoTrack } from './demo-track.js';
 import { TrackIngest } from './library.js';
 import { BLOCK_FRAMES } from './blocks.js';
 
@@ -55,12 +54,6 @@ export class TrackLoader {
     this.start();
     if (this.state === 'ready' || this.state === 'inline') return Promise.resolve(this.state === 'ready');
     return new Promise((res) => this.waiting.push(res));
-  }
-
-  async renderDemo(track, spec) {
-    if (await this.whenReady()) return this.job({ type: 'demo', track, spec }, [], jobTimeoutMs(0));
-    const rendered = renderDemoTrack(spec);
-    return Object.assign(processOnPage(rendered.channels, rendered.sampleRate), { rendered });
   }
 
   /** Streams a decoded AudioBuffer to the worker one block at a time. */

@@ -1,5 +1,6 @@
 import sys
 from playwright.sync_api import sync_playwright
+import fixture_tracks
 URL=sys.argv[1] if len(sys.argv)>1 else 'http://localhost:8766/index.html'
 ST="(()=>{const p=[...window.__cdj.deckPanels.values()][IDX]; return [p.screen,p.utilityLevel,[...p.utilityCursor]];})()"
 def run(pg, idx):
@@ -31,7 +32,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome') if name=='chromium' else p.webkit.launch()
     for w,h in [(1440,900),(1024,768)]:
       ctx=b.new_context(viewport={'width':w,'height':h}); pg=ctx.new_page(); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)))
-      pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig', timeout=30000); pg.wait_for_timeout(2500)
+      pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig', timeout=30000); fixture_tracks.load(pg); pg.wait_for_timeout(2500)
       for idx in (0,1): print(name,w,'deck',idx+1,run(pg,idx))
       print('errors',errs[:3]); ctx.close()
     b.close()
@@ -39,7 +40,7 @@ with sync_playwright() as p:
 with sync_playwright() as p:
   for name in ['chromium','webkit']:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome') if name=='chromium' else p.webkit.launch()
-    pg=b.new_context(viewport={'width':1440,'height':900}).new_page(); pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig'); pg.wait_for_timeout(2500)
+    pg=b.new_context(viewport={'width':1440,'height':900}).new_page(); pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig'); fixture_tracks.load(pg); pg.wait_for_timeout(2500)
     bb=pg.evaluate("(()=>{const r=window.__cdj.mixerPanel.fxQuantize.root.getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2};})()")
     pg.mouse.move(bb['x'],bb['y']); pg.mouse.down(); pg.wait_for_timeout(1500); pg.mouse.up(); pg.wait_for_timeout(300)
     a=pg.evaluate("window.__cdj.mixerPanel.utilityOpen")

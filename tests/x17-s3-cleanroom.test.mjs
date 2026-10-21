@@ -13,7 +13,7 @@ const R = (v) => typeof v === "number" ? (Number.isFinite(v) && !Number.isIntege
 { const { script } = await import('./fixtures/s3/record-library.mjs');
   assert.deepEqual(R(script(await import('../public/src/audio/library.js'))), R(gold('library'))); console.log('x17 library ok'); }
 { // demo tracks: new synthesis (spec checks, not sample-identical to the old build)
-  const D = await import('../public/src/audio/demo-track.js'); const Lb = await import('../public/src/audio/library.js');
+  const D = await import('./fixtures/synth-track.js'); const Lb = await import('../public/src/audio/library.js');
   assert.deepEqual(D.demoLibrary().map((t) => [t.bpm, t.seed, t.name, t.keySemitone]), [[128, 1, 'SUN LOOP', 0], [126, 4, 'DEEP ROOM', 3]]);
   for (const spec of D.demoLibrary()) {
     const r = D.renderDemoTrack(spec); const t = Lb.analyseTrack(r);

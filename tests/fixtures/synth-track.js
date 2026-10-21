@@ -2,7 +2,7 @@
 // Synthesised demo tracks (no sample files shipped): a deterministic house groove at
 // an exact BPM with phrase structure, so loops, sync, hot cues and mixing all have
 // musical material on first load. Also a steady probe tone for measurement tests.
-import { clamp } from '../core/units.js';
+import { clamp } from '../../public/src/core/units.js';
 
 const TWO_PI = Math.PI * 2;
 const MINOR_PENTA = [0, 3, 5, 7, 10];

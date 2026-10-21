@@ -28,8 +28,6 @@ export async function script(L) {
   const r2 = ld.whenReady(); workers[1].onmessage({ data: { ready: true } }); await r2;
   for (let i = 0; i < 3; i++) { workers[workers.length - 1].onerror({}); out.push(ld.state); if (ld.state === 'idle') { ld.start(); workers[workers.length - 1].onmessage({ data: { ready: true } }); } }
   out.push(ld.state, ld.mode, ld.restarts, workers.length);
-  const demo = await ld.renderDemo('d', { seconds: 1 }).catch((e) => 'ERR ' + e.message);
-  out.push(typeof demo === 'object' ? Object.keys(demo).sort() : demo);
   try { await ld.open('t5', {}); } catch (e) { out.push(e.message, e.unsupported); }
   delete globalThis.Worker; const l2 = new L.TrackLoader({ log: (l, e, d) => logs.push([l, e, d.reason]) }); out.push(await l2.whenReady(), l2.mode);
   out.push(logs, relays);

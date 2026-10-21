@@ -10,10 +10,9 @@ import { REKORDBOX_TRACK_LIMIT } from './rekordbox.js';
 import { clamp } from './units.js';
 import { isRelatedKey } from './tempo.js';
 import { isSupportedAudioFile } from '../audio/library.js';
-import { demoLibrary } from '../audio/demo-track.js';
 import { HotCueBankStore } from './hotcues.js';
 
-export const MEDIA_SOURCES = ['demo', 'file'];
+export const MEDIA_SOURCES = ['file'];
 export const MEDIA_LIST_LIMIT = 100;
 export const INGEST_SKIP_REASONS = {
   UNSUPPORTED: 'UNSUPPORTED FILE',
@@ -289,7 +288,7 @@ export class MediaList {
     this.hotCueBanks = new HotCueBankStore();
     this.store = memoryStore();
     this.restoring = false;
-    (entries === undefined ? demoMediaEntries() : entries).forEach((e) => this.push(e));
+    (entries || []).forEach((e) => this.push(e));
   }
 
   get length() { return this.entries.length; }
@@ -676,11 +675,4 @@ export class MediaList {
   }
 
   toJSON() { return { currentIndex: this.currentIndex, entries: this.entries.map((e) => Object.assign({}, e)) }; }
-}
-
-export function demoMediaEntries() {
-  return demoLibrary().map((d, i) => ({
-    id: 'demo-' + i, name: d.name, artist: d.artist, bpm: d.bpm, key: '--', seconds: 0, source: 'demo',
-    spec: { bpm: d.bpm, seed: d.seed, name: d.name, artist: d.artist, keySemitone: d.keySemitone },
-  }));
 }

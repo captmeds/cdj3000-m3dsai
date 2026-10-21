@@ -1,1 +1,1392 @@
-[{"FILTER_BLOCKED_CATEGORIES":["MATCHING","HOT CUE BANK","FOLDER"],"FILTER_BLOCKED_LEVELS":["TAGLIST","SEARCH"],"FILTER_BPM_DEFAULT":130,"FILTER_BPM_LIMITS":[40,300],"FILTER_BPM_STEPS":[-10,-1,1,10],"FILTER_COLORS":["PINK","RED","ORANGE","YELLOW","GREEN","AQUA","BLUE","PURPLE"],"FILTER_CONDITIONS":["bpm","range","key","rating","color","myTags"],"FILTER_CONDITION_RANGES":{"bpm":[40,300],"range":[0,6],"key":null,"rating":[0,1,2,3,4,5],"color":["PINK","RED","ORANGE","YELLOW","GREEN","AQUA","BLUE","PURPLE"],"myTags":null},"FILTER_CONDITION_TABS":{"bpm":"BPM/KEY","range":"BPM/KEY","key":"BPM/KEY","rating":"BPM/KEY","color":"BPM/KEY","myTags":"MY TAG"},"FILTER_FACTORY":{"bpm":130},"FILTER_FIELDS":["bpm","key","rating","color","myTags"],"FILTER_MASTER_CONDITIONS":["bpm","key"],"FILTER_MY_TAG_MATCH":["AND","OR"],"FILTER_RANGE_MAX":6,"FILTER_RATINGS":[0,1,2,3,4,5],"FILTER_TABS":["BPM/KEY","MY TAG"],"HISTORY_LIMIT":100,"HISTORY_PLAY_SECONDS":60,"INGEST_SKIP_REASONS":{"UNSUPPORTED":"UNSUPPORTED FILE","UNREADABLE":"UNREADABLE FILE","DUPLICATE":"ALREADY LISTED","FULL":"TRACK LIST FULL","UNPLAYABLE":"DECODE FAILED"},"MEDIA_CONTINUE_WRAPS":false,"MEDIA_LIST_LIMIT":100,"MEDIA_NAME_MAX":40,"MEDIA_SELECT_WRAPS":true,"MEDIA_SOURCES":["demo","file"],"MEDIA_STORE_KEY":"library","PLAYLIST_FROM_LIST_NAME":"PLAYLIST","PLAYLIST_FROM_TAGS_NAME":"TAG LIST","PLAYLIST_LIMIT":100,"PLAYLIST_NAME_PAD":3,"PLAYLIST_TRACK_LIMIT":100,"TAG_LIST_LIMIT":100,"TAG_READ_BYTES":262144},"song","c","TRACK","TRACK","TRACK","xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx","noext","my.track.v2",{"artist":"Artist","bpm":124,"key":"8A"},{"artist":"Ärtist"},{"artist":"Uni"},{},{},{"artist":"Foo","bpm":128.5,"key":"11B"},{"key":"1A"},{},{},{},{},{},"A","Z","","","9",8,4,9,3,null,null,null,null,11,true,true,false,false,true,false,false,true,"MOOD","HAPPY","","PLAIN","A","C","","","","",true,false,true,true,false,{"bpm":null,"range":null,"key":null,"rating":null,"color":null,"myTags":[],"myTagMatch":"AND"},{"bpm":null,"range":null,"key":null,"rating":null,"color":null,"myTags":[],"myTagMatch":"AND"},true,false,true,false,true,false,true,false,true,false,true,false,false,false,["bpm","range","key","rating","color","myTags"],[],{"bpm":130,"range":2,"key":"8A","rating":3,"color":"RED","myTags":["A"],"myTagMatch":"OR"},{"bpm":130,"range":null,"key":null,"rating":null,"color":null,"myTags":[],"myTagMatch":"AND"},{"bpm":300,"range":2,"key":"8A","rating":3,"color":"RED","myTags":["A"],"myTagMatch":"OR"},{"bpm":300,"range":null,"key":null,"rating":null,"color":null,"myTags":[],"myTagMatch":"AND"},{"bpm":40,"range":2,"key":"8A","rating":3,"color":"RED","myTags":["A"],"myTagMatch":"OR"},{"bpm":40,"range":null,"key":null,"rating":null,"color":null,"myTags":[],"myTagMatch":"AND"},{"bpm":120,"range":6,"key":"8A","rating":3,"color":"RED","myTags":["A"],"myTagMatch":"OR"},{"bpm":null,"range":6,"key":null,"rating":null,"color":null,"myTags":[],"myTagMatch":"AND"},null,null,{"bpm":120,"range":2,"key":"8A","rating":3,"color":"RED","myTags":["A"],"myTagMatch":"OR"},{"bpm":null,"range":null,"key":"8A","rating":null,"color":null,"myTags":[],"myTagMatch":"AND"},null,null,{"bpm":120,"range":2,"key":"8A","rating":5,"color":"RED","myTags":["A"],"myTagMatch":"OR"},{"bpm":null,"range":null,"key":null,"rating":5,"color":null,"myTags":[],"myTagMatch":"AND"},null,null,{"bpm":120,"range":2,"key":"8A","rating":3,"color":"PINK","myTags":["A"],"myTagMatch":"OR"},{"bpm":null,"range":null,"key":null,"rating":null,"color":"PINK","myTags":[],"myTagMatch":"AND"},null,null,{"bpm":120,"range":2,"key":"8A","rating":3,"color":"RED","myTags":["A","B"],"myTagMatch":"OR"},{"bpm":null,"range":null,"key":null,"rating":null,"color":null,"myTags":["A","B"],"myTagMatch":"AND"},null,null,null,null,{"bpm":null,"range":2,"key":"8A","rating":3,"color":"RED","myTags":["A"],"myTagMatch":"OR"},{"bpm":120,"range":2,"key":"8A","rating":3,"color":"RED","myTags":[],"myTagMatch":"OR"},null,null,{"bpm":120},{"key":"8A"},null,1,null,2,2,[{"id":"demo-0","name":"SUN LOOP","artist":"DEMO DECK","bpm":128,"key":"--","seconds":0,"source":"demo","spec":{"bpm":128,"seed":1,"name":"SUN LOOP","artist":"DEMO DECK","keySemitone":0}},{"id":"demo-1","name":"DEEP ROOM","artist":"DEMO DECK","bpm":126,"key":"--","seconds":0,"source":"demo","spec":{"bpm":126,"seed":4,"name":"DEEP ROOM","artist":"DEMO DECK","keySemitone":3}}],{"currentIndex":-1,"entries":[{"id":"demo-0","name":"SUN LOOP","artist":"DEMO DECK","bpm":128,"key":"--","seconds":0,"source":"demo","spec":{"bpm":128,"seed":1,"name":"SUN LOOP","artist":"DEMO DECK","keySemitone":0}},{"id":"demo-1","name":"DEEP ROOM","artist":"DEMO DECK","bpm":126,"key":"--","seconds":0,"source":"demo","spec":{"bpm":126,"seed":4,"name":"DEEP ROOM","artist":"DEMO DECK","keySemitone":3}}]},2,null,{"id":"file-0","name":"Bravo","artist":"Y","bpm":120,"key":"8A","seconds":100,"source":"file","spec":{"a":1},"rating":0},{"id":"file-1","name":"alpha","artist":"X","bpm":99,"key":"2A","seconds":5,"source":"file","rating":1,"color":"RED","myTags":["MOOD/HAPPY"]},{"id":"file-2","name":"Alpine","artist":"Y","bpm":122,"key":"8B","seconds":102,"source":"file","rating":2,"myTags":["MOOD/HAPPY"]},{"id":"file-3","name":"charlie","artist":"X","bpm":123,"key":"1A","seconds":103,"source":"file","rating":3,"color":"RED"},{"id":"file-4","name":"Delta","artist":"Y","bpm":124,"key":"8A","seconds":104,"source":"file","rating":4,"myTags":["MOOD/HAPPY"]},{"id":"file-5","name":"delta two","artist":"X","bpm":125,"key":"9A","seconds":105,"source":"file","rating":5,"color":"RED","myTags":["MOOD/HAPPY"]},{"id":"custom","name":"echo","artist":"Y","bpm":126,"key":"8B","seconds":106,"source":"file","rating":0},{"id":"demo-6","name":"Bravo","artist":"X","bpm":127,"key":"1A","seconds":107,"source":"demo","rating":1,"color":"RED","myTags":["MOOD/HAPPY"]},{"id":"file-7","name":"UNTITLED","artist":"FILE","bpm":0,"key":"--","seconds":0,"source":"file"},{"id":"file-8","name":"R","artist":"FILE","bpm":0,"key":"--","seconds":9,"source":"file","rb":"rb1","album":"Al","genre":"G"},null,{"id":"file-1","name":"alpha","artist":"X","bpm":99,"key":"2A","seconds":5,"source":"file","rating":1,"color":"RED","myTags":["MOOD/HAPPY"]},{"id":"file-8","name":"R","artist":"FILE","bpm":0,"key":"--","seconds":9,"source":"file","rb":"rb1","album":"Al","genre":"G"},{"id":"demo-9","name":"New","artist":"Z","bpm":100,"key":"--","seconds":3,"source":"demo"},{"id":"file-0","name":"Bravo","artist":"Y","bpm":120,"key":"8A","seconds":100,"source":"file","spec":{"a":1},"rating":0},null,{"entry":{"id":"file-10","name":"x","artist":"T","bpm":128,"key":"1B","seconds":0,"source":"file"}},{"skipped":"ALREADY LISTED"},{"skipped":"UNSUPPORTED FILE"},{"entry":{"id":"file-11","name":"z","artist":"FILE","bpm":0,"key":"--","seconds":0,"source":"file"}},{"skipped":"UNSUPPORTED FILE"},[0,1,6,4,10,0,12],null,null,null,null,{"id":"file-0","name":"Bravo","artist":"Y","bpm":120,"key":"8A","seconds":100,"source":"file","spec":{"a":1},"rating":0},{"id":"file-7","name":"UNTITLED","artist":"FILE","bpm":0,"key":"--","seconds":0,"source":"file"},null,4,[{"id":"file-1","name":"alpha","artist":"X","bpm":99,"key":"2A","seconds":5,"source":"file","rating":1,"color":"RED","myTags":["MOOD/HAPPY"]},{"id":"file-2","name":"Alpine","artist":"Y","bpm":122,"key":"8B","seconds":102,"source":"file","rating":2,"myTags":["MOOD/HAPPY"]}],[{"id":"file-5","name":"delta two","artist":"X","bpm":125,"key":"9A","seconds":105,"source":"file","rating":5,"color":"RED","myTags":["MOOD/HAPPY"]}],[{"id":"file-2","name":"Alpine","artist":"Y","bpm":122,"key":"8B","seconds":102,"source":"file","rating":2,"myTags":["MOOD/HAPPY"]},{"id":"custom","name":"echo","artist":"Y","bpm":126,"key":"8B","seconds":106,"source":"file","rating":0}],[],[],"B","U",{"id":"file-4","name":"Delta","artist":"Y","bpm":124,"key":"8A","seconds":104,"source":"file","rating":4,"myTags":["MOOD/HAPPY"]},null,null,["file-1","file-3","file-4","file-3","file-2","file-3","file-4","custom","demo-6"],"file-11",null,true,false,false,true,true,true,true,2,["file-1","file-4"],false,"TAG LIST 001",{"id":"playlist-0","name":"PLAYLIST 001","entryIds":["file-2","file-5"]},{"id":"playlist-1","name":"TAG LIST 001","entryIds":["file-4","file-5"]},"TAG LIST 002","PLAYLIST 002",null,{"id":"playlist-1","name":"TAG LIST 001","entryIds":["file-4","file-5"]},{"id":"playlist-1","name":"TAG LIST 001","entryIds":["file-4","file-5"]},{"id":"playlist-0","name":"PLAYLIST 001","entryIds":["file-2","file-5"]},{"id":"playlist-1","name":"TAG LIST 001","entryIds":["file-4","file-5"]},{"id":"playlist-0","name":"PLAYLIST 001","entryIds":["file-2","file-5"]},true,false,true,false,["file-2","file-5"],["file-2","file-5"],[],null,{"entryId":"file-0","name":"Bravo","artist":"Y","seconds":60},null,{"entryId":"file-2","name":"Alpine","artist":"Y","seconds":61},null,null,{"entryId":"file-0","name":"Bravo","artist":"Y","seconds":70},["file-0","file-2","file-0"],true,false,{"entryId":"file-2","name":"Alpine","artist":"Y","seconds":61},null,true,-1,false,3,["file-4"],[{"id":"playlist-0","name":"PLAYLIST 001","entryIds":["file-2","file-5"]},{"id":"rbp","name":"RB","entryIds":[],"rb":true}],["file-0","file-2","file-4","file-5","custom","demo-6","file-7","file-8","demo-9","file-10","file-11"],true,["file-2"],false,["file-0","file-2","file-4"],true,["file-0","file-2","file-4","file-5"],true,["file-0","file-2","file-4","file-5","custom"],true,["file-2"],false,["file-5","demo-6"],false,["file-2","file-4","file-5","demo-6"],false,[],false,["file-0","file-2","file-4","file-5","custom","file-10"],true,["file-0"],{"tags":["file-4"],"playlists":[{"id":"playlist-0","name":"PLAYLIST 001","entryIds":["file-2","file-5"]},{"id":"playlist-1","name":"TAG LIST 001","entryIds":["file-4","file-5"]}],"currentPlaylistId":"playlist-0","history":[{"entryId":"file-0","name":"Bravo","artist":"Y","seconds":70},{"entryId":"file-0","name":"Bravo","artist":"Y","seconds":60}]},true,false,"playlist-0",1,0,2,0,{"tags":[],"playlists":[{"id":"playlist-0","name":"PLAYLIST 001","entryIds":["file-2","file-5"]}],"currentPlaylistId":"playlist-0","history":[]},[],null,null,null,false,null,null,true,0,["file-0","file-2"],[{"id":"playlist-7","name":"Keep","entryIds":["file-0","file-2"]},{"id":"playlist-8","name":"PLAYLIST 001","entryIds":[]},{"id":"playlist-9","name":"PLAYLIST 002","entryIds":[]},{"id":"weird","name":"PLAYLIST 003","entryIds":[]},{"id":"playlist-10","name":"n","entryIds":[]}],"playlist-7",[{"entryId":"file-2","name":"Alpine","artist":"Y","seconds":90},{"entryId":"file-0","name":"Bravo","artist":"Y","seconds":60}],10,"playlist-10",{"tags":0,"playlists":0,"history":0},{"tags":0,"playlists":0,"history":0},true,null,null,false,false,100,{"skipped":"TRACK LIST FULL"},true,100,100,null,true,100,28,[["library",{"tags":["file-1"],"playlists":[],"currentPlaylistId":null,"history":[]}],["library",{"tags":["file-1","file-3"],"playlists":[],"currentPlaylistId":null,"history":[]}],["library",{"tags":["file-1"],"playlists":[],"currentPlaylistId":null,"history":[]}],["library",{"tags":["file-1","file-4"],"playlists":[],"currentPlaylistId":null,"history":[]}],["library",{"tags":["file-1","file-4"],"playlists":[{"id":"playlist-0","name":"PLAYLIST 001","entryIds":["file-0"]}],"currentPlaylistId":null,"history":[]}],["library",{"tags":["file-1","file-4"],"playlists":[{"id":"playlist-0","name":"PLAYLIST 001","entryIds":["file-0","file-2"]}],"currentPlaylistId":null,"history":[]}]],[["library",{"tags":["file-4"],"playlists":[{"id":"playlist-0","name":"PLAYLIST 001","entryIds":["file-2","file-5"]}],"currentPlaylistId":"playlist-0","history":[{"entryId":"file-0","name":"Bravo","artist":"Y","seconds":70},{"entryId":"file-0","name":"Bravo","artist":"Y","seconds":60}]}],["library",{"tags":[],"playlists":[{"id":"playlist-0","name":"PLAYLIST 001","entryIds":["file-2","file-5"]}],"currentPlaylistId":"playlist-0","history":[{"entryId":"file-0","name":"Bravo","artist":"Y","seconds":70},{"entryId":"file-0","name":"Bravo","artist":"Y","seconds":60}]}],["library",{"tags":[],"playlists":[{"id":"playlist-0","name":"PLAYLIST 001","entryIds":["file-2","file-5"]}],"currentPlaylistId":"playlist-0","history":[]}],["library",{"tags":["file-0","file-2"],"playlists":[{"id":"playlist-7","name":"Keep","entryIds":["file-0","file-2"]},{"id":"playlist-8","name":"PLAYLIST 001","entryIds":[]},{"id":"playlist-9","name":"PLAYLIST 002","entryIds":[]},{"id":"weird","name":"PLAYLIST 003","entryIds":[]},{"id":"playlist-10","name":"n","entryIds":[]}],"currentPlaylistId":"playlist-7","history":[{"entryId":"file-2","name":"Alpine","artist":"Y","seconds":90},{"entryId":"file-0","name":"Bravo","artist":"Y","seconds":60}]}]]]
+[
+ {
+  "FILTER_BLOCKED_CATEGORIES": [
+   "MATCHING",
+   "HOT CUE BANK",
+   "FOLDER"
+  ],
+  "FILTER_BLOCKED_LEVELS": [
+   "TAGLIST",
+   "SEARCH"
+  ],
+  "FILTER_BPM_DEFAULT": 130,
+  "FILTER_BPM_LIMITS": [
+   40,
+   300
+  ],
+  "FILTER_BPM_STEPS": [
+   -10,
+   -1,
+   1,
+   10
+  ],
+  "FILTER_COLORS": [
+   "PINK",
+   "RED",
+   "ORANGE",
+   "YELLOW",
+   "GREEN",
+   "AQUA",
+   "BLUE",
+   "PURPLE"
+  ],
+  "FILTER_CONDITIONS": [
+   "bpm",
+   "range",
+   "key",
+   "rating",
+   "color",
+   "myTags"
+  ],
+  "FILTER_CONDITION_RANGES": {
+   "bpm": [
+    40,
+    300
+   ],
+   "range": [
+    0,
+    6
+   ],
+   "key": null,
+   "rating": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "color": [
+    "PINK",
+    "RED",
+    "ORANGE",
+    "YELLOW",
+    "GREEN",
+    "AQUA",
+    "BLUE",
+    "PURPLE"
+   ],
+   "myTags": null
+  },
+  "FILTER_CONDITION_TABS": {
+   "bpm": "BPM/KEY",
+   "range": "BPM/KEY",
+   "key": "BPM/KEY",
+   "rating": "BPM/KEY",
+   "color": "BPM/KEY",
+   "myTags": "MY TAG"
+  },
+  "FILTER_FACTORY": {
+   "bpm": 130
+  },
+  "FILTER_FIELDS": [
+   "bpm",
+   "key",
+   "rating",
+   "color",
+   "myTags"
+  ],
+  "FILTER_MASTER_CONDITIONS": [
+   "bpm",
+   "key"
+  ],
+  "FILTER_MY_TAG_MATCH": [
+   "AND",
+   "OR"
+  ],
+  "FILTER_RANGE_MAX": 6,
+  "FILTER_RATINGS": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "FILTER_TABS": [
+   "BPM/KEY",
+   "MY TAG"
+  ],
+  "HISTORY_LIMIT": 100,
+  "HISTORY_PLAY_SECONDS": 60,
+  "INGEST_SKIP_REASONS": {
+   "UNSUPPORTED": "UNSUPPORTED FILE",
+   "UNREADABLE": "UNREADABLE FILE",
+   "DUPLICATE": "ALREADY LISTED",
+   "FULL": "TRACK LIST FULL",
+   "UNPLAYABLE": "DECODE FAILED"
+  },
+  "MEDIA_CONTINUE_WRAPS": false,
+  "MEDIA_LIST_LIMIT": 100,
+  "MEDIA_NAME_MAX": 40,
+  "MEDIA_SELECT_WRAPS": true,
+  "MEDIA_SOURCES": [
+   "file"
+  ],
+  "MEDIA_STORE_KEY": "library",
+  "PLAYLIST_FROM_LIST_NAME": "PLAYLIST",
+  "PLAYLIST_FROM_TAGS_NAME": "TAG LIST",
+  "PLAYLIST_LIMIT": 100,
+  "PLAYLIST_NAME_PAD": 3,
+  "PLAYLIST_TRACK_LIMIT": 100,
+  "TAG_LIST_LIMIT": 100,
+  "TAG_READ_BYTES": 262144
+ },
+ "song",
+ "c",
+ "TRACK",
+ "TRACK",
+ "TRACK",
+ "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+ "noext",
+ "my.track.v2",
+ {
+  "artist": "Artist",
+  "bpm": 124,
+  "key": "8A"
+ },
+ {
+  "artist": "Ärtist"
+ },
+ {
+  "artist": "Uni"
+ },
+ {},
+ {},
+ {
+  "artist": "Foo",
+  "bpm": 128.5,
+  "key": "11B"
+ },
+ {
+  "key": "1A"
+ },
+ {},
+ {},
+ {},
+ {},
+ {},
+ "A",
+ "Z",
+ "",
+ "",
+ "9",
+ 8,
+ 4,
+ 9,
+ 3,
+ null,
+ null,
+ null,
+ null,
+ 11,
+ true,
+ true,
+ false,
+ false,
+ true,
+ false,
+ false,
+ true,
+ "MOOD",
+ "HAPPY",
+ "",
+ "PLAIN",
+ "A",
+ "C",
+ "",
+ "",
+ "",
+ "",
+ true,
+ false,
+ true,
+ true,
+ false,
+ {
+  "bpm": null,
+  "range": null,
+  "key": null,
+  "rating": null,
+  "color": null,
+  "myTags": [],
+  "myTagMatch": "AND"
+ },
+ {
+  "bpm": null,
+  "range": null,
+  "key": null,
+  "rating": null,
+  "color": null,
+  "myTags": [],
+  "myTagMatch": "AND"
+ },
+ true,
+ false,
+ true,
+ false,
+ true,
+ false,
+ true,
+ false,
+ true,
+ false,
+ true,
+ false,
+ false,
+ false,
+ [
+  "bpm",
+  "range",
+  "key",
+  "rating",
+  "color",
+  "myTags"
+ ],
+ [],
+ {
+  "bpm": 130,
+  "range": 2,
+  "key": "8A",
+  "rating": 3,
+  "color": "RED",
+  "myTags": [
+   "A"
+  ],
+  "myTagMatch": "OR"
+ },
+ {
+  "bpm": 130,
+  "range": null,
+  "key": null,
+  "rating": null,
+  "color": null,
+  "myTags": [],
+  "myTagMatch": "AND"
+ },
+ {
+  "bpm": 300,
+  "range": 2,
+  "key": "8A",
+  "rating": 3,
+  "color": "RED",
+  "myTags": [
+   "A"
+  ],
+  "myTagMatch": "OR"
+ },
+ {
+  "bpm": 300,
+  "range": null,
+  "key": null,
+  "rating": null,
+  "color": null,
+  "myTags": [],
+  "myTagMatch": "AND"
+ },
+ {
+  "bpm": 40,
+  "range": 2,
+  "key": "8A",
+  "rating": 3,
+  "color": "RED",
+  "myTags": [
+   "A"
+  ],
+  "myTagMatch": "OR"
+ },
+ {
+  "bpm": 40,
+  "range": null,
+  "key": null,
+  "rating": null,
+  "color": null,
+  "myTags": [],
+  "myTagMatch": "AND"
+ },
+ {
+  "bpm": 120,
+  "range": 6,
+  "key": "8A",
+  "rating": 3,
+  "color": "RED",
+  "myTags": [
+   "A"
+  ],
+  "myTagMatch": "OR"
+ },
+ {
+  "bpm": null,
+  "range": 6,
+  "key": null,
+  "rating": null,
+  "color": null,
+  "myTags": [],
+  "myTagMatch": "AND"
+ },
+ null,
+ null,
+ {
+  "bpm": 120,
+  "range": 2,
+  "key": "8A",
+  "rating": 3,
+  "color": "RED",
+  "myTags": [
+   "A"
+  ],
+  "myTagMatch": "OR"
+ },
+ {
+  "bpm": null,
+  "range": null,
+  "key": "8A",
+  "rating": null,
+  "color": null,
+  "myTags": [],
+  "myTagMatch": "AND"
+ },
+ null,
+ null,
+ {
+  "bpm": 120,
+  "range": 2,
+  "key": "8A",
+  "rating": 5,
+  "color": "RED",
+  "myTags": [
+   "A"
+  ],
+  "myTagMatch": "OR"
+ },
+ {
+  "bpm": null,
+  "range": null,
+  "key": null,
+  "rating": 5,
+  "color": null,
+  "myTags": [],
+  "myTagMatch": "AND"
+ },
+ null,
+ null,
+ {
+  "bpm": 120,
+  "range": 2,
+  "key": "8A",
+  "rating": 3,
+  "color": "PINK",
+  "myTags": [
+   "A"
+  ],
+  "myTagMatch": "OR"
+ },
+ {
+  "bpm": null,
+  "range": null,
+  "key": null,
+  "rating": null,
+  "color": "PINK",
+  "myTags": [],
+  "myTagMatch": "AND"
+ },
+ null,
+ null,
+ {
+  "bpm": 120,
+  "range": 2,
+  "key": "8A",
+  "rating": 3,
+  "color": "RED",
+  "myTags": [
+   "A",
+   "B"
+  ],
+  "myTagMatch": "OR"
+ },
+ {
+  "bpm": null,
+  "range": null,
+  "key": null,
+  "rating": null,
+  "color": null,
+  "myTags": [
+   "A",
+   "B"
+  ],
+  "myTagMatch": "AND"
+ },
+ null,
+ null,
+ null,
+ null,
+ {
+  "bpm": null,
+  "range": 2,
+  "key": "8A",
+  "rating": 3,
+  "color": "RED",
+  "myTags": [
+   "A"
+  ],
+  "myTagMatch": "OR"
+ },
+ {
+  "bpm": 120,
+  "range": 2,
+  "key": "8A",
+  "rating": 3,
+  "color": "RED",
+  "myTags": [],
+  "myTagMatch": "OR"
+ },
+ null,
+ null,
+ {
+  "bpm": 120
+ },
+ {
+  "key": "8A"
+ },
+ null,
+ 1,
+ null,
+ 2,
+ 2,
+ {
+  "currentIndex": -1,
+  "entries": []
+ },
+ 0,
+ null,
+ {
+  "id": "file-0",
+  "name": "Bravo",
+  "artist": "Y",
+  "bpm": 120,
+  "key": "8A",
+  "seconds": 100,
+  "source": "file",
+  "spec": {
+   "a": 1
+  },
+  "rating": 0
+ },
+ {
+  "id": "file-1",
+  "name": "alpha",
+  "artist": "X",
+  "bpm": 99,
+  "key": "2A",
+  "seconds": 5,
+  "source": "file",
+  "rating": 1,
+  "color": "RED",
+  "myTags": [
+   "MOOD/HAPPY"
+  ]
+ },
+ {
+  "id": "file-2",
+  "name": "Alpine",
+  "artist": "Y",
+  "bpm": 122,
+  "key": "8B",
+  "seconds": 102,
+  "source": "file",
+  "rating": 2,
+  "myTags": [
+   "MOOD/HAPPY"
+  ]
+ },
+ {
+  "id": "file-3",
+  "name": "charlie",
+  "artist": "X",
+  "bpm": 123,
+  "key": "1A",
+  "seconds": 103,
+  "source": "file",
+  "rating": 3,
+  "color": "RED"
+ },
+ {
+  "id": "file-4",
+  "name": "Delta",
+  "artist": "Y",
+  "bpm": 124,
+  "key": "8A",
+  "seconds": 104,
+  "source": "file",
+  "rating": 4,
+  "myTags": [
+   "MOOD/HAPPY"
+  ]
+ },
+ {
+  "id": "file-5",
+  "name": "delta two",
+  "artist": "X",
+  "bpm": 125,
+  "key": "9A",
+  "seconds": 105,
+  "source": "file",
+  "rating": 5,
+  "color": "RED",
+  "myTags": [
+   "MOOD/HAPPY"
+  ]
+ },
+ {
+  "id": "custom",
+  "name": "echo",
+  "artist": "Y",
+  "bpm": 126,
+  "key": "8B",
+  "seconds": 106,
+  "source": "file",
+  "rating": 0
+ },
+ {
+  "id": "file-6",
+  "name": "Bravo",
+  "artist": "X",
+  "bpm": 127,
+  "key": "1A",
+  "seconds": 107,
+  "source": "file",
+  "rating": 1,
+  "color": "RED",
+  "myTags": [
+   "MOOD/HAPPY"
+  ]
+ },
+ {
+  "id": "file-7",
+  "name": "UNTITLED",
+  "artist": "FILE",
+  "bpm": 0,
+  "key": "--",
+  "seconds": 0,
+  "source": "file"
+ },
+ {
+  "id": "file-8",
+  "name": "R",
+  "artist": "FILE",
+  "bpm": 0,
+  "key": "--",
+  "seconds": 9,
+  "source": "file",
+  "rb": "rb1",
+  "album": "Al",
+  "genre": "G"
+ },
+ null,
+ {
+  "id": "file-1",
+  "name": "alpha",
+  "artist": "X",
+  "bpm": 99,
+  "key": "2A",
+  "seconds": 5,
+  "source": "file",
+  "rating": 1,
+  "color": "RED",
+  "myTags": [
+   "MOOD/HAPPY"
+  ]
+ },
+ {
+  "id": "file-8",
+  "name": "R",
+  "artist": "FILE",
+  "bpm": 0,
+  "key": "--",
+  "seconds": 9,
+  "source": "file",
+  "rb": "rb1",
+  "album": "Al",
+  "genre": "G"
+ },
+ {
+  "id": "file-9",
+  "name": "New",
+  "artist": "Z",
+  "bpm": 100,
+  "key": "--",
+  "seconds": 3,
+  "source": "file"
+ },
+ {
+  "id": "file-0",
+  "name": "Bravo",
+  "artist": "Y",
+  "bpm": 120,
+  "key": "8A",
+  "seconds": 100,
+  "source": "file",
+  "spec": {
+   "a": 1
+  },
+  "rating": 0
+ },
+ null,
+ {
+  "entry": {
+   "id": "file-10",
+   "name": "x",
+   "artist": "T",
+   "bpm": 128,
+   "key": "1B",
+   "seconds": 0,
+   "source": "file"
+  }
+ },
+ {
+  "skipped": "ALREADY LISTED"
+ },
+ {
+  "skipped": "UNSUPPORTED FILE"
+ },
+ {
+  "entry": {
+   "id": "file-11",
+   "name": "z",
+   "artist": "FILE",
+   "bpm": 0,
+   "key": "--",
+   "seconds": 0,
+   "source": "file"
+  }
+ },
+ {
+  "skipped": "UNSUPPORTED FILE"
+ },
+ [
+  0,
+  1,
+  6,
+  4,
+  10,
+  0,
+  12
+ ],
+ null,
+ null,
+ null,
+ null,
+ {
+  "id": "file-0",
+  "name": "Bravo",
+  "artist": "Y",
+  "bpm": 120,
+  "key": "8A",
+  "seconds": 100,
+  "source": "file",
+  "spec": {
+   "a": 1
+  },
+  "rating": 0
+ },
+ {
+  "id": "file-7",
+  "name": "UNTITLED",
+  "artist": "FILE",
+  "bpm": 0,
+  "key": "--",
+  "seconds": 0,
+  "source": "file"
+ },
+ null,
+ 4,
+ [
+  {
+   "id": "file-1",
+   "name": "alpha",
+   "artist": "X",
+   "bpm": 99,
+   "key": "2A",
+   "seconds": 5,
+   "source": "file",
+   "rating": 1,
+   "color": "RED",
+   "myTags": [
+    "MOOD/HAPPY"
+   ]
+  },
+  {
+   "id": "file-2",
+   "name": "Alpine",
+   "artist": "Y",
+   "bpm": 122,
+   "key": "8B",
+   "seconds": 102,
+   "source": "file",
+   "rating": 2,
+   "myTags": [
+    "MOOD/HAPPY"
+   ]
+  }
+ ],
+ [
+  {
+   "id": "file-5",
+   "name": "delta two",
+   "artist": "X",
+   "bpm": 125,
+   "key": "9A",
+   "seconds": 105,
+   "source": "file",
+   "rating": 5,
+   "color": "RED",
+   "myTags": [
+    "MOOD/HAPPY"
+   ]
+  }
+ ],
+ [
+  {
+   "id": "file-2",
+   "name": "Alpine",
+   "artist": "Y",
+   "bpm": 122,
+   "key": "8B",
+   "seconds": 102,
+   "source": "file",
+   "rating": 2,
+   "myTags": [
+    "MOOD/HAPPY"
+   ]
+  },
+  {
+   "id": "custom",
+   "name": "echo",
+   "artist": "Y",
+   "bpm": 126,
+   "key": "8B",
+   "seconds": 106,
+   "source": "file",
+   "rating": 0
+  }
+ ],
+ [],
+ [],
+ "B",
+ "U",
+ {
+  "id": "file-4",
+  "name": "Delta",
+  "artist": "Y",
+  "bpm": 124,
+  "key": "8A",
+  "seconds": 104,
+  "source": "file",
+  "rating": 4,
+  "myTags": [
+   "MOOD/HAPPY"
+  ]
+ },
+ null,
+ null,
+ [
+  "file-1",
+  "file-3",
+  "file-4",
+  "file-3",
+  "file-2",
+  "file-3",
+  "file-4",
+  "custom",
+  "file-6"
+ ],
+ "file-11",
+ null,
+ true,
+ false,
+ false,
+ true,
+ true,
+ true,
+ true,
+ 2,
+ [
+  "file-1",
+  "file-4"
+ ],
+ false,
+ "TAG LIST 001",
+ {
+  "id": "playlist-0",
+  "name": "PLAYLIST 001",
+  "entryIds": [
+   "file-2",
+   "file-5"
+  ]
+ },
+ {
+  "id": "playlist-1",
+  "name": "TAG LIST 001",
+  "entryIds": [
+   "file-4",
+   "file-5"
+  ]
+ },
+ "TAG LIST 002",
+ "PLAYLIST 002",
+ null,
+ {
+  "id": "playlist-1",
+  "name": "TAG LIST 001",
+  "entryIds": [
+   "file-4",
+   "file-5"
+  ]
+ },
+ {
+  "id": "playlist-1",
+  "name": "TAG LIST 001",
+  "entryIds": [
+   "file-4",
+   "file-5"
+  ]
+ },
+ {
+  "id": "playlist-0",
+  "name": "PLAYLIST 001",
+  "entryIds": [
+   "file-2",
+   "file-5"
+  ]
+ },
+ {
+  "id": "playlist-1",
+  "name": "TAG LIST 001",
+  "entryIds": [
+   "file-4",
+   "file-5"
+  ]
+ },
+ {
+  "id": "playlist-0",
+  "name": "PLAYLIST 001",
+  "entryIds": [
+   "file-2",
+   "file-5"
+  ]
+ },
+ true,
+ false,
+ true,
+ false,
+ [
+  "file-2",
+  "file-5"
+ ],
+ [
+  "file-2",
+  "file-5"
+ ],
+ [],
+ null,
+ {
+  "entryId": "file-0",
+  "name": "Bravo",
+  "artist": "Y",
+  "seconds": 60
+ },
+ null,
+ {
+  "entryId": "file-2",
+  "name": "Alpine",
+  "artist": "Y",
+  "seconds": 61
+ },
+ null,
+ null,
+ {
+  "entryId": "file-0",
+  "name": "Bravo",
+  "artist": "Y",
+  "seconds": 70
+ },
+ [
+  "file-0",
+  "file-2",
+  "file-0"
+ ],
+ true,
+ false,
+ {
+  "entryId": "file-2",
+  "name": "Alpine",
+  "artist": "Y",
+  "seconds": 61
+ },
+ null,
+ true,
+ -1,
+ false,
+ 3,
+ [
+  "file-4"
+ ],
+ [
+  {
+   "id": "playlist-0",
+   "name": "PLAYLIST 001",
+   "entryIds": [
+    "file-2",
+    "file-5"
+   ]
+  },
+  {
+   "id": "rbp",
+   "name": "RB",
+   "entryIds": [],
+   "rb": true
+  }
+ ],
+ [
+  "file-0",
+  "file-2",
+  "file-4",
+  "file-5",
+  "custom",
+  "file-6",
+  "file-7",
+  "file-8",
+  "file-9",
+  "file-10",
+  "file-11"
+ ],
+ true,
+ [
+  "file-2"
+ ],
+ false,
+ [
+  "file-0",
+  "file-2",
+  "file-4"
+ ],
+ true,
+ [
+  "file-0",
+  "file-2",
+  "file-4",
+  "file-5"
+ ],
+ true,
+ [
+  "file-0",
+  "file-2",
+  "file-4",
+  "file-5",
+  "custom"
+ ],
+ true,
+ [
+  "file-2"
+ ],
+ false,
+ [
+  "file-5",
+  "file-6"
+ ],
+ false,
+ [
+  "file-2",
+  "file-4",
+  "file-5",
+  "file-6"
+ ],
+ false,
+ [],
+ false,
+ [
+  "file-0",
+  "file-2",
+  "file-4",
+  "file-5",
+  "custom",
+  "file-10"
+ ],
+ true,
+ [
+  "file-0"
+ ],
+ {
+  "tags": [
+   "file-4"
+  ],
+  "playlists": [
+   {
+    "id": "playlist-0",
+    "name": "PLAYLIST 001",
+    "entryIds": [
+     "file-2",
+     "file-5"
+    ]
+   },
+   {
+    "id": "playlist-1",
+    "name": "TAG LIST 001",
+    "entryIds": [
+     "file-4",
+     "file-5"
+    ]
+   }
+  ],
+  "currentPlaylistId": "playlist-0",
+  "history": [
+   {
+    "entryId": "file-0",
+    "name": "Bravo",
+    "artist": "Y",
+    "seconds": 70
+   },
+   {
+    "entryId": "file-0",
+    "name": "Bravo",
+    "artist": "Y",
+    "seconds": 60
+   }
+  ]
+ },
+ true,
+ false,
+ "playlist-0",
+ 1,
+ 0,
+ 2,
+ 0,
+ {
+  "tags": [],
+  "playlists": [
+   {
+    "id": "playlist-0",
+    "name": "PLAYLIST 001",
+    "entryIds": [
+     "file-2",
+     "file-5"
+    ]
+   }
+  ],
+  "currentPlaylistId": "playlist-0",
+  "history": []
+ },
+ [],
+ null,
+ null,
+ null,
+ false,
+ null,
+ null,
+ true,
+ 0,
+ [
+  "file-0",
+  "file-2"
+ ],
+ [
+  {
+   "id": "playlist-7",
+   "name": "Keep",
+   "entryIds": [
+    "file-0",
+    "file-2"
+   ]
+  },
+  {
+   "id": "playlist-8",
+   "name": "PLAYLIST 001",
+   "entryIds": []
+  },
+  {
+   "id": "playlist-9",
+   "name": "PLAYLIST 002",
+   "entryIds": []
+  },
+  {
+   "id": "weird",
+   "name": "PLAYLIST 003",
+   "entryIds": []
+  },
+  {
+   "id": "playlist-10",
+   "name": "n",
+   "entryIds": []
+  }
+ ],
+ "playlist-7",
+ [
+  {
+   "entryId": "file-2",
+   "name": "Alpine",
+   "artist": "Y",
+   "seconds": 90
+  },
+  {
+   "entryId": "file-0",
+   "name": "Bravo",
+   "artist": "Y",
+   "seconds": 60
+  }
+ ],
+ 10,
+ "playlist-10",
+ {
+  "tags": 0,
+  "playlists": 0,
+  "history": 0
+ },
+ {
+  "tags": 0,
+  "playlists": 0,
+  "history": 0
+ },
+ true,
+ null,
+ null,
+ false,
+ false,
+ 100,
+ {
+  "skipped": "TRACK LIST FULL"
+ },
+ true,
+ 100,
+ 100,
+ null,
+ true,
+ 100,
+ 28,
+ [
+  [
+   "library",
+   {
+    "tags": [
+     "file-1"
+    ],
+    "playlists": [],
+    "currentPlaylistId": null,
+    "history": []
+   }
+  ],
+  [
+   "library",
+   {
+    "tags": [
+     "file-1",
+     "file-3"
+    ],
+    "playlists": [],
+    "currentPlaylistId": null,
+    "history": []
+   }
+  ],
+  [
+   "library",
+   {
+    "tags": [
+     "file-1"
+    ],
+    "playlists": [],
+    "currentPlaylistId": null,
+    "history": []
+   }
+  ],
+  [
+   "library",
+   {
+    "tags": [
+     "file-1",
+     "file-4"
+    ],
+    "playlists": [],
+    "currentPlaylistId": null,
+    "history": []
+   }
+  ],
+  [
+   "library",
+   {
+    "tags": [
+     "file-1",
+     "file-4"
+    ],
+    "playlists": [
+     {
+      "id": "playlist-0",
+      "name": "PLAYLIST 001",
+      "entryIds": [
+       "file-0"
+      ]
+     }
+    ],
+    "currentPlaylistId": null,
+    "history": []
+   }
+  ],
+  [
+   "library",
+   {
+    "tags": [
+     "file-1",
+     "file-4"
+    ],
+    "playlists": [
+     {
+      "id": "playlist-0",
+      "name": "PLAYLIST 001",
+      "entryIds": [
+       "file-0",
+       "file-2"
+      ]
+     }
+    ],
+    "currentPlaylistId": null,
+    "history": []
+   }
+  ]
+ ],
+ [
+  [
+   "library",
+   {
+    "tags": [
+     "file-4"
+    ],
+    "playlists": [
+     {
+      "id": "playlist-0",
+      "name": "PLAYLIST 001",
+      "entryIds": [
+       "file-2",
+       "file-5"
+      ]
+     }
+    ],
+    "currentPlaylistId": "playlist-0",
+    "history": [
+     {
+      "entryId": "file-0",
+      "name": "Bravo",
+      "artist": "Y",
+      "seconds": 70
+     },
+     {
+      "entryId": "file-0",
+      "name": "Bravo",
+      "artist": "Y",
+      "seconds": 60
+     }
+    ]
+   }
+  ],
+  [
+   "library",
+   {
+    "tags": [],
+    "playlists": [
+     {
+      "id": "playlist-0",
+      "name": "PLAYLIST 001",
+      "entryIds": [
+       "file-2",
+       "file-5"
+      ]
+     }
+    ],
+    "currentPlaylistId": "playlist-0",
+    "history": [
+     {
+      "entryId": "file-0",
+      "name": "Bravo",
+      "artist": "Y",
+      "seconds": 70
+     },
+     {
+      "entryId": "file-0",
+      "name": "Bravo",
+      "artist": "Y",
+      "seconds": 60
+     }
+    ]
+   }
+  ],
+  [
+   "library",
+   {
+    "tags": [],
+    "playlists": [
+     {
+      "id": "playlist-0",
+      "name": "PLAYLIST 001",
+      "entryIds": [
+       "file-2",
+       "file-5"
+      ]
+     }
+    ],
+    "currentPlaylistId": "playlist-0",
+    "history": []
+   }
+  ],
+  [
+   "library",
+   {
+    "tags": [
+     "file-0",
+     "file-2"
+    ],
+    "playlists": [
+     {
+      "id": "playlist-7",
+      "name": "Keep",
+      "entryIds": [
+       "file-0",
+       "file-2"
+      ]
+     },
+     {
+      "id": "playlist-8",
+      "name": "PLAYLIST 001",
+      "entryIds": []
+     },
+     {
+      "id": "playlist-9",
+      "name": "PLAYLIST 002",
+      "entryIds": []
+     },
+     {
+      "id": "weird",
+      "name": "PLAYLIST 003",
+      "entryIds": []
+     },
+     {
+      "id": "playlist-10",
+      "name": "n",
+      "entryIds": []
+     }
+    ],
+    "currentPlaylistId": "playlist-7",
+    "history": [
+     {
+      "entryId": "file-2",
+      "name": "Alpine",
+      "artist": "Y",
+      "seconds": 90
+     },
+     {
+      "entryId": "file-0",
+      "name": "Bravo",
+      "artist": "Y",
+      "seconds": 60
+     }
+    ]
+   }
+  ]
+ ]
+]

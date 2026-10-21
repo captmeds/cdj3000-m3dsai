@@ -1,6 +1,7 @@
 # DJM-A9 I/O (browser extra): MIDI clock out/in, MULTI I/O SEND/RETURN, BLUETOOTH input, LINK status.
 import os, sys
 from playwright.sync_api import sync_playwright
+import fixture_tracks
 URL=os.environ.get('CDJ_URL','http://localhost:8766/index.html')
 MOCK="""(()=>{ const sent=[]; window.__midiSent=sent; const input={name:'Clock Src',onmidimessage:null};
  const output={name:'Mock Out', send:(d,ts)=>sent.push([d[0], ts||0])};
@@ -19,7 +20,7 @@ with sync_playwright() as p:
     ctx=b.new_context(viewport={'width':1440,'height':900})
     if name=='chromium': ctx.add_init_script(MOCK)
     pg=ctx.new_page(); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)))
-    pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig'); pg.mouse.click(5,500)
+    pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig'); fixture_tracks.load(pg); pg.mouse.click(5,500)
     pg.evaluate("window.__cdj.powerOn()"); pg.wait_for_function("window.__cdj.rig.decks.every(d=>d.loaded)", timeout=60000); pg.wait_for_timeout(1000)
     pg.locator('#audio-toggle').click(); pg.wait_for_selector('.ap-djmio')
     pg.evaluate("document.querySelector('.ap-djmio').open=true"); pg.wait_for_timeout(1700)

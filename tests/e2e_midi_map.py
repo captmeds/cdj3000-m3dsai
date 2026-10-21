@@ -1,5 +1,6 @@
 # MIDI MAP mode (Ableton-style): mocked Web MIDI in Chromium, no Web MIDI in WebKit.
 from playwright.sync_api import sync_playwright
+import fixture_tracks
 import sys
 import os
 URL=os.environ.get('CDJ_URL','http://localhost:8766/index.html')
@@ -23,7 +24,7 @@ with sync_playwright() as p:
     ctx = b.new_context(viewport={'width': 1440, 'height': 900}); pg = ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.add_init_script(MOCK if name == 'chromium' else NOMIDI)
-    pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig'); pg.wait_for_timeout(1200)
+    pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig'); fixture_tracks.load(pg); pg.wait_for_timeout(1200)
     pg.locator('#midimap-toggle').click()
     check(pg.evaluate("document.body.classList.contains('midi-map-mode')"), f'{name}: map mode on')
     n = pg.evaluate("document.querySelectorAll('[data-midi-scope] .midi-mappable').length")

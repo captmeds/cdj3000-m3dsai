@@ -2,7 +2,7 @@
 import { assertLive } from '../core/guard.js';
 import { clamp } from '../core/units.js';
 import { describeTrack, TrackIngest } from './library.js';
-import { renderDemoTrack, renderToneTrack } from './demo-track.js';
+import { renderToneTrack, renderBeatProbe } from './probe-signal.js';
 import { TrackLoader } from './track-loader.js';
 import { toBlocks, trackBytes, wantedBlocks } from './blocks.js';
 import { diagnostics } from '../core/diagnostics.js';
@@ -15,7 +15,7 @@ const DRIFT_LIMIT = 0.03; // seconds of allowed divergence between model and DSP
 const METER_WINDOW = 2048; // samples each meter reads per frame
 /**
  * How much the worklet keeps of tracks that are on neither deck and cannot be read
- * again from a file — the demo tracks, and files only the browser's whole-file
+ * again from a file — files only the browser's whole-file
  * decoder could read — so a track picked again from the list needs no second render
  * or decode. Past it the least recently played is dropped, and choosing it again
  * renders (or decodes) it again. A file the track worker opened costs nothing while it
@@ -110,7 +110,7 @@ export class AudioEngine {
      * Every track the rig can put on a deck without loading it again, by the id
      * `installTrack` gave it: `{ id, meta, kind, file, via, bytes, used, open, wantKey }`.
      * `meta` is its shape (`frames`, `rate`, `channels`). A `stream` is a file the track
-     * worker reads blocks from as the decks need them; a `whole` track (a demo, or a
+     * worker reads blocks from as the decks need them; a `whole` track (a
      * file only the browser's decoder could read) was sent to the worklet whole, by the
      * worker (`via: 'feed'`) or from here (`via: 'node'`). The page keeps no samples:
      * they went to the worklet, which reports what it holds (`residentBytes`).
@@ -834,62 +834,6 @@ export class AudioEngine {
     }
   }
 
-  /** Render a demo track and install it on a deck, analysis included. The rendering
-   *  and the analysis run on the track worker, which sends the blocks to the worklet. */
-  async loadDemo(deckId, spec) {
-    await this.init();
-    const started = performance.now();
-    // A render takes a moment: a track the player loads meanwhile (another row, the
-    // TRACKS sheet) wins, and the late demo is dropped instead of replacing it.
-    const deckAtStart = this.rig.deck(deckId);
-    const trackAtStart = deckAtStart ? deckAtStart.track : null;
-    const id = this.nextPcmId++;
-    const result = await this.loader.renderDemo(id, {
-      sampleRate: this.ctx.sampleRate,
-      bpm: spec.bpm,
-      seed: spec.seed,
-      name: spec.name,
-      artist: spec.artist,
-      keySemitone: spec.keySemitone,
-    });
-    if (deckAtStart && deckAtStart.track && deckAtStart.track !== trackAtStart) return deckAtStart.track;
-    const entry = this.wholeEntry(id, result);
-    const track = this.installTrack(deckId, result.rendered, result.analysis, entry);
-    diagnostics.log('info', 'load.demo', { deck: deckId, name: track.name, ms: Math.round(performance.now() - started) });
-    return track;
-  }
-
-  /**
-   * Render a media-list entry into a deck and return its track. The loader the
-   * deck asks for a next track runs inside a frame, so this is the synchronous
-   * form of loadDemo — rendered, analysed and cut into blocks here (manual p.75). It
-   * holds the frame for as long as that takes, which is why the rig keeps listed demo
-   * tracks resident (`holds`) and only lands here once one has been dropped.
-   */
-  renderDemoEntry(deckId, entry) {
-    const spec = entry && entry.spec;
-    if (!spec || !this.ctx) return null;
-    const started = performance.now();
-    const rendered = renderDemoTrack({
-      sampleRate: this.ctx.sampleRate,
-      bpm: spec.bpm,
-      seed: spec.seed,
-      name: spec.name,
-      artist: spec.artist,
-      keySemitone: spec.keySemitone,
-    });
-    const frames = rendered.channels[0].length;
-    const channels = Math.min(2, rendered.channels.length);
-    const blocks = [];
-    const ingest = new TrackIngest({ frames, sampleRate: rendered.sampleRate, channels, emit: (index, data) => { blocks[index] = data; } });
-    ingest.push(rendered.channels, frames);
-    const id = this.nextPcmId++;
-    const result = { meta: { frames, rate: rendered.sampleRate, channels }, analysis: ingest.finish(), blocks };
-    const track = this.installTrack(deckId, rendered, result.analysis, this.wholeEntry(id, result));
-    diagnostics.log('warn', 'load.demo-inline', { deck: deckId, name: track.name, ms: Math.round(performance.now() - started) });
-    return track;
-  }
-
   /**
    * Load a file onto a deck: `{ track, meta }`. The track worker opens it, decodes it
    * once for the analysis and keeps the worklet supplied with its blocks from then on
@@ -966,7 +910,7 @@ export class AudioEngine {
 
   /**
    * Put a track the worklet has (or is being sent) on a deck. `about` is what is known
-   * of it besides its samples — name, artist, a demo's tempo and key — and `analysis`
+   * of it besides its samples — name, artist, tempo and key — and `analysis`
    * the worker's. A file has no tempo of its own, so the grid is the measured one when
    * it can be trusted and the library's fallback when it cannot (`describeTrack`).
    *
@@ -1615,15 +1559,15 @@ export class AudioEngine {
    * that proves the DSP path end to end: it needs no speakers and no user
    * gesture, so it runs in a headless browser.
    */
-  async renderProbe({ seconds = 1, rate = 1, pitchRatio = 1, bpm = 128, seed = 1, signal = 'demo', toneHz = 220 } = {}) {
+  async renderProbe({ seconds = 1, rate = 1, pitchRatio = 1, bpm = 128, seed = 1, signal = 'beats', toneHz = 220 } = {}) {
     const sampleRate = 44100;
     const offline = new OfflineAudioContext(2, Math.ceil(sampleRate * seconds), sampleRate);
     await offline.audioWorklet.addModule(new URL('./worklet/deck-processor.js', import.meta.url));
     // A steady tone makes the output pitch readable from its zero-crossing rate;
-    // the demo track is the realistic signal for level and behaviour checks.
+    // a click on every beat is the signal for level and behaviour checks.
     const rendered = signal === 'tone'
       ? renderToneTrack({ sampleRate, seconds: Math.max(2, seconds + 1), frequency: toneHz })
-      : renderDemoTrack({ sampleRate, bpm, bars: 8, seed, name: 'PROBE', artist: 'PROBE' });
+      : renderBeatProbe({ sampleRate, bpm, bars: 8 });
     // The track goes in with the node, not after it: an offline render can finish
     // before a port message reaches the processor.
     const node = new AudioWorkletNode(offline, 'deck-processor', {

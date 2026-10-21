@@ -1,5 +1,6 @@
 import os, subprocess, json, base64
 from playwright.sync_api import sync_playwright
+import fixture_tracks
 URL='http://localhost:8766/index.html'
 def probe(path):
   d=float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',path],capture_output=True,text=True).stdout.strip() or 0)
@@ -13,7 +14,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--autoplay-policy=no-user-gesture-required']) if name=='chromium' else p.webkit.launch()
     for fmt,sel in [('mp3',('rd-bitrate','320')),('wav',('rd-bits','24'))]:
       ctx=b.new_context(viewport={'width':1440,'height':900}, accept_downloads=True); pg=ctx.new_page(); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)))
-      pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig')
+      pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig'); fixture_tracks.load(pg)
       pg.evaluate("window.__cdj.powerOn()"); pg.wait_for_function("window.__cdj.rig.decks.every(d=>d.loaded)", timeout=60000)
       pg.mouse.click(5,500); pg.wait_for_timeout(1500); pg.evaluate("window.__cdj.rig.deck('A').play()")
       pg.locator('#rec-toggle').click(); pg.wait_for_selector('.rec-dialog')

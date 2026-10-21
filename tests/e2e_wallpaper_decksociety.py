@@ -2,6 +2,7 @@
 # the picker lists it, and portrait phones get the portrait asset. Chromium + WebKit.
 import os, sys
 from playwright.sync_api import sync_playwright
+import fixture_tracks
 URL = os.environ.get('APP_URL', 'http://localhost:8766/index.html'); fails = []
 os.makedirs('/workspace/cdj-mobile', exist_ok=True)
 with sync_playwright() as p:
@@ -9,7 +10,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome') if name == 'chromium' else p.webkit.launch()
     for w, h, mob in [(1440, 900, False), (390, 844, True)]:
       ctx = b.new_context(viewport={'width': w, 'height': h}, has_touch=mob); pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-      pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig'); pg.wait_for_timeout(1500)
+      pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig'); fixture_tracks.load(pg); pg.wait_for_timeout(1500)
       if not pg.evaluate("document.documentElement.classList.contains('wallpaper-ds')"): fails.append((name, w, 'default not decksociety'))
       st = pg.evaluate("fetch('/brand/decksociety/decksociety-logo.webp').then(r=>r.status)")
       if st != 200: fails.append((name, w, 'logo asset status', st))
@@ -19,7 +20,7 @@ with sync_playwright() as p:
       if 'Deck Society' not in lab: fails.append((name, w, 'picker label', lab))
       if pg.get_attribute('.wp-opt[data-k=decksociety]', 'aria-checked') != 'true': fails.append((name, w, 'not marked current'))
       pg.locator('.wp-opt[data-k=astro]').click(); pg.wait_for_timeout(300)
-      pg.reload(); pg.wait_for_function('window.__cdj && window.__cdj.rig'); pg.wait_for_timeout(800)
+      pg.reload(); pg.wait_for_function('window.__cdj && window.__cdj.rig'); fixture_tracks.load(pg); pg.wait_for_timeout(800)
       if 'wall-astro' not in pg.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--wall-img')"): fails.append((name, w, 'saved choice lost'))
       if errs: fails.append((name, w, 'page errors', errs[:2]))
       print(name, w, 'done', flush=True); ctx.close()

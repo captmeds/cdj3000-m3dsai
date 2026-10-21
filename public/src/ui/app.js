@@ -4,7 +4,6 @@ import { requireBootToken, assertLive } from '../core/guard.js';
 import { cloudFlags, loadCloudSettings, saveCloudSettings, loadCloudMidiMap, saveCloudMidiMap } from '../core/cloud.js';
 import { Rig } from '../core/rig.js';
 import { AudioEngine } from '../audio/engine.js';
-import { demoLibrary } from '../audio/demo-track.js';
 import { isSupportedAudioFile, FALLBACK_BPM } from '../audio/library.js';
 import { AUTO_CUE_LEVELS } from '../core/deck.js';
 import { readAudioTags, fileNameOf, TAG_READ_BYTES } from '../core/media.js';
@@ -59,7 +58,6 @@ await requireBootToken();
 assertLive('app');
 const rig = new Rig({ tempoRange: 10 });
 const engine = new AudioEngine(rig);
-engine.demoSpecs = demoLibrary();
 // `?decoder=wasm` decodes MP3 and FLAC with the vendored WebAssembly decoders even where
 // the browser has WebCodecs: the path a Safari without WebCodecs takes, exercised anywhere.
 const pageOptions = new URLSearchParams(window.location.search);
@@ -94,7 +92,7 @@ const installedTracks = new Map();
  * two specs on both decks, so they share one key, and a demo track either deck has
  * rendered is the other deck's too.
  */
-const trackKey = (deckId, entry) => (entry.source === 'demo' ? `demo:${entry.id}` : fileKey(deckId, entry.id));
+const trackKey = (deckId, entry) => fileKey(deckId, entry.id);
 let mixerPanel = null;
 // The unit's MIDI section and its output (manual p57, p80): the settings model is
 // handed to the mixer panel, the output is what a port is attached to.
@@ -134,7 +132,7 @@ const quality = useGovernor(new QualityGovernor({
   log: (level, event, detail) => diagnostics.log(level, event, detail),
 }));
 diagnostics.gauge('page.quality', quality.current.name);
-// The rig boots with a demo track on each deck, and until those are installed a press
+// The decks start empty (no bundled tracks). A press
 // of PLAY/PAUSE lands on an empty deck. The first press on a fresh page is usually
 // PLAY itself — it is also the gesture that starts the install — so the press is held
 // here and honoured the moment that deck has something to play.
@@ -204,10 +202,7 @@ function build() {
       // Its samples were dropped from the budget: forget it, so a long session does
       // not keep the waveform of every track it ever played.
       if (known) installedTracks.delete(key);
-      if (entry.source !== 'demo') return null;
-      const rendered = engine.renderDemoEntry(deck.id, entry);
-      if (rendered) installedTracks.set(key, rendered);
-      return rendered;
+      return null;
     });
     panel.onTrackInstalled = (target) => rememberTrack(target);
     // UTILITY > LANGUAGE (p.75) drives the help's language.
@@ -374,9 +369,7 @@ function setFocus(id) {
 
 /** PLAY/PAUSE on an empty deck: held while the demo tracks install, ignored after. */
 function holdPlay(deck) {
-  if (booted) return;
-  playWhenBooted.add(deck.id);
-  setStatus(`deck ${deckNumber(deck.id)} plays as soon as its track is ready…`);
+  setStatus(`deck ${deckNumber(deck.id)}: no track loaded — drag audio files onto the deck, or press USB/SD to choose them`);
 }
 
 /** PLAY/PAUSE from the keyboard, through the same hold the panel's key uses. */
@@ -407,23 +400,7 @@ async function powerOn() {
   engine.resume().catch(() => {});
   phonesOutput.restore().catch(() => {});
   if (globalThis.__cdjAudioPanel) globalThis.__cdjAudioPanel.restore().catch(() => {});
-  setStatus('rendering demo tracks…');
-  // Each deck plays the moment its own track is ready: the tracks render one after the
-  // other on the track worker, and deck 1 need not wait for deck 2's.
-  await Promise.all(rig.decks.map(async (deck, index) => {
-    const panel = deckPanels.get(deck.id);
-    panel.loadLabel.textContent = 'RENDERING…';
-    try {
-      await engine.loadDemo(deck.id, engine.demoSpecs[index]);
-    } catch (error) {
-      diagnostics.error('boot.demo', error, { deck: deck.id });
-      panel.loadLabel.textContent = 'LOAD FAILED';
-      return;
-    }
-    rememberTrack(deck);
-    panel.loadLabel.textContent = `${deck.grid.bpm.toFixed(2)} BPM DETECTED`;
-    if (playWhenBooted.delete(deck.id) && !deck.playing) deck.play();
-  }));
+  // The decks start empty: the player brings the music (drag files in, or USB/SD).
   booted = true;
   playWhenBooted.clear();
   // A rig that is ready says nothing: the status line is for what is happening.
@@ -1648,7 +1625,6 @@ window.__cdj = {
   engine,
   deckPanels,
   powerOn,
-  loadDemo: (deckId, index) => engine.loadDemo(deckId, engine.demoSpecs[index]),
   loadFile: (deckId, file) => loadFile(rig.deck(deckId), deckPanels.get(deckId), file),
   // One file loads and plays; a set is read onto the media list without playing anything
   // (manual p.18, p.33), which is what makes it checkable without a picker.

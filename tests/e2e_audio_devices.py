@@ -1,4 +1,5 @@
 from playwright.sync_api import sync_playwright
+import fixture_tracks
 URL='http://localhost:8766/index.html'
 JS="""(async()=>{const c=window.__cdj, e=c.engine; let outs=[{deviceId:'spk',label:'MacBook Pro Speakers'}];
  e.listOutputDevices=async()=>outs; e.phonesOutputSupported=()=>true; e.masterOutputSupported=()=>true;
@@ -19,6 +20,6 @@ with sync_playwright() as p:
   for name in ['chromium','webkit']:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome') if name=='chromium' else p.webkit.launch()
     pg=b.new_page(viewport={'width':1440,'height':900}); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)))
-    pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig'); pg.wait_for_timeout(1500)
+    pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig'); fixture_tracks.load(pg); pg.wait_for_timeout(1500)
     has=pg.evaluate("!!(navigator.mediaDevices)")
     print(name, pg.evaluate(JS) if has else 'no mediaDevices', errs[:2]); b.close()

@@ -1,11 +1,12 @@
 from playwright.sync_api import sync_playwright
+import fixture_tracks
 URL='http://localhost:8766/index.html'
 with sync_playwright() as p:
   for name in ['chromium','webkit']:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome') if name=='chromium' else p.webkit.launch()
     for w,h,mob in [(1440,900,False),(1024,768,False),(390,844,True)]:
       ctx=b.new_context(viewport={'width':w,'height':h}, has_touch=mob); pg=ctx.new_page(); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)))
-      pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig'); pg.wait_for_timeout(1500)
+      pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig'); fixture_tracks.load(pg); pg.wait_for_timeout(1500)
       r={}
       btn=pg.locator('#help-menu-btn'); 
       if mob: btn.tap()

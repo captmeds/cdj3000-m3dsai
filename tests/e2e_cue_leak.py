@@ -1,4 +1,5 @@
 from playwright.sync_api import sync_playwright
+import fixture_tracks
 URL='http://localhost:8766/index.html'
 INIT="""(()=>{const live=new Map(); window.__destEdges=live; const oc=AudioNode.prototype.connect, od=AudioNode.prototype.disconnect;
  AudioNode.prototype.connect=function(t,...a){ if(t instanceof AudioDestinationNode) live.set(this,(live.get(this)||0)+1); return oc.call(this,t,...a); };
@@ -26,7 +27,7 @@ with sync_playwright() as p:
   for name in ['chromium','webkit']:
     b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--autoplay-policy=no-user-gesture-required']) if name=='chromium' else p.webkit.launch()
     ctx=b.new_context(viewport={'width':1440,'height':900}); ctx.add_init_script(INIT); pg=ctx.new_page(); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)))
-    pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig'); pg.mouse.click(5,500)
+    pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig'); fixture_tracks.load(pg); pg.mouse.click(5,500)
     pg.evaluate("window.__cdj.powerOn()"); pg.wait_for_function("window.__cdj.rig.decks.every(d=>d.loaded)", timeout=60000); pg.wait_for_timeout(2000)
     for v in VARIANTS: print(name, v['name'], pg.evaluate(MEASURE, v))
     print('errors', errs[:3]); b.close()

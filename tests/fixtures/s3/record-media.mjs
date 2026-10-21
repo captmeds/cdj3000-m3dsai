@@ -30,7 +30,6 @@ export async function script(M) {
   for (const n of ['bpm', 'myTags', 'x']) out.push(M.unmarkFilterCondition(f0, n));
   out.push(M.masterFilterConditions(null), M.masterFilterConditions({ bpm: 120 }), M.masterFilterConditions({ key: '8A', bpm: NaN }), M.masterFilterConditions({}));
   const ms = M.memoryStore({ a: 1 }); out.push(ms.read('a'), ms.read('b'), ms.write('b', 2), ms.read('b'));
-  out.push(M.demoMediaEntries());
   // MediaList
   const writes = []; const store = { read: (k) => (k === 'library' ? saved : null), write: (k, v) => { writes.push([k, JSON.parse(JSON.stringify(v))]); } };
   let saved = null;

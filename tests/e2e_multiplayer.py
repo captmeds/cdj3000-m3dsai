@@ -3,6 +3,7 @@
 # static server (CDJ_URL). Skips the two-browser part when no Worker is running.
 import os, sys, json, signal, time, subprocess, urllib.request
 from playwright.sync_api import sync_playwright
+import fixture_tracks
 BASE = os.environ.get('BASE', 'http://localhost:8797'); STATIC = os.environ.get('CDJ_URL', 'http://localhost:8766/index.html')
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 fails = []
@@ -35,12 +36,12 @@ with sync_playwright() as p:
       pg.goto(BASE + '/auth/login'); pg.fill('#email', em); pg.fill('#password', 'correct-horse-9'); pg.click('button[type=submit]'); pg.wait_for_load_state()
       pages.append((pg, errs))
     (H, herr), (G, gerr) = pages
-    H.goto(BASE + '/'); H.wait_for_function('window.__cdj && window.__cdj.rig', timeout=60000); H.mouse.click(5, 500)
+    H.goto(BASE + '/'); H.wait_for_function('window.__cdj && window.__cdj.rig', timeout=60000); fixture_tracks.load(H); H.mouse.click(5, 500)
     H.evaluate("window.__cdj.powerOn()"); H.wait_for_function("window.__cdj.rig.decks.every(d=>d.loaded)", timeout=60000)
     H.click('#mp-toggle'); H.click('[data-mp=create]'); H.wait_for_function("window.__cdj.mpPanel.client && window.__cdj.mpPanel.client.state==='open'", timeout=15000)
     H.click('[data-mp=claimA]'); code = H.evaluate("window.__cdj.mpPanel.client.code")
     chk(len(code) == 6, f'host created room {code}')
-    G.goto(BASE + f'/?mp={code}'); G.wait_for_function('window.__cdj && window.__cdj.rig', timeout=60000)
+    G.goto(BASE + f'/?mp={code}'); G.wait_for_function('window.__cdj && window.__cdj.rig', timeout=60000); fixture_tracks.load(G)
     chk(G.locator('.mp-panel').is_visible() and G.input_value('[data-mp=joincode]') == code, 'room link opens the panel with the code')
     G.click('[data-mp=join]'); G.wait_for_function("window.__cdj.mpPanel.client && window.__cdj.mpPanel.client.state==='open'", timeout=30000)
     G.wait_for_function("window.__cdj.rig.decks.every(d=>d.loaded)", timeout=60000)
@@ -94,7 +95,7 @@ with sync_playwright() as p:
   for name in ['webkit', 'chromium']:
     b = p.webkit.launch() if name == 'webkit' else p.chromium.launch(executable_path='/usr/bin/google-chrome'); browsers.append(b)
     pg = b.new_page(viewport={'width': 390, 'height': 844}, has_touch=True); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-    pg.goto(STATIC); pg.wait_for_function('window.__cdj && window.__cdj.rig')
+    pg.goto(STATIC); pg.wait_for_function('window.__cdj && window.__cdj.rig'); fixture_tracks.load(pg)
     chk(pg.evaluate("window.__cdj.mpPanel.client") is None, f'{name}: solo by default')
     pg.locator('#mp-toggle').click(); chk(pg.locator('.mp-panel').is_visible(), f'{name}: panel opens (mobile size)')
     pg.locator('[data-mp=create]').click(); pg.wait_for_timeout(2500)

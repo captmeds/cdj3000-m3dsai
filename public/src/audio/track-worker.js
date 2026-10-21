@@ -3,12 +3,11 @@
 // deck worklet supplied with 16-bit blocks over a dedicated MessagePort ("feed"); if
 // the port is not confirmed in time, messages are relayed through the page instead.
 // Client jobs (see track-loader.js), each answered by { id, ... }:
-//   demo {track, spec} · pcm {track, frames, rate, channels} + chunk* + end · open {track, file, analyse, meta}
+//   pcm {track, frames, rate, channels} + chunk* + end · open {track, file, analyse, meta}
 // Unanswered: want {track, blocks}, close {track}. Helper copies of this module run
 // `segment` jobs for the parallel first pass (segments.js).
 import { BLOCK_FRAMES, BlockWriter, blockCount, heldWhole, wantedBlocks } from './blocks.js';
 import { TrackIngest, mergeAnalysis } from './library.js';
-import { renderDemoTrack } from './demo-track.js';
 import { openSource, prepareDecoder } from './sources.js';
 import { HelperPool, decodeSegment, partTransfer, planSegments, runSegments } from './segments.js';
 
@@ -214,22 +213,11 @@ async function segmentJob(msg) {
   }
 }
 
-function demoJob({ track, spec }) {
-  const r = renderDemoTrack(spec);
-  const frames = r.channels[0].length;
-  const channels = Math.min(2, r.channels.length);
-  const ingest = new TrackIngest({ frames, sampleRate: r.sampleRate, channels, emit: blockSender(track) });
-  ingest.push(r.channels, frames);
-  const { channels: _samples, ...rendered } = r; // samples went to the worklet
-  return { meta: { frames, rate: r.sampleRate, channels, whole: true, decoder: 'demo' }, analysis: ingest.finish(), rendered };
-}
-
 async function job(msg) {
   const t0 = performance.now();
   let result;
   try {
     switch (msg.type) {
-      case 'demo': result = demoJob(msg); break;
       case 'open': result = await openJob(msg); break;
       case 'pcm':
         ingests.set(msg.id, new TrackIngest({ frames: msg.frames, sampleRate: msg.rate, channels: msg.channels, emit: blockSender(msg.track) }));
