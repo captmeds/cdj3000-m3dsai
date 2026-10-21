@@ -8,7 +8,7 @@ self-contained. All times are WIB (UTC+7).
 - **Rollback:** `eb0a989e-bef6-431b-8e7f-cdc823d0f33d`, v0.0.82 (`live-v73-eb0a989e`). Do not roll back before the MpRoom migration.
 - Main includes the deployed CRM/consent reconciliation from `cleanroom` (`653baec`); no production D1 migration or CRM backfill was performed by Codex.
 - Next free release tag is **v75**; check remote tags and `wrangler deployments status` immediately before every deploy. Preserve any intervening deployment.
-- Local validation: 112 unit entries; all 2,135 transport golden states; six-size Chromium/WebKit native input for RMX, DJS and IGNITE; measured audio through every loop order; project PCM roundtrip; EFX regression and deck sync. Linux CI is still running; do not claim it green.
+- Local validation: 112 unit entries; all 2,135 transport golden states; six-size Chromium/WebKit native input for RMX, DJS and IGNITE; measured audio through every loop order; project PCM roundtrip; EFX regression and deck sync. New Linux CI jobs are blocked by account billing; the previous run failed the now-repaired return probe and overall step timeout. Do not claim a fresh green.
 - Live public checks: login 200, healthz `ok`, protected app 302. Functional audio/UI verification was local, not an authenticated production browser session.
 
 ## Current continuation priorities
@@ -18,7 +18,7 @@ Continue in stages:
 1. **Full DJS build:** local rig master takeover, MIDI clock input/full MIDI tracks, Through/capture, track insert FX/LFO, USER strip assignments, scene manager, live sampling/render, full tempo controls. Actual scope is in `docs/djs1000-plan.md`; its original 78-row target totals are NOT completed totals.
 2. **IGNITE remaining adaptations:** portable banks/full browse, full utility UI, manufacturer MIDI implementation/clock input. See `docs/rmx-ignite-plan.md`. Existing local slots persist on this device; no audio upload.
 3. **RMX-1000 follow-up:** portable/local bank persistence (currently session-only) and physical MIDI validation. See `docs/rmx1000-manual-gap.md`.
-4. **Strict rewrite S4–S7:** hotcues, waveform, beatgrid and rig remain; S5–S7 remain. Transport is live; preserve the MIT notice. New sampler adapters invoke the existing licensed SoundColorFx; do not count that class as rewritten. See `docs/sampler-provenance.md`.
+4. **Strict rewrite S4–S7:** waveform, beatgrid and rig remain (hot cues are live in S4c); S5–S7 remain. Transport is live; preserve the MIT notice. New sampler adapters invoke the existing licensed SoundColorFx; do not count that class as rewritten. See `docs/sampler-provenance.md`.
 5. **CI:** finish observing the latest Linux run; the previous failure was the EFX legacy test's layout/tap timing assumptions. Fixed without quarantining/removing checks. All other files passed that Linux run; current local checks pass.
 6. Maschine MK2 stays ON HOLD. External m3ds-os full manual gap matrices were unavailable; do not invent their counts. No agents sent emails or messages to Grok.
 
