@@ -303,8 +303,8 @@ export class AudioEngine {
     const old = this.remoteSources[deckId]; if (old) { try { old.disconnect(); } catch {} }
     delete this.remoteSources[deckId]; this.remoteDecks[deckId] = false;
     const chain = this.chains.get(deckId);
-    if (!stream || !chain) return false;
-    const src = this.ctx.createMediaStreamSource(stream); src.connect(chain.extIn);
+    if (!stream || !chain || !stream.getAudioTracks().length) return false;
+    let src; try { src = this.ctx.createMediaStreamSource(stream); } catch { return false; } src.connect(chain.extIn);
     this.remoteSources[deckId] = src; this.remoteDecks[deckId] = true;
     return true;
   }

@@ -94,7 +94,7 @@ export function createMpPanel({ engine, rig, ensureAudio, button, deckRoots = ()
 
   function useStream(pc) {
     if (!pc.remote) return;
-    if (st.client && st.client.host) { if (pc.remoteDeck) engine.setRemoteDeck(pc.remoteDeck, pc.remote); }
+    if (st.client && st.client.host) { if (pc.remoteDeck && !engine.setRemoteDeck(pc.remoteDeck, pc.remote)) { toFallback(pc); return; } }
     else {
       if (st.audioEl.srcObject !== pc.remote) { st.audioEl.srcObject = pc.remote; st.audioEl.play().catch(() => { st.note = 'Tap "ENABLE AUDIO" to hear the room'; paint(); }); }
       engine.setLocalOutputMuted(true);
@@ -139,7 +139,10 @@ export function createMpPanel({ engine, rig, ensureAudio, button, deckRoots = ()
       pc = newPc(m.from);
       const guestDeck = (c.people.find((p) => p.uid === m.from) || {}).deck || m.deck;
       pc.ontrack = (e) => {
-        const s = e.streams[0] || new MediaStream([e.track]);
+        // Two transceivers arrive: the guest's deck (sendrecv/recv) and the one we turn round
+        // to send our master on. Only a live audio track from the guest is the deck.
+        if (e.track.kind !== 'audio' || (e.transceiver && e.transceiver.direction === 'sendonly') || pc.remote) return;
+        const s = new MediaStream([e.track]);
         // Chrome needs a remote stream on a (muted) element before Web Audio hears it.
         const el = new Audio(); el.muted = true; el.srcObject = s; el.play().catch(() => {}); st.sinkEls.push(el);
         pc.remote = s; pc.remoteDeck = guestDeck; if (pc.connectionState === 'connected') useStream(pc);
