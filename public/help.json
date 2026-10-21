@@ -7,7 +7,7 @@
         "id": "track-preparation",
         "heading": "Prepare and search tracks",
         "body": [
-          "PREP LIBRARY analyses local audio for tempo, beatgrid and key. Add tracks, then search title, artist, filename, BPM or key; use BPM range and key filters or show tracks needing review.",
+          "PREP LIBRARY analyses local audio for tempo, beatgrid and key. Add tracks, then search title, artist, filename, BPM or key; use BPM range and key filters or show tracks needing review. For a stored MP3, open MY MUSIC and choose PREPARE TRACK.",
           "Review the waveform grid and confidence. Edit BPM, grid offset, title, artist and key; use HALF / DOUBLE BPM or grid nudges, then SAVE CORRECTIONS. LOAD A or LOAD B applies the saved results to a paused deck. A variable-tempo recording needs manual review.",
           "The preparation cache stores up to 100 MB in this browser, separate from the free 100 MB private account MP3 library in MY MUSIC. Clearing browser data removes prepared tracks. No preparation files upload. Paid storage remains disabled."
         ]
@@ -462,7 +462,7 @@
         "id": "track-preparation",
         "heading": "Persiapan dan pencarian lagu",
         "body": [
-          "PREP LIBRARY menganalisis audio lokal untuk tempo, beatgrid dan nada dasar. Cari judul, artis, nama file, BPM atau key; gunakan filter rentang BPM, key dan Needs review.",
+          "PREP LIBRARY menganalisis audio lokal untuk tempo, beatgrid dan nada dasar. Cari judul, artis, nama file, BPM atau key; gunakan filter rentang BPM, key dan Needs review. Untuk MP3 yang sudah tersimpan, buka MY MUSIC lalu PREPARE TRACK.",
           "Periksa grid dan tingkat keyakinan. Koreksi BPM, offset grid, judul, artis atau key lalu SAVE CORRECTIONS. LOAD A / LOAD B menerapkan hasil ke deck yang dijeda. Rekaman dengan tempo berubah perlu diperiksa manual.",
           "Cache persiapan maksimal 100 MB di browser ini, terpisah dari penyimpanan MP3 akun gratis 100 MB di MY MUSIC. Menghapus data browser menghapus cache. File persiapan tidak diunggah. Penyimpanan berbayar tetap dinonaktifkan."
         ]
