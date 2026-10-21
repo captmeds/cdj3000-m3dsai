@@ -67,7 +67,7 @@ export class Djs1000 {
   clearScene(scene=this.scene){index(scene,16);this.remember();for(const key of Object.keys(this.patterns))if(key.startsWith(scene+':'))delete this.patterns[key];this.current();}
   copyTrack(to,{includeSequence=true}={}){index(to,16);this.remember();this.tracks[to]=copy(this.tracks[this.selected]);if(includeSequence)this.current().steps[to]=copy(this.current().steps[this.selected]);}
   emitTrack(i, velocity, at, extras = {}) {
-    const t=this.tracks[i]; if(t.mute || (this.tracks.some(t=>t.solo) && !t.solo)) return false;
+    const t=this.audioTracks()[i]; if(t.mute || (this.tracks.some(t=>t.solo) && !t.solo)) return false;
     if(t.type==='THROUGH'){this.onEvent({type:'through',slot:i,time:at});return true;}
     this.onEvent({type:t.type==='MIDI'?'midi':'on',slot:i,sample:t.sample,time:at,velocity,volume:t.volume,pan:t.pan,
       pitch:t.pitch,hold:t.hold,stretch:t.stretch,sampleBpm:t.sampleBpm,bpm:this.bpm,lfo:copy(t.lfo),mode:t.playback,start:t.start,end:t.end,loopStart:t.loopStart,attack:t.attack,release:t.release,choke:t.choke,

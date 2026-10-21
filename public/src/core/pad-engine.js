@@ -27,6 +27,7 @@ export class PadEngine {
     if (e.type === 'off') { for (const v of this.voices) if (v.slot === e.slot && v.mode === 'gate') { v.releasing = true; v.releaseAge = 0; } return; }
     const sample = this.samples.get(e.sample ?? e.slot); if (!sample) return;
     if (e.choke) this.voices = this.voices.filter(v => v.choke !== e.choke);
+    const onset=lfoValue(e.lfo,0,(e.frame||0)/this.rate,e.bpm||120);if(e.lfo?.target==='START')e={...e,start:clamp((e.start||0)+onset*.5,0,.999)};if(e.lfo?.target==='LENGTH')e={...e,end:clamp((e.end??1)+onset*.5,(e.start||0)+.001,1)};
     const start = Math.round(clamp(e.start, 0, 1) * (sample.length - 1));
     const end = Math.max(start + 1, Math.round(clamp(e.end, 0, 1, 1) * sample.length));
     const loopStart = Math.max(start, Math.min(end - 1, Math.round(clamp(e.loopStart, 0, 1) * sample.length)));
@@ -34,7 +35,7 @@ export class PadEngine {
     this.voices.push({ sample, slot: e.slot, choke: e.choke || 0, pos: start, start, end, loopStart,
       mode: ['loop', 'gate'].includes(e.mode) ? e.mode : 'oneshot', speed: sample.rate / this.rate * 2 ** (pitch / 12),
       lfo:e.lfo,heldLfo:null,hold:Math.round(clamp(e.hold,0,32,0)*this.rate),durationFactor:e.stretch==='M.TMP'?clamp(e.sampleBpm,20,300,120)/clamp(e.bpm,.01,600,120):1,stretchRate:e.stretch==='RESMPL'?clamp(e.bpm,.01,600,120)/clamp(e.sampleBpm,20,300,120):1,
-      gain: clamp(e.velocity, 0, 1, 1) * clamp(e.volume, 0, 2, 1), pan, age: 0,
+      basePitch:this.tracks[e.slot]?.pitch??pitch,velocity:clamp(e.velocity,0,1,1),gain: clamp(e.velocity, 0, 1, 1) * clamp(e.volume, 0, 2, 1), pan, age: 0,
       attack: Math.round(clamp(e.attack, 0, 10) * this.rate), release: Math.max(16, Math.round(clamp(e.release, 0, 10, 0.01) * this.rate)),
       releasing: false, releaseAge: 0, grainStarts: new Float64Array([-1e9,-1e9]), grainPositions: new Float64Array(2) });
     if (this.voices.length > this.maxVoices) this.voices.shift();
@@ -53,9 +54,10 @@ export class PadEngine {
         const a = Math.floor(v.pos), f = v.pos - a, b = Math.min(a + 1, v.end - 1);
         const track=Number.isInteger(v.slot)&&v.slot>=0&&v.slot<16?this.tracks[v.slot]:null;const lfo=track?.lfo||v.lfo;let mod=lfoValue(lfo,v.age/this.rate,(frame+i)/this.rate,this.bpm);if(lfo?.mode==='S&H'){if(v.heldLfo===null)v.heldLfo=lfoValue({...lfo,mode:'FREE'},0,(frame+i)/this.rate,this.bpm);mod=v.heldLfo;}
         if(v.hold>0&&v.age>=v.attack+v.hold&&!v.releasing){v.releasing=true;v.releaseAge=0;}
-        const env = (v.attack ? Math.min(1, v.age / v.attack) : 1) * (v.releasing ? Math.max(0, 1 - v.releaseAge / v.release) : 1);
+        const attack=track?Math.round(clamp(track.attack*(lfo?.target==='ATTACK'?2**(mod*3):1),0,10)*this.rate):v.attack;if(track)v.release=Math.max(16,Math.round(clamp(track.release*(lfo?.target==='RELEASE'?2**(mod*3):1),0,10,.01)*this.rate));
+        const env = (attack ? Math.min(1, v.age / attack) : 1) * (v.releasing ? Math.max(0, 1 - v.releaseAge / v.release) : 1);
         const x = v.sample.planes[0], y = v.sample.planes[1] || x;
-        const g = v.gain * env*(lfo?.target==='VOLUME'?Math.max(0,1+mod):1);const pan=clamp(v.pan+(lfo?.target==='PAN'?mod:0),-1,1,0);const pitch=2**((lfo?.target==='PITCH'?mod*12:0)/12);const fxPitch=track&&this.performance?.on&&this.performance.type==='PITCH'&&this.performance.tracks?.includes(v.slot)?2**((this.performance.depth||0)*12/12):1;const speed=v.speed*v.stretchRate*pitch*fxPitch;const duration=this.durationFactor*v.durationFactor;
+        const g = (track?v.velocity*track.volume:v.gain) * env*(lfo?.target==='VOLUME'?Math.max(0,1+mod):1);const pan=clamp((track?.pan??v.pan)+(lfo?.target==='PAN'?mod:0),-1,1,0);const pitch=2**((lfo?.target==='PITCH'?mod*12:0)/12);const fxPitch=track&&this.performance?.on&&this.performance.type==='PITCH'&&this.performance.tracks?.includes(v.slot)?2**((this.performance.depth||0)*(this.performance.pitch??12)/12):1;const speed=v.speed*v.stretchRate*pitch*fxPitch*(track?2**((track.pitch-v.basePitch)/12):1);const duration=this.durationFactor*v.durationFactor;
         let l=x[a]+(x[b]-x[a])*f,r=y[a]+(y[b]-y[a])*f;
         if (duration !== 1) {
           const hop=128;if(v.age%hop===0||v.grainStarts[0]<-1e8){const slot=Math.floor(v.age/hop)%2;v.grainStarts[slot]=v.age;v.grainPositions[slot]=v.pos;}
@@ -69,7 +71,7 @@ export class PadEngine {
         v.pos += speed*this.pitchRate/duration; v.age++;
         if (v.releasing && ++v.releaseAge >= v.release) this.voices.splice(n, 1);
       }
-      for(let slot=0;slot<16;slot++){const track=this.tracks[slot];if(track?.type==='THROUGH'&&!track.mute&&(!solo||track.solo)){const gain=track.volume??.75,pan=track.pan||0;this.mixL[slot]+=(input[0]?.[i]||0)*gain*Math.min(1,1-pan);this.mixR[slot]+=(input[1]?.[i]??input[0]?.[i]??0)*gain*Math.min(1,1+pan);}const mod=lfoValue(track?.lfo,((frame+i)-this.trackStarts[slot])/this.rate,(frame+i)/this.rate,this.bpm);let l=this.mixL[slot],r=this.mixR[slot];if(this.trackFx[slot].type!=='OFF'){const a=this.trackFx[slot].process(l,r,frame+i,this.bpm,mod,track?.lfo?.target);l=a[0];r=a[1];}if(this.performanceFx[slot].type!=='OFF'){const a=this.performanceFx[slot].process(l,r,frame+i,this.bpm);l=a[0];r=a[1];}left+=l;right+=r;}
+      for(let slot=0;slot<16;slot++){const track=this.tracks[slot];if(track?.type==='THROUGH'&&!track.mute&&(!solo||track.solo)){const gain=track.volume??.75,pan=track.pan||0;this.mixL[slot]+=(input[0]?.[i]||0)*gain*Math.min(1,1-pan);this.mixR[slot]+=(input[1]?.[i]??input[0]?.[i]??0)*gain*Math.min(1,1+pan);}const mod=lfoValue(track?.lfo,((frame+i)-this.trackStarts[slot])/this.rate,(frame+i)/this.rate,this.bpm);let l=this.mixL[slot],r=this.mixR[slot];if(track&&(track.mute||(solo&&!track.solo))){l=0;r=0;}if(this.trackFx[slot].type!=='OFF'){const a=this.trackFx[slot].process(l,r,frame+i,this.bpm,mod,track?.lfo?.target);l=a[0];r=a[1];}if(this.performanceFx[slot].type!=='OFF'){const a=this.performanceFx[slot].process(l,r,frame+i,this.bpm);l=a[0];r=a[1];}if(!track||(!track.mute&&(!solo||track.solo))){left+=l;right+=r;}}
       if (output[0]) output[0][i] = left;
       if (output[1]) output[1][i] = right;
     }

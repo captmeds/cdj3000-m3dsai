@@ -9,7 +9,7 @@ export class SamplerMidi {
  setInput(input){if(input===this.input)return;this.input?.removeEventListener('midimessage',this.listener);this.input=input;this.follower=new ClockFollower();this.lastClock=-Infinity;this.input?.addEventListener('midimessage',this.listener);}
  enqueue(event){if(!this.port||!this.unit.midiNotesOn)return false;const channel=limit(event.midiChannel-1,0,15),at=this.now()+Math.max(0,(event.time-this.audioNow())*1000);
   for(const cc of event.midiCC||[])if(cc.active)this.pending.push({at,bytes:[0xb0|channel,limit(cc.cc,0,127),limit(cc.value,0,127)]});
-  for(const interval of (event.midiNotes||[0]).slice(0,4)){const note=limit(event.midiNote+(event.midiTranspose||0)+(event.pitch||0)+interval,0,127),key=channel+':'+note,token=++this.serial;
+  for(const note of new Set((event.midiNotes||[0]).slice(0,4).map(interval=>Math.round(event.midiNote+(event.midiTranspose||0)+(event.pitch||0)+interval)).filter(n=>n>=0&&n<=127))){const key=channel+':'+note,token=++this.serial;
    this.pending.push({at,bytes:[0x90|channel,note,limit(event.velocity*127,1,127)],key,token,on:true});
    this.pending.push({at:at+Math.max(1,(event.midiLength||.125)*1000),bytes:[0x80|channel,note,0],key,token,on:false});
   }this.pending.sort((a,b)=>a.at-b.at);return true;
@@ -19,7 +19,7 @@ export class SamplerMidi {
  stop(){this.pending=[];if(this.port)for(const note of this.active.values())this.port.send(note.bytes);this.active.clear();}
  receive(data,at=this.now()){
   if(!data?.length)return;const u=this.unit,status=data[0];
-  if(u.syncSource==='MIDI'&&u.syncOn){const bpm=this.follower.handle(data,at);if(bpm)u.followClock(bpm,(this.pulses%PPQN)/PPQN,this.audioNow());
+  if(u.syncSource==='MIDI'&&u.syncOn&&(status>=0xf8||status===0xf2)){const bpm=this.follower.handle(data,at);if(bpm)u.followClock(bpm,(this.pulses%PPQN)/PPQN,this.audioNow());
    if(status===START){this.pulses=0;this.wake();u.pausedBeat=0;u.clock.start(this.audioNow(),0);}
    else if(status===CONTINUE){this.wake();u.clock.start(this.audioNow(),this.pulses/PPQN);}
    else if(status===STOP){u.pausedBeat=this.pulses/PPQN;u.clock.stop();u.onEvent({type:'stop',time:this.audioNow()});}
