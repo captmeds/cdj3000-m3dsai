@@ -56,6 +56,7 @@ function registerForm(err = '', v = {}) {
 <label for="email">Email *</label><input id="email" name="email" type="email" required maxlength="254" autocomplete="email" value="${esc(v.email)}">
 ${phoneFields(v, /WhatsApp/.test(err))}
 <label for="password">Password * (min 10 characters)</label><input id="password" name="password" type="password" required minlength="10" maxlength="200" autocomplete="new-password">
+<label class="optin" style="display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#b9b3c7;margin-top:14px"><input type="checkbox" id="marketing_opt_in" name="marketing_opt_in" value="1" style="width:auto;margin-top:3px"${v.marketing_opt_in ? ' checked' : ''}> <span>Send me DJPRO3000 product updates and news (unsubscribe anytime)</span></label>
 <p class="alt" style="font-size:12px">By signing up you agree to the <a href="https://m3dsai.com/terms-of-service" target="_blank" rel="noopener">Terms</a> and <a href="https://m3dsai.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>.</p><button type="submit">Create account</button></form><div class="alt">Already registered? <a href="/auth/login">Sign in</a></div>`, err ? 400 : 200);
 }
 
@@ -90,7 +91,7 @@ const TERMS_HTML = `<h1>DJPRO3000 terms of use</h1>
 const termsPage = () => page('Terms of use', TERMS_HTML);
 async function currentUser(req, env) {
   const tok = cookieOf(req); if (!tok) return null;
-  const row = await env.DB.prepare('SELECT u.id, u.email, u.full_name, u.phone, u.email_verified_at, u.created_at, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ?').bind(await sha(tok)).first();
+  const row = await env.DB.prepare('SELECT u.id, u.email, u.full_name, u.phone, u.email_verified_at, u.created_at, u.marketing_opt_in, u.opt_in_at, u.opt_out_at, u.crm_consent_pending, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ?').bind(await sha(tok)).first();
   if (!row || row.expires_at < Math.floor(Date.now() / 1000)) return null;
   return row;
 }
@@ -175,6 +176,35 @@ async function sendReset(env, origin, user) {
   });
 }
 
+const OPTIN_TAG = 'djpro3000-updates';
+function crmContactBody(user) {
+  const on = !!user.marketing_opt_in;
+  const tags = on ? ['cdj3000', OPTIN_TAG] : ['cdj3000'];
+  return { displayName: user.full_name, email: user.email, phone: user.phone || undefined, whatsapp: user.phone || undefined, source: 'cdj3000', acquisitionSource: 'Website', tags, metadata: { tags, signup: 'cdj3000.m3dsai.com', whatsapp: user.phone || undefined, djpro3000_updates: { opted_in: on, consent_at: on ? user.opt_in_at : null } } };
+}
+/** Sync a consent change to the CRM (wa-m3dsai POST /platform/api/businesses/<id>/consent, needs a consent:write key in CRM_CONSENT_KEY).
+ *  Until the CRM side is live this fails softly: the change stays in D1 with crm_consent_pending = 1
+ *  and is retried on the next account visit. Never sends any email. */
+async function syncConsent(env, user) {
+  const log = (status, detail) => env.DB.prepare('INSERT INTO crm_push_log (user_id, status, detail) VALUES (?, ?, ?)').bind(user.id, status, String(detail).slice(0, 500)).run();
+  const setPending = (n) => env.DB.prepare('UPDATE users SET crm_consent_pending = ? WHERE id = ?').bind(n, user.id).run();
+  try {
+    if (!env.CRM_API_KEY || !env.CRM_BUSINESS_ID) { await setPending(1); return log('consent_skipped', 'not configured'); }
+    const on = !!user.marketing_opt_in;
+    const res = await fetch(`${env.CRM_BASE}/platform/api/businesses/${encodeURIComponent(env.CRM_BUSINESS_ID)}/consent`, {
+      method: 'POST', headers: { authorization: `Bearer ${env.CRM_CONSENT_KEY || env.CRM_API_KEY}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ email: user.email, displayName: user.full_name, tag: OPTIN_TAG, optedIn: on, at: on ? user.opt_in_at : user.opt_out_at, source: 'cdj3000' }),
+    });
+    if (!res.ok) { await setPending(1); return log('consent_pending', `${res.status}`); }
+    await setPending(0); return log('consent_ok', on ? 'opt-in' : 'opt-out');
+  } catch (e) { await setPending(1); return log('consent_error', e?.message || e); }
+}
+function accountPage(me, msg = '') {
+  const on = !!me.marketing_opt_in;
+  const since = on ? me.opt_in_at : me.opt_out_at;
+  return page('Account', `<h1>Your account</h1>${msg ? `<div class="ok" style="background:#1d3b2a;border:1px solid #2e7a4f;color:#b4ffd0;padding:9px 12px;border-radius:8px;font-size:14px">${esc(msg)}</div>` : ''}<p style="font-size:14px;color:#b9b3c7">${esc(me.full_name || '')}<br>${esc(me.email)}</p><form method="post" action="/auth/account"><label class="optin" style="display:flex;gap:8px;align-items:flex-start;font-size:14px;color:#eaf2ff"><input type="checkbox" id="marketing_opt_in" name="marketing_opt_in" value="1" style="width:auto;margin-top:3px"${on ? ' checked' : ''}> <span>Send me DJPRO3000 product updates and news (unsubscribe anytime)</span></label>${since ? `<p class="alt" style="font-size:12px">${on ? 'Subscribed' : 'Unsubscribed'} on ${esc(String(since).slice(0, 10))}.</p>` : ''}<button type="submit">Save</button></form><div class="alt"><a href="/">Back to DJPRO3000</a> · <a href="/auth/logout">Sign out</a></div>`);
+}
+
 async function pushToCrm(env, user) {
   const log = (status, detail) => env.DB.prepare('INSERT INTO crm_push_log (user_id, status, detail) VALUES (?, ?, ?)').bind(user.id, status, String(detail).slice(0, 500)).run();
   try {
@@ -182,7 +212,7 @@ async function pushToCrm(env, user) {
     const res = await fetch(`${env.CRM_BASE}/platform/api/businesses/${encodeURIComponent(env.CRM_BUSINESS_ID)}/contacts`, {
       method: 'POST',
       headers: { authorization: `Bearer ${env.CRM_API_KEY}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ displayName: user.full_name, email: user.email, phone: user.phone || undefined, whatsapp: user.phone || undefined, source: 'cdj3000', acquisitionSource: 'Website', tags: ['cdj3000'], metadata: { tags: ['cdj3000'], signup: 'cdj3000.m3dsai.com', whatsapp: user.phone || undefined } }),
+      body: JSON.stringify(crmContactBody(user)),
     });
     const text = await res.text();
     if (!res.ok) { console.error('crm_push failed', res.status, text.slice(0, 200)); return log('failed', `${res.status} ${text.slice(0, 200)}`); }
@@ -226,7 +256,7 @@ export default {
       if (req.method !== 'POST' || !sameOrigin(req, url)) return new Response('Forbidden', { status: 403 });
       if (await limited(env, `register:${ip}`, 5, 3600)) return page('Slow down', '<h1>Too many sign-ups</h1><p>Please try again later.</p>', 429);
       const f = await req.formData();
-      const v = { full_name: String(f.get('full_name') || '').trim().replace(/\s+/g, ' '), email: String(f.get('email') || '').trim().toLowerCase(), phone: String(f.get('phone') || '').trim(), phone_cc: String(f.get('phone_cc') || '62') };
+      const v = { full_name: String(f.get('full_name') || '').trim().replace(/\s+/g, ' '), email: String(f.get('email') || '').trim().toLowerCase(), phone: String(f.get('phone') || '').trim(), phone_cc: String(f.get('phone_cc') || '62'), marketing_opt_in: f.get('marketing_opt_in') === '1' };
       const pw = String(f.get('password') || '');
       if (v.full_name.length < 2 || v.full_name.length > 120 || /[<>]/.test(v.full_name)) return registerForm('Please enter your full name (2–120 characters).', v);
       if (v.email.length > 254 || !/^[^\s@<>"'`]+@[^\s@<>"'`]+\.[^\s@<>"'`]{2,}$/.test(v.email)) return registerForm('Please enter a valid email address.', v);
@@ -235,8 +265,9 @@ export default {
       if (pw.length < 10 || pw.length > 200) return registerForm('Password must be 10–200 characters.', v);
       if (await env.DB.prepare('SELECT 1 FROM users WHERE email = ?').bind(v.email).first()) return registerForm('That email is already registered. Please sign in.', v);
       const salt = b64(rand(16));
-      const user = { id: `usr_${crypto.randomUUID()}`, full_name: v.full_name, email: v.email, phone: ph.e164 };
-      await env.DB.prepare('INSERT INTO users (id, email, full_name, phone, pw_hash, pw_salt, pw_iter) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(user.id, v.email, v.full_name, ph.e164, await pbkdf2(pw, salt, ITER), salt, ITER).run();
+      const optAt = v.marketing_opt_in ? new Date().toISOString() : null;
+      const user = { id: `usr_${crypto.randomUUID()}`, full_name: v.full_name, email: v.email, phone: ph.e164, marketing_opt_in: v.marketing_opt_in ? 1 : 0, opt_in_at: optAt };
+      await env.DB.prepare('INSERT INTO users (id, email, full_name, phone, pw_hash, pw_salt, pw_iter, marketing_opt_in, opt_in_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(user.id, v.email, v.full_name, ph.e164, await pbkdf2(pw, salt, ITER), salt, ITER, user.marketing_opt_in, optAt).run();
       ctx.waitUntil(pushToCrm(env, user));
       if (verifyRequired(env)) { ctx.waitUntil(sendVerification(env, url.origin, user)); return startSession(env, user.id, '/auth/check-email'); }
       return startSession(env, user.id, '/');
@@ -322,6 +353,23 @@ export default {
       await env.DB.prepare('UPDATE users SET phone = ? WHERE id = ?').bind(ph.e164, me.id).run();
       return new Response(null, { status: 303, headers: { location: '/?phone=saved', ...SEC } });
     }
+    if (p === '/auth/account') {
+      const me = await currentUser(req, env);
+      if (!me) return new Response(null, { status: 302, headers: { location: '/auth/login?next=%2Fauth%2Faccount', ...SEC } });
+      if (req.method === 'GET') { if (me.crm_consent_pending) ctx.waitUntil(syncConsent(env, me)); return accountPage(me); }
+      if (req.method !== 'POST' || !sameOrigin(req, url)) return new Response('Forbidden', { status: 403 });
+      if (await limited(env, `account:${me.id}`, 20, 3600)) return page('Slow down', '<h1>Too many changes</h1><p>Please try again later.</p>', 429);
+      const f = await req.formData();
+      const want = f.get('marketing_opt_in') === '1';
+      if (want !== !!me.marketing_opt_in) {
+        const now = new Date().toISOString();
+        if (want) { await env.DB.prepare('UPDATE users SET marketing_opt_in = 1, opt_in_at = ?, crm_consent_pending = 1 WHERE id = ?').bind(now, me.id).run(); Object.assign(me, { marketing_opt_in: 1, opt_in_at: now }); }
+        else { await env.DB.prepare('UPDATE users SET marketing_opt_in = 0, opt_out_at = ?, crm_consent_pending = 1 WHERE id = ?').bind(now, me.id).run(); Object.assign(me, { marketing_opt_in: 0, opt_out_at: now }); }
+        ctx.waitUntil(syncConsent(env, me));
+        return accountPage(me, want ? 'You will get DJPRO3000 product updates. You can unsubscribe here anytime.' : 'You are unsubscribed from DJPRO3000 product updates.');
+      }
+      return accountPage(me, 'Saved.');
+    }
     if (p === '/auth/me') {
       const me = await currentUser(req, env);
       if (!me) return new Response(JSON.stringify({ signedIn: false }), { status: 401, headers: { 'content-type': 'application/json', ...SEC } });
@@ -380,7 +428,7 @@ export default {
     const res = await env.ASSETS.fetch(req);
     let out = new Response(res.body, res);
     if ((res.headers.get('content-type') || '').includes('text/html')) {
-      const badge = `<span class="m3-user" style="margin-left:12px;font-size:11px;font-weight:400;letter-spacing:.02em;color:#b9b3c7;white-space:nowrap">${esc(user.email)} · <a href="/auth/logout" style="color:#e8845a">Sign out</a></span>`;
+      const badge = `<span class="m3-user" style="margin-left:12px;font-size:11px;font-weight:400;letter-spacing:.02em;color:#b9b3c7;white-space:nowrap">${esc(user.email)} · <a href="/auth/account" style="color:#e8845a">Account</a> · <a href="/auth/logout" style="color:#e8845a">Sign out</a></span>`;
       out = new HTMLRewriter().on('h1.wordmark', { element(el) { el.append(badge, { html: true }); } }).transform(out);
     }
     out.headers.set('cache-control', 'private, no-cache');

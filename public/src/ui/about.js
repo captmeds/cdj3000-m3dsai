@@ -9,7 +9,7 @@ export function aboutHtml(version = '') {
     + `<h3>DJPRO3000</h3><p>${version ? `Version ${version} · ` : ''}An M3DS AI product. © 2026 M3DS AI. All rights reserved.</p>`
     + `<p class="about-disclaimer">${DISCLAIMER}</p>`
     + `<p>Hardware manuals: <a href="https://support.alphatheta.com/en-us/articles/4404617347865" target="_blank" rel="noopener noreferrer">CDJ-3000</a> · <a href="https://support.alphatheta.com/en-us/articles/15916598774553" target="_blank" rel="noopener noreferrer">DJM-A9</a> (official AlphaTheta downloads).</p>`
-    + `<p><a id="about-notices" href="/THIRD-PARTY-NOTICES.md" target="_blank" rel="noopener">Third-party notices</a> · <a id="about-terms" href="/terms" target="_blank" rel="noopener">Terms of use</a> · <a href="/LICENSE.txt" target="_blank" rel="noopener">Licence</a> · <a href="https://m3dsai.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="https://m3dsai.com/terms-of-service" target="_blank" rel="noopener">Terms</a></p>`
+    + `<p><a id="about-notices" href="/THIRD-PARTY-NOTICES.md" target="_blank" rel="noopener">Third-party notices</a> · <a id="about-terms" href="/terms" target="_blank" rel="noopener">Terms of use</a> · <a href="/LICENSE.txt" target="_blank" rel="noopener">Licence</a> · <a id="about-account" href="/auth/account">Account &amp; product updates</a> · <a href="https://m3dsai.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="https://m3dsai.com/terms-of-service" target="_blank" rel="noopener">Terms</a></p>`
     + `<p>Support: <a href="mailto:meds@m3dsai.com">meds@m3dsai.com</a></p></div></div>`;
 }
 export async function openAbout(fetchImpl = fetch) {

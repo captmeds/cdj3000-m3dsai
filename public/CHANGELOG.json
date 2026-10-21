@@ -2,6 +2,15 @@
  "title": "DJPRO3000 changelog",
  "entries": [
   {
+   "date": "2026-10-21 10:58 WIB",
+   "version": "0.0.69",
+   "title": "Product updates opt-in",
+   "changed": [
+    "Sign-up has an optional, unticked box to get DJPRO3000 product updates and news.",
+    "New Account page (next to Sign out, and in HELP › About) to subscribe or unsubscribe anytime. Existing accounts are not subscribed."
+   ]
+  },
+  {
    "date": "2026-10-21 10:47 WIB",
    "version": "0.0.68",
    "title": "Deck Society watermark angle",

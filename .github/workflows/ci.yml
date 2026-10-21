@@ -39,7 +39,7 @@ jobs:
       - name: Start the Worker locally for auth tests (wrangler dev --local, no secrets)
         timeout-minutes: 4
         run: |
-          for f in schema.sql migrate-002.sql migrate-003.sql; do npx -y wrangler@4.86.0 d1 execute cdj3000-users --local --file $f > /dev/null 2>&1 || true; done
+          for f in schema.sql migrate-002.sql migrate-003.sql migrate-004.sql; do npx -y wrangler@4.86.0 d1 execute cdj3000-users --local --file $f > /dev/null 2>&1 || true; done
           # Own process group so the teardown step can kill npx, esbuild and workerd together.
           setsid nohup npx -y wrangler@4.86.0 dev --local --port 8797 > wrangler-dev.log 2>&1 < /dev/null &
           echo $! > wrangler-dev.pid
