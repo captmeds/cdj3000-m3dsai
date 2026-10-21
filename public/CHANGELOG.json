@@ -3,6 +3,15 @@
  "entries": [
 {
   "date": "2026-10-21",
+  "version": "0.0.83",
+  "title": "Original hot cue and memory-bank models",
+  "changed": [
+    "Replaced the hot cue and memory-bank implementation from manufacturer control descriptions and 864 recorded public states.",
+    "Preserved A\u2013H cues/loops, memory call/delete, bank persistence and cue colours; remaining third-party attribution is retained."
+  ]
+},
+{
+  "date": "2026-10-21",
   "version": "0.0.82",
   "title": "Private MP3 library connected to both decks",
   "added": [
