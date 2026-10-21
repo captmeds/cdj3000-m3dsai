@@ -1,15 +1,15 @@
 // Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
- * Wallpaper picker (owner request, under HELP): None, Deck Society (default, owner's logo), Astronaut DJ, Club
+ * Wallpaper picker (owner request, under HELP): M3DS AI (default), None, Deck Society, Astronaut DJ, Club
  * Crowd, or the user's own picture. An upload is downscaled in the browser and kept in
  * IndexedDB on this device only; it is never sent to the server. The choice and the
  * dim level are kept in localStorage; index.html applies a built-in before first paint.
  */
 export const WALL_KEY = 'cdj:wallpaper';
 export const WALL_DIM_KEY = 'cdj:wallpaperDim';
-export const BUILT_INS = { decksociety: 'Deck Society', astro: 'Astronaut DJ', crowd: 'Club Crowd' };
+export const BUILT_INS = { m3dsai: 'M3DS AI', decksociety: 'Deck Society', astro: 'Astronaut DJ', crowd: 'Club Crowd' };
 // Default for new users and anyone who never picked one; a saved choice is kept.
-export const DEFAULT_WALL = 'decksociety';
+export const DEFAULT_WALL = 'm3dsai';
 
 export function wallChoice(storage = globalThis.localStorage) {
   let v = null; try { v = storage.getItem(WALL_KEY); } catch { /* none */ }
@@ -22,6 +22,7 @@ export function wallDim(storage = globalThis.localStorage) {
 }
 /** The CSS image for a built-in at a width that suits the screen. */
 export function builtInImage(key, cssWidth, dpr = 1, cssHeight = 0) {
+  if (key === 'm3dsai') return 'url("/brand/wallpaper/tile-m3dsai.svg")';
   let size;
   if (key === 'decksociety') size = cssHeight > cssWidth ? 'portrait' : cssWidth * dpr > 1920 ? 3840 : 1920;
   else size = cssWidth * dpr > 1400 ? 2560 : 1280;
@@ -55,6 +56,7 @@ export function createWallpaper({ storage = globalThis.localStorage } = {}) {
   const save = (k, v) => { try { storage.setItem(k, v); } catch { /* private mode */ } };
   async function apply(choice = wallChoice(storage)) {
     root.style.setProperty('--wall-dim', String(wallDim(storage)));
+    root.classList.toggle('wallpaper-m3dsai', choice === 'm3dsai');
     root.classList.toggle('wallpaper-ds', choice === 'decksociety');
     if (choice === 'none') { root.classList.add('wallpaper-off'); return choice; }
     if (choice === 'own') {
@@ -62,7 +64,7 @@ export function createWallpaper({ storage = globalThis.localStorage } = {}) {
       if (!blob) return apply(DEFAULT_WALL);
       if (ownUrl) URL.revokeObjectURL(ownUrl); ownUrl = URL.createObjectURL(blob);
       root.style.setProperty('--wall-img', `url("${ownUrl}")`);
-    } else if (choice === 'decksociety') root.style.setProperty('--wall-img', 'none'); // logo is its own element (ds-logo.js)
+    } else if (choice === 'decksociety' || choice === 'm3dsai') root.style.setProperty('--wall-img', 'none'); // logo is its own element (ds-logo.js)
     else root.style.setProperty('--wall-img', builtInImage(choice, innerWidth, devicePixelRatio || 1, innerHeight));
     root.classList.remove('wallpaper-off');
     return choice;
@@ -77,7 +79,7 @@ export function createWallpaper({ storage = globalThis.localStorage } = {}) {
   function openPicker() {
     document.querySelector('.wall-picker')?.remove();
     const box = document.createElement('div'); box.className = 'wall-picker'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Wallpaper');
-    const opts = [['none', 'None (plain)', ''], ['decksociety', BUILT_INS.decksociety, '/brand/wallpaper/thumb-decksociety.webp'], ['astro', BUILT_INS.astro, '/brand/wallpaper/thumb-astro.webp'], ['crowd', BUILT_INS.crowd, '/brand/wallpaper/thumb-crowd.webp'], ['own', 'Upload your own', '']];
+    const opts = [['m3dsai', BUILT_INS.m3dsai, '/brand/wallpaper/tile-m3dsai.svg'], ['none', 'None (plain)', ''], ['decksociety', BUILT_INS.decksociety, '/brand/wallpaper/thumb-decksociety.webp'], ['astro', BUILT_INS.astro, '/brand/wallpaper/thumb-astro.webp'], ['crowd', BUILT_INS.crowd, '/brand/wallpaper/thumb-crowd.webp'], ['own', 'Upload your own', '']];
     box.innerHTML = `<div class="wp-head"><b>WALLPAPER</b><button type="button" class="wp-close" aria-label="Close">✕</button></div>
       <div class="wp-grid" role="radiogroup">${opts.map(([k, l, t]) => `<button type="button" class="wp-opt" role="radio" data-k="${k}" aria-checked="false" style="${t ? `background-image:url('${t}')` : ''}"><span>${l}</span></button>`).join('')}</div>
       <input type="file" accept="image/*" hidden>

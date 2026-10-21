@@ -3,6 +3,15 @@
  "entries": [
 {
   "date": "2026-10-22",
+  "version": "0.0.91",
+  "title": "M3DS AI logo wallpaper",
+  "changed": [
+    "The default wallpaper now repeats the silver M3DS AI logo at a slight angle across the rig, login and account pages, replacing Deck Society.",
+    "Saved wallpaper choices are kept; optional wallpapers remain in HELP > Wallpaper."
+  ]
+},
+{
+  "date": "2026-10-22",
   "version": "0.0.90",
   "title": "IGNITE utility settings and MIDI clock",
   "added": [
