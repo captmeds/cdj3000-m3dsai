@@ -22,7 +22,7 @@ with sync_playwright() as p:
   browser=p.chromium.launch(executable_path=CHROME,args=['--autoplay-policy=no-user-gesture-required']) if engine=='chromium' else p.webkit.launch()
   for width,height in SIZES:
    context=browser.new_context(viewport={'width':width,'height':height},has_touch=True)
-   page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
+   page=context.new_page();errors=[];requests=[];page.on('pageerror',lambda e:errors.append(str(e)));page.on('request',lambda r:requests.append((r.method,r.url)))
    context.route('**/auth/me',lambda route:route.fulfill(status=401,json={'signedIn':False}))
    def press(locator,touch=False):
     locator.scroll_into_view_if_needed();r=locator.bounding_box();x=r['x']+r['width']/2;y=r['y']+r['height']/2
@@ -59,6 +59,7 @@ with sync_playwright() as p:
    # Native cancellation and recovery, with no incomplete record left behind.
    dialog.locator('input[type=file]').set_input_files(mp3);press(dialog.get_by_role('button',name='CANCEL ANALYSIS',exact=True),True);page.wait_for_function('!window.__cdj.preparationLibrary.library.busy');assert page.evaluate('window.__cdj.preparationLibrary.library.records.length')==1
    assert not errors,errors
+   assert not any('/api/music-billing/' in url or (method=='POST' and '/api/music' in url) for method,url in requests),requests
    results.append({'engine':engine,'size':[width,height],'records':records,'metadata':metadata});print(engine,width,height,'PASS',flush=True);context.close()
   browser.close()
 print(json.dumps(results))
