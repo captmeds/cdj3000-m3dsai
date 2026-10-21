@@ -2,6 +2,15 @@
  "title": "DJPRO3000 changelog",
  "entries": [
   {
+   "date": "2026-10-21 11:20 WIB",
+   "version": "0.0.71",
+   "title": "Protect follow-up: BOOT_HMAC + cloud sync pull",
+   "added": [
+    "Signed boot tokens now use a rotated Worker secret (BOOT_HMAC).",
+    "On sign-in the app pulls MY SETTINGS and MIDI maps from Cloudflare (metadata only; audio never leaves the device)."
+   ]
+  },
+  {
    "date": "2026-10-21 11:40 WIB",
    "version": "0.0.70",
    "title": "Copy protection: minify, obfuscate, domain lock, cloud logic",

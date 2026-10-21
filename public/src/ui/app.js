@@ -1597,6 +1597,50 @@ const settingsFile = {
 };
 
 // Everything the deck panels talk to, exposed for scripted checks.
+
+/** Soft cloud sync: pull MY SETTINGS + MIDI map from the Worker when signed in; push on local write. Never uploads audio. */
+async function cloudSyncInit() {
+  if (globalThis.__DJ_SKIP_BOOT === 1 || /^(localhost|127\.0\.0\.1)$/.test(location.hostname || '')) return;
+  try {
+    const flags = await cloudFlags();
+    globalThis.__DJ_USER_HASH = flags.userHash || globalThis.__DJ_USER_HASH;
+  } catch { /* offline / not signed in */ return; }
+  const wrap = (load, save, apply) => {
+    let t = 0;
+    return {
+      async pull() {
+        try {
+          const row = await load();
+          if (row && row.payload) apply(typeof row.payload === 'string' ? row.payload : JSON.stringify(row.payload));
+        } catch { /* keep local */ }
+      },
+      push(payload) {
+        clearTimeout(t);
+        t = setTimeout(() => { save(payload).catch(() => {}); }, 800);
+      },
+    };
+  };
+  try {
+    const settingsCloud = wrap(loadCloudSettings, saveCloudSettings, (text) => {
+      try {
+        const data = JSON.parse(text);
+        if (data && typeof data === 'object' && rig?.mixer?.settings) {
+          // Best-effort: merge known keys into mixer settings store if present.
+          const st = browserStore('cdj:mixer:settings');
+          for (const [k, v] of Object.entries(data)) { try { st.write(k, v); } catch {} }
+        }
+      } catch {}
+    });
+    await settingsCloud.pull();
+    const midiCloud = wrap(loadCloudMidiMap, saveCloudMidiMap, (text) => {
+      try { if (typeof midiMapper?.importMap === 'function') midiMapper.importMap(text); else if (typeof midiMapper?.loadJson === 'function') midiMapper.loadJson(text); } catch {}
+    });
+    await midiCloud.pull();
+    globalThis.__cdjCloud = { settings: settingsCloud, midi: midiCloud };
+  } catch { /* local-only */ }
+}
+
+
 window.__cdj = {
   cloud: { flags: cloudFlags, loadSettings: loadCloudSettings, saveSettings: saveCloudSettings, loadMidiMap: loadCloudMidiMap, saveMidiMap: saveCloudMidiMap },
   mobile,
