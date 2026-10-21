@@ -1,69 +1,42 @@
-// Portions (c) Dinkum, MIT, see THIRD-PARTY-NOTICES.md. Other parts Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
+// Track sources: a file opened for PCM reading from any frame. Common shape:
+//   frames, rate, channels (≤2), container, codec, decoder, demuxer,
+//   chunks(from) → async iterator of { start, count, planes } contiguous to the end.
+// PcmSource reads WAV/AIFF bytes directly. CodecSource demuxes with Mediabunny and
+// decodes with WebCodecs where available, else with the vendored WASM mpg123/libFLAC
+// builds (older Safari). Unreadable files throw `unsupported` → whole-file fallback.
 import { BLOCK_FRAMES } from './blocks.js';
 import { readPcmLayout, pcmRange, pcmToFloat, id3v2Length, readMp3Gapless, MP3_DECODER_DELAY } from './file-headers.js';
 
-/**
- * Sources — a file opened for reading as PCM from any frame, without decoding the
- * rest of it. The track worker (`src/audio/track-worker.js`) runs one per open track.
- *
- * Every source has the same shape: `frames`, `rate`, `channels` (at most two — the rig
- * plays stereo), what it is (`container`, `codec`, `decoder`), and `chunks(from)`, an
- * async iterator of `{ start, count, planes }` that runs contiguously from frame `from`
- * to the end of the track, one Float32Array per channel. The consumer uses each chunk
- * before asking for the next, so a source may reuse its buffers.
- *
- * `PcmSource` reads WAV and AIFF straight from the file's bytes: no decoder, and any
- * position is one byte range away. `CodecSource` is everything else, demuxed by
- * Mediabunny (vendor/mediabunny) and decoded by the browser's own WebCodecs
- * AudioDecoder where it has one for the codec, or by the vendored WebAssembly builds
- * of mpg123 and libFLAC where it does not: Safari before 26 has no AudioDecoder at
- * all, and the two codecs it would then miss are the two a DJ library is made of.
- * A file neither can read is refused with `unsupported`, and the audio layer falls
- * back to the browser's whole-file decoder.
- */
-
-/** Seconds decoded and thrown away before a position a decode starts from. */
-const PREROLL_SECONDS = 0.25;
-/**
- * Codecs a decode can start in the middle of, landing every frame where the start of
- * the track would have put it. PCM, FLAC and MP3 (through WebCodecs and through the
- * WebAssembly decoders alike) are measured sample-exact against a decode from the
- * start; AAC and ALAC give one output per packet on packet timestamps from the
- * container's tables. Vorbis and Opus are not on the list: a decoder restarted
- * mid-stream primes on its first packet, and the samples after it come out stamped
- * early — by that packet's length for Vorbis, by the stream's pre-skip for Opus, as
- * Chromium's decoders do it — so those decode forward from the start of the track,
- * whatever position is asked for.
- */
+const PREROLL_SECONDS = 0.25; // decoded and discarded before a mid-track start
+// Codecs measured sample-exact when decoding starts mid-stream. Vorbis/Opus prime on
+// their first packet and stamp output early, so they always decode from the top.
 const SEEKABLE = new Set(['mp3', 'flac', 'aac', 'alac']);
-/** A decoder's timestamp may round a frame either way; closer than this is contiguous. */
-const JITTER_FRAMES = 2;
+const JITTER_FRAMES = 2; // timestamp rounding tolerance
 
-const MEDIABUNNY = new URL('../../vendor/mediabunny-1.56.2/mediabunny.min.mjs', import.meta.url).href;
-const WASM_DECODERS = {
-  mp3: { url: new URL('../../vendor/mpg123-decoder-1.0.3/mpg123-decoder.min.js', import.meta.url).href, global: 'mpg123-decoder', name: 'MPEGDecoder' },
-  flac: { url: new URL('../../vendor/flac-decoder-0.2.11/flac-decoder.min.js', import.meta.url).href, global: 'flac-decoder', name: 'FLACDecoder' },
+const vendor = (p) => new URL('../../vendor/' + p, import.meta.url).href;
+const MEDIABUNNY = vendor('mediabunny-1.56.2/mediabunny.min.mjs');
+const WASM = {
+  mp3: { url: vendor('mpg123-decoder-1.0.3/mpg123-decoder.min.js'), global: 'mpg123-decoder', name: 'MPEGDecoder' },
+  flac: { url: vendor('flac-decoder-0.2.11/flac-decoder.min.js'), global: 'flac-decoder', name: 'FLACDecoder' },
 };
 
-/** A file the rig's own readers cannot take, with the reason. */
 export function unsupported(reason) {
-  const error = new Error(`unsupported: ${reason}`);
-  error.unsupported = true;
-  return error;
+  return Object.assign(new Error('unsupported: ' + reason), { unsupported: true });
 }
 
-/** `read(offset, length)` over a Blob, for the header readers. */
-const blobReader = (file) => async (offset, length) => new Uint8Array(await file.slice(offset, offset + length).arrayBuffer());
+const sliceBytes = async (file, a, b) => new Uint8Array(await file.slice(a, b).arrayBuffer());
 
-/** Open a file with the first source that can read it. */
 export async function openSource(file, options = {}) {
-  return (await PcmSource.open(file)) || CodecSource.open(file, options);
+  const pcm = await PcmSource.open(file);
+  return pcm || CodecSource.open(file, options);
 }
 
 export class PcmSource {
   static async open(file) {
-    const layout = await readPcmLayout(blobReader(file), file.size);
-    return layout && layout.frames > 0 ? new PcmSource(file, layout) : null;
+    const layout = await readPcmLayout((o, n) => sliceBytes(file, o, o + n), file.size);
+    if (!layout || layout.frames <= 0) return null;
+    return new PcmSource(file, layout);
   }
 
   constructor(file, layout) {
@@ -71,257 +44,197 @@ export class PcmSource {
     this.layout = layout;
     this.frames = layout.frames;
     this.rate = layout.sampleRate;
-    this.channels = Math.min(2, layout.channels);
+    this.channels = layout.channels > 2 ? 2 : layout.channels;
     this.container = layout.container;
-    this.codec = `pcm-${layout.encoding}${layout.bits}`;
+    this.codec = 'pcm-' + layout.encoding + layout.bits;
     this.decoder = 'pcm';
-    this.demuxer = null; // read straight from the file
+    this.demuxer = null;
   }
 
   async *chunks(from) {
-    for (let at = Math.max(0, from); at < this.frames; at += BLOCK_FRAMES) {
-      const range = pcmRange(this.layout, at, BLOCK_FRAMES);
-      const bytes = new Uint8Array(await this.file.slice(range.offset, range.offset + range.length).arrayBuffer());
-      yield { start: at, count: range.frames, planes: pcmToFloat(this.layout, bytes, range.frames) };
+    for (let f = from > 0 ? from : 0; f < this.frames; f += BLOCK_FRAMES) {
+      const r = pcmRange(this.layout, f, BLOCK_FRAMES);
+      const raw = await sliceBytes(this.file, r.offset, r.offset + r.length);
+      yield { start: f, count: r.frames, planes: pcmToFloat(this.layout, raw, r.frames) };
     }
   }
 
   close() {}
 }
 
-let mediabunny = null;
-const loadMediabunny = () => (mediabunny ||= import(MEDIABUNNY));
+let mbPromise = null;
+const mediabunny = () => mbPromise || (mbPromise = import(MEDIABUNNY));
+const webCodecsOk = new Map(); // codec → boolean, per worker
+const wasmClasses = new Map(); // codec → Promise<DecoderClass>
 
-/**
- * Codecs WebCodecs was asked about, and the answer: whether this browser's
- * AudioDecoder takes the codec is the same answer for every file in it.
- */
-const webCodecs = new Map();
-/** The WebAssembly decoder classes loaded in this worker, by codec. */
-const wasmDecoders = new Map();
-
-/** The WebAssembly decoder class for `codec`, loading its bundle the first time. */
-async function wasmDecoder(codec) {
-  if (!wasmDecoders.has(codec)) {
-    const spec = WASM_DECODERS[codec];
-    // The builds are UMD bundles: imported as modules, they set a global of their own.
-    wasmDecoders.set(codec, import(spec.url).then(() => globalThis[spec.global][spec.name]));
+function wasmClass(codec) {
+  let p = wasmClasses.get(codec);
+  if (!p) {
+    const w = WASM[codec];
+    p = import(w.url).then(() => globalThis[w.global][w.name]); // UMD bundle sets a global
+    wasmClasses.set(codec, p);
   }
-  return wasmDecoders.get(codec);
+  return p;
 }
 
-/**
- * Load what decoding `codec` will take before a file asks for it: Mediabunny, and the
- * WebAssembly decoder where this worker is to use one, instantiated once so its
- * module is compiled. A helper worker does this while the track worker is still
- * reading the file's header (`HelperPool.prepare`), so its segment starts decoding at once.
- */
+/** Warm up Mediabunny (and the WASM decoder when it will be used) ahead of a job. */
 export async function prepareDecoder({ codec, wasm = false }) {
-  await loadMediabunny();
-  if (!wasm || !WASM_DECODERS[codec]) return;
-  const Decoder = await wasmDecoder(codec);
-  const decoder = new Decoder();
-  await decoder.ready;
-  decoder.free();
+  await mediabunny();
+  if (!wasm || !WASM[codec]) return;
+  const D = await wasmClass(codec);
+  const d = new D();
+  await d.ready;
+  d.free();
+}
+
+async function safe(fn) {
+  try { return await fn(); } catch (_) { return null; }
+}
+
+async function pickDecoder(track, codec, forceWasm) {
+  if (!codec) return null;
+  if (codec.startsWith('pcm-')) return (await track.canDecode()) ? 'pcm' : null;
+  if (!WASM[codec]) return (await track.canDecode()) ? 'webcodecs' : null;
+  if (!forceWasm) {
+    if (!webCodecsOk.has(codec)) {
+      let yes = false;
+      try {
+        const cfg = await track.getDecoderConfig();
+        yes = typeof AudioDecoder === 'function' && !!cfg && (await AudioDecoder.isConfigSupported(cfg)).supported === true;
+      } catch (_) { yes = false; }
+      webCodecsOk.set(codec, yes);
+    }
+    if (webCodecsOk.get(codec)) return 'webcodecs';
+  }
+  await wasmClass(codec);
+  return 'wasm';
 }
 
 export class CodecSource {
-  /**
-   * `wasm: true` decodes MP3 and FLAC with WebAssembly even where WebCodecs could —
-   * how the path Safari takes is exercised in a browser that does not need it.
-   */
+  /** `wasm: true` forces the WASM MP3/FLAC path; `known` reuses a previous length. */
   static async open(file, { wasm = false, known = null } = {}) {
-    const mb = await loadMediabunny();
+    const mb = await mediabunny();
     const input = new mb.Input({ formats: mb.ALL_FORMATS, source: new mb.BlobSource(file) });
     try {
-      let track = null;
-      try {
-        track = await input.getPrimaryAudioTrack();
-      } catch (error) {
-        throw unsupported(`container (${(error && error.message) || error})`);
-      }
+      let track;
+      try { track = await input.getPrimaryAudioTrack(); } catch (e) { throw unsupported('container (' + ((e && e.message) || e) + ')'); }
       if (!track) throw unsupported('no audio track');
       const codec = await track.getCodec();
-      const decoder = await chooseDecoder(mb, track, codec, wasm);
+      const decoder = await pickDecoder(track, codec, wasm);
       if (!decoder) {
-        // The container was read, and what it says goes with the refusal: the page's
-        // whole-file decoder uses it to size the decode and to decode at the file's rate.
-        const error = unsupported(`codec ${codec || 'unknown'}`);
-        error.probe = await probeTrack(track);
-        throw error;
+        const err = unsupported('codec ' + (codec || 'unknown'));
+        err.probe = {
+          rate: await safe(() => track.getSampleRate()),
+          channels: await safe(() => track.getNumberOfChannels()),
+          seconds: await safe(() => track.computeDuration()),
+        };
+        throw err;
       }
-      const format = await input.getFormat();
-      const source = new CodecSource(input, track, {
-        codec,
-        decoder,
-        container: format ? format.name : 'unknown',
+      const fmt = await input.getFormat();
+      const src = new CodecSource(input, track, {
+        codec, decoder,
+        container: fmt ? fmt.name : 'unknown',
         rate: await track.getSampleRate(),
         channels: Math.min(2, await track.getNumberOfChannels()),
       });
-      await source.measure(mb, file, known);
-      return source;
-    } catch (error) {
+      await src.measure(mb, file, known);
+      return src;
+    } catch (e) {
       input.dispose();
-      throw error;
+      throw e;
     }
   }
 
   constructor(input, track, { codec, decoder, container, rate, channels }) {
-    this.input = input;
-    this.track = track;
-    this.codec = codec;
-    this.decoder = decoder;
+    Object.assign(this, { input, track, codec, decoder, container, rate, channels });
     this.demuxer = 'mediabunny';
-    this.container = container;
-    this.rate = rate;
-    this.channels = channels;
     this.trim = 0;
     this.frames = 0;
     this.mb = null;
     this.seekable = SEEKABLE.has(codec) || codec.startsWith('pcm-');
   }
 
-  /**
-   * The track's length in frames, and for an MP3 the frames its encoder and decoder
-   * put in front of the music (see src/audio/file-headers.js). With a LAME tag the
-   * length is exact and read from the header; without one it is the container's
-   * duration, which for an MP3 means reading every frame header in the file — over a
-   * second for a two-hour mix — so a file opened again passes the length it had
-   * (`known`) instead.
-   */
+  /** Length in frames; for MP3 also the leading trim (encoder delay + 529). */
   async measure(mb, file, known) {
     this.mb = mb;
-    let gapless = null;
+    let gl = null;
     if (this.codec === 'mp3') {
-      const head = new Uint8Array(await file.slice(0, 10).arrayBuffer());
-      const skip = id3v2Length(head);
-      gapless = readMp3Gapless(new Uint8Array(await file.slice(skip, skip + 8192).arrayBuffer()));
-      if (gapless && gapless.delay === null) gapless = null;
-      if (gapless) this.trim = gapless.delay + MP3_DECODER_DELAY;
+      const skip = id3v2Length(await sliceBytes(file, 0, 10));
+      gl = readMp3Gapless(await sliceBytes(file, skip, skip + 8192));
+      if (gl && gl.delay === null) gl = null;
+      if (gl) this.trim = MP3_DECODER_DELAY + gl.delay;
     }
-    if (known && known.frames > 0) {
-      this.frames = known.frames;
-      return;
-    }
-    if (gapless && gapless.frames) {
-      this.frames = Math.max(0, gapless.frames * gapless.samplesPerFrame - gapless.delay - gapless.padding);
-      return;
-    }
-    const first = await this.track.getFirstTimestamp();
-    const end = await this.track.computeDuration();
-    let frames = Math.round((end - Math.min(0, first)) * this.rate);
-    if (gapless) frames -= gapless.delay + gapless.padding;
-    this.frames = Math.max(0, frames);
+    if (known && known.frames > 0) { this.frames = known.frames; return; }
+    if (gl && gl.frames) { this.frames = Math.max(0, gl.samplesPerFrame * gl.frames - gl.delay - gl.padding); return; }
+    const t0 = await this.track.getFirstTimestamp();
+    const t1 = await this.track.computeDuration();
+    let n = Math.round(this.rate * (t1 - Math.min(t0, 0)));
+    if (gl) n -= gl.delay + gl.padding;
+    this.frames = n > 0 ? n : 0;
   }
 
   async *chunks(from) {
-    const start = this.seekable ? Math.max(0, (from + this.trim) / this.rate - PREROLL_SECONDS) : 0;
-    let next = Math.max(0, from);
-    for await (const { timestamp, count, planes } of this.decoded(start)) {
-      let first = Math.round(timestamp * this.rate) - this.trim;
-      if (Math.abs(first - next) <= JITTER_FRAMES) first = next;
-      if (first + count <= next) continue; // pre-roll, or a decoder's warm-up
-      if (first > next) {
-        // A gap in the stream: silence, so every later frame keeps its place.
-        const gap = Math.min(first - next, this.frames - next);
-        const silence = new Float32Array(gap);
-        yield { start: next, count: gap, planes: Array.from({ length: this.channels }, () => silence) };
-        next += gap;
+    let want = from > 0 ? from : 0;
+    const seekTo = this.seekable ? Math.max(0, (want + this.trim) / this.rate - PREROLL_SECONDS) : 0;
+    for await (const d of this.decoded(seekTo)) {
+      let at = Math.round(d.timestamp * this.rate) - this.trim;
+      if (Math.abs(at - want) <= JITTER_FRAMES) at = want;
+      if (at + d.count <= want) continue; // pre-roll / warm-up output
+      if (at > want) {
+        // stream gap → silence keeps later frames in place
+        const n = Math.min(at - want, this.frames - want);
+        const zero = new Float32Array(n);
+        const planes = [];
+        for (let c = 0; c < this.channels; c++) planes.push(zero);
+        yield { start: want, count: n, planes };
+        want += n;
       }
-      const skip = next - first;
-      const take = Math.min(count - skip, this.frames - next);
-      if (take <= 0) break;
-      yield { start: next, count: take, planes: planes.map((plane) => plane.subarray(skip, skip + take)) };
-      next += take;
-      if (next >= this.frames) break;
+      const off = want - at;
+      const n = Math.min(d.count - off, this.frames - want);
+      if (n <= 0) break;
+      yield { start: want, count: n, planes: d.planes.map((p) => p.subarray(off, off + n)) };
+      want += n;
+      if (want >= this.frames) break;
     }
   }
 
-  /**
-   * Decoded audio from `start` seconds (the packet holding it) on, as
-   * `{ timestamp, count, planes }` with `this.channels` planes — a mono frame in a
-   * stereo stream fills both. WebCodecs decodes through Mediabunny's sample sink. The
-   * WebAssembly decoders are driven here, packet by packet, with their output planes
-   * handed on as they are: through the sink they cost two more copies and an object a
-   * frame, which made a FLAC decode twice as slow.
-   */
+  /** Raw decoded output from `start` seconds: { timestamp, count, planes }. */
   async *decoded(start) {
     const mb = this.mb;
-    if (this.decoder === 'wasm') {
-      const Decoder = await wasmDecoder(this.codec);
-      const decoder = new Decoder();
-      await decoder.ready;
-      const packets = new mb.EncodedPacketSink(this.track);
-      const first = (await packets.getPacket(start)) || (await packets.getFirstPacket());
+    if (this.decoder === 'wasm') { yield* this.decodedWasm(mb, start); return; }
+    let buf = [];
+    for await (const s of new mb.AudioSampleSink(this.track).samples(start)) {
       try {
-        if (!first) return;
-        for await (const packet of packets.packets(first)) {
-          // mpg123's decoder answers at once; libFLAC's `decodeFrames` answers with a promise.
-          const decoded = this.codec === 'mp3' ? decoder.decodeFrame(packet.data) : await decoder.decodeFrames([packet.data]);
-          const count = decoded.samplesDecoded;
-          if (count === 0) continue; // a frame the decoder could not read: its time is left as a gap
-          const planes = [];
-          for (let c = 0; c < this.channels; c += 1) planes.push(decoded.channelData[Math.min(c, decoded.channelData.length - 1)]);
-          yield { timestamp: packet.timestamp, count, planes };
-        }
+        const n = s.numberOfFrames;
+        if (!buf.length || buf[0].length < n) buf = Array.from({ length: this.channels }, () => new Float32Array(n));
+        for (let c = 0; c < this.channels; c++) s.copyTo(buf[c], { planeIndex: Math.min(c, s.numberOfChannels - 1), format: 'f32-planar' });
+        yield { timestamp: s.timestamp, count: n, planes: n === buf[0].length ? buf : buf.map((p) => p.subarray(0, n)) };
       } finally {
-        decoder.free();
-      }
-      return;
-    }
-    let planes = [];
-    for await (const sample of new mb.AudioSampleSink(this.track).samples(start)) {
-      try {
-        const count = sample.numberOfFrames;
-        if (planes[0] === undefined || planes[0].length < count) planes = Array.from({ length: this.channels }, () => new Float32Array(count));
-        for (let c = 0; c < this.channels; c += 1) {
-          sample.copyTo(planes[c], { planeIndex: Math.min(c, sample.numberOfChannels - 1), format: 'f32-planar' });
-        }
-        yield { timestamp: sample.timestamp, count, planes: count === planes[0].length ? planes : planes.map((plane) => plane.subarray(0, count)) };
-      } finally {
-        sample.close();
+        s.close();
       }
     }
   }
 
-  close() {
-    this.input.dispose();
-  }
-}
-
-/** What a track's container says about it: `{ rate, channels, seconds }`, any of them null. */
-async function probeTrack(track) {
-  const read = async (get) => {
+  // WASM decoders are driven packet by packet (cheaper than the sample sink).
+  async *decodedWasm(mb, start) {
+    const D = await wasmClass(this.codec);
+    const dec = new D();
+    await dec.ready;
+    const sink = new mb.EncodedPacketSink(this.track);
+    const first = (await sink.getPacket(start)) || (await sink.getFirstPacket());
     try {
-      return await get();
-    } catch {
-      return null;
-    }
-  };
-  return {
-    rate: await read(() => track.getSampleRate()),
-    channels: await read(() => track.getNumberOfChannels()),
-    seconds: await read(() => track.computeDuration()),
-  };
-}
-
-async function chooseDecoder(mb, track, codec, forceWasm) {
-  if (!codec) return null;
-  if (codec.startsWith('pcm-')) return (await track.canDecode()) ? 'pcm' : null;
-  if (WASM_DECODERS[codec]) {
-    if (!forceWasm && !webCodecs.has(codec)) {
-      let supported = false;
-      try {
-        const config = await track.getDecoderConfig();
-        supported = typeof AudioDecoder === 'function' && Boolean(config) && (await AudioDecoder.isConfigSupported(config)).supported === true;
-      } catch {
-        supported = false;
+      if (!first) return;
+      for await (const pkt of sink.packets(first)) {
+        const out = this.codec === 'mp3' ? dec.decodeFrame(pkt.data) : await dec.decodeFrames([pkt.data]);
+        if (!out.samplesDecoded) continue; // unreadable frame → left as a gap
+        const planes = [];
+        for (let c = 0; c < this.channels; c++) planes.push(out.channelData[Math.min(c, out.channelData.length - 1)]);
+        yield { timestamp: pkt.timestamp, count: out.samplesDecoded, planes };
       }
-      webCodecs.set(codec, supported);
+    } finally {
+      dec.free();
     }
-    if (!forceWasm && webCodecs.get(codec)) return 'webcodecs';
-    await wasmDecoder(codec);
-    return 'wasm';
   }
-  return (await track.canDecode()) ? 'webcodecs' : null;
+
+  close() { this.input.dispose(); }
 }

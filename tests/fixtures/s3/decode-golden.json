@@ -1,0 +1,428 @@
+{
+ "chromium/errors": [],
+ "chromium/native": {
+  "a.aiff": {
+   "channels": 2,
+   "codec": "pcm-int16",
+   "container": "aiff",
+   "decoder": "pcm",
+   "frames": 132300,
+   "head": [
+    0,
+    132300,
+    "a063ededaa838780"
+   ],
+   "mid": [
+    50000,
+    65536,
+    "482d53abdac426e5"
+   ],
+   "rate": 44100,
+   "seekable": null
+  },
+  "a.flac": {
+   "channels": 2,
+   "codec": "flac",
+   "container": "FLAC",
+   "decoder": "webcodecs",
+   "frames": 132300,
+   "head": [
+    0,
+    132300,
+    "85ecddf7c69ccc75"
+   ],
+   "mid": [
+    50000,
+    42160,
+    "8e9129e4396c88fc"
+   ],
+   "rate": 44100,
+   "seekable": true
+  },
+  "a.m4a": {
+   "channels": 2,
+   "codec": "aac",
+   "container": "MP4",
+   "decoder": "webcodecs",
+   "frames": 133324,
+   "head": [
+    0,
+    133120,
+    "6da6f2558c2d1a9a"
+   ],
+   "mid": [
+    50000,
+    40112,
+    "eec7de96f8b32596"
+   ],
+   "rate": 44100,
+   "seekable": true
+  },
+  "a.mp3": {
+   "channels": 2,
+   "codec": "mp3",
+   "container": "MP3",
+   "decoder": "webcodecs",
+   "frames": 132300,
+   "head": [
+    0,
+    132300,
+    "73b384e5aaa0aa37"
+   ],
+   "mid": [
+    50000,
+    41055,
+    "bdc8cc1b25fecf8c"
+   ],
+   "rate": 44100,
+   "seekable": true
+  },
+  "a.ogg": {
+   "channels": 2,
+   "codec": "vorbis",
+   "container": "Ogg",
+   "decoder": "webcodecs",
+   "frames": 132672,
+   "head": [
+    0,
+    132672,
+    "8106e462e7c966b2"
+   ],
+   "mid": [
+    50000,
+    40688,
+    "2cd14fb70f07fc7a"
+   ],
+   "rate": 44100,
+   "seekable": false
+  },
+  "a16.wav": {
+   "channels": 2,
+   "codec": "pcm-int16",
+   "container": "wav",
+   "decoder": "pcm",
+   "frames": 132300,
+   "head": [
+    0,
+    132300,
+    "a063ededaa838780"
+   ],
+   "mid": [
+    50000,
+    65536,
+    "482d53abdac426e5"
+   ],
+   "rate": 44100,
+   "seekable": null
+  },
+  "a24.wav": {
+   "channels": 2,
+   "codec": "pcm-int24",
+   "container": "wav",
+   "decoder": "pcm",
+   "frames": 132300,
+   "head": [
+    0,
+    132300,
+    "85ecddf7c69ccc75"
+   ],
+   "mid": [
+    50000,
+    65536,
+    "18970362e5ef10a8"
+   ],
+   "rate": 44100,
+   "seekable": null
+  },
+  "af.wav": {
+   "channels": 2,
+   "codec": "pcm-float32",
+   "container": "wav",
+   "decoder": "pcm",
+   "frames": 132300,
+   "head": [
+    0,
+    132300,
+    "85ecddf7c69ccc75"
+   ],
+   "mid": [
+    50000,
+    65536,
+    "18970362e5ef10a8"
+   ],
+   "rate": 44100,
+   "seekable": null
+  }
+ },
+ "chromium/wasm": {
+  "a.aiff": {
+   "channels": 2,
+   "codec": "pcm-int16",
+   "container": "aiff",
+   "decoder": "pcm",
+   "frames": 132300,
+   "head": [
+    0,
+    132300,
+    "a063ededaa838780"
+   ],
+   "mid": [
+    50000,
+    65536,
+    "482d53abdac426e5"
+   ],
+   "rate": 44100,
+   "seekable": null
+  },
+  "a.flac": {
+   "channels": 2,
+   "codec": "flac",
+   "container": "FLAC",
+   "decoder": "wasm",
+   "frames": 132300,
+   "head": [
+    0,
+    132300,
+    "5eaa69d24aa1b265"
+   ],
+   "mid": [
+    50000,
+    42160,
+    "22163dbeb8c6e111"
+   ],
+   "rate": 44100,
+   "seekable": true
+  },
+  "a.m4a": {
+   "channels": 2,
+   "codec": "aac",
+   "container": "MP4",
+   "decoder": "webcodecs",
+   "frames": 133324,
+   "head": [
+    0,
+    133120,
+    "6da6f2558c2d1a9a"
+   ],
+   "mid": [
+    50000,
+    40112,
+    "eec7de96f8b32596"
+   ],
+   "rate": 44100,
+   "seekable": true
+  },
+  "a.mp3": {
+   "channels": 2,
+   "codec": "mp3",
+   "container": "MP3",
+   "decoder": "wasm",
+   "frames": 132300,
+   "head": [
+    0,
+    132300,
+    "2c55617396bc5599"
+   ],
+   "mid": [
+    50000,
+    41055,
+    "63eae904957f3200"
+   ],
+   "rate": 44100,
+   "seekable": true
+  },
+  "a.ogg": {
+   "channels": 2,
+   "codec": "vorbis",
+   "container": "Ogg",
+   "decoder": "webcodecs",
+   "frames": 132672,
+   "head": [
+    0,
+    132672,
+    "8106e462e7c966b2"
+   ],
+   "mid": [
+    50000,
+    40688,
+    "2cd14fb70f07fc7a"
+   ],
+   "rate": 44100,
+   "seekable": false
+  },
+  "a16.wav": {
+   "channels": 2,
+   "codec": "pcm-int16",
+   "container": "wav",
+   "decoder": "pcm",
+   "frames": 132300,
+   "head": [
+    0,
+    132300,
+    "a063ededaa838780"
+   ],
+   "mid": [
+    50000,
+    65536,
+    "482d53abdac426e5"
+   ],
+   "rate": 44100,
+   "seekable": null
+  },
+  "a24.wav": {
+   "channels": 2,
+   "codec": "pcm-int24",
+   "container": "wav",
+   "decoder": "pcm",
+   "frames": 132300,
+   "head": [
+    0,
+    132300,
+    "85ecddf7c69ccc75"
+   ],
+   "mid": [
+    50000,
+    65536,
+    "18970362e5ef10a8"
+   ],
+   "rate": 44100,
+   "seekable": null
+  },
+  "af.wav": {
+   "channels": 2,
+   "codec": "pcm-float32",
+   "container": "wav",
+   "decoder": "pcm",
+   "frames": 132300,
+   "head": [
+    0,
+    132300,
+    "85ecddf7c69ccc75"
+   ],
+   "mid": [
+    50000,
+    65536,
+    "18970362e5ef10a8"
+   ],
+   "rate": 44100,
+   "seekable": null
+  }
+ },
+ "webkit/errors": [],
+ "webkit/wasm": {
+  "a.aiff": {
+   "channels": 2,
+   "codec": "pcm-int16",
+   "container": "aiff",
+   "decoder": "pcm",
+   "frames": 132300,
+   "head": [
+    0,
+    132300,
+    "a063ededaa838780"
+   ],
+   "mid": [
+    50000,
+    65536,
+    "482d53abdac426e5"
+   ],
+   "rate": 44100,
+   "seekable": null
+  },
+  "a.flac": {
+   "channels": 2,
+   "codec": "flac",
+   "container": "FLAC",
+   "decoder": "wasm",
+   "frames": 132300,
+   "head": [
+    0,
+    132300,
+    "5eaa69d24aa1b265"
+   ],
+   "mid": [
+    50000,
+    42160,
+    "22163dbeb8c6e111"
+   ],
+   "rate": 44100,
+   "seekable": true
+  },
+  "a.mp3": {
+   "channels": 2,
+   "codec": "mp3",
+   "container": "MP3",
+   "decoder": "wasm",
+   "frames": 132300,
+   "head": [
+    0,
+    132300,
+    "2c55617396bc5599"
+   ],
+   "mid": [
+    50000,
+    41055,
+    "63eae904957f3200"
+   ],
+   "rate": 44100,
+   "seekable": true
+  },
+  "a16.wav": {
+   "channels": 2,
+   "codec": "pcm-int16",
+   "container": "wav",
+   "decoder": "pcm",
+   "frames": 132300,
+   "head": [
+    0,
+    132300,
+    "a063ededaa838780"
+   ],
+   "mid": [
+    50000,
+    65536,
+    "482d53abdac426e5"
+   ],
+   "rate": 44100,
+   "seekable": null
+  },
+  "a24.wav": {
+   "channels": 2,
+   "codec": "pcm-int24",
+   "container": "wav",
+   "decoder": "pcm",
+   "frames": 132300,
+   "head": [
+    0,
+    132300,
+    "85ecddf7c69ccc75"
+   ],
+   "mid": [
+    50000,
+    65536,
+    "18970362e5ef10a8"
+   ],
+   "rate": 44100,
+   "seekable": null
+  },
+  "af.wav": {
+   "channels": 2,
+   "codec": "pcm-float32",
+   "container": "wav",
+   "decoder": "pcm",
+   "frames": 132300,
+   "head": [
+    0,
+    132300,
+    "85ecddf7c69ccc75"
+   ],
+   "mid": [
+    50000,
+    65536,
+    "18970362e5ef10a8"
+   ],
+   "rate": 44100,
+   "seekable": null
+  }
+ }
+}

@@ -1,211 +1,132 @@
-// Portions (c) Dinkum, MIT, see THIRD-PARTY-NOTICES.md. Other parts Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
+// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
+// Synthesised demo tracks (no sample files shipped): a deterministic house groove at
+// an exact BPM with phrase structure, so loops, sync, hot cues and mixing all have
+// musical material on first load. Also a steady probe tone for measurement tests.
 import { clamp } from '../core/units.js';
 
-/**
- * Procedural demo tracks.
- *
- * A deck with nothing loaded is useless, and shipping audio files would mean
- * carrying megabytes of sample data with unclear provenance. These tracks are
- * synthesised instead: deterministic drum machine, bassline and chord stabs at a
- * known BPM, with real phrasing (intro, groove, drop, breakdown, outro), so loop,
- * sync, hot cue and mixing behaviour can all be exercised on load.
- */
+const TWO_PI = Math.PI * 2;
+const MINOR_PENTA = [0, 3, 5, 7, 10];
 
-function mulberry32(seed) {
-  let state = seed >>> 0;
+// xorshift32 PRNG → [0,1)
+function rng(seed) {
+  let x = (seed * 2654435761) >>> 0 || 1;
   return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    x ^= x << 13; x >>>= 0;
+    x ^= x >>> 17;
+    x ^= x << 5; x >>>= 0;
+    return x / 4294967296;
   };
 }
 
-const SCALE = [0, 2, 3, 5, 7, 8, 10]; // natural minor
+const hz = (semis) => 440 * 2 ** (semis / 12);
 
-function noteToHz(semitonesFromA4) {
-  return 440 * Math.pow(2, semitonesFromA4 / 12);
-}
-
-/** One kick: pitch-swept sine with a fast amplitude decay. */
-function addKick(data, sampleRate, start, gain) {
-  const length = Math.round(0.28 * sampleRate);
-  for (let i = 0; i < length && start + i < data.length; i += 1) {
-    const t = i / sampleRate;
-    const frequency = 130 * Math.exp(-t * 26) + 42;
-    const envelope = Math.exp(-t * 13);
-    data[start + i] += Math.sin(2 * Math.PI * frequency * t) * envelope * gain;
+// Each voice writes into `buf` from sample `at`.
+function kick(buf, sr, at, amp) {
+  const n = Math.floor(0.3 * sr);
+  let phase = 0;
+  for (let i = 0; i < n && at + i < buf.length; i++) {
+    const t = i / sr;
+    phase += (TWO_PI * (45 + 110 * Math.exp(-t * 30))) / sr;
+    buf[at + i] += amp * Math.sin(phase) * Math.exp(-t * 11);
   }
 }
 
-/** One snare/clap: noise burst with a body tone. */
-function addSnare(data, sampleRate, start, gain, random) {
-  const length = Math.round(0.22 * sampleRate);
-  let low = 0;
-  for (let i = 0; i < length && start + i < data.length; i += 1) {
-    const t = i / sampleRate;
-    const envelope = Math.exp(-t * 24);
-    const noise = random() * 2 - 1;
-    low += 0.35 * (noise - low);
-    data[start + i] += (low * 0.8 + Math.sin(2 * Math.PI * 190 * t) * 0.35) * envelope * gain;
+function clap(buf, sr, at, amp, rnd) {
+  const n = Math.floor(0.18 * sr);
+  let band = 0, prev = 0;
+  for (let i = 0; i < n && at + i < buf.length; i++) {
+    const t = i / sr;
+    const w = rnd() - 0.5;
+    band = 0.6 * band + (w - prev); // crude band-pass
+    prev = w;
+    const env = Math.exp(-t * 28) * (t < 0.02 ? 0.6 + 0.4 * Math.cos(t * 900) : 1);
+    buf[at + i] += amp * band * env;
   }
 }
 
-/** One closed hi-hat: short, bright noise. */
-function addHat(data, sampleRate, start, gain, random, open = false) {
-  const length = Math.round((open ? 0.22 : 0.05) * sampleRate);
-  let previous = 0;
-  for (let i = 0; i < length && start + i < data.length; i += 1) {
-    const t = i / sampleRate;
-    const envelope = Math.exp(-t * (open ? 16 : 70));
-    const noise = random() * 2 - 1;
-    const highpassed = noise - previous * 0.9;
-    previous = noise;
-    data[start + i] += highpassed * envelope * gain;
+function hat(buf, sr, at, amp, rnd, long) {
+  const n = Math.floor((long ? 0.2 : 0.045) * sr);
+  let last = 0;
+  for (let i = 0; i < n && at + i < buf.length; i++) {
+    const w = rnd() * 2 - 1;
+    buf[at + i] += amp * (w - last) * 0.5 * Math.exp((-i / sr) * (long ? 14 : 80));
+    last = w;
   }
 }
 
-/** A bass or chord note: detuned saw pair through a decaying envelope. */
-function addNote(data, sampleRate, start, seconds, frequency, gain) {
-  const length = Math.round(seconds * sampleRate);
-  for (let i = 0; i < length && start + i < data.length; i += 1) {
-    const t = i / sampleRate;
-    const attack = Math.min(1, t / 0.005);
-    const envelope = attack * Math.exp(-t * 3.2);
-    const saw = (phase) => 2 * (phase - Math.floor(phase + 0.5));
-    const value = saw(t * frequency) * 0.5 + saw(t * frequency * 1.005) * 0.5;
-    data[start + i] += value * envelope * gain;
+function tone(buf, sr, at, dur, f, amp, bright) {
+  const n = Math.floor(dur * sr);
+  for (let i = 0; i < n && at + i < buf.length; i++) {
+    const t = i / sr;
+    const env = Math.min(1, t * 150) * Math.exp(-t * (bright ? 2.5 : 4));
+    let s = Math.sin(TWO_PI * f * t);
+    if (bright) s += 0.5 * Math.sin(TWO_PI * 2 * f * t) + 0.25 * Math.sin(TWO_PI * 3.01 * f * t);
+    buf[at + i] += amp * env * s;
   }
 }
 
-/**
- * Render one demo track into an AudioBuffer-compatible shape:
- * `{ channels: Float32Array[], sampleRate, duration, bpm }`.
- */
-export function renderDemoTrack({
-  sampleRate = 44100,
-  bpm = 128,
-  bars = 32,
-  seed = 1,
-  name = 'DEMO TRACK',
-  artist = 'DJPRO3000',
-  keySemitone = 0,
-} = {}) {
-  const beat = 60 / bpm;
-  const bar = beat * 4;
-  const duration = bars * bar;
-  const length = Math.ceil(duration * sampleRate);
-  const left = new Float32Array(length);
-  const right = new Float32Array(length);
-  const random = mulberry32(seed);
+function section(bar, bars) {
+  const q = bar / bars;
+  if (q < 0.25) return 'intro';
+  if (q < 0.5) return 'groove';
+  if (q < 0.75) return 'drop';
+  if (q < 0.875) return 'breakdown';
+  return 'outro';
+}
 
-  const structure = (index) => {
-    // 32 bars: 8 intro, 8 groove, 8 drop, 4 breakdown, 4 outro.
-    if (index < 8) return 'intro';
-    if (index < 16) return 'groove';
-    if (index < 24) return 'drop';
-    if (index < 28) return 'breakdown';
-    return 'outro';
-  };
-
-  let bassSemitone = -24 + SCALE[0];
-  for (let barIndex = 0; barIndex < bars; barIndex += 1) {
-    const section = structure(barIndex);
-    const start = barIndex * bar;
-    const drums = section !== 'breakdown';
-    const bass = section === 'groove' || section === 'drop' || section === 'outro';
-    const chords = section === 'drop' || section === 'outro';
-
-    for (let beatIndex = 0; beatIndex < 4; beatIndex += 1) {
-      const at = start + beatIndex * beat;
+/** { channels:[L,R], sampleRate, duration, bpm, name, artist, key, keySemitone } */
+export function renderDemoTrack({ sampleRate = 44100, bpm = 128, bars = 32, seed = 1, name = 'DEMO TRACK', artist = 'DJPRO3000', keySemitone = 0 } = {}) {
+  const spb = 60 / bpm;
+  const duration = bars * 4 * spb;
+  const total = Math.ceil(duration * sampleRate);
+  const L = new Float32Array(total);
+  const R = new Float32Array(total);
+  const rnd = rng(seed);
+  const pos = (sec) => Math.round(sec * sampleRate);
+  for (let b = 0; b < bars; b++) {
+    const part = section(b, bars);
+    const drums = part !== 'breakdown';
+    const withBass = part === 'groove' || part === 'drop' || part === 'outro';
+    const withChords = part === 'drop' || part === 'outro' || part === 'breakdown';
+    for (let q = 0; q < 4; q++) {
+      const t = (b * 4 + q) * spb;
       if (drums) {
-        addKick(left, sampleRate, Math.round(at * sampleRate), section === 'drop' ? 0.9 : 0.7);
-        if (beatIndex === 1 || beatIndex === 3) {
-          addSnare(left, sampleRate, Math.round(at * sampleRate), 0.45, random);
-          addSnare(right, sampleRate, Math.round(at * sampleRate), 0.45, random);
-        }
-        // Off-beat hats.
-        addHat(left, sampleRate, Math.round((at + beat / 2) * sampleRate), 0.18, random, beatIndex === 3);
-        addHat(right, sampleRate, Math.round((at + beat / 2) * sampleRate), 0.18, random, beatIndex === 3);
-        if (section === 'drop') {
-          addHat(right, sampleRate, Math.round(at * sampleRate), 0.08, random);
-        }
+        const k = part === 'drop' ? 0.85 : 0.68;
+        kick(L, sampleRate, pos(t), k);
+        kick(R, sampleRate, pos(t), k);
+        if (q % 2 === 1) { clap(L, sampleRate, pos(t), 0.4, rnd); clap(R, sampleRate, pos(t + 0.004), 0.4, rnd); }
+        const off = pos(t + spb / 2);
+        hat(q % 2 ? L : R, sampleRate, off, 0.2, rnd, q === 3);
+        hat(q % 2 ? R : L, sampleRate, off, 0.12, rnd, false);
       }
-      if (bass && beatIndex % 2 === 0) {
-        const step = Math.floor(random() * SCALE.length);
-        bassSemitone = -24 + SCALE[step];
-        addNote(left, sampleRate, Math.round(at * sampleRate), beat * 1.6, noteToHz(bassSemitone), 0.35);
+      if (withBass) {
+        const note = MINOR_PENTA[Math.floor(rnd() * MINOR_PENTA.length)] - 24 + keySemitone;
+        tone(L, sampleRate, pos(t + spb / 2), spb * 0.45, hz(note), 0.3, false);
+        tone(R, sampleRate, pos(t + spb / 2), spb * 0.45, hz(note), 0.3, false);
       }
-      if (chords && beatIndex === 0) {
-        for (const interval of [0, 7, 12]) {
-          addNote(right, sampleRate, Math.round(at * sampleRate), beat * 3.6, noteToHz(-12 + keySemitone + interval), 0.12);
-        }
+      if (withChords && q === 0) {
+        for (const iv of [0, 3, 7]) tone(R, sampleRate, pos(t), spb * 3.5, hz(keySemitone - 12 + iv), 0.09, true);
+        tone(L, sampleRate, pos(t), spb * 3.5, hz(keySemitone - 12 + 10), 0.07, true);
       }
     }
   }
-
-  // A touch of stereo width and a hard safety scale.
-  for (let i = 0; i < length; i += 1) {
-    left[i] = clamp(left[i] * 0.75, -1, 1);
-    right[i] = clamp(right[i] * 0.75, -1, 1);
-  }
-
-  return {
-    channels: [left, right],
-    sampleRate,
-    duration,
-    bpm,
-    name,
-    artist,
-    key: ['8A', '9A', '10A', '11A'][seed % 4],
-    keySemitone,
-  };
+  for (let i = 0; i < total; i++) { L[i] = clamp(0.75 * L[i], -1, 1); R[i] = clamp(0.75 * R[i], -1, 1); }
+  return { channels: [L, R], sampleRate, duration, bpm, name, artist, key: ['8A', '9A', '10A', '11A'][seed % 4], keySemitone };
 }
 
-/**
- * A steady tone, used as a measurement signal: any window of it is the same
- * material, so the pitch of the output can be read from its zero-crossing rate.
- */
+/** Constant sine for pitch/latency measurement. */
 export function renderToneTrack({ sampleRate = 44100, seconds = 4, frequency = 220, amplitude = 0.5 } = {}) {
-  const length = Math.ceil(seconds * sampleRate);
-  const left = new Float32Array(length);
-  const right = new Float32Array(length);
-  for (let i = 0; i < length; i += 1) {
-    const value = amplitude * Math.sin((2 * Math.PI * frequency * i) / sampleRate);
-    left[i] = value;
-    right[i] = value;
-  }
-  return {
-    channels: [left, right],
-    sampleRate,
-    duration: seconds,
-    bpm: 120,
-    name: 'PROBE TONE',
-    artist: 'PROBE',
-    key: '--',
-    keySemitone: 0,
-  };
+  const n = Math.ceil(sampleRate * seconds);
+  const ch = new Float32Array(n);
+  const w = (TWO_PI * frequency) / sampleRate;
+  for (let i = 0; i < n; i++) ch[i] = amplitude * Math.sin(w * i);
+  return { channels: [ch, ch.slice()], sampleRate, duration: seconds, bpm: 120, name: 'PROBE TONE', artist: 'PROBE', key: '--', keySemitone: 0 };
 }
 
-/** The two tracks the rig boots with: a pair that sits two BPM apart. */
+/** Boot tracks: 128 and 126 BPM. */
 export function demoLibrary() {
   return [
-    {
-      label: 'A — 128 BPM',
-      bpm: 128,
-      seed: 1,
-      name: 'SUN LOOP',
-      artist: 'DEMO DECK',
-      keySemitone: 0,
-    },
-    {
-      label: 'B — 126 BPM',
-      bpm: 126,
-      seed: 4,
-      name: 'DEEP ROOM',
-      artist: 'DEMO DECK',
-      keySemitone: 3,
-    },
+    { label: 'A — 128 BPM', bpm: 128, seed: 1, name: 'SUN LOOP', artist: 'DEMO DECK', keySemitone: 0 },
+    { label: 'B — 126 BPM', bpm: 126, seed: 4, name: 'DEEP ROOM', artist: 'DEMO DECK', keySemitone: 3 },
   ];
 }

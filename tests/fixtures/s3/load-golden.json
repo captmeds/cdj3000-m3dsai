@@ -1,0 +1,74 @@
+{
+ "chromium/a.flac": {
+  "bpm": 92.39,
+  "cols": 2048,
+  "det": true,
+  "dur": 3,
+  "key": "11B",
+  "name": "a",
+  "off": 0.126,
+  "wsum": 39752
+ },
+ "chromium/a.m4a": {
+  "bpm": 120,
+  "cols": 2048,
+  "det": false,
+  "dur": 3.023,
+  "key": "11B",
+  "name": "a",
+  "off": 0,
+  "wsum": 690009
+ },
+ "chromium/a.mp3": {
+  "bpm": 92.39,
+  "cols": 2048,
+  "det": true,
+  "dur": 3,
+  "key": "11B",
+  "name": "a",
+  "off": 0.126,
+  "wsum": 475749
+ },
+ "chromium/errors": [],
+ "chromium/long.wav": {
+  "bpm": 128,
+  "cols": 2048,
+  "det": true,
+  "dur": 70,
+  "key": "8A",
+  "name": "long",
+  "off": 0,
+  "wsum": 172579
+ },
+ "webkit/a.flac": {
+  "bpm": 92.39,
+  "cols": 2048,
+  "det": true,
+  "dur": 3,
+  "key": "11B",
+  "name": "a",
+  "off": 0.126,
+  "wsum": 39752
+ },
+ "webkit/a.mp3": {
+  "bpm": 92.39,
+  "cols": 2048,
+  "det": true,
+  "dur": 3,
+  "key": "11B",
+  "name": "a",
+  "off": 0.126,
+  "wsum": 84608
+ },
+ "webkit/errors": [],
+ "webkit/long.wav": {
+  "bpm": 128,
+  "cols": 2048,
+  "det": true,
+  "dur": 70,
+  "key": "8A",
+  "name": "long",
+  "off": 0,
+  "wsum": 172579
+ }
+}
