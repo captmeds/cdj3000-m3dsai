@@ -1225,6 +1225,7 @@ export class MixerPanel {
     if (key === 'proDjLinkRemote') return this.onProDjLinkRemote ? this.onProDjLinkRemote() : null;
     if (key === 'midiMapping') return this.onMidiMapping ? this.onMidiMapping() : null;
     if (key === 'phonesOutput') return this.onPhonesOutput ? this.onPhonesOutput() : null;
+    if (key === 'efxLink') return this.onEfxLink ? this.onEfxLink() : null;
     if (key === 'my.saveFile' || key === 'my.loadFile') return this.onSettingsFile ? this.onSettingsFile(key) : null;
     if (key === 'my.storeBeatFxSetting') {
       fx.storeSetting();
@@ -1283,6 +1284,7 @@ export class MixerPanel {
     const lines = [];
     if (this.linkStatus && selected && (selected.key === 'proDjLink' || selected.key === 'proDjLinkRemote')) lines.push(this.linkStatus);
     if (this.phonesOutputMessage && selected && selected.key === 'phonesOutput') lines.push(this.phonesOutputMessage);
+    if (this.efxLinkMessage && selected && selected.key === 'efxLink') lines.push(this.efxLinkMessage);
     if (this.settingsFileMessage && selected && (selected.key === 'my.saveFile' || selected.key === 'my.loadFile')) lines.push(this.settingsFileMessage);
     if (settings.locked) lines.push('LOCKED — MIXER SETTINGS cannot be changed (p78)');
     if (selected?.emulable === false) lines.push(selected.reason);
