@@ -17,3 +17,5 @@ Source references:
 - `ui/gear-workspace.js` and `ui/gear-workspace.css`: original movable live-panel workspace from the owner's rearrangement request and black-box public DOM dimensions/scopes. It reparents existing panel elements temporarily and restores them on close; it does not copy or rewrite their implementations. Layout positions contain no music or credentials.
 
 Expanded original modules: `core/sampler-parameters.js`, `core/sampler-midi.js`, `audio/sampler-fx.js`, `audio/sampler-render.js` and `audio/worklet/sampler-capture.js`. The MIDI adapter invokes the existing MIDI clock/follower; it does not rewrite that dependency. Master and resample recording use observed public audio buses and zero-output capture sinks, avoiding a new feedback route.
+
+- `core/fx-bank.js` and `ui/fx-bank-tools.js`: original local bank format, validation, browser file controls and IndexedDB persistence. RMX bank events now carry source sample rate; original RMX DSP voice stepping preserves pitch/duration at the device rate. No factory bank or manufacturer format is shipped; bank PCM stays local.
