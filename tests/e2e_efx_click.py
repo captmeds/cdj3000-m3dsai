@@ -1,3 +1,4 @@
+from browser_support import CHROME, TEST_WORKSPACE, APP_URL
 # EFX-1000 click-through with REAL input: mouse down, a held moment (frames pass, as with a
 # hand on a mouse or trackpad), up at the element's on-screen centre; on phones a touch
 # held the same way. No dispatchEvent. Regression for v0.0.76: every frame the panel set
@@ -5,9 +6,9 @@
 # 1/8..8/1 (and every button whose lamp was off) did nothing. Also checks nothing covers
 # the controls (the fixed footer, the header) at the default fit, the FX view preset, a
 # trackpad (ctrl+wheel) zoom, a drag pan and a wheel scroll. Chromium + WebKit.
-import os, re
+import os, re, sys
 from playwright.sync_api import sync_playwright
-URL = os.environ.get('APP_URL', 'http://localhost:8766/index.html'); fails = []; OUT = '/workspace/cdj-mobile'; os.makedirs(OUT, exist_ok=True)
+URL = os.environ.get('APP_URL', APP_URL); fails = []; OUT = f'{TEST_WORKSPACE}/cdj-mobile'; os.makedirs(OUT, exist_ok=True)
 def check(ok, what):
   if not ok: fails.append(what)
 BEATS = ['1/8', '1/4', '1/2', '3/4', '1/1', '2/1', '4/1', '8/1']
@@ -48,8 +49,8 @@ def run(pg, name, tag, touch, cdp, shots):
   return done
 with sync_playwright() as p:
   for name in ['chromium', 'webkit']:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome') if name == 'chromium' else p.webkit.launch()
-    for w, h, mob, tag in [(1440, 900, False, 'desktop'), (1280, 720, False, 'desktop-720'), (1920, 1080, False, 'desktop-1080'), (1512, 862, False, 'macbook'), (390, 844, True, 'iphone')]:
+    b = p.chromium.launch(executable_path=CHROME) if name == 'chromium' else p.webkit.launch()
+    for w, h, mob, tag in [(1440, 900, False, 'desktop'), (1280, 720, False, 'desktop-720'), (1920, 1080, False, 'desktop-1080'), (1512, 862, False, 'macbook'), (390, 844, True, 'iphone'), (430, 932, True, 'iphone-max'), (844, 390, True, 'iphone-land'), (820, 1180, True, 'ipad'), (1180, 820, True, 'ipad-land')]:
       ctx = b.new_context(viewport={'width': w, 'height': h}, is_mobile=mob and name == 'chromium', has_touch=mob, device_scale_factor=2 if mob else 1)
       pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
       cdp = ctx.new_cdp_session(pg) if (mob and name == 'chromium') else None
@@ -80,3 +81,5 @@ with sync_playwright() as p:
       ctx.close()
     b.close()
 print('FAILS', len(fails)); [print(' -', f) for f in fails]
+
+sys.exit(1 if fails else 0)

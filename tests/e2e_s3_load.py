@@ -1,9 +1,10 @@
+from browser_support import CHROME, TEST_WORKSPACE, APP_URL
 # S3 clean-room: load fixture files through the app (track worker, segments, streaming blocks) in Chromium and
 # WebKit and compare what the deck gets (frames, rate, codec/decoder, duration, BPM/grid, waveform hash) and that
 # playback produces signal, with tests/fixtures/s3/load-golden.json recorded from the previous build. RECORD=1 rewrites it.
 import json, os, sys, shutil, subprocess
 from playwright.sync_api import sync_playwright
-URL = 'http://localhost:8766/index.html'
+URL = APP_URL
 HERE = os.path.dirname(os.path.abspath(__file__)); GOLD = os.path.join(HERE, 'fixtures/s3/load-golden.json')
 FX = '/tmp/cdj-s3-load'; os.makedirs(FX, exist_ok=True)
 for n in os.listdir(os.path.join(HERE, 'fixtures/s3/audio')): shutil.copy(os.path.join(HERE, 'fixtures/s3/audio', n), FX)
@@ -22,7 +23,7 @@ names = ['long.wav', 'a.mp3', 'a.flac', 'a.m4a']
 got = {}
 with sync_playwright() as pw:
   for name in os.environ.get('BROWSERS', 'chromium webkit').split():
-    b = pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--autoplay-policy=no-user-gesture-required']) if name == 'chromium' else pw.webkit.launch()
+    b = pw.chromium.launch(executable_path=CHROME, args=['--autoplay-policy=no-user-gesture-required']) if name == 'chromium' else pw.webkit.launch()
     pg = b.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.route('**/__fx/*', serve)
     pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig', timeout=30000); pg.mouse.click(5, 500); pg.evaluate('window.__cdj.powerOn && window.__cdj.powerOn()'); pg.wait_for_timeout(2500)
     for n in (names if name == 'chromium' else names[1:3]): got[f'{name}/{n}'] = pg.evaluate(JS, n)

@@ -4,3 +4,5 @@ dist
 build/.maps
 dist-static
 wrangler.ci.json
+
+__pycache__/
