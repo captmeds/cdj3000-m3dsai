@@ -2,6 +2,20 @@
  "title": "DJPRO3000 changelog",
  "entries": [
 {
+  "date": "2026-10-22",
+  "version": "0.0.87",
+  "title": "Sampler master, rig presets and full mix recording",
+  "added": [
+    "SAMPLER MASTER leads both synced decks and the connected effectors, with beat alignment and deck-master handover.",
+    "RIG PRESETS saves named layouts, routing, mixer/effects and sampler setup locally, with JSON import/export.",
+    "RECORD MIX captures the final stereo master without headphone cue; local saved chunks recover after reload and download as WebM/Opus or M4A."
+  ],
+  "changed": [
+    "MASTER OFF stops and keeps the current recording. Preset recall stops playback and preserves an already powered-off rig.",
+    "Rig controls fit phone landscape layouts. Paid cloud storage remains disabled."
+  ]
+},
+{
   "date": "2026-10-21",
   "version": "0.0.86",
   "title": "Portable local banks for IGNITE and RMX-1000",

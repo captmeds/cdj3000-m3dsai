@@ -13,13 +13,13 @@ export class RigPatch {
   rmx.setFxLoop('EFX>RMX');engine.setFxLoop?.('EFX>RMX');rmx.setConnection('SEND/RETURN');rmx.fxInput=true;rmx.fxXpad=true;rmx.bpmMode='AUTO';
   efx.bypass=false;efx.bpmMode='AUTO';
   Object.assign(this.ignite,{bypass:false,inputFx:true,samplerFx:true,bpmMode:'SYNC'});
-  this.djs.syncSource='DECK';this.djs.syncOn=true;
+  this.djs.syncSource='DECK';this.djs.syncOn=!this.app.samplerRack?.master?.enabled;
   audio?.setConnected(true);this.tick();return this.describe();
  }
- disconnect(audio){this.disconnected=true;const m=this.app.rig.mixer;m.setInsert(false);m.setInsertSendLevel(0);m.channels[2].setInputSource('DIGITAL');this.djs.syncOn=false;this.ignite.bpmMode='TAP';this.app.efx.bpmMode='TAP';this.app.rmx.bpmMode='TAP';audio?.setConnected(false);return this.describe();}
+ disconnect(audio){this.app.samplerRack?.master?.set(false);this.disconnected=true;const m=this.app.rig.mixer;m.setInsert(false);m.setInsertSendLevel(0);m.channels[2].setInputSource('DIGITAL');this.djs.syncOn=false;this.ignite.bpmMode='TAP';this.app.efx.bpmMode='TAP';this.app.rmx.bpmMode='TAP';audio?.setConnected(false);return this.describe();}
  async powerOn(audio){this.poweredOff=false;await audio.ensure();await this.app.engine.ctx.resume();}
  async powerOff(audio){
-  this.poweredOff=true;
+  await this.app.samplerRack?.recorder?.stop();this.poweredOff=true;
   const {rig,rmx,engine}=this.app;rig.stopAll();this.djs.heldPads.clear();this.djs.repeatCursors.clear();this.djs.stop();audio.midi?.stop();audio.stopCapture?.();
   for(const key of ['rolls','rollOwners','heldRolls','cursors','replayCursors'])this.ignite[key].clear();
   this.ignite.hold=false;this.ignite.overdub=false;this.ignite.overdubStart=null;this.ignite.releasing=false;
@@ -35,7 +35,7 @@ export class RigPatch {
   if(this.poweredOff){if(rig.deckA?.playing||rig.deckB?.playing)rig.stopAll();if(this.djs.playing)this.djs.stop();return;}
   if(this.disconnected)return;
   // A standalone sampler can supply tempo while both decks are stopped.
-  const sampler=this.djs.playing&&!master?.playing;
+  const sampler=this.app.samplerRack?.master?.enabled||(this.djs.playing&&!master?.playing);
   const bpm=sampler?this.djs.bpm:master?.bpm;
   if(!(bpm>0))return;
   const now=engine.ctx?.currentTime||0,grid=engine.ready?engine.gridState():{};
