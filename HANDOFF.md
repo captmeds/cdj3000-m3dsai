@@ -3,16 +3,26 @@
 Written 2026-10-21 15:20 WIB by Grok Bot (the Delivery executor). This brief is meant to be
 self-contained. All times are WIB (UTC+7).
 
-## 1. Live state
-- **Current live: `live-v69-05fbb4a3`**, v0.0.78, sampler core + RMX-IGNITE adaptation. Cloudflare version `05fbb4a3-3eb7-488f-8c28-e8ceb0d46770` at 100%; rollback `82d75474-b7f0-473b-b4e6-9684d6f4d5b9`. Remaining paragraphs in this section preserve the original takeover history.
-  - Current release commit `b655746`; original handoff commit was `951741c`.
-  - **Rollback:** `8457bbde` (live-v65, v0.0.74, the EFX-1000 release).
-- Caveat: at 14:47 WIB, `wrangler deployments status` showed 100% on **`229f4b81`**, message
-  "CRM retry on account visit while cron propagates; rollback e10027bb".
-  - That was deployed by the CRM worker from a tree that is **not on main** (branch `fix/cdj-crm-signup-sync`, probably).
-  - Before any deploy, run `npx -y wrangler@4.86.0 deployments status` and use the live version as the rollback.
-  - Get that CRM change merged into main, so that main matches live.
-- Tags follow the pattern `live-vNN-<8hex of the version id>`. The next free one is **v67**; check `git ls-remote --tags origin` first.
+## 1. Live state — current Codex checkpoint
+- **Live: `live-v70-200794d5`, v0.0.79**, Cloudflare `200794d5-ee0b-47ff-bb42-3c478e001be4` at 100%. Release commit `ec9c682` (PR #6).
+- **Rollback:** `05fbb4a3-3eb7-488f-8c28-e8ceb0d46770`, v0.0.78 sampler/IGNITE (`live-v69-05fbb4a3`). Do not roll back before the MpRoom migration.
+- Main includes the deployed CRM/consent reconciliation from `cleanroom` (`653baec`); no production D1 migration or CRM backfill was performed by Codex.
+- Next free release tag is **v71**; check remote tags and `wrangler deployments status` immediately before every deploy. Preserve any intervening deployment.
+- Local validation: 112 unit entries; all 2,135 transport golden states; six-size Chromium/WebKit native input for RMX, DJS and IGNITE; measured audio through every loop order; project PCM roundtrip; EFX regression and deck sync. Linux CI is still running; do not claim it green.
+- Live public checks: login 200, healthz `ok`, protected app 302. Functional audio/UI verification was local, not an authenticated production browser session.
+
+## Current continuation priorities
+Completed and live: EFX real-input/framing repair, MIDI THRU/fader extras; original shared sampler engine/clock and CH3 strip; DJS core; RMX-IGNITE core adaptation; RMX-1000 adaptation; strict clean-room S4b transport. All runtime changes are merged and tagged.
+
+Continue in stages:
+1. **Full DJS build:** local rig master takeover, MIDI clock input/full MIDI tracks, Through/capture, track insert FX/LFO, USER strip assignments, scene manager, live sampling/render, full tempo controls. Actual scope is in `docs/djs1000-plan.md`; its original 78-row target totals are NOT completed totals.
+2. **IGNITE remaining adaptations:** portable banks/full browse, full utility UI, manufacturer MIDI implementation/clock input. See `docs/rmx-ignite-plan.md`. Existing local slots persist on this device; no audio upload.
+3. **RMX-1000 follow-up:** portable/local bank persistence (currently session-only) and physical MIDI validation. See `docs/rmx1000-manual-gap.md`.
+4. **Strict rewrite S4–S7:** hotcues, waveform, beatgrid and rig remain; S5–S7 remain. Transport is live; preserve the MIT notice. New sampler adapters invoke the existing licensed SoundColorFx; do not count that class as rewritten. See `docs/sampler-provenance.md`.
+5. **CI:** finish observing the latest Linux run; the previous failure was the EFX legacy test's layout/tap timing assumptions. Fixed without quarantining/removing checks. All other files passed that Linux run; current local checks pass.
+6. Maschine MK2 stays ON HOLD. External m3ds-os full manual gap matrices were unavailable; do not invent their counts. No agents sent emails or messages to Grok.
+
+The branch table and task details below are the original takeover snapshot; this checkpoint and the progress log override stale live/next-task statements.
 
 ## 2. Repo layout
 | Path | Contents |
@@ -76,7 +86,7 @@ git tag live-vNN-<8hex>; git push origin HEAD:main --tags        # never force-p
 
 `~/dev/cdj-clean` (branch `cleanroom`) on the Mac has **no uncommitted changes** (checked 15:15 WIB). It is 4 commits ahead of origin/main, last commit `653baec fix(crm): require matching consent acknowledgement…`, and has a stash `protect-wip` from feat/protect. Push it to a `wip/` branch, or confirm with the CRM worker.
 
-## 6. Open tasks, in priority order
+## 6. Original task details (15:20 takeover snapshot)
 1. **EFX-1000 buttons do nothing (live bug, owner on a Mac desktop with Safari/Chrome and a mouse or trackpad).** Fix on `fix/efx-buttons`.
    - **Root cause 1:** `createButton` (`public/src/ui/controls.js`) used the LED flag `lit` as the "pressed" flag. The EFX panel re-renders its LEDs from the model every frame, so between a real mouse down and up the LED was reset and the release was ignored. It always hit the beat buttons 1/8…8/1, and every button whose lamp the model had off. Playwright's instant clicks slipped between frames, so the old tests passed. Fix: a separate `pressed` flag.
    - **Root cause 2:** the view presets (`fit.js frameOn`) fit by width only, and `remeasure()` ignored the fixed support footer (`footer.m3-credit`, z-index 50). On 16:9 screens the lower controls fell off-screen or under the footer. Fix: fit by min(width, height) of the visible band, minus the footer (`bottomBar()`).
@@ -101,7 +111,7 @@ git tag live-vNN-<8hex>; git push origin HEAD:main --tags        # never force-p
      - help, version, deploy.
    - Manual: the Pioneer RMX-1000 operating instructions (public PDF). Layout reference: the official product photos. Do not ship or copy them.
 5. **Rewrite S4–S7 (clean-room).**
-   - Dinkum code is still **71.1% of the app and 73.0% of public/src**.
+   - At the original handoff, the audit was **71.1% of the app and 73.0% of public/src**; not a current recount after these additions.
    - S4: transport is on the WIP branch; hotcues, waveform, beatgrid and rig haven't started. S5–S7 haven't started.
    - S2 and S3 were not strict clean room; S4 onwards is: write from the manuals plus black-box recordings (golden fixtures), never from the Dinkum source, and record provenance per file.
    - **Keep the Dinkum MIT notice (THIRD-PARTY-NOTICES.md) until the audit shows 0%.**
@@ -162,3 +172,5 @@ git tag live-vNN-<8hex>; git push origin HEAD:main --tags        # never force-p
 - 2026-10-21 18:32 WIB: sampler core + RMX-IGNITE LIVE as `live-v69-05fbb4a3`, Cloudflare version `05fbb4a3-3eb7-488f-8c28-e8ceb0d46770` at 100%. PR #5 merged (CI repair PR #4 also merged). Rollback `82d75474-b7f0-473b-b4e6-9684d6f4d5b9`. Login 200, healthz `ok`, protected app 302. Local built/browser checks passed; newest Linux CI pending, not claimed green. Full DJS S2–S4 and remaining IGNITE hardware-bank/utility/MIDI adaptations are explicitly pending in their gap docs. RMX-1000 + clean-room transport candidate is PR #6: 112 unit tests and source six-size native-input checks pass, built regression still in progress.
 
 - v0.0.79 candidate (PR #6): RMX-1000 original WIP integrated and fixed, plus the strict clean-room transport from `wip/rewrite-s4-transport`. 112 unit entries pass, including all 2,135 recorded transport states and finite zero-tempo/empty-tick guards. Built six-size Chromium/WebKit RMX matrix, DJS/IGNITE matrix, project/audio tests, EFX layout/audio, sync precision and shared controls all pass. Corrected X-PAD native WebKit click-only input, startup event retention, loop reordering/IGNITE placement and accessible controls. See `docs/rmx1000-manual-gap.md`. Banks are session-local; no physical MIDI validation. Prepared rollback is current live `05fbb4a3-3eb7-488f-8c28-e8ceb0d46770`. Full Linux CI remains pending.
+
+- 2026-10-21 18:43 WIB: RMX-1000 + strict transport LIVE as `live-v70-200794d5`, version `200794d5-ee0b-47ff-bb42-3c478e001be4` at 100%. PR #6 merged. Rollback `05fbb4a3-3eb7-488f-8c28-e8ceb0d46770`. 112 unit entries and all relevant built Chromium/WebKit checks pass; all 2,135 transport golden states match. Login 200, healthz `ok`, app 302. Full Linux CI remains pending. Updated the current checkpoint above so the next executor can distinguish completed stages from the larger pending sampler/rewrite scope.
