@@ -1,6 +1,7 @@
+from browser_support import CHROME, TEST_WORKSPACE, APP_URL
 from playwright.sync_api import sync_playwright
 import fixture_tracks
-URL='http://localhost:8766/index.html'
+URL=APP_URL
 INIT="""(()=>{const live=new Map(); window.__destEdges=live; const oc=AudioNode.prototype.connect, od=AudioNode.prototype.disconnect;
  AudioNode.prototype.connect=function(t,...a){ if(t instanceof AudioDestinationNode) live.set(this,(live.get(this)||0)+1); return oc.call(this,t,...a); };
  AudioNode.prototype.disconnect=function(t,...a){ if(t===undefined || t instanceof AudioDestinationNode) live.delete(this); return od.call(this,t,...a); };
@@ -25,7 +26,7 @@ MEASURE="""(async(v)=>{const c=window.__cdj, e=c.engine, r=c.rig, m=r.mixer; con
 VARIANTS=[dict(name='fader0',fader=0),dict(name='fader0+sepdevice',fader=0,sep=True),dict(name='fader up, xf closed',fader=1,xf=True),dict(name='fader0 CH4 patch',fader=0,patch=True),dict(name='fader0 faderStart',fader=0,faderStart=True),dict(name='control: fader up',fader=1)]
 with sync_playwright() as p:
   for name in ['chromium','webkit']:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--autoplay-policy=no-user-gesture-required']) if name=='chromium' else p.webkit.launch()
+    b = p.chromium.launch(executable_path=CHROME, args=['--autoplay-policy=no-user-gesture-required']) if name=='chromium' else p.webkit.launch()
     ctx=b.new_context(viewport={'width':1440,'height':900}); ctx.add_init_script(INIT); pg=ctx.new_page(); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig'); fixture_tracks.load(pg); pg.mouse.click(5,500)
     pg.evaluate("window.__cdj.powerOn()"); pg.wait_for_function("window.__cdj.rig.decks.every(d=>d.loaded)", timeout=60000); pg.wait_for_timeout(2000)

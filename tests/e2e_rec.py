@@ -1,7 +1,8 @@
+from browser_support import CHROME, TEST_WORKSPACE, APP_URL
 import os, subprocess, json, base64
 from playwright.sync_api import sync_playwright
 import fixture_tracks
-URL='http://localhost:8766/index.html'
+URL=APP_URL
 def probe(path):
   d=float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',path],capture_output=True,text=True).stdout.strip() or 0)
   st=subprocess.run(['ffprobe','-v','error','-show_entries','stream=codec_name,sample_rate,bits_per_sample,bit_rate','-of','json',path],capture_output=True,text=True).stdout
@@ -11,7 +12,7 @@ def probe(path):
   return {'dur':round(d,2),'codec':s.get('codec_name'),'rate':s.get('sample_rate'),'bits':s.get('bits_per_sample'),'br':s.get('bit_rate'),'mean':mean[0] if mean else None}
 with sync_playwright() as p:
   for name in ['chromium','webkit']:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--autoplay-policy=no-user-gesture-required']) if name=='chromium' else p.webkit.launch()
+    b = p.chromium.launch(executable_path=CHROME, args=['--autoplay-policy=no-user-gesture-required']) if name=='chromium' else p.webkit.launch()
     for fmt,sel in [('mp3',('rd-bitrate','320')),('wav',('rd-bits','24'))]:
       ctx=b.new_context(viewport={'width':1440,'height':900}, accept_downloads=True); pg=ctx.new_page(); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)))
       pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig'); fixture_tracks.load(pg)
@@ -27,10 +28,10 @@ with sync_playwright() as p:
         pg.locator('input[name=rd-format][value=wav]').check()
         pg.locator('.rd-pick').click(); pg.wait_for_timeout(300)
       where=pg.locator('.rd-where').inner_text()
-      pg.screenshot(path=f'/workspace/cdj-mobile/rec-dialog-{name}-{fmt}.png')
+      pg.screenshot(path=f'{TEST_WORKSPACE}/cdj-mobile/rec-dialog-{name}-{fmt}.png')
       pg.locator('.rd-start').click(); pg.wait_for_timeout(4200)
       label=pg.evaluate("document.getElementById('rec-toggle').textContent")
-      path=f'/workspace/cdjw/rec-{name}.{fmt}'
+      path=f'{TEST_WORKSPACE}/cdjw/rec-{name}.{fmt}'
       if name=='chromium' and fmt=='wav':
         pg.evaluate("window.__cdj.recordToggle()"); pg.wait_for_function("window.__cdj.mixRecorder.state==='idle'", timeout=20000)
         b64=pg.evaluate("(async()=>{const d=await navigator.storage.getDirectory(); for await (const [n,h] of d.entries()){ if(n.endsWith('.wav')){const f=await h.getFile(); const u=new Uint8Array(await f.arrayBuffer()); let s=''; for(let i=0;i<u.length;i+=32768) s+=String.fromCharCode.apply(null,u.subarray(i,i+32768)); return [n,btoa(s)];}} })()")

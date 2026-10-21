@@ -1,10 +1,11 @@
+from browser_support import CHROME, TEST_WORKSPACE, APP_URL
 # Owner request 2026-10-21: no bundled/demo tracks. A fresh page boots with empty decks,
 # no demo rows in browse/media, no DEMO artist, and a clear load hint on each deck.
 import os, sys
 from playwright.sync_api import sync_playwright
-URL = os.environ.get('APP_URL', 'http://localhost:8766/index.html'); fails = []
+URL = os.environ.get('APP_URL', APP_URL); fails = []
 with sync_playwright() as p:
-  for name, launch in (('chromium', lambda: p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--autoplay-policy=no-user-gesture-required'])), ('webkit', lambda: p.webkit.launch())):
+  for name, launch in (('chromium', lambda: p.chromium.launch(executable_path=CHROME, args=['--autoplay-policy=no-user-gesture-required'])), ('webkit', lambda: p.webkit.launch())):
     b = launch(); pg = b.new_page()
     pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig', timeout=30000); pg.mouse.click(5, 500); pg.wait_for_timeout(3000)
     r = pg.evaluate("""() => { const decks = window.__cdj.rig.decks; return {

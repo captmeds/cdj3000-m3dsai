@@ -1,3 +1,4 @@
+from browser_support import CHROME, TEST_WORKSPACE, APP_URL
 # WhatsApp number: signup requires + normalises it; legacy account gets a one-time dismissible prompt
 # is held at /auth/phone (server-enforced, not dismissible; logout works). Needs a local `wrangler dev --local` (BASE env, default :8797).
 import os, sys, time, subprocess
@@ -5,7 +6,7 @@ from playwright.sync_api import sync_playwright
 BASE = os.environ.get('BASE', 'http://localhost:8797'); HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB = 'cdj3000-users'
 def sql(q):
-  return subprocess.run(['npx', 'wrangler', 'd1', 'execute', DB, '--local', '--json', '--command', q], cwd=HERE, capture_output=True, text=True).stdout
+  return subprocess.run(['npx', '-y', 'wrangler@4.86.0', 'd1', 'execute', DB, '--local', '--json', '--command', q], cwd=HERE, capture_output=True, text=True).stdout
 fails = []
 import urllib.request
 try: urllib.request.urlopen(BASE + '/healthz', timeout=5).read()
@@ -14,7 +15,7 @@ except Exception as e:
 sql('DELETE FROM rate_limits')
 with sync_playwright() as p:
   for name in ['chromium', 'webkit']:
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome') if name == 'chromium' else p.webkit.launch()
+    b = p.chromium.launch(executable_path=CHROME) if name == 'chromium' else p.webkit.launch()
     ctx = b.new_context(); pg = ctx.new_page()
     em = f'phone-{name}-{int(time.time())}@example.test'
     pg.goto(BASE + '/auth/register')

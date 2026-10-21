@@ -1,11 +1,12 @@
+from browser_support import CHROME, TEST_WORKSPACE, APP_URL
 # S3 clean-room: golden decode test. ffmpeg makes MP3/FLAC/WAV(16/24/float)/AIFF/M4A/OGG fixtures; the page opens
 # each with sources.js (WebCodecs and forced-WASM paths), reads from frame 0 and from mid-track, and hashes the
 # PCM (as 16-bit) plus frames/rate/codec. Compared with tests/fixtures/s3/decode-golden.json (recorded from the
 # previous build). RECORD=1 rewrites the golden file.
 import json, os, subprocess, sys, hashlib
 from playwright.sync_api import sync_playwright
-URL = 'http://localhost:8766/index.html'
-HERE = os.path.dirname(os.path.abspath(__file__)); GOLD = os.path.join(HERE, 'fixtures/s3/decode-golden.json')
+URL = APP_URL
+HERE = os.path.dirname(os.path.abspath(__file__)); GOLD = os.path.join(HERE, f'fixtures/s3/decode-golden{"-darwin" if sys.platform == "darwin" else ""}.json')
 FX = '/tmp/cdj-s3-fixtures'; os.makedirs(FX, exist_ok=True)
 SRC = ['-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=44100:duration=3', '-f', 'lavfi', '-i', 'sine=frequency=660:sample_rate=44100:duration=3', '-filter_complex', '[0][1]amerge=inputs=2,volume=0.7']
 FILES = {'a.mp3': ['-c:a', 'libmp3lame', '-b:a', '192k'], 'a.flac': ['-c:a', 'flac'], 'a16.wav': ['-c:a', 'pcm_s16le'], 'a24.wav': ['-c:a', 'pcm_s24le'],
@@ -39,7 +40,7 @@ def serve(route):
 got = {}
 with sync_playwright() as p:
   for name in os.environ.get('BROWSERS','chromium webkit').split():
-    b = p.chromium.launch(executable_path='/usr/bin/google-chrome') if name == 'chromium' else p.webkit.launch()
+    b = p.chromium.launch(executable_path=CHROME) if name == 'chromium' else p.webkit.launch()
     pg = b.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.route('**/__fx/*', serve)
     pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig', timeout=30000)
     # WebKit: the Safari path (WebAssembly MP3/FLAC + PCM); its native AAC/Vorbis decode is not exercised headless.
