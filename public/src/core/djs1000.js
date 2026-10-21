@@ -22,6 +22,7 @@ export class Djs1000 {
   }
   get bpm() { return this.tempoPercent===-100?0:this.clock.bpm; }
   get playing() { return this.clock.running; }
+  get syncPeriod() { return this.syncMode==='BAR'&&this.syncSource!=='MIDI'?4:1; }
   key(scene = this.scene, pattern = this.pattern) { return `${scene}:${pattern}`; }
   current() {
     const k = this.key(); if (!this.patterns[k]) this.patterns[k] = { length: 16, steps: Array.from({ length: 16 }, () => Array(64).fill(null)) };
@@ -33,9 +34,9 @@ export class Djs1000 {
   setTempoRange(range){if(![6,10,16,100].includes(range))return false;this.tempoRange=range;this.setTempoPercent(this.tempoPercent);return true;}
   setTempoPercent(percent,at=this.now()){const step=this.tempoRange===6?.02:this.tempoRange===100?.5:.05;const value=Math.round(clamp(percent,-this.tempoRange,this.tempoRange,0)/step)*step;this.tempoPercent=+value.toFixed(2);if(value===-100){this.stop(at);return;}this.clock.setBpm(this.projectBpm*(1+value/100),at);this.onEvent({type:'clear',time:at});}
   resetTempo(commit=false){if(commit&&this.bpm>0)this.projectBpm=this.bpm;this.setTempoPercent(0);}
-  play(at = this.now()) { if(this.bpm<=0)return; if (this.playing) { this.pausedBeat = this.clock.beatAt(at); this.clock.stop(); this.onEvent({ type: 'stop', time: at }); } else { const phase=this.externalPhase;const delay=this.syncOn&&this.quantize&&Number.isFinite(phase)?((this.pausedBeat%1-phase+1)%1)*60/this.bpm:0;const count=this.countIn&&this.pausedBeat===0?this.countIn*4*60/this.bpm:0;this.countInUntil=at+delay+count;this.clickCursor=-Infinity;this.clock.start(this.countInUntil,this.pausedBeat); } }
+  play(at = this.now()) { if(this.bpm<=0)return; if (this.playing) { this.pausedBeat = this.clock.beatAt(at); this.clock.stop(); this.onEvent({ type: 'stop', time: at }); } else { const period=this.syncPeriod,phase=Number.isFinite(this.externalPhase)?this.externalPhase+(at-(this.externalAt??at))*this.bpm/60:null;const delay=this.syncOn&&this.quantize&&phase!==null?(((this.pausedBeat-phase)%period+period)%period)*60/this.bpm:0;const count=this.countIn&&this.pausedBeat===0?this.countIn*4*60/this.bpm:0;this.countInUntil=at+delay+count;this.clickCursor=-Infinity;this.clock.start(this.countInUntil,this.pausedBeat); } }
   stop(at = this.now()) { this.clock.stop(); this.pausedBeat = 0; this.pendingPattern = null; this.onEvent({ type: 'stop', time: at }); }
-  followClock(bpm,phase,at=this.now()){let changed=false;if(Number.isFinite(bpm)&&Math.abs(bpm-this.bpm)>0.001){this.clock.setBpm(bpm,at);changed=true;}this.externalPhase=Number.isFinite(phase)?((phase%1)+1)%1:null;if(this.externalPhase!==null){const beat=this.clock.beatAt(at),target=Math.round(beat-this.externalPhase)+this.externalPhase;if(Math.abs(target-beat)>0.01){this.clock.nudge(target-beat,at);changed=true;}}if(changed){this.clock.cursor=Math.ceil(this.clock.beatAt(at)*4-1e-8);this.repeatCursors.clear();this.onEvent({type:'clear',time:at});}}
+  followClock(bpm,phase,at=this.now()){let changed=false;if(Number.isFinite(bpm)&&Math.abs(bpm-this.bpm)>0.001){this.clock.setBpm(bpm,at);changed=true;}const period=this.syncPeriod;this.externalPhase=Number.isFinite(phase)?((phase%period)+period)%period:null;this.externalAt=at;if(this.externalPhase!==null&&(!this.playing||at>=(this.countInUntil||0))){const beat=this.clock.beatAt(at),target=Math.round((beat-this.externalPhase)/period)*period+this.externalPhase;if(Math.abs(target-beat)>0.01){this.clock.nudge(target-beat,at);changed=true;}}if(changed){this.clock.cursor=Math.ceil(this.clock.beatAt(at)*4-1e-8);this.repeatCursors.clear();this.onEvent({type:'clear',time:at});}}
   setMode(mode) { if (!['TRACK', 'MUTE', 'SLICE', 'HOT SLICE', 'SCALE'].includes(mode)) return false; this.mode = mode; return true; }
   setTrack(i, patch) {
     const t = this.tracks[index(i,16)];Object.assign(t,trackExtras(patch,t));
