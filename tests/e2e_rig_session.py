@@ -1,6 +1,6 @@
 """Native sampler-master, rig preset and final-master recording flows."""
 from browser_support import CHROME,APP_URL,TEST_WORKSPACE
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright,expect
 from pathlib import Path
 import fixture_tracks,json,os,subprocess,struct,math
 def decode(path):
@@ -17,6 +17,7 @@ with sync_playwright() as p:
    trace()
    def press(sel,touch=False):
     n=g.locator(sel).first
+    expect(n).to_be_enabled(timeout=8000)
     try:n.scroll_into_view_if_needed(timeout=8000)
     except Exception:
      g.screenshot(path=str(Path(TEST_WORKSPACE)/'cdj-mobile'/('rig-session-missing-'+name+'.png')));print('missing control',sel,'errors',errors,'dialogs',g.locator('dialog').all_text_contents(),'trace',g.evaluate('window.inputTrace'),'note',g.locator('.sampler-view-note').text_content(),flush=True);raise
