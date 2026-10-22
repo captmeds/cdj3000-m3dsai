@@ -16,7 +16,7 @@ export function isPhonePortrait() {
 }
 
 export function attachMobile({ rig, deckPanels, fit, viewPart, setFocus }) {
-  let current = 'A';
+  let current = 'all';
   const show = (name) => {
     current = name;
     if (name === 'A' || name === 'B') setFocus(name);

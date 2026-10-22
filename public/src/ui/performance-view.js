@@ -457,6 +457,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
   function show() {
     if (opened) return; opened = true; root.hidden = false; stage.inert = true; stage.setAttribute('aria-hidden', 'true');
     document.body.classList.add('performance-active'); markView(undefined); toggle.setAttribute('aria-pressed', 'true');
+    fit.setActive(false);
     setLibraryOpen(libraryOpen);
     session.update({ view: 'performance' }); refreshPrepared();
     resize(); renderLibrary(); render(performance.now(), true);
@@ -466,6 +467,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
     sources.open = false; filters.open = false; session.update({ view: 'rig' });
     document.body.classList.remove('performance-browsing');
     document.body.classList.remove('performance-active'); toggle.setAttribute('aria-pressed', 'false'); fit.showView(null); markView(null);
+    fit.setActive(true);
   }
   toggle.addEventListener('click', () => opened ? hide() : show());
   // Capture before the original view listeners; their normal framing then wins.

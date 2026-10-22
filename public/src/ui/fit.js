@@ -1,9 +1,7 @@
 // Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
-// Stage placement: the rig is laid out once at native size and shown through a single
-// translate (+ quarter turn when the phone is sideways) + uniform scale. Rest state is
-// "fit whole rig, centred". Users may pinch / ctrl-wheel zoom (1x..12x of the fit),
-// drag the bare metal, wheel-scroll a zoomed rig, double-tap to reset, and the header
-// view switch frames one unit to the screen width (showView). fitScale() is the
+// Full Rig scales native artwork to the available width in a real scroll region.
+// Individual hardware views fit one whole unit between the fixed bars, retaining
+// pinch / ctrl-wheel zoom, bare-metal pan and double-tap reset. fitScale() is the
 // current screen-px per stage-px; isGesturing() is true while the rig is being moved.
 import { isSideways } from './orient.js';
 
@@ -40,10 +38,18 @@ export function bottomBar(doc = globalThis.document, vh = globalThis.innerHeight
 }
 
 export function attachFit(stage, { onView = () => {} } = {}) {
+  const viewport = document.createElement('section'), space = document.createElement('div');
+  viewport.className = 'rig-scroll'; viewport.setAttribute('aria-label', 'Full rig hardware'); viewport.tabIndex = 0;
+  space.className = 'rig-scroll-space'; stage.before(viewport); viewport.append(space); space.append(stage);
+  document.body.classList.add('rig-workspace-ready', 'rig-scroll-active');
+  viewport.addEventListener('keydown', event => { if (event.target === viewport) event.stopPropagation(); });
   const st = {
     base: 1, z: 1, px: 0, py: 0, part: null, told: null, pending: false,
     vw: { x: 0, y: 0, w: innerWidth, h: innerHeight }, dims: { w: 1, h: 1 },
   };
+  const scrolling = () => !st.part && st.z <= EPS;
+  let scrollScale = 1;
+  let barObserver = null;
 
   // On-screen footprint of the rig at zoom z (before panning), centred in the viewport area.
   function footprint(z) {
@@ -55,6 +61,20 @@ export function attachFit(stage, { onView = () => {} } = {}) {
   }
 
   function commit() {
+    const scroll = scrolling();
+    document.body.classList.toggle('rig-scroll-active', scroll);
+    viewport.tabIndex = scroll ? 0 : -1;
+    if (scroll) {
+      const anchor = viewport.scrollTop / scrollScale;
+      currentScale = scrollScale = st.vw.w / st.dims.w;
+      viewport.style.top = `${st.vw.y}px`; viewport.style.bottom = `${innerHeight - st.vw.y - st.vw.h}px`;
+      space.style.height = `${Math.ceil(st.dims.h * currentScale)}px`;
+      stage.style.transform = `scale(${currentScale})`;
+      stage.classList.remove('zoomed', 'gliding');
+      viewport.scrollTop = anchor * scrollScale;
+      if (st.told !== null) { st.told = null; onView(null); }
+      return;
+    }
     const fp = footprint(st.z);
     const mx = Math.max(0, (fp.w - st.vw.w) / 2);
     const my = Math.max(0, (fp.h - st.vw.h) / 2);
@@ -102,6 +122,7 @@ export function attachFit(stage, { onView = () => {} } = {}) {
     // A fixed bar along the bottom (the support footer) covers the rig: keep out of it.
     const foot = bottomBar();
     st.vw = turned ? { x: 0, y: 0, w: innerWidth, h: innerHeight - foot } : { x: 0, y: band, w: innerWidth, h: innerHeight - band - foot };
+    if (scrolling()) st.vw.w = viewport.clientWidth;
     st.dims = { w: stage.offsetWidth, h: stage.offsetHeight };
     if (!st.dims.w || !st.dims.h || st.vw.h <= 0) return;
     st.base = turned
@@ -146,6 +167,7 @@ export function attachFit(stage, { onView = () => {} } = {}) {
   };
 
   addEventListener('pointerdown', (e) => {
+    if (scrolling()) return;
     if (e.pointerType === 'touch') fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (fingers.size === 2) {
       const c = pair();
@@ -191,6 +213,7 @@ export function attachFit(stage, { onView = () => {} } = {}) {
   addEventListener('pointercancel', up, true);
 
   addEventListener('wheel', (e) => {
+    if (scrolling()) { if (e.ctrlKey && stage.contains(e.target)) e.preventDefault(); return; }
     if (e.ctrlKey) {
       // Trackpad pinch: no lift event, so the gesture ends 200 ms after the last wheel.
       e.preventDefault();
@@ -246,6 +269,7 @@ export function attachFit(stage, { onView = () => {} } = {}) {
   addEventListener('orientationchange', onResize);
   if (typeof ResizeObserver === 'function') {
     const observer = new ResizeObserver(schedule); observer.observe(stage);
+    barObserver = observer;
     // Async toolbar entries can wrap onto another row without resizing the window.
     const header = document.querySelector('.app-header'); if (header) observer.observe(header);
     // Power/connection status and recording controls can also wrap the fixed footer.
@@ -257,9 +281,12 @@ export function attachFit(stage, { onView = () => {} } = {}) {
   return {
     showView(part) {
       st.part = part || null;
-      frameOn(st.part);
-      stage.classList.add('gliding');
-      commit();
+      home();
+      document.body.classList.toggle('rig-scroll-active', !st.part);
+      remeasure();
     },
+    setActive(active) { viewport.inert = !active; schedule(); },
+    scrollToTop() { viewport.scrollTo({ top: 0, behavior: 'instant' }); },
+    watchBar(bar) { barObserver?.observe(bar); schedule(); },
   };
 }

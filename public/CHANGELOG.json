@@ -6,6 +6,7 @@
   "version": "Unreleased",
   "title": "Performance view for desktop and mobile",
   "changed": [
+    "FULL RIG now sizes decks and mixer to the screen width and scrolls the other hardware below. Phones stack hardware vertically. A fixed PLAY/CUE/headphone/crossfader strip and DECKS return keep playback accessible while browsing the stack.",
     "The default FULL RIG places decks on either side of the mixer, with EFX-1000, RMX-1000, sampler and IGNITE stacked below it. ARRANGE GEAR and RESET LAYOUT use the same arrangement; saved custom layouts are retained.",
     "Performance decks add a master-relative grid phase meter, held jog nudges, selectable beat jumps and named/color cue pads with visible loop state. The fixed playback strip stays accessible. The controls use the existing rig timing and transport APIs.",
     "Set preparation is available in the dock: prepared BPM/key and saved-cue metadata, combined filters and sorting, a manual Up Next queue, CUE-only waveform scrubbing, and browser-local session recall without autoplay. Loose files require an explicit reconnect after reload.",

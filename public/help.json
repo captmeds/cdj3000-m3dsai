@@ -61,6 +61,8 @@
         "id": "full-rig",
         "heading": "Full rig power and connection",
         "body": [
+          "FULL RIG shows large decks and mixer with the remaining hardware in a scrollable stack below. Phones stack the units vertically. Scroll with the wheel, a touch on bare hardware background, or focus the hardware region and use navigation keys. Hardware tabs still focus one unit; slide the view menu sideways on compact screens.",
+          "The fixed playback strip keeps PLAY/PAUSE, held CUE, headphone cue and the crossfader available while scrolling. DECKS ↑ returns to the top. These controls share the live rig state, release held CUE on cancellation or view changes, and stay inactive after MASTER OFF. Performance and Arrange Gear keep their own controls.",
           "Use the master bar at the bottom of every view. MASTER ON powers all device displays and audio. MASTER OFF stops playback and repeating pads, suspends audio, and makes every device cold, dark and inactive. Loaded tracks and settings are kept.",
           "CONNECT FULL RIG patches decks to CH1/CH2 and the sampler to CH3 LINE, opens those faders, centres the crossfader and enables the MASTER insert through EFX-1000 → RMX-1000 → IGNITE. It removes RETURN inputs to prevent return feedback.",
           "The preset clears bypass, enables input/sample sources and shares master tempo. DISCONNECT RIG removes the sampler/effect return patch and clock links. Individual effect levers and amounts stay as you set them. Load music or play pads; connection does not start a deck.",
@@ -542,6 +544,8 @@
         "id": "full-rig",
         "heading": "Daya dan koneksi seluruh rig",
         "body": [
+          "FULL RIG menampilkan deck dan mixer besar dengan perangkat lain dalam tumpukan yang dapat digulir di bawahnya. Di ponsel, semua perangkat tersusun vertikal. Gulir dengan roda mouse, sentuhan pada latar perangkat, atau fokuskan area perangkat dan gunakan tombol navigasi. Tab perangkat tetap memfokuskan satu unit; geser menu tampilan ke samping pada layar kecil.",
+          "Bilah pemutaran tetap menyediakan PLAY/PAUSE, CUE yang ditahan, cue headphone, dan crossfader saat menggulir. DECKS ↑ kembali ke bagian atas. Kontrol ini memakai status rig yang sama, melepas CUE saat dibatalkan atau berpindah tampilan, dan tetap nonaktif setelah MASTER OFF. Performance dan Arrange Gear mempertahankan kontrolnya sendiri.",
           "Gunakan panel master di bawah setiap tampilan. MASTER ON menyalakan tampilan semua perangkat dan audio. MASTER OFF menghentikan pemutaran dan pad berulang, menangguhkan audio, serta membuat semua perangkat gelap dan tidak aktif. Trek dan pengaturan tetap tersimpan.",
           "CONNECT FULL RIG menghubungkan deck ke CH1/CH2 dan sampler ke CH3 LINE, membuka ketiga fader, memusatkan crossfader, dan mengaktifkan insert MASTER melalui EFX-1000 → RMX-1000 → IGNITE. Input RETURN dilepas untuk mencegah umpan balik.",
           "Preset mematikan bypass, mengaktifkan sumber input dan sampel, serta membagikan tempo master. DISCONNECT RIG memutus jalur sampler/efek dan sinkronisasi tempo. Tuas dan jumlah efek tetap sesuai pilihan Anda. Muat musik atau mainkan pad; koneksi tidak otomatis memutar deck.",
