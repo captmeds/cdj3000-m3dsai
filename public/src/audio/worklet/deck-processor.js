@@ -42,6 +42,9 @@ class DeckProcessor extends AudioWorkletProcessor {
   applyJump() {
     const message=this.pendingJump;if(!message)return;
     this.pendingJump=null;this.seq=message.seq??this.seq;
+    if(message.type==='position'&&this.fade>0&&Math.abs(this.rate)>1e-5)
+      this.seekTail={position:this.position,step:this.rate*this.trackRate/sampleRate,age:0,duration:Math.max(1,Math.round(sampleRate*.004))};
+    else this.seekTail=null;
     this.position=((message.seconds||0)+(currentTime-(message.at??currentTime))*(message.speed||0))*this.trackRate;
     this.grains=[];this.grainClock=0;
   }
@@ -66,7 +69,11 @@ class DeckProcessor extends AudioWorkletProcessor {
     if(previous) {
       // Correlate a short overlap to avoid imposing an unrelated waveform phase.
       let best=-Infinity,bestOffset=0;
-      for(let offset=-96;offset<=96;offset+=4){let dot=0,aa=0,bb=0;for(let i=0;i<64;i+=4){const a=this.read(previous.start+(previous.age+i)*previous.step,0),b=this.read(start+offset+i*readStep,0);dot+=a*b;aa+=a*a;bb+=b*b;}const score=dot/Math.sqrt(aa*bb+1e-12);if(score>best){best=score;bestOffset=offset;}}
+      const offsets=[0];for(let distance=4;distance<=96;distance+=4)offsets.push(-distance,distance);
+      for(const offset of offsets){let dot=0,aa=0,bb=0;for(let i=0;i<64;i+=4){const a=this.read(previous.start+(previous.age+i)*previous.step,0),b=this.read(start+offset+i*readStep,0);dot+=a*b;aa+=a*a;bb+=b*b;}
+        // Silence has no phase to align. Ties retain the nearest nominal cursor.
+        if(aa<1e-8||bb<1e-8)continue;
+        const score=dot/Math.sqrt(aa*bb);if(score>best+1e-9){best=score;bestOffset=offset;}}
       start+=bestOffset;
     }
     this.grains.push({start,step:readStep,age:0,duration});
@@ -85,9 +92,11 @@ class DeckProcessor extends AudioWorkletProcessor {
         let value=0;
         if(stretch){let weight=0;for(const grain of this.grains){const w=Math.sin(Math.PI*grain.age/grain.duration)**2;value+=w*this.read(grain.start+grain.age*grain.step,channel);weight+=w;}if(weight>1e-6)value/=weight;}
         else value=this.read(this.position,channel);
+        if(this.seekTail){const tail=this.seekTail,weight=.5-.5*Math.cos(Math.PI*Math.min(1,tail.age/tail.duration));value=this.read(tail.position,channel)*(1-weight)+value*weight;}
         playback[channel][i]=value*this.fade*level;
       }
       if(stretch){for(const grain of this.grains)grain.age++;this.grains=this.grains.filter(grain=>grain.age<grain.duration);this.grainClock--;}
+      if(this.seekTail){this.seekTail.position+=this.seekTail.step;if(++this.seekTail.age>=this.seekTail.duration)this.seekTail=null;}
       this.position=this.wrap(this.position+step);
       if(this.monitor&&monitor){const state=this.monitor;state.fade=Math.min(1,state.fade+1/(sampleRate*.004));for(let channel=0;channel<monitor.length;channel++)monitor[channel][i]=this.read(state.position,channel)*state.fade;state.position=this.wrap(state.position+state.rate*this.trackRate/sampleRate);}
     }

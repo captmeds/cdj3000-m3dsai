@@ -93,3 +93,29 @@ The production build passes, and `e2e_s3_load.py` matches every unchanged Darwin
 The root integration task runs the full production-build regression and final
 attribution audit. Physical sinks, physical MIDI hardware, acoustic listening,
 production deployment, and current Linux CI success are not established here.
+
+## Integration follow-ups
+
+Combined deck/engine testing exposed callback-clock and graph-order assumptions
+that the initial short probes did not cover. Timed select/position commands now
+anchor at the first rendering quantum, with a deterministic callback-to-render
+clock-gap test. Position feedback repairs drift above 1 ms, including jog changes.
+The engine still expects the caller to advance the rig once before `update`.
+
+RETURN inputs and insert sends now physically disconnect while inactive, in both
+deck chains and the original sampler adapter. A muted GainNode still contributes
+a graph edge; the previous unconditional return/send wiring formed zero-delay
+cycles across channels. The new native `e2e_return_topology.py` verifies the actual
+edges for DIGITAL/LINE/RETURN, feedback auto-off, sends with INSERT OFF, and rendered
+220 Hz LINE versus 660 Hz RETURN isolation in Chromium and WebKit. The wanted
+signal exceeds 0.034 while the unwanted signal stays below 2e-9.
+
+Position jumps now blend the previous cursor into the new cursor for 4 ms using
+complementary raised-cosine weights. A rendered phase-inversion sine seek checks
+the adjacent-sample discontinuity, bounded amplitude and unchanged transport
+position. Granular overlap correlation retains the nominal cursor in silence and
+prefers the closest offset for equal scores; silence no longer arbitrarily selects
+the first negative search offset. All 197 local unit entries and the production
+build pass at this follow-up; native full-rig six-size PCM continuity and cue split
+isolation pass in both browsers. The complete sync regression is run against a
+frozen copy of the resulting production build rather than a changing source tree.
