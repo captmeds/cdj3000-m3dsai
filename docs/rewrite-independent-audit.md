@@ -45,6 +45,38 @@ The interface record discloses reading old bootstrap HTML before its rewrite and
 
 Recovered EFX and RMX styles are reuse of previously original M3DS work, not reuse of the old imported interface implementation: 115 of 118 and 122 of 125 nonblank current lines respectively match addition-only lines of their documented creation commits `3b0ac61` and `605ed1a`; the remaining lines are headers/adaptations. Both have zero 60-token windows against the imported stylesheet. Creation history and the interface exposure disclosure support this recovery; no manufacturer photographs were introduced by it. Supplied logos/wallpapers retain their documented owner/history provenance, which is not a separate certification of external ownership rights.
 
-## Remaining decision-record housekeeping
+## Decision-record status and later read-only extensions
 
-`rewrite-final-audit.md` remains a stale integration checkpoint: its major-lane rows still say pending and its social-preview paragraph still says replacement is required. Before making the final notice decision, replace that checkpoint with actual integrated commit/hash, residual dispositions and final regression results, while preserving historical exposure disclosures. This is a record-completeness issue, not a newly identified inherited implementation. No global notice was removed by this review.
+The preceding inventory and lexical dispositions describe the original `9f228a2` review;
+its 200-file inventory remains historical evidence. The integrated final-audit record has since
+been corrected to include the replacement lanes and original social-preview asset. Later
+checkpoints below extend the engineering evidence without retrospectively changing exposure
+records or treating a source scan as a functional gate.
+
+At `881f2984bd8f8c5c5a7ed368f61b97db7e84a197`, the reproducible read-only command
+`node tools/audit-release-provenance.mjs <report-path>` reports:
+
+- 219 public files and 139 non-vendor JavaScript files.
+- 1,035 original and 1,754 current complete functions of at least 40 tokens, compared across
+  paths: zero matches and zero parse errors.
+- Exactly three allowed imported vendor blobs; zero unexpected imported blobs and zero
+  missing or changed vendor bundles.
+- Two decoded embedded image payloads: zero imported matches. No public source maps.
+
+The optional report is emitted outside the checkout during review. This source checkpoint's
+report is `work/rewrite/provenance-881f298.json` under the coordinator's scratch workspace;
+regenerate with the command above to obtain a portable current-head report.
+
+The Moments modules were introduced in original M3DS feature commit `93bfb1`; the public
+subscription module was introduced in `caea20b`. Their paths were absent from both their
+respective introduction parents and the initial imported mirror. Merge `6f397ac` retained the
+independent app, stylesheet and bootstrap blobs from its first parent. Merge `eef6fa6` retained
+the independent app and stylesheet; its bootstrap changes were branding/domain metadata and
+the subscription link. The later scan identifies no new inherited implementation, without
+claiming that changed hashes or zero function matches alone establish authorship.
+
+`rewrite-release-inventory.json` still identifies source `c44d20a`; refresh its file hashes and
+source revision after the final candidate is frozen. The `rewrite-independent-inventory.json`
+checkpoint should remain historical. Final functional results, the exact build revision and
+the notice decision remain pending. The Dinkum notice and vendor notices remain in place;
+this review makes no legal certification or production-deployment claim.

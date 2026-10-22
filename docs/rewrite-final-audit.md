@@ -88,3 +88,57 @@ have no imported matches; no source maps are shipped. Six original Performance a
 were introduced in M3DS feature commits `6032047`, `2b98169`, `437731e`, `57b106a`,
 `6c49cd0` and `0684ea4`; absent in their parents and in the imported mirror. These checks
 update the engineering record; the functional gate and final release inventory remain pending.
+
+
+## Later source checkpoint — functional decision still pending
+
+Read-only provenance refresh at `881f2984bd8f8c5c5a7ed368f61b97db7e84a197` used
+`node tools/audit-release-provenance.mjs <report-path>` against initial mirror `e4e02fdd`.
+The 219-file public tree contains 139 non-vendor JavaScript files. The cross-path comparison
+of 1,035 original and 1,754 current complete functions (at least 40 tokens) found zero matches
+and zero parse errors. Only the three documented vendor blobs match imported bytes. Neither
+of two decoded embedded image payloads matches an imported blob; no public source maps were
+found. These findings extend the source record, not the runtime validation gate.
+
+Original Mix Moments additions (`93bfb1`) and the optional public subscription module
+(`caea20b`) were retained through later merges. The independent app, stylesheet and bootstrap
+were preserved in the Moments merge; the membership merge changed bootstrap branding/domain
+metadata and its subscription link while preserving the independent app and stylesheet.
+See the later-extension section in `rewrite-independent-audit.md` for the checked boundaries.
+
+The 68-file fresh native matrix is still in progress against frozen source `d81f667`.
+Subsequent test-only readiness and expected-brand-label corrections are not represented as
+passed by that run until their required reruns complete. Earlier successful partial runs are
+not a complete pass for this candidate. Hosted CI has a separately reported billing block;
+local validation must not be described as a successful hosted run.
+
+Before a notice decision, record the completed immutable-source matrix and reruns, final
+build evidence and remaining limitations, then regenerate `rewrite-release-inventory.json`
+(currently source `c44d20a`) at the frozen release revision. Preserve historical inventories
+and exposure disclosures. The Dinkum section remains pending this functional decision;
+separately licensed codec notices remain required. No deployment is established here.
+
+## Incoming main preservation review — PR53 not integrated at this checkpoint
+
+While the source audit above was recorded, main advanced from `4d594be` to `f1348f5`.
+Read-only inspection of that new release identifies app-membership enforcement additions:
+`worker/app-billing.js`, one-time `migrate-009.sql`, account-bound billing routes, stricter
+provider reconciliation and `APP_BILLING_ENABLED=1`. The incoming handoff records eight
+existing accounts grandfathered and a permanent launch marker; this review did not query
+or mutate production data or submit payment. Preserve those live records, provider secrets,
+portal configuration, routes and enforcement configuration when integrating current main.
+Paid music storage remains a separate disabled feature.
+
+The independent rewrite branch has not changed the incoming worker billing files or Wrangler
+configuration relative to `4d594be`; accept the current main implementation there. Reconcile
+handoff/changelog/version conflicts without restoring any imported bootstrap implementation:
+the incoming index change is a version update, so preserve the independently authored document.
+The public subscription module adds a grandfathered-user redirect and should retain that behavior.
+
+Local authenticated test databases need the new tables and deterministic legacy/new-user
+classification before exercising activated access checks. Existing CI currently initializes
+through migration 008 only. Apply the launch snapshot explicitly in disposable fixture setup
+at the intended pre-registration point; never turn migration 009 into an automatic ordinary
+build/deploy step or reset the production launch marker. Run the incoming billing tests and
+native registration/access coverage after integration. The current provenance report predates
+that integration and must be refreshed afterward; no final gate or notice decision is made here.
