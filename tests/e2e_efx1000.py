@@ -16,7 +16,7 @@ LAYOUT = """(()=>{
   const r=(e)=>e.getBoundingClientRect(); const F=r(fx), M=r(mx);
   const overlap=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;
   const out=[...fx.querySelectorAll('button,.knob,.rotary,.efx-jogpad')].filter(n=>{const b=r(n);return b.left<F.left-1||b.right>F.right+1||b.top<F.top-1||b.bottom>F.bottom+1}).map(n=>n.textContent.slice(0,10));
-  return {above: F.bottom<=M.top+1, inCentre: fx.parentElement.classList.contains('rig-centre'), deckOverlap: decks.some(d=>overlap(r(d),F)), outside: out,
+  return {below: F.top>=M.bottom-1, inCentre: fx.parentElement.classList.contains('rig-centre'), deckOverlap: decks.some(d=>overlap(r(d),F)), outside: out,
           buttons: fx.querySelectorAll('button').length, w: F.width, h: F.height};
 })()"""
 
@@ -28,7 +28,7 @@ with sync_playwright() as p:
       pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
       pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig && window.__cdj.efxPanel'); pg.evaluate('document.fonts.ready'); pg.wait_for_timeout(300)
       lay = pg.evaluate(LAYOUT)
-      check(lay['above'] and lay['inCentre'] and not lay['deckOverlap'] and not lay['outside'] and lay['buttons'] >= 40, f'{name} {tag} layout {lay}')
+      check(lay['below'] and lay['inCentre'] and not lay['deckOverlap'] and not lay['outside'] and lay['buttons'] >= 40, f'{name} {tag} layout {lay}')
       # Phone portrait: the FX tab is tappable above the footer and frames the unit.
       portrait = pg.evaluate("document.body.classList.contains('phone-portrait')")
       if portrait:

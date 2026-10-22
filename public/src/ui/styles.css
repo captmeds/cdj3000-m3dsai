@@ -23,3 +23,14 @@ body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 
 /* Centre group remains a semantic container while its units participate in the rig grid. */
 .stage>.rig-centre{display:contents}.stage>.rig-centre>.efx1000{grid-column:2;grid-row:1;justify-self:center}.stage>.rig-centre>.mixer{grid-column:2;grid-row:2}.stage>.rig-centre>.rmx1000{grid-column:2;grid-row:3;justify-self:center}.stage.single-view>.rig-centre>:not(.view-active){display:none!important}
+
+/* Independent adaptation of the native scrolling workspace to the rewritten instruments. */
+body.rig-scroll-active .stage{display:grid;grid-template-columns:1090px 1200px 1090px;grid-template-rows:auto;grid-auto-rows:auto;align-items:start;justify-items:center;gap:30px;padding:20px}
+body.rig-scroll-active .stage [data-midi-scope=deckA]{grid-column:1;grid-row:1}
+body.rig-scroll-active .stage [data-midi-scope=mixer]{grid-column:2;grid-row:1}
+body.rig-scroll-active .stage [data-midi-scope=deckB]{grid-column:3;grid-row:1}
+body.rig-scroll-active .stage [data-midi-scope=efx]{grid-column:2;grid-row:2}
+body.rig-scroll-active .stage [data-midi-scope=rmx]{grid-column:2;grid-row:3}
+body.rig-scroll-active .stage [data-midi-scope=djs]{grid-column:2;grid-row:4}
+body.rig-scroll-active .stage [data-midi-scope=ignite]{grid-column:2;grid-row:5}
+@media(max-width:760px){body.rig-scroll-active .stage{grid-template-columns:1090px}body.rig-scroll-active .stage [data-midi-scope]{grid-column:1}body.rig-scroll-active .stage [data-midi-scope=deckA]{grid-row:1}body.rig-scroll-active .stage [data-midi-scope=deckB]{grid-row:2}body.rig-scroll-active .stage [data-midi-scope=mixer]{grid-row:3;width:1200px;zoom:.9083333333}body.rig-scroll-active .stage [data-midi-scope=efx]{grid-row:4}body.rig-scroll-active .stage [data-midi-scope=rmx]{grid-row:5}body.rig-scroll-active .stage [data-midi-scope=djs]{grid-row:6}body.rig-scroll-active .stage [data-midi-scope=ignite]{grid-row:7}}
