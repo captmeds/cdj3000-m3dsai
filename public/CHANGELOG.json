@@ -3,6 +3,16 @@
  "entries": [
 {
   "date": "2026-10-22",
+  "version": "Unreleased",
+  "title": "Performance view for desktop and mobile",
+  "changed": [
+    "PERFORMANCE opens stacked beat waveforms, large deck controls, a compact mixer and Beat FX, plus searchable local tracks with LOAD 1 / LOAD 2.",
+    "FULL RIG preserves the existing hardware layout and running playback. Phones add quick section jumps and compact performance toolbars.",
+    "Both views share cue, loop, tempo, mixer, recording and MASTER OFF state. Music added in Performance stays local to the page session."
+  ]
+},
+{
+  "date": "2026-10-22",
   "version": "0.1.1",
   "title": "Rewritten mixer utility / MY SETTINGS model",
   "changed": [

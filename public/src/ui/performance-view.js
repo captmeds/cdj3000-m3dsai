@@ -1,7 +1,7 @@
 // Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 // Original performance interface. Uses the existing rig's public APIs; no second
 // transport, audio graph, analysis implementation, or copied hardware panel.
-import { BEAT_FX_TYPES, CHANNEL_BEAT_FX } from '../core/fx.js';
+import { BEAT_FX_TYPES, BEAT_FX_SELECTS } from '../core/fx.js';
 const make = (tag, className = '', text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
 const clock = seconds => { const n = Math.max(0, Math.floor(seconds || 0)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; };
 const text = (node, value) => { if (node.textContent !== String(value)) node.textContent = value; };
@@ -17,7 +17,12 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
   const all = document.querySelector('[data-view="all"]'); all.textContent = 'FULL RIG';
   document.body.append(root);
   let opened = false, lastFrame = 0, lastLibraryFrame = 0, librarySignature = '', files = [], loading = false;
-  const releases = new Set(), decks = new Map(), bindings = [];
+  const releases = new Set(), decks = new Map(), bindings = [], fileIds = new WeakMap();
+  let nextFileId = 0;
+  const fileIdentity = file => {
+    if (!fileIds.has(file)) fileIds.set(file, `file:${++nextFileId}`);
+    return fileIds.get(file);
+  };
   const cold = () => !!app.samplerRack?.patch.poweredOff;
   const action = (label, fn, className = '') => {
     const button = make('button', className, label); button.type = 'button';
@@ -110,11 +115,11 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
   const mixerControls = make('div', 'perf-mixer-controls'); mixer.append(mixerControls);
   const strips = make('div', 'perf-strips'); const cueButtons = [];
   for (const deck of app.rig.decks) {
-    const channel = app.rig.mixer.channels[deck.mixerChannel], number = deck.id === 'A' ? 1 : 2, strip = make('div', 'perf-strip');
+    const channel = () => app.rig.mixer.channels[deck.mixerChannel], number = deck.id === 'A' ? 1 : 2, strip = make('div', 'perf-strip');
     strip.append(make('h4', '', `DECK ${number}`));
-    for (const [band, label] of [['high', 'HI'], ['mid', 'MID'], ['low', 'LOW']]) range(strip, `Deck ${number} ${label}`, -26, 6, .5, () => channel.eq[band], v => channel.setEq(band, v), ' dB');
-    const cue = action('HEADPHONE CUE', () => { if (!cold()) channel.setCue(!channel.cueA); }); cue.setAttribute('aria-label', `Deck ${number} headphone cue`); strip.append(cue); cueButtons.push({ cue, channel });
-    range(strip, `Deck ${number} level`, 0, 1, .01, () => channel.fader, v => channel.setFader(v)); strips.append(strip);
+    for (const [band, label] of [['high', 'HI'], ['mid', 'MID'], ['low', 'LOW']]) range(strip, `Deck ${number} ${label}`, -26, 6, .5, () => channel().eq[band], v => channel().setEq(band, v), ' dB');
+    const cue = action('HEADPHONE CUE', () => { if (!cold()) channel().setCue(!channel().cueA); }); cue.setAttribute('aria-label', `Deck ${number} headphone cue`); strip.append(cue); cueButtons.push({ cue, channel });
+    range(strip, `Deck ${number} level`, 0, 1, .01, () => channel().fader, v => channel().setFader(v)); strips.append(strip);
   }
   mixerControls.append(strips);
   range(mixerControls, 'Crossfader', 0, 1, .01, () => app.rig.mixer.crossfader, v => app.rig.mixer.setCrossfader(v));
@@ -135,7 +140,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
   const fxType = select('Effect', BEAT_FX_TYPES, () => fx.type, value => {
     for (let i = 0; i < BEAT_FX_TYPES.length && fx.type !== value; i++) fx.cycleType(1);
   });
-  const fxChannel = select('FX channel', CHANNEL_BEAT_FX, () => fx.channel, value => fx.setChannel(value));
+  const fxChannel = select('FX channel', BEAT_FX_SELECTS, () => fx.channel, value => fx.setChannel(value));
   const fxBeat = select('FX beat', fx.fractions.map(String), () => String(fx.fraction), value => fx.setFraction(Number(value)));
   range(fxControls, 'FX level / depth', 0, 1, .01, () => fx.level, value => fx.setLevel(value));
   const fxToggle = action('FX ON / OFF', () => { if (!cold()) fx.toggle(); }); fxControls.append(fxToggle);
@@ -150,12 +155,20 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
   for (const [label, selector] of [['PREP LIBRARY', '[data-control="prep-library"]'], ['MY MUSIC', '[data-control="cloud-music"]']]) shortcuts.append(action(label, () => document.querySelector(selector)?.click()));
   libraryHeader.append(search, add); const list = make('div', 'perf-track-list');
   library.append(libraryHeader, shortcuts, pick, note, list); root.append(library);
+  const jumps = make('nav', 'perf-jumps'); jumps.setAttribute('aria-label', 'Performance sections');
+  for (const [label, target] of [['DECK 1', decks.get('A').card], ['MIXER', mixer], ['DECK 2', decks.get('B').card], ['TRACKS', library]]) {
+    const button = action(label, () => target.scrollIntoView({ block: 'start' }));
+    button.setAttribute('aria-label', `Jump to ${label}`); jumps.append(button);
+  }
+  root.insertBefore(jumps, waves);
   const meta = item => `${item.name || item.title || 'Untitled'}${item.artist ? ' · ' + item.artist : ''}`;
   const entries = () => {
-    const out = files.map((file, index) => ({ key: `local:${index}`, name: file.name, file })), seen = new Set();
+    const out = files.map(file => ({ rowId: fileIdentity(file), name: file.name, file })), seen = new Set(out.map(row => row.rowId));
     for (const deck of app.rig.decks) for (const entry of deck.media.entries) {
-      const key = `${entry.rb || ''}|${meta(entry)}`; if (seen.has(key) || files.some(f => f.name.replace(/\.[^.]+$/, '') === entry.name)) continue;
-      seen.add(key); out.push({ key: `${deck.id}:${entry.id}`, ...entry, sourceDeck: deck.id });
+      const file = app.fileSources.get(`${deck.id}:${entry.id}`);
+      const rowId = file ? fileIdentity(file) : `${deck.id}:${entry.id}`;
+      if (seen.has(rowId)) continue;
+      seen.add(rowId); out.push({ ...entry, rowId, sourceDeck: deck.id });
     } return out;
   };
   async function load(item, id) {
@@ -183,7 +196,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
   }
   function renderLibrary() {
     const rows = entries(), query = search.value.trim().toLocaleLowerCase();
-    const signature = JSON.stringify([query, loading, cold(), rows.map(row => [row.key, meta(row), row.bpm])]);
+    const signature = JSON.stringify([query, loading, cold(), rows.map(row => [row.rowId, meta(row), row.bpm])]);
     if (signature === librarySignature) return; librarySignature = signature;
     // Keep the focused load button when a clock/render refresh has no list change.
     list.replaceChildren();
@@ -191,7 +204,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
     if (!filtered.length) list.append(make('p', 'perf-empty', rows.length ? 'No tracks match your search.' : 'Add audio files, or open PREP LIBRARY / MY MUSIC to load saved tracks.'));
     for (const item of filtered) {
       const row = make('article', 'perf-track-row'), label = make('div', 'perf-track-info');
-      label.append(make('strong', '', item.name || item.title || 'Untitled'), make('span', '', [item.artist || (item.file ? 'LOCAL FILE' : 'LIBRARY'), item.bpm ? `${Number(item.bpm).toFixed(1)} BPM` : '', item.key && !String(item.key).includes(':') ? item.key : ''].filter(Boolean).join(' · ')));
+      label.append(make('strong', '', item.name || item.title || 'Untitled'), make('span', '', [item.artist || (item.file ? 'LOCAL FILE' : 'LIBRARY'), item.bpm ? `${Number(item.bpm).toFixed(1)} BPM` : '', item.key || ''].filter(Boolean).join(' · ')));
       row.append(label);
       for (const id of ['A', 'B']) { const b = action(`LOAD ${id === 'A' ? 1 : 2}`, () => load(item, id)); b.disabled = loading || cold(); b.dataset.load = id; row.append(b); }
       list.append(row);
@@ -199,12 +212,12 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
   }
   search.addEventListener('input', renderLibrary);
   pick.addEventListener('change', () => {
-    for (const file of pick.files) if (!files.some(saved => saved.name === file.name && saved.size === file.size && saved.lastModified === file.lastModified)) files.push(file);
+    for (const file of pick.files) if (!files.includes(file)) files.push(file);
     pick.value = ''; renderLibrary(); say(`${files.length} local file${files.length === 1 ? '' : 's'} available this session. Choose LOAD 1 or LOAD 2.`);
   });
   root.addEventListener('dragover', event => { event.preventDefault(); });
   root.addEventListener('drop', event => {
-    event.preventDefault(); for (const file of event.dataTransfer?.files || []) if (!files.some(saved => saved.name === file.name && saved.size === file.size && saved.lastModified === file.lastModified)) files.push(file);
+    event.preventDefault(); for (const file of event.dataTransfer?.files || []) if (!files.includes(file)) files.push(file);
     renderLibrary(); say('Music added. Choose LOAD 1 or LOAD 2.');
   });
 
@@ -222,7 +235,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
   }
   function hide() {
     if (!opened) return; releaseAll(); opened = false; root.hidden = true; stage.inert = false; stage.removeAttribute('aria-hidden');
-    document.body.classList.remove('performance-active'); toggle.setAttribute('aria-pressed', 'false'); fit.showView(null); dispatchEvent(new Event('resize'));
+    document.body.classList.remove('performance-active'); toggle.setAttribute('aria-pressed', 'false'); fit.showView(null); markView(null);
   }
   toggle.addEventListener('click', () => opened ? hide() : show());
   // Capture before the original view listeners; their normal framing then wins.
@@ -256,7 +269,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
       }
     }
     for (const [i, cue] of deck.cues.values.entries()) if (cue !== null) {
-      const at = typeof cue === 'number' ? cue : cue.at, x = xAt(at); if (x < 0 || x > width) continue;
+      const at = deck.cues.at(i), x = xAt(at); if (x < 0 || x > width) continue;
       ctx.fillStyle = '#eaf1ff'; ctx.fillRect(x, 0, 1, height / 3); ctx.font = '10px system-ui'; ctx.fillText(String.fromCharCode(65 + i), x + 3, 12);
     }
     const head = xAt(deck.position); ctx.fillStyle = '#ffffff'; ctx.fillRect(head, 0, 2, height);
@@ -290,7 +303,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
       const value = b.read(); if (document.activeElement !== b.input && Number(b.input.value) !== value) b.input.value = value;
       text(b.output, b.format ? b.format() : `${Number(value).toFixed(b.suffix ? 1 : 2)}${b.suffix}`);
     }
-    for (const { cue, channel } of cueButtons) cue.setAttribute('aria-pressed', String(channel.cueA));
+    for (const { cue, channel } of cueButtons) cue.setAttribute('aria-pressed', String(channel().cueA));
     for (const [i, side] of ['left', 'right'].entries()) meterBars[i].value = isCold ? 0 : clamp(mixer.masterMeter?.[side] || 0);
     text(peak, mixer.peakHold && !isCold ? 'LIMITER ACTIVE' : 'MASTER'); peak.classList.toggle('is-peak', !!mixer.peakHold && !isCold);
     if (isCold) releaseAll();

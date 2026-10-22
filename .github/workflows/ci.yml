@@ -82,7 +82,7 @@ jobs:
           for t in "${browser_tests[@]}"; do
             # Keep every test while balancing measured Linux runtimes below the step cap.
             case "$(basename "$t")" in
-              e2e_efx*|e2e_full_rig.py|e2e_rig_session.py|e2e_gear_workspace.py|e2e_fx_banks.py|e2e_rmx1000.py|e2e_sampler*|e2e_music.py|e2e_hotcues.py) group=performance ;;
+              e2e_efx*|e2e_full_rig.py|e2e_performance_view.py|e2e_rig_session.py|e2e_gear_workspace.py|e2e_fx_banks.py|e2e_rmx1000.py|e2e_sampler*|e2e_music.py|e2e_hotcues.py) group=performance ;;
               *) group=core ;;
             esac
             [ "$group" = "$BROWSER_GROUP" ] || continue
@@ -93,7 +93,7 @@ jobs:
             echo "== $t"
             # Per-test cap: 5 min, then SIGKILL (exit 124/137 = timed out, reported as a failure).
             start=$SECONDS
-            limit=300; case "$(basename $t)" in e2e_efx_click.py|e2e_sampler_rack.py|e2e_rmx1000.py|e2e_sync_precision.py|e2e_music.py|e2e_rig_session.py) limit=600 ;; esac
+            limit=300; case "$(basename $t)" in e2e_efx_click.py|e2e_sampler_rack.py|e2e_rmx1000.py|e2e_sync_precision.py|e2e_music.py|e2e_performance_view.py|e2e_rig_session.py) limit=600 ;; esac
             rc=0; timeout -k 15 $limit python "$t" > "artifacts/$(basename $t).log" 2>&1 || rc=$?
             echo "   ($((SECONDS-start)) s, exit $rc)"
             if [ $rc -ne 0 ]; then [ $rc -ge 124 ] && echo "TIMED OUT: $t"; echo "FAILED: $t"; tail -25 "artifacts/$(basename $t).log"; fail=1; fi

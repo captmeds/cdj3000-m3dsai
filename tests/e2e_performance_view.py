@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright
 from pathlib import Path
 import json, math, os, struct, wave
 
-ART = Path(os.environ.get('PERFORMANCE_ARTIFACT_DIR', Path(TEST_WORKSPACE) / 'performance-view'))
+ART = Path(os.environ.get('PERFORMANCE_ARTIFACT_DIR', Path(TEST_WORKSPACE) / 'cdj-mobile' / 'performance-view'))
 ART.mkdir(parents=True, exist_ok=True)
 FIX = Path(TEST_WORKSPACE) / 'performance-fixtures'
 FIX.mkdir(exist_ok=True)
@@ -16,7 +16,8 @@ for name, hz in [('Sunrise', 220), ('Midnight', 330)]:
             f.writeframes(b''.join(struct.pack('<h', int(12000 * math.sin(2 * math.pi * hz * i / 16000) * (.25 + .75 * math.exp(-((i / 16000) % .5) * 25)))) for i in range(16000 * 30)))
 BAD = FIX / 'Broken.wav'
 BAD.write_bytes(b'not an audio file')
-SIZES = [(390,844),(430,932),(844,390),(820,1180),(1180,820),(1440,900)]
+SIZES = [(320,568),(390,844),(430,932),(844,390),(820,1180),(1180,820),(1440,900)]
+SIZES = json.loads(os.environ.get('PERFORMANCE_SIZES',json.dumps(SIZES)))
 results = []
 with sync_playwright() as p:
     for browser_name in os.environ.get('BROWSERS', 'chromium webkit').split():
@@ -44,11 +45,19 @@ with sync_playwright() as p:
             press(page.locator('#performance-toggle'),w<900)
             assert page.evaluate('__cdj.performanceView.opened && document.querySelector("#stage").inert')
             assert page.locator('.perf-deck').count()==2
+            if w<=600:
+                press(page.get_by_role('button',name='Jump to TRACKS',exact=True),True)
+                assert page.locator('.perf-library-header').bounding_box()['y']<h
+                press(page.get_by_role('button',name='Jump to DECK 1',exact=True),True)
             assert page.evaluate('document.querySelector(".performance-view").scrollWidth<=innerWidth')
             assert 'NaN' not in page.locator('.performance-view').inner_text()
             # Adding audio is an explicit listing action: neither deck starts.
             page.get_by_label('Add performance tracks',exact=True).set_input_files([str(FIX/'Sunrise.wav'),str(FIX/'Midnight.wav'),str(BAD)])
             assert page.locator('.perf-track-row').count()==3
+            page.get_by_label('Add performance tracks',exact=True).set_input_files([
+                {'name':'Same name.wav','mimeType':'audio/wav','buffer':(FIX/'Sunrise.wav').read_bytes()},
+                {'name':'Same name.wav','mimeType':'audio/wav','buffer':(FIX/'Midnight.wav').read_bytes()}])
+            assert page.locator('.perf-track-row').count()==5
             assert page.evaluate('__cdj.rig.decks.every(d=>!d.loaded&&!d.playing)')
             search=page.get_by_label('Search performance tracks',exact=True)
             search.fill('missing');assert page.locator('.perf-track-row').count()==0
@@ -73,8 +82,13 @@ with sync_playwright() as p:
             press(page.get_by_label('Deck 1 headphone cue',exact=True),True);assert page.evaluate('__cdj.rig.mixer.channels[0].cueA')
             slider('Deck 1 level','End');slider('Crossfader','End');assert page.evaluate('__cdj.rig.mixer.crossfader')==1
             slider('Crossfader','Home');slider('Crossfader','ArrowRight',50)
+            page.evaluate('__cdj.rig.patchDeck("A",3)')
+            slider('Deck 1 level','Home');assert page.evaluate('__cdj.rig.mixer.channels[3].fader')==0
+            slider('Deck 1 level','End');page.evaluate('__cdj.rig.patchDeck("A",0)')
             slider('Deck 1 tempo','End');assert page.evaluate('__cdj.rig.deck("A").tempo.tempoPercent')>0
-            slider('Deck 1 tempo','Home');slider('Deck 1 tempo','ArrowRight',1000)
+            tempo=page.get_by_label('Deck 1 tempo',exact=True);tempo.scroll_into_view_if_needed();bb=tempo.bounding_box()
+            page.mouse.move(bb['x']+bb['width']/2,bb['y']+bb['height']/2);page.mouse.down();page.wait_for_timeout(120);page.mouse.up()
+            assert abs(page.evaluate('__cdj.rig.deck("A").tempo.tempoPercent'))<.02
             # Hot cues share the deck's recall behavior; CUE auditions while held
             # and stops on release, including when the pointer leaves the button.
             hot=page.get_by_label('Deck 1 hot cue A',exact=True)
@@ -110,13 +124,16 @@ with sync_playwright() as p:
             press(page.locator('[data-view=all]'),True)
             assert not page.evaluate('__cdj.performanceView.opened')
             page.wait_for_timeout(250)
+            assert page.locator('[data-view=all]').get_attribute('aria-pressed')=='true', page.evaluate('({opened:__cdj.performanceView.opened,classes:document.body.className,views:[...document.querySelectorAll(".view-switch button")].map(b=>[b.textContent,b.getAttribute("aria-pressed")]),stage:document.querySelector("#stage").style.transform})')
             assert page.evaluate('__cdj.rig.deck("A").playing && __cdj.rig.deck("A").track.pcmId')==before['pcm']
             assert page.evaluate('__cdj.rig.deck("A").position')>before['pos']
             assert page.evaluate('!document.querySelector("#stage").inert && document.querySelectorAll("#stage>.deck").length===2')
             press(page.locator('#performance-toggle'));assert page.evaluate('__cdj.rig.mixer.crossfader')==before['xf']
             # SYNC/MASTER and compact Beat FX use their existing shared models.
+            if page.evaluate('__cdj.rig.deck("A").master'):
+                press(page.get_by_label('Deck 2 tempo master',exact=True))
             press(page.get_by_label('Deck 1 tempo master',exact=True));press(page.get_by_label('Deck 2 sync',exact=True),True)
-            assert page.evaluate('__cdj.rig.deck("B").sync')
+            assert page.evaluate('__cdj.rig.deck("B").sync'),page.evaluate('__cdj.rig.syncBlocker("B")')
             press(page.locator('.perf-effects summary'),True)
             page.get_by_label('Effect',exact=True).select_option('ECHO');page.get_by_label('FX channel',exact=True).select_option('CH1')
             slider('FX level / depth','End');press(page.get_by_role('button',name='FX ON / OFF',exact=True))

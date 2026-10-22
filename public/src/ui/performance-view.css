@@ -80,6 +80,7 @@ body.performance-active #stage{visibility:hidden;pointer-events:none}
 .perf-track-info strong{font-weight:600;font-size:13px}
 .perf-track-info span{font-size:10px;color:#94a8c4;margin-top:4px}
 .perf-empty{font-size:13px;color:#9bacbf;padding:20px 0}
+.perf-jumps{display:none}
 .perf-effects{margin-bottom:14px;padding:0 14px;border:1px solid #2a384d;border-radius:8px;background:#111c2b}
 .perf-effects summary{min-height:44px;display:flex;align-items:center;font-size:11px;font-weight:700;letter-spacing:.08em;cursor:pointer}
 .perf-effects summary::after{content:'＋';margin-left:auto;font-size:18px}
@@ -100,6 +101,7 @@ body.performance-active .master-rig-state{font-size:10px}
  .perf-mixer .perf-phones summary{min-height:36px}
  .perf-master-readout{margin:10px 0}
 }
+@media(max-width:1200px){.perf-hotcues{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:1000px){
  .perf-desk{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
  .perf-mixer{grid-column:1 / -1;grid-row:2}
@@ -109,17 +111,23 @@ body.performance-active .master-rig-state{font-size:10px}
  .perf-mixer .perf-range{margin:2px 0}
 }
 @media(max-width:600px){
- .performance-view{padding:14px 10px 24px}
+ .performance-view{padding:14px 10px 24px;scroll-padding-top:56px}
+ .perf-jumps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;position:sticky;top:-14px;z-index:3;padding:6px 0;margin:0 0 10px;background:#090e17}
+ .performance-view .perf-jumps button{font-size:10px;padding:8px 4px}
+ .perf-deck,.perf-mixer,.perf-library{scroll-margin-top:8px}
  .perf-heading{margin-bottom:12px}
  .perf-heading h2{font-size:22px}
  .perf-eyebrow{font-size:8px;letter-spacing:.1em}
  .perf-audio-state{max-width:135px;font-size:9px}
  .perf-wave-row{grid-template-columns:64px minmax(0,1fr)}
- .perf-wave-row canvas{height:62px}
+ .perf-wave-row canvas{height:48px}
  .perf-wave-label{padding:12px 6px;font-size:9px}
  .perf-wave-label span{font-size:8px;max-width:52px}
  .perf-desk{display:flex;flex-direction:column;gap:12px}
  .perf-deck,.perf-mixer{width:100%;padding:14px}
+ .perf-deck-top{margin-bottom:8px}
+ .perf-readouts{margin:12px 0 10px}
+ .perf-overview{height:28px;margin-bottom:10px}
  .perf-mixer-controls{display:block}
  .perf-mixer .perf-range{margin:7px 0}
  .perf-range input{height:44px}
@@ -132,5 +140,8 @@ body.performance-active .master-rig-state{font-size:10px}
  .perf-track-row{padding:8px;gap:6px}
  .perf-track-row button{padding:8px;font-size:10px}
  body.performance-active .master-rig-controls button{min-height:38px;min-width:0;padding:6px 8px;font-size:9px}
+ body.performance-active .app-header .header-meta{flex:0 1 auto;justify-content:flex-end}
+ body.performance-active #rbx-toggle,body.performance-active #mp-toggle,body.performance-active #midimap-toggle,body.performance-active #rec-toggle{display:none}
+ body.performance-active .master-rig-controls [data-control=connect-full-rig],body.performance-active .master-rig-controls [data-control=disconnect-full-rig],body.performance-active .master-rig-controls [data-control=rig-presets]{display:none}
 }
 @media(prefers-reduced-motion:reduce){.performance-view *{scroll-behavior:auto!important}}
