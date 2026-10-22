@@ -1,15 +1,15 @@
 """Native full-rig power/patch controls plus signal continuity in both engines."""
 from browser_support import close_audio_context,CHROME,APP_URL,scroll_control_into_view
 from playwright.sync_api import sync_playwright
-import os,faulthandler
+import sys,os,faulthandler
 if os.environ.get('CI'):faulthandler.dump_traceback_later(90,repeat=True)
 SIZES=[(390,844),(430,932),(844,390),(820,1180),(1180,820),(1440,900)]
 with sync_playwright() as p:
  for name in ['chromium','webkit']:
-  b=p.chromium.launch(executable_path=CHROME,args=['--autoplay-policy=no-user-gesture-required']) if name=='chromium' else p.webkit.launch()
   for w,h in SIZES:
    print('starting case',name,w,h,flush=True)
    if os.environ.get('CI'):faulthandler.dump_traceback_later(90,repeat=True)
+   b=p.chromium.launch(executable_path=CHROME,args=['--autoplay-policy=no-user-gesture-required']) if name=='chromium' else p.webkit.launch(headless=not(os.environ.get('CI') and sys.platform=='linux'))
    c=b.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=name=='chromium' and w<900)
    g=c.new_page();errors=[];g.on('pageerror',lambda e:errors.append(str(e)));g.goto(APP_URL);g.wait_for_function('window.__cdj?.samplerRack')
    def press(control,touch=False):
@@ -41,4 +41,4 @@ with sync_playwright() as p:
    assert not errors,errors;print(name,w,h,'power/connect native mouse + touch PASS',flush=True)
    print("closing audio context",name,w,h,flush=True);close_audio_context(g);print("closed audio context",name,w,h,flush=True)
    print("disposing isolated context",name,w,h,flush=True);c.close();print("disposed isolated context",name,w,h,flush=True)
-  print("disposing browser",name,flush=True);b.close();print("disposed browser",name,flush=True)
+   print("disposing browser",name,flush=True);b.close();print("disposed browser",name,flush=True)

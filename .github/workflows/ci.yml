@@ -55,7 +55,7 @@ jobs:
             fi
           done
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ffmpeg gstreamer1.0-tools
+          sudo apt-get install -y --no-install-recommends ffmpeg gstreamer1.0-tools xvfb xauth
       - name: Cache Playwright browsers
         uses: actions/cache@v4
         with:
@@ -115,7 +115,11 @@ jobs:
             # Per-test cap: 5 min, then SIGKILL (exit 124/137 = timed out, reported as a failure).
             start=$SECONDS
             limit=300; case "$(basename $t)" in e2e_efx_click.py|e2e_sampler_rack.py|e2e_rmx1000.py|e2e_sync_precision.py|e2e_music.py|e2e_rig_session.py|e2e_full_rig.py|e2e_cue_prepared.py) limit=600 ;; esac
-            rc=0; timeout -k 15 $limit python "$t" 2>&1 | tee "artifacts/$(basename $t).log" || rc=$?
+            runner=(python)
+            # Exercise the GTK WebKit port for native audio/recording flows;
+            # other WebKit files still cover the headless WPE port.
+            case "$(basename $t)" in e2e_rig_session.py|e2e_full_rig.py) runner=(xvfb-run -a python) ;; esac
+            rc=0; timeout -k 15 $limit "${runner[@]}" "$t" 2>&1 | tee "artifacts/$(basename $t).log" || rc=$?
             echo "   ($((SECONDS-start)) s, exit $rc)"
             if [ $rc -ne 0 ]; then [ $rc -ge 124 ] && echo "TIMED OUT: $t"; echo "::error file=$t::Browser test failed (exit $rc)"; fail=1; fi
             echo "::endgroup::"
