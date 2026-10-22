@@ -3,6 +3,18 @@
 Written 2026-10-21 15:20 WIB by Grok Bot (the Delivery executor). This brief is meant to be
 self-contained. All times are WIB (UTC+7).
 
+## Active full-rewrite checkpoint — 2026-10-23
+
+This checkpoint overrides historical live/remaining-work and CI-blockage statements below.
+
+- Production remains **v0.1.1 / live-v92-b33b3295**, Cloudflare `b33b3295-eb19-424e-8b6f-c7470b34c608` at last verification. No full-rewrite deployment yet. Fetch deployment/tags again before publishing; preserve intervening changes.
+- Implementation checkout `/Users/neo/dev/cdj-clean2`, branch `feature/rewrite-audio-effects`, draft PR #48. Candidate **v0.2.0**. All independent deck, engine/worklet, mixer/effects and interface lanes are integrated, including isolated residual S2/S3 target-body replacements. See `docs/rewrite-final-audit.md`, `rewrite-independent-audit.md` and their hashed inventory; no known inherited Dinkum implementation/artwork remains identified on the documented engineering evidence. Earlier non-strict exposure remains disclosed.
+- **Dinkum global notice still retained pending complete integrated regression.** Do not remove other vendor notices. Root final build at `9f228a2` passed all 199 unit entries (no skips); full 56-file browser matrix is running serially. Scratch evidence: `/Users/neo/Documents/Codex/2026-10-22/remo/work/rewrite/final-matrix/`.
+- Broad regression exposed `.rig-centre` parent-contract and EFX/RMX timely persistence gaps; corrected in `a87c581`, awaiting fresh browser verification. One prepared-cue run was terminated after a browser-transition stall, so it needs a clean rerun. Do not count that run as passing.
+- Linux CI now starts and passed units/build after the machine-precision chroma fixture comparison fix (`0b27f8b`); full browser groups running. Previous account-billing blockage is historical, not current status. No tests quarantined or removed.
+- Keep browser audio runs serialized. Use Playwright1.58.0. Root built server8773 currently serves the immutable `9f228a2` candidate; do not rebuild its mutable dist during that matrix. Final fixes need a fresh build and affected regressions, followed by notice/license test update, release manifest and production deploy gates.
+- Physical audio sinks/MIDI and acoustic listening remain unverified. Paid storage stays disabled. No production database migration is needed for this rewrite.
+
 ## 1. Live state — current Codex checkpoint
 - **Live: `live-v85-dd5a582d`, v0.0.94**, Cloudflare `dd5a582d-f305-4706-898c-df6c01cffdc5` at 100%. Release commit `4c0738d` (PR #36). Original onset preprocessing is live; the larger analysis/rig rewrite is not complete.
 - **Rollback:** `aa03b2e2-3c37-4e34-9a22-8309cac0a3b2`, v0.0.93 (`live-v84-aa03b2e2`). Do not roll back before the MpRoom migration.
