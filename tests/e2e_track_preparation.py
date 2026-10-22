@@ -57,7 +57,12 @@ with sync_playwright() as p:
    assert cloud.get_by_role('button',name='1 GB — USD $5/month',exact=True).is_disabled();assert cloud.evaluate('(d)=>d.scrollWidth<=d.clientWidth+2'),'cloud dialog overflow'
    page.route('**/api/music/two',lambda route:route.fulfill(path=mp3,content_type='audio/mpeg'));press(cloud.get_by_role('button',name='PREPARE TRACK',exact=True),True);page.wait_for_function('window.__cdj.preparationLibrary.library.records.length===2 && !window.__cdj.preparationLibrary.library.busy',timeout=60000);search=dialog.get_by_label('Search tracks',exact=True);search.fill('night');assert dialog.locator('article').count()==1;assert abs(page.evaluate("window.__cdj.preparationLibrary.library.records.find(r=>r.name==='Night Mix.mp3').bpm")-126.43)<.15;press(dialog.get_by_role('button',name='REMOVE LOCAL TRACK',exact=True),True);page.wait_for_function('window.__cdj.preparationLibrary.library.records.length===1');search.fill('')
    # Native cancellation and recovery, with no incomplete record left behind.
-   dialog.locator('input[type=file]').set_input_files(mp3);press(dialog.get_by_role('button',name='CANCEL ANALYSIS',exact=True),True);page.wait_for_function('!window.__cdj.preparationLibrary.library.busy');assert page.evaluate('window.__cdj.preparationLibrary.library.records.length')==1
+   # Hold the real post-analysis file read so a fast worker cannot finish the
+   # import while WebKit scrolls the native CANCEL button into view.
+   page.evaluate('''()=>{window.prepRead=File.prototype.arrayBuffer;File.prototype.arrayBuffer=async function(){const bytes=await prepRead.call(this);await new Promise(resolve=>window.releasePrepRead=resolve);return bytes;};}''')
+   dialog.locator('input[type=file]').set_input_files(mp3);page.wait_for_function('typeof window.releasePrepRead==="function"',timeout=60000)
+   press(dialog.get_by_role('button',name='CANCEL ANALYSIS',exact=True),True);assert page.evaluate('window.__cdj.preparationLibrary.library.cancelled')
+   page.evaluate('''()=>{File.prototype.arrayBuffer=prepRead;releasePrepRead();delete window.releasePrepRead;delete window.prepRead;}''');page.wait_for_function('!window.__cdj.preparationLibrary.library.busy');assert page.evaluate('window.__cdj.preparationLibrary.library.records.length')==1
    assert not errors,errors
    assert not any('/api/music-billing/' in url or (method=='POST' and '/api/music' in url) for method,url in requests),requests
    results.append({'engine':engine,'size':[width,height],'records':records,'metadata':metadata});print(engine,width,height,'PASS',flush=True);context.close()

@@ -32,6 +32,11 @@ with sync_playwright() as p:
    press('[data-control=power-on-rig]');press('[data-control=connect-full-rig]',True);fixture_tracks.load(g);press('[data-view=djs]',True);g.wait_for_timeout(600)
    if g.locator('.djs-unit [data-control=phone-setup]').is_visible():press('.djs-unit [data-control=phone-setup]',True)
    g.evaluate('__cdj.samplerRack.djs.setBpm(128);__cdj.samplerRack.djs.play()');press('.djs-unit [data-control=master]',True);g.evaluate('__cdj.rig.decks.forEach(d=>d.play())');g.wait_for_timeout(1600)
+   # Worklet reports and the render-driven phase lock settle asynchronously.
+   # Keep the exact precision requirement, with a bounded readiness wait.
+   try:g.wait_for_function('''()=>__cdj.samplerRack.master.enabled&&__cdj.rig.decks.every(d=>Math.abs(d.bpm-128)<.01&&Math.abs(__cdj.samplerRack.master.error(d))<.008)''',timeout=5000)
+   except Exception:
+    print(name,w,h,'sampler sync startup',g.evaluate('''()=>({audio:__cdj.engine.ctx?.state,now:__cdj.engine.ctx?.currentTime,beat:__cdj.samplerRack.master.beat,decks:__cdj.rig.decks.map(d=>({id:d.id,playing:d.playing,sync:d.sync,position:d.position,error:__cdj.samplerRack.master.error(d),report:__cdj.engine.reports?.get(d.id)}))})'''),flush=True);raise
    result=g.evaluate('''()=>({enabled:__cdj.samplerRack.master.enabled,decks:__cdj.rig.decks.map(d=>({bpm:d.bpm,error:__cdj.samplerRack.master.error(d)})),fx:[__cdj.efx.bpm,__cdj.rmx.bpm,__cdj.samplerRack.ignite.bpm]})''');assert result['enabled'] and all(abs(d['bpm']-128)<.01 and abs(d['error'])<.008 for d in result['decks']),result;assert all(abs(n-128)<.01 for n in result['fx']),result
    g.evaluate('__cdj.samplerRack.djs.setBpm(135)');g.wait_for_timeout(1200);assert g.evaluate('__cdj.rig.decks.every(d=>Math.abs(d.bpm-135)<.01)')
    if w==1440:
