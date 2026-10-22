@@ -1,3 +1,4 @@
+import { appAccess, appBillingEnabled, appBillingReady, appCheckout, appStripeWebhook } from './app-billing.js';
 import { musicRoutes } from './music.js';
 import { billingRoutes, stripeWebhook } from './music-billing.js';
 import { pushToCrm, syncConsent, retryCrmSync } from './crm.js';
@@ -55,8 +56,8 @@ function loginForm(err = '', email = '', next = '/', resetOn = false) {
 <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="200">
 <button type="submit">Sign in</button></form><div class="alt">${resetOn ? '<a href="/auth/forgot">Forgot password?</a>' : 'Forgot password? Contact <a href="mailto:meds@m3dsai.com">meds@m3dsai.com</a>'}</div><div class="alt">New here? <a href="/auth/register">Create an account</a></div>`, err ? 400 : 200);
 }
-function registerForm(err = '', v = {}) {
-  return page('Create account', `<h1>Create your account</h1>${err ? `<div class="err">${esc(err)}</div>` : ''}<form method="post" action="/auth/register">
+function registerForm(err = '', v = {}, paid = false) {
+  return page('Create account', `<h1>Create your account</h1>${paid ? '<p><strong>$3 USD per month</strong> for new accounts. Create your account, then subscribe securely through Stripe to open the app. Renews monthly until canceled. Existing users keep free access.</p>' : ''}${err ? `<div class="err">${esc(err)}</div>` : ''}<form method="post" action="/auth/register">
 <label for="full_name">Full name *</label><input id="full_name" name="full_name" required maxlength="120" autocomplete="name" value="${esc(v.full_name)}">
 <label for="email">Email *</label><input id="email" name="email" type="email" required maxlength="254" autocomplete="email" value="${esc(v.email)}">
 ${phoneFields(v, /WhatsApp/.test(err))}
@@ -184,7 +185,7 @@ async function sendReset(env, origin, user) {
 function accountPage(me, msg = '') {
   const on = !!me.marketing_opt_in;
   const since = on ? me.opt_in_at : me.opt_out_at;
-  return page('Account', `<h1>Your account</h1>${msg ? `<div class="ok" style="background:#1d3b2a;border:1px solid #2e7a4f;color:#b4ffd0;padding:9px 12px;border-radius:8px;font-size:14px">${esc(msg)}</div>` : ''}<p style="font-size:14px;color:#b9b3c7">${esc(me.full_name || '')}<br>${esc(me.email)}</p><form method="post" action="/auth/account"><label class="optin" style="display:flex;gap:8px;align-items:flex-start;font-size:14px;color:#eaf2ff"><input type="checkbox" id="marketing_opt_in" name="marketing_opt_in" value="1" style="width:auto;margin-top:3px"${on ? ' checked' : ''}> <span>Send me DJPRO3000 product updates and news (unsubscribe anytime)</span></label>${since ? `<p class="alt" style="font-size:12px">${on ? 'Subscribed' : 'Unsubscribed'} on ${esc(String(since).slice(0, 10))}.</p>` : ''}<button type="submit">Save</button></form><div class="alt"><a href="/">Back to DJPRO3000</a> · <a href="/auth/logout">Sign out</a></div>`);
+  return page('Account', `<h1>Your account</h1>${msg ? `<div class="ok" style="background:#1d3b2a;border:1px solid #2e7a4f;color:#b4ffd0;padding:9px 12px;border-radius:8px;font-size:14px">${esc(msg)}</div>` : ''}<p style="font-size:14px;color:#b9b3c7">${esc(me.full_name || '')}<br>${esc(me.email)}</p><form method="post" action="/auth/account"><label class="optin" style="display:flex;gap:8px;align-items:flex-start;font-size:14px;color:#eaf2ff"><input type="checkbox" id="marketing_opt_in" name="marketing_opt_in" value="1" style="width:auto;margin-top:3px"${on ? ' checked' : ''}> <span>Send me DJPRO3000 product updates and news (unsubscribe anytime)</span></label>${since ? `<p class="alt" style="font-size:12px">${on ? 'Subscribed' : 'Unsubscribed'} on ${esc(String(since).slice(0, 10))}.</p>` : ''}<button type="submit">Save</button></form><div class="alt"><a href="/auth/subscribe">App subscription</a> · <a href="/">Back to DJPRO3000</a> · <a href="/auth/logout">Sign out</a></div>`);
 }
 
 
@@ -195,6 +196,8 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const p = url.pathname;
+    const renderRegister = (err = '', values = {}) => registerForm(err, values, appBillingEnabled(env));
+    if (p === '/api/app-billing/webhook') return appStripeWebhook(req, env);
     if(p==='/api/music-billing/webhook')return stripeWebhook(req,env);
     const ip = req.headers.get('cf-connecting-ip') || 'unknown';
     if (PUBLIC.has(p)) return env.ASSETS.fetch(req);
@@ -222,25 +225,25 @@ export default {
       return startSession(env, u.id, next);
     }
     if (p === '/auth/register') {
-      if (req.method === 'GET') return registerForm();
+      if (req.method === 'GET') return renderRegister();
       if (req.method !== 'POST' || !sameOrigin(req, url)) return new Response('Forbidden', { status: 403 });
       if (await limited(env, `register:${ip}`, 5, 3600)) return page('Slow down', '<h1>Too many sign-ups</h1><p>Please try again later.</p>', 429);
       const f = await req.formData();
       const v = { full_name: String(f.get('full_name') || '').trim().replace(/\s+/g, ' '), email: String(f.get('email') || '').trim().toLowerCase(), phone: String(f.get('phone') || '').trim(), phone_cc: String(f.get('phone_cc') || '62'), marketing_opt_in: f.get('marketing_opt_in') === '1' };
       const pw = String(f.get('password') || '');
-      if (v.full_name.length < 2 || v.full_name.length > 120 || /[<>]/.test(v.full_name)) return registerForm('Please enter your full name (2–120 characters).', v);
-      if (v.email.length > 254 || !/^[^\s@<>"'`]+@[^\s@<>"'`]+\.[^\s@<>"'`]{2,}$/.test(v.email)) return registerForm('Please enter a valid email address.', v);
+      if (v.full_name.length < 2 || v.full_name.length > 120 || /[<>]/.test(v.full_name)) return renderRegister('Please enter your full name (2–120 characters).', v);
+      if (v.email.length > 254 || !/^[^\s@<>"'`]+@[^\s@<>"'`]+\.[^\s@<>"'`]{2,}$/.test(v.email)) return renderRegister('Please enter a valid email address.', v);
       const ph = normalizePhone(v.phone_cc, v.phone);
-      if (ph.error) return registerForm(ph.error.includes('WhatsApp') ? ph.error : `WhatsApp number: ${ph.error}`, v);
-      if (pw.length < 10 || pw.length > 200) return registerForm('Password must be 10–200 characters.', v);
-      if (await env.DB.prepare('SELECT 1 FROM users WHERE email = ?').bind(v.email).first()) return registerForm('That email is already registered. Please sign in.', v);
+      if (ph.error) return renderRegister(ph.error.includes('WhatsApp') ? ph.error : `WhatsApp number: ${ph.error}`, v);
+      if (pw.length < 10 || pw.length > 200) return renderRegister('Password must be 10–200 characters.', v);
+      if (await env.DB.prepare('SELECT 1 FROM users WHERE email = ?').bind(v.email).first()) return renderRegister('That email is already registered. Please sign in.', v);
       const salt = b64(rand(16));
       const optAt = v.marketing_opt_in ? new Date().toISOString() : null;
       const user = { id: `usr_${crypto.randomUUID()}`, full_name: v.full_name, email: v.email, phone: ph.e164, marketing_opt_in: v.marketing_opt_in ? 1 : 0, opt_in_at: optAt };
       await env.DB.prepare('INSERT INTO users (id, email, full_name, phone, pw_hash, pw_salt, pw_iter, marketing_opt_in, opt_in_at, crm_sync_pending) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)').bind(user.id, v.email, v.full_name, ph.e164, await pbkdf2(pw, salt, ITER), salt, ITER, user.marketing_opt_in, optAt).run();
       ctx.waitUntil(pushToCrm(env, user));
       if (verifyRequired(env)) { ctx.waitUntil(sendVerification(env, url.origin, user)); return startSession(env, user.id, '/auth/check-email'); }
-      return startSession(env, user.id, '/');
+      return startSession(env, user.id, appBillingEnabled(env) ? '/auth/subscribe' : '/');
     }
     if (p === '/auth/logout') {
       const tok = cookieOf(req);
@@ -353,9 +356,39 @@ export default {
       if (!me) return new Response(JSON.stringify({ signedIn: false }), { status: 401, headers: { 'content-type': 'application/json', ...SEC } });
       return new Response(JSON.stringify({ signedIn: true, email: me.email, verified: isVerified(me), hasPhone: !!me.phone }), { headers: { 'content-type': 'application/json', ...SEC } });
     }
+    if (p === '/auth/subscribe' || p === '/api/app-billing/checkout' || p === '/api/app-billing/portal') {
+      const me = await currentUser(req, env);
+      if (!me) return Response.redirect(`${url.origin}/auth/login?next=%2Fauth%2Fsubscribe`, 302);
+      if (verifyRequired(env) && !isVerified(me)) return Response.redirect(`${url.origin}/auth/check-email`, 302);
+      if (!me.phone) return Response.redirect(`${url.origin}/auth/phone`, 302);
+      if (p !== '/auth/subscribe') {
+        const response = await appCheckout(req, env, me, url);
+        if (response.status >= 400 && (req.headers.get('accept') || '').includes('text/html')) {
+          const error = await response.json();
+          return page('Checkout unavailable', `<h1>Checkout could not continue</h1><p>${esc(error.error)}</p><div class="alt"><a href="/auth/subscribe">Back to subscription</a> · <a href="/auth/account">Account</a></div>`, response.status);
+        }
+        return response;
+      }
+      if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method not allowed', {status:405, headers:SEC});
+      try {
+        const access = await appAccess(env, me.id);
+        const message = !access.enabled ? 'App subscriptions are not available yet.' : access.grandfathered ? 'You registered before subscriptions launched. Your app access stays free.' : access.allowed ? 'Your app subscription is active.' : url.searchParams.get('payment') === 'processing' ? 'Payment is processing. Access opens after Stripe confirms payment. Refresh this page shortly.' : url.searchParams.get('payment') === 'cancelled' ? 'Checkout was canceled. You have not subscribed.' : 'Subscribe to open your DJ rig.';
+        const checkout = access.enabled && !access.allowed && appBillingReady(env) ? '<form method="post" action="/api/app-billing/checkout"><button type="submit">Subscribe — $3 USD/month</button></form>' : '';
+        const portal = access.hasSubscription ? '<form method="post" action="/api/app-billing/portal"><button type="submit">Manage or cancel subscription</button></form>' : '';
+        return page('App subscription', `<h1>DJPRO3000 app access</h1><p>${message}</p>${access.grandfathered || !access.enabled ? '' : '<p><strong>$3 USD per month</strong>. Renews monthly until canceled. Cancel through Manage subscription. Includes app access and the 100 MB music library. Optional paid storage is unavailable.</p>'}${checkout}${portal}${access.enabled && !access.allowed && !appBillingReady(env) ? '<p>Checkout is temporarily unavailable. Please contact support; no payment has been taken.</p>' : ''}<div class="alt"><a href="/auth/subscribe">Refresh payment status</a> · <a href="/">Open app</a> · <a href="/auth/account">Account</a> · <a href="/auth/logout">Sign out</a></div>`, 200, { 'content-security-policy': CSP.replace("form-action 'self'", "form-action 'self' https://checkout.stripe.com https://billing.stripe.com") });
+      } catch { return page('Subscription unavailable', '<h1>Subscription status is temporarily unavailable</h1><p>Please retry shortly. No payment has been taken.</p>', 503); }
+    }
     if (p.startsWith('/auth/')) return new Response('Not found', { status: 404 });
 
     const user = await currentUser(req, env);
+    if (user && appBillingEnabled(env) && (!verifyRequired(env) || isVerified(user)) && user.phone) {
+      try {
+        if (!(await appAccess(env, user.id)).allowed) {
+          if (req.method === 'GET' && !p.startsWith('/api/') && !p.endsWith('/ws') && (req.headers.get('accept') || '').includes('text/html')) return Response.redirect(`${url.origin}/auth/subscribe`, 302);
+          return new Response(JSON.stringify({ error: 'subscription_required', location: '/auth/subscribe' }), { status: 402, headers: { 'content-type': 'application/json', ...SEC } });
+        }
+      } catch { return new Response('Subscription status unavailable. Please retry.', {status:503, headers:SEC}); }
+    }
     // PRO DJ LINK relay (extra): signed-in, same-origin WebSocket upgrades only.
     if (p === '/link/ws') {
       if (!user) return new Response('Sign in required', { status: 401, headers: SEC });
