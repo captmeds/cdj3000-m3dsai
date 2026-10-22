@@ -3,7 +3,7 @@ No real Stripe calls, payment methods, accounts or production data are used.
 """
 from browser_support import CHROME, TEST_WORKSPACE
 from local_d1 import sql as d1_sql
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 from pathlib import Path
 import hashlib, http.client, json, os, re, secrets, signal, ssl, subprocess, tempfile, time
 
@@ -96,7 +96,7 @@ try:
                 box=manage.bounding_box(); x=box['x']+box['width']/2; y=box['y']+box['height']/2
                 if width<900: page.touchscreen.tap(x,y)
                 else: page.mouse.move(x,y); page.mouse.down(); page.wait_for_timeout(120); page.mouse.up()
-                page.wait_for_function("document.querySelector('#subscription-message').textContent.includes('not available')")
+                expect(page.locator('#subscription-message')).to_contain_text('not available')
                 assert manage.is_enabled()
                 assert page.get_by_role('link',name='Back to decks',exact=True).is_visible()
                 assert not errors, errors
