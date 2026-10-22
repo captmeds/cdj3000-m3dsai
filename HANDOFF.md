@@ -1,5 +1,52 @@
 # HANDOFF: DJPRO3000 / cdj3000.m3dsai.com (to Codex)
 
+## Active full-rewrite checkpoint — 2026-10-23, frozen v5 gate
+
+This section supersedes older claims below about current main/live v0.1.4, optional-only billing,
+CI running, release readiness and rollback. Historical checkpoints remain evidence of their own dates.
+
+- Implementation: `/Users/neo/dev/cdj-clean2`, independent rewrite candidate **v0.2.0**, PR #48.
+  Coordinator source is `35cbbf2`; this isolated integration is based on `8380652` and merges
+  current main **`f1348f5`** as `6ba3246`, followed by local-fixture correction `0110074`.
+  Root has deliberately not integrated these commits while its frozen Worker/native matrix runs.
+  Merge preserves independent index/app/styles and version 0.2.0, retains incoming release notes,
+  and preserves incoming billing Worker/configuration/migration/subscription files exactly.
+- Fresh serialized **68-file v5 native gate remains incomplete**. Its built public artifact is
+  frozen at **`d81f667`**, served on `http://127.0.0.1:8774/index.html`; runner and evidence are
+  `/Users/neo/Documents/Codex/2026-10-22/remo/work/rewrite/final-run-v5.py` and
+  `final-matrix-v5/` (including `results.json`, per-test logs and workspace artifacts).
+  At this written checkpoint the coordinator reports 22/68 files completed, with the consent
+  test's outdated brand label corrected separately and awaiting rerun. Subsequent test-only
+  readiness and help-label changes require their recorded reruns. This is not a full current-head
+  pass; no full-rewrite production deployment or final notice removal has occurred.
+- Integrated local unit validation passes **301 entries in 84 files** (including the incoming
+  billing tests); see scratch `main-billing-merge-units.log` and `main-billing-merge-node-test.log`.
+  Native billing/browser integration is not validated by those unit results. Hosted GitHub CI
+  is **not green**: latest reported jobs did not start because of account billing/spending limits.
+  Earlier Linux runs with executed tests and failures are historical, not current passing proof.
+- Current main's recorded live release is **v0.1.5**, Cloudflare
+  `4c740d34-ad16-4d20-aa71-dd5528253d2a`, runtime `bc0aa99d`; this checkpoint relies on incoming
+  main's handoff rather than a new live-provider read. Preserve both domains and activated
+  new-registration membership. Eight existing accounts and the permanent launch marker were
+  recorded as preserved by that release. Do not reset/recreate the snapshot or replay migration
+  009 remotely. Paid music storage remains disabled and separate.
+- Safe recorded rollback is **`87cea43a-de57-4d21-a3cd-6d9c9bd698a1`**: v0.1.5 with access
+  enforcement off but billing management/routes/secrets preserved. Do not restore earlier code
+  lacking subscriber management. Refresh live deployment and rollback state before publishing.
+  No real charge or completed provider renewal/cancellation lifecycle is established here.
+- Local CI explicitly initializes migration 009 with `--local` before browser registrations;
+  the phone regression classifies only its deliberate legacy fixture as grandfathered.
+  Incoming `e2e_app_subscription.py` keeps its separate disposable HTTPS database and original
+  old/new/paid-user assertions. No automatic production migration or billing mutation is part
+  of these integration changes.
+- Source provenance at `0110074`: 219 public files, 1,035 original / 1,754 current complete
+  functions (>=40 tokens), zero cross-path matches; exactly three retained vendor blobs;
+  two embedded image payloads with zero imported matches; no source maps or parse errors.
+  Report: scratch `provenance-billing-integration.json`. This engineering evidence is not legal
+  certification or functional validation. **Dinkum global notice remains pending the complete
+  integrated functional decision; all separate vendor notices remain required.** Refresh release
+  inventory after final source/build freeze; keep historical inventories and exposure records.
+
 ## Live Stripe subscriptions — 2026-10-23
 
 - **Live v0.1.5**, Cloudflare **4c740d34-ad16-4d20-aa71-dd5528253d2a** at 100%; runtime **bc0aa99d**. Both domains retained. Rollback **87cea43a-de57-4d21-a3cd-6d9c9bd698a1** is v0.1.5 with enforcement off and the same secrets/billing routes. Use this rollback to preserve subscriber management; do not restore old unconfigured billing code after payments begin.
@@ -28,7 +75,7 @@ This checkpoint supersedes the older public-address and live-version entries bel
 Written 2026-10-21 15:20 WIB by Grok Bot (the Delivery executor). This brief is meant to be
 self-contained. All times are WIB (UTC+7).
 
-## Active full-rewrite checkpoint — 2026-10-23
+## Historical full-rewrite checkpoint — 2026-10-23 (superseded above)
 
 This checkpoint overrides historical live/remaining-work and CI-blockage statements below.
 
