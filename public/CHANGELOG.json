@@ -3,6 +3,14 @@
  "entries": [
 {
   "date": "2026-10-22",
+  "version": "0.0.94",
+  "title": "Original onset preprocessing",
+  "changed": [
+    "Track loading now uses a new original onset preprocessing implementation, with existing tempo, beatgrid and streaming behavior preserved."
+  ]
+},
+{
+  "date": "2026-10-22",
   "version": "0.0.93",
   "title": "All toolbar buttons visible",
   "fixed": [

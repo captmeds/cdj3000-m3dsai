@@ -1,4 +1,6 @@
 import {BeatGrid,TapTempo} from './grid-timing.js';
+import { ONSET_REFERENCE_RATE, ONSET_WARM_WINDOWS, FINE_ONSET_LEAD, onsetSettings, onsetDifference, onsetEnvelope, OnsetStream, onsetPeaks } from './onset-envelope.js';
+export { ONSET_REFERENCE_RATE, ONSET_WARM_WINDOWS, FINE_ONSET_LEAD, onsetSettings, onsetDifference, onsetEnvelope, OnsetStream, onsetPeaks };
 export {BeatGrid,TapTempo};
 // Portions (c) Dinkum, MIT, see THIRD-PARTY-NOTICES.md. Other parts Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 import { clamp } from './units.js';
@@ -10,7 +12,7 @@ import { clamp } from './units.js';
  */
 
 /** The rate the onset analysis is tuned at: its hop, frame and low pass are these at 44.1 kHz. */
-export const ONSET_REFERENCE_RATE = 44100;
+
 
 /**
  * The onset analysis's settings for a track at `sampleRate`: the 44.1 kHz ones held to
@@ -20,23 +22,14 @@ export const ONSET_REFERENCE_RATE = 44100;
  * read as 87 — depending only on the rate it was recorded at. In durations, a track
  * gets the same grid whatever its rate.
  */
-export function onsetSettings(sampleRate) {
-  const scale = sampleRate / ONSET_REFERENCE_RATE;
-  if (scale === 1) return { hop: 512, frame: 1024, alpha: 0.12 };
-  const hop = Math.max(16, Math.round(512 * scale));
-  return { hop, frame: 2 * hop, alpha: 1 - (1 - 0.12) ** (1 / scale) };
-}
+
 
 /**
  * Onset envelope: half-wave rectified energy difference of the low-passed mono
  * mix, one value per hop. Kick-driven material gives a clean pulse train here,
  * which is all a tempo estimate needs.
  */
-export function onsetEnvelope(mono, { hop = 512, frame = 1024, lowpass = true, alpha = 0.12 } = {}) {
-  const stream = new OnsetStream({ hop, frame, lowpass, alpha });
-  stream.push(mono);
-  return stream.finish(mono.length);
-}
+
 
 /**
  * The onset envelope, fed a track a chunk at a time — the way a long file is
@@ -49,105 +42,10 @@ export function onsetEnvelope(mono, { hop = 512, frame = 1024, lowpass = true, a
  * `frame` samples a window needs and replays them the same way, which makes its
  * envelope identical to the whole-array one to the bit.
  */
-export class OnsetStream {
-  /**
-   * `firstWindow` starts the stream part-way into a track, at that window: a segment
-   * of a track analysed on its own (`GridStream`). Its low pass starts from rest there,
-   * so the windows it measures first are a warm-up, not the track's.
-   */
-  constructor({ hop = 512, frame = 1024, lowpass = true, alpha = 0.12, firstWindow = 0 } = {}) {
-    this.hop = hop;
-    this.frame = frame;
-    this.lowpass = lowpass;
-    this.alpha = alpha; // the one-pole low pass's coefficient; 0.12 at 44.1 kHz keeps the kick band
-    this.lp = 0;
-    this.pending = new Float32Array(Math.max(frame, hop) * 4);
-    this.pendingLength = 0;
-    this.first = firstWindow; // the window energies[0] is
-    this.windowStart = firstWindow * hop; // the absolute sample the pending buffer starts at
-    this.energies = new Float32Array(1024);
-    this.count = 0;
-  }
 
-  /**
-   * Feed the next `count` samples of the track. `at` is the track sample `samples[0]`
-   * is, for a caller whose chunks start before this stream does; what comes before
-   * the stream's position is skipped.
-   */
-  push(samples, count = samples.length, at = this.windowStart + this.pendingLength) {
-    let read = Math.min(count, Math.max(0, this.windowStart + this.pendingLength - at));
-    while (read < count) {
-      const room = this.pending.length - this.pendingLength;
-      const take = Math.min(room, count - read);
-      this.pending.set(samples.subarray(read, read + take), this.pendingLength);
-      this.pendingLength += take;
-      read += take;
-      while (this.pendingLength >= this.frame) {
-        this.window(this.frame);
-        this.pending.copyWithin(0, this.hop, this.pendingLength);
-        this.pendingLength -= this.hop;
-        this.windowStart += this.hop;
-      }
-    }
-  }
-
-  window(length) {
-    const alpha = this.alpha;
-    const pending = this.pending;
-    let lp = this.lp;
-    let sum = 0;
-    for (let n = 0; n < length; n += 1) {
-      const sample = pending[n];
-      lp = this.lowpass ? lp + alpha * (sample - lp) : sample;
-      sum += lp * lp;
-    }
-    this.lp = lp;
-    if (this.count === this.energies.length) {
-      const grown = new Float32Array(this.energies.length * 2);
-      grown.set(this.energies);
-      this.energies = grown;
-    }
-    this.energies[this.count] = length > 0 ? sum / length : 0;
-    this.count += 1;
-  }
-
-  /** The envelope of a track `length` samples long: the windows at its end, which
-   *  run past it, are cut short where it ends. */
-  finish(length = this.windowStart + this.pendingLength) {
-    return onsetDifference(this.energiesTo(Math.max(0, Math.floor(length / this.hop)), length));
-  }
-
-  /**
-   * The energies of the windows from this stream's first up to window `to`
-   * (exclusive), measuring any still due. A window due here is one the samples ran
-   * out on: the windows at the end of a track `length` samples long, which run past
-   * it, are cut short where it ends.
-   */
-  energiesTo(to, length) {
-    while (this.first + this.count < to) {
-      const start = (this.first + this.count) * this.hop;
-      const available = Math.max(0, Math.min(length, start + this.frame) - start);
-      // Past the samples the stream was given (a length longer than the audio) the
-      // window is empty, as a read past the end of an array would be.
-      const within = Math.min(available, Math.max(0, this.windowStart + this.pendingLength - start));
-      const offset = start - this.windowStart;
-      if (offset > 0) {
-        this.pending.copyWithin(0, Math.min(offset, this.pendingLength), this.pendingLength);
-        this.pendingLength = Math.max(0, this.pendingLength - offset);
-        this.windowStart = start;
-      }
-      this.window(within);
-    }
-    return this.energies.subarray(0, Math.max(0, to - this.first));
-  }
-}
 
 /** The onset envelope from window energies: each window's rise over the one before. */
-export function onsetDifference(energies) {
-  const envelope = new Float32Array(energies.length);
-  for (let i = 1; i < energies.length; i += 1) envelope[i] = Math.max(0, energies[i] - energies[i - 1]);
-  return envelope;
-}
+
 
 /**
  * Autocorrelation tempo estimate.
@@ -284,27 +182,7 @@ export function estimateGridOffset(envelope, hopSeconds, bpm, { steps = 64 } = {
  * Local maxima of the onset envelope, with parabolic interpolation so a peak is
  * timed to a fraction of a hop instead of being rounded to the frame grid.
  */
-export function onsetPeaks(envelope, hopSeconds, { threshold = 0.25 } = {}) {
-  // A loop, not Math.max(...envelope): a spread passes every frame as an argument,
-  // and a six-minute track's fine envelope is ~135k frames — past V8's stack on a
-  // worker and past JavaScriptCore's 65,536-argument limit, so Safari refused any
-  // track longer than about three minutes.
-  let max = 0;
-  for (let i = 0; i < envelope.length; i += 1) if (envelope[i] > max) max = envelope[i];
-  if (!(max > 0)) return [];
-  const cut = max * threshold;
-  const peaks = [];
-  for (let i = 1; i < envelope.length - 1; i += 1) {
-    const value = envelope[i];
-    if (value < cut || value <= envelope[i - 1] || value < envelope[i + 1]) continue;
-    const before = envelope[i - 1];
-    const after = envelope[i + 1];
-    const denominator = before - 2 * value + after;
-    const shift = denominator !== 0 ? (0.5 * (before - after)) / denominator : 0;
-    peaks.push((i + clamp(shift, -0.5, 0.5)) * hopSeconds);
-  }
-  return peaks;
-}
+
 
 /**
  * Least-squares grid fit.
@@ -374,7 +252,7 @@ export function detectGrid(mono, sampleRate, options = {}) {
  * Four windows of a coefficient near 0.12 leave the difference far below a double's
  * precision, so the owned windows come out identical to the bit.
  */
-export const ONSET_WARM_WINDOWS = 4;
+
 
 /**
  * The beat grid of a track fed a chunk at a time: the two onset envelopes the grid
@@ -463,7 +341,7 @@ export function gridFromParts(parts, fineHop, sampleRate, options = {}) {
  * ±1000 ppm / ±12 ms down to 2 ppm / 0.1 ms. FINE_ONSET_LEAD is the envelope's timing
  * against a transient's start, measured on synthetic kicks and clicks.
  */
-export const FINE_ONSET_LEAD = 0.0072;
+
 export function combRefine(envelope, hopSeconds, fit) {
   const n = envelope.length;
   if (!(fit.period > 0) || n < 16) return fit;
