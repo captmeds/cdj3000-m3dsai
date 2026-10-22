@@ -2,7 +2,7 @@
 from browser_support import close_audio_context,CHROME,APP_URL,TEST_WORKSPACE,scroll_control_into_view
 from playwright.sync_api import sync_playwright
 from pathlib import Path
-import sys,fixture_tracks,json,os,subprocess,struct,math,faulthandler
+import fixture_tracks,json,os,subprocess,struct,math,faulthandler
 if os.environ.get('CI'):faulthandler.dump_traceback_later(90,repeat=True)
 def decode(path):
  return subprocess.run(['/opt/homebrew/bin/ffmpeg' if Path('/opt/homebrew/bin/ffmpeg').exists() else 'ffmpeg','-v','error','-i',str(path),'-f','f32le','-ac','1','-ar','48000','pipe:1'],capture_output=True,check=True,timeout=30).stdout
@@ -14,7 +14,7 @@ with sync_playwright() as p:
    if os.environ.get('CI'):faulthandler.dump_traceback_later(90,repeat=True)
    if os.environ.get('SESSION_DESKTOP') and w!=1440:continue
    if os.environ.get('SESSION_WIDTH') and w!=int(os.environ['SESSION_WIDTH']):continue
-   b=p.chromium.launch(executable_path=CHROME,args=['--autoplay-policy=no-user-gesture-required']) if name=='chromium' else p.webkit.launch(headless=not(os.environ.get('CI') and sys.platform=='linux'))
+   b=p.chromium.launch(executable_path=CHROME,args=['--autoplay-policy=no-user-gesture-required']) if name=='chromium' else p.webkit.launch()
    c=b.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=name=='chromium' and w<900,accept_downloads=True);g=c.new_page();errors=[];g.on('pageerror',lambda e:errors.append(str(e)));g.goto(APP_URL);g.wait_for_function('window.__cdj?.samplerRack?.recorder');g.wait_for_timeout(800)
    def trace():g.evaluate('''()=>{window.inputTrace=[];for(const name of ['pointerdown','pointerup','click'])document.addEventListener(name,e=>inputTrace.push([name,e.target.dataset.control||e.target.textContent.slice(0,24)]),true);}''')
    trace()

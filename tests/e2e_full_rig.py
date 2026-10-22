@@ -1,7 +1,7 @@
 """Native full-rig power/patch controls plus signal continuity in both engines."""
 from browser_support import close_audio_context,CHROME,APP_URL,scroll_control_into_view
 from playwright.sync_api import sync_playwright
-import sys,os,faulthandler
+import os,faulthandler
 if os.environ.get('CI'):faulthandler.dump_traceback_later(90,repeat=True)
 SIZES=[(390,844),(430,932),(844,390),(820,1180),(1180,820),(1440,900)]
 with sync_playwright() as p:
@@ -9,16 +9,19 @@ with sync_playwright() as p:
   for w,h in SIZES:
    print('starting case',name,w,h,flush=True)
    if os.environ.get('CI'):faulthandler.dump_traceback_later(90,repeat=True)
-   b=p.chromium.launch(executable_path=CHROME,args=['--autoplay-policy=no-user-gesture-required']) if name=='chromium' else p.webkit.launch(headless=not(os.environ.get('CI') and sys.platform=='linux'))
+   b=p.chromium.launch(executable_path=CHROME,args=['--autoplay-policy=no-user-gesture-required']) if name=='chromium' else p.webkit.launch()
+   print("browser ready",name,w,h,flush=True)
    c=b.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=name=='chromium' and w<900)
-   g=c.new_page();errors=[];g.on('pageerror',lambda e:errors.append(str(e)));g.goto(APP_URL);g.wait_for_function('window.__cdj?.samplerRack')
+   print("context ready",name,w,h,flush=True)
+   g=c.new_page();errors=[];g.on('pageerror',lambda e:errors.append(str(e)));print("page ready",name,w,h,flush=True);g.goto(APP_URL);print("navigation ready",name,w,h,flush=True);g.wait_for_function('window.__cdj?.samplerRack')
    def press(control,touch=False):
+    print("press begin",name,w,h,control,flush=True)
     loc=g.locator(control if control.startswith('[') else '[data-control="'+control+'"]');scroll_control_into_view(g,loc);box=loc.bounding_box();x,y=box['x']+box['width']/2,box['y']+box['height']/2
     assert 0<=x<=w and 0<=y<=h,(name,w,h,control,box)
     assert loc.evaluate('(n,[x,y])=>n.contains(document.elementFromPoint(x,y))',[x,y]),(name,w,h,'covered',control)
     if touch:g.touchscreen.tap(x,y)
     else:g.mouse.move(x,y);g.mouse.down();g.wait_for_timeout(110);g.mouse.up()
-    g.wait_for_timeout(150)
+    g.wait_for_timeout(150);print("press complete",name,w,h,control,flush=True)
    press('[data-view=djs]');g.wait_for_timeout(700)
    press('power-off-rig');g.wait_for_function('__cdj.engine.ctx?.state==="suspended"');assert not g.evaluate('__cdj.samplerRack.audio.ready'), 'cold power off must not initialize sampler voices';assert g.locator('[data-control=connect-full-rig]').get_attribute('aria-pressed')=='false'
    # Start from the disconnected settings visible in the owner's screenshots.

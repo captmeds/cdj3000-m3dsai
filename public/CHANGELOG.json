@@ -7,7 +7,8 @@
   "title": "Track preparation cancellation",
   "changed": [
     "Cancelling preparation while local audio or metadata is being saved now removes the cancelled import and preserves previously prepared tracks.",
-    "Recording startup errors remain visible until the next attempt."
+    "Recording startup errors remain visible until the next attempt.",
+    "Full mix recording saves a local stereo WAV when no compressed recording codec is available, preserving incremental recovery and the 250 MB take cap."
   ]
 },
 {
