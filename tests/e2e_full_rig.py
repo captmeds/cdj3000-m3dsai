@@ -1,11 +1,21 @@
 """Native full-rig power/patch controls plus signal continuity in both engines."""
 from browser_support import CHROME,APP_URL
 from playwright.sync_api import sync_playwright
+import time
 SIZES=[(390,844),(430,932),(844,390),(820,1180),(1180,820),(1440,900)]
+completed=0
+CLOSE_AUDIO="""async()=>{
+ const c=window.__cdj?.engine?.ctx;if(!c||c.state==='closed')return 'already closed';
+ let timer;try{return await Promise.race([
+  c.close().then(()=>'closed',error=>'close rejected: '+error.name),
+  new Promise(resolve=>{timer=setTimeout(()=>resolve('close deadline; disposing context'),1500);})
+ ]);}finally{clearTimeout(timer);}
+}"""
 with sync_playwright() as p:
  for name in ['chromium','webkit']:
   b=p.chromium.launch(executable_path=CHROME,args=['--autoplay-policy=no-user-gesture-required']) if name=='chromium' else p.webkit.launch()
   for w,h in SIZES:
+   started=time.monotonic()
    c=b.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=name=='chromium' and w<900)
    g=c.new_page();errors=[];g.on('pageerror',lambda e:errors.append(str(e)));g.goto(APP_URL);g.wait_for_function('window.__cdj?.samplerRack')
    g.locator('[data-view=djs]').click();g.wait_for_timeout(700)
@@ -35,5 +45,9 @@ with sync_playwright() as p:
     assert all(.001<v<1 for v in result.values()),(name,result)
     print(name,'signal through CH3, EFX, RMX, IGNITE, master',result,flush=True)
    assert not errors,errors;print(name,w,h,'power/connect native mouse + touch PASS',flush=True)
-   g.evaluate('__cdj.engine.ctx.close()');c.close()
+   completed+=1;verified=time.monotonic();print(name,w,h,'assertion seconds',round(verified-started,2),flush=True)
+   disposal=g.evaluate(CLOSE_AUDIO);print(name,w,h,'audio disposal',disposal,'seconds',round(time.monotonic()-verified,2),flush=True)
+   c.close();print(name,w,h,'context disposed seconds',round(time.monotonic()-verified,2),flush=True)
   b.close()
+
+assert completed==2*len(SIZES),f'Only {completed}/{2*len(SIZES)} full-rig cases completed'
