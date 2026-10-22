@@ -3,6 +3,14 @@
  "entries": [
 {
   "date": "2026-10-22",
+  "version": "0.1.0",
+  "title": "Rewritten BEAT FX and SOUND COLOR FX model",
+  "changed": [
+    "BEAT FX timing, TAP tempo, X-PAD and SOUND COLOR FX parameter laws run on a new M3DS AI implementation. Behaviour is unchanged."
+  ]
+},
+{
+  "date": "2026-10-22",
   "version": "0.0.99",
   "title": "Rewritten MIDI output",
   "changed": [
