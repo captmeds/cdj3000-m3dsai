@@ -121,3 +121,12 @@ isolation pass in both browsers. The complete sync regression is run against a
 frozen copy of the resulting production build rather than a changing source tree.
 
 The sampler adapter also tracks scheduled parameter targets instead of comparing only AudioParam.value: a queued mute can precede the first audio quantum while the current value still reports unity. The native RETURN regression configures routing after construction, before rendering, and verifies that the later LINE/RETURN selection supersedes that queued mute.
+
+Final integration evidence: the complete existing `e2e_sync_precision.py` suite
+passes all 14 strict 70-second scenarios on the frozen production build in
+Chromium and WebKit. Maximum actual PCM phase error is 0.058 ms and maximum drift
+is 0.022 ms; existing 2 ms / 1 ms limits were unchanged. This includes half-tempo,
+jog, non-quantized hot-cue jumps and loop entry/exit. After the sampler target-cache
+and long-stream cue/loop/memory prefetch follow-ups, all 198 unit entries and the
+production build pass. Native full-rig 12/12 layouts, cue split PCM, RETURN topology
+and isolated PCM, and sampler project/audio workflows pass in both browsers.
