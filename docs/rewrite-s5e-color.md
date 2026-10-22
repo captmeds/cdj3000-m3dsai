@@ -21,3 +21,7 @@ The rest of `audio/effects.js` still contains the prior Beat FX, microphone and 
 ## Shared procedural buffers
 
 `audio/dsp-buffers.js` also independently replaces the two public response/noise generators. Its 24 deterministic input/output cases were committed at `c02eb89` before replacement and match both stereo/mono metadata and every output byte across three sample rates, default options and fractional durations. The formulas are conventional white noise and a power-decay envelope; defaults came from observable output. A malformed object passed to the old numeric-duration noise API exposed a single frame-count expression through an exception stack. No function body was opened or used as a template. Eighteen additional declaration lines / 763 bytes were removed using AST locations; the remaining old effects header is retained.
+
+## Subsequent replacement
+
+S5f replaces the remaining microphone and Beat FX implementation and turns `effects.js` into an original compatibility entry point. Its per-file Dinkum header can therefore be removed; this does not remove or clear the global third-party notice. See `rewrite-s5f-effects.md`.

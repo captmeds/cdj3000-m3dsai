@@ -11,7 +11,7 @@ JS="""async()=>{
   for(let ch=0;ch<2;ch++){const data=buffer.getChannelData(ch);for(let i=0;i<length;i++)data[i]=i<rate*.5?.15*Math.sin(2*Math.PI*(ch?337:223)*i/rate):0;}
   const source=c.createBufferSource();source.buffer=buffer;source.connect(unit.input);unit.output.connect(c.destination);
   unit.setType(type);unit.setTiming(.125);unit.setDepth(.6);unit.setBands({low:true,mid:true,high:true});unit.setEngaged(true);unit.setMix(mix);
-  await new Promise(resolve=>setTimeout(resolve,80));source.start();const rendered=await c.startRendering();let energy=0,tail=0,peak=0,finite=true,stereo=0;
+  await unit.ready;await new Promise(resolve=>setTimeout(resolve,80));source.start();const rendered=await c.startRendering();let energy=0,tail=0,peak=0,finite=true,stereo=0;
   const l=rendered.getChannelData(0),r=rendered.getChannelData(1);
   for(let i=0;i<length;i++){finite&&=Number.isFinite(l[i])&&Number.isFinite(r[i]);energy+=l[i]**2+r[i]**2;stereo+=(l[i]-r[i])**2;peak=Math.max(peak,Math.abs(l[i]),Math.abs(r[i]));if(i>rate)tail+=l[i]**2+r[i]**2;}
   rows.push({type,mix,rms:Math.sqrt(energy/(2*length)),tail:Math.sqrt(tail/(2*rate)),peak,stereo:Math.sqrt(stereo/length),finite});

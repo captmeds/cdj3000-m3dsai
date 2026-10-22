@@ -474,6 +474,7 @@ export class AudioEngine {
     await ctx.audioWorklet.addModule(new URL('./worklet/deck-processor.js', import.meta.url));
     this.ctx = ctx;
     this.buildMaster();
+    await this.beatFx.ready;
     for (const deck of this.rig.decks) this.buildDeckChain(deck);
     this.handFeed();
     this.ready = true;
