@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "platform": "linux",
+  "algorithm": "S4g original tempo-grid estimator",
+  "provenance": {
+    "record": "docs/rewrite-s4g.md#attack-timing-and-load-goldens",
+    "ciHead": "e11259e243a56b7be1e0697c3ac637d9db377bc1",
+    "evidence": "Linux CI produced identical 161.78 BPM / 0.334 s results for both committed compressed fixtures in Chromium and WebKit. Pure Node detectGrid on FFmpeg-decoded first channels independently reproduced these results. Fixture bytes equal S3 recording commit 780ee73. This overlay preserves the frozen S3 load golden and records only the documented intended S4g analysis change."
+  },
+  "fixtures": {
+    "a.flac": "76ed62d7fcc6b47909b8d64f67ea18dc701f845ccf31fd5d28ef29ad169f6b85",
+    "a.mp3": "e8e57c13a5edaf66ae2de96c21a933ae3ef1b8264bfa6ff1205a98c2c0afb293"
+  },
+  "expectedAnalysis": {
+    "chromium/a.flac": { "bpm": 161.78, "off": 0.334 },
+    "chromium/a.mp3": { "bpm": 161.78, "off": 0.334 },
+    "webkit/a.flac": { "bpm": 161.78, "off": 0.334 },
+    "webkit/a.mp3": { "bpm": 161.78, "off": 0.334 }
+  }
+}
