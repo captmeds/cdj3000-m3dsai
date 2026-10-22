@@ -2,6 +2,10 @@
 
 PERFORMANCE opens an original responsive interface over the existing decks, mixer and audio graph. FULL RIG returns to the current rig without loading tracks, stopping transport, resetting controls, or applying a preset. Choosing an individual hardware view or ARRANGE GEAR also leaves Performance first. A new session starts in Full Rig; subsequent reloads restore the chosen view without starting playback.
 
+The default Full Rig places Deck 1 / Mixer / Deck 2 across the top. EFX-1000, RMX-1000, the sampler and IGNITE form one centered vertical stack below the mixer. ARRANGE GEAR starts with the same arrangement, and RESET LAYOUT restores it. Previously saved custom positions/sizes remain intact until reset. Individual hardware views, phone unit navigation and Performance continue to use the same live panels.
+
+Hardware framing includes the mixer's CSS scale and the full height of wrapping fixed bars, including footer size changes. Arrange Gear applies its own size scale once, so the mixer artwork fits its card without cropping.
+
 Desktop has two stacked beat waveforms, Deck 1 / mixer / Deck 2, a collapsible Beat FX section and a searchable track browser. Smaller tablets put the mixer below the decks. Phones stack the sections and offer sticky Deck 1 / Mixer / Deck 2 / Tracks jump buttons. On phones the performance header and master bar show the common actions; the complete toolbar and connection/preset controls are available in FULL RIG.
 
 ADD MUSIC lists local file handles without decoding, playing or uploading them. Search title or artist and choose LOAD 1 / LOAD 2. File handles last for the page session, including switching views. Their recalled metadata requires an explicit file reconnect after reload; use PREP LIBRARY for persistent local audio preparation. Media rows already read into the rig also appear. Existing load lock and decode errors remain visible, and a refused/failed load preserves the current track. PREP LIBRARY and MY MUSIC open their existing interfaces.

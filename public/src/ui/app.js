@@ -322,11 +322,10 @@ function build() {
   mixerPanel.onPhonesOutput = () => { phonesOutput.open(); return null; };
   mixerPanel.onEfxLink = () => { efxLink.open(); return null; };
   mixerPanel.onSettingsFile = (key) => settingsFile[key === 'my.saveFile' ? 'save' : 'pick']();
-  // The rig's arrangement in DOM order as well as on the desk: a deck, the
-  // mixer between the players, the other deck. The grid lays them out in that
-  // one row, and the narrow fallback stacks them in the same order.
+  // Decks flank the mixer at the top of the rig. The remaining hardware shares
+  // the centre column below the mixer, in DOM order as well as on the desk.
   const [leftDeck, rightDeck] = [...deckPanels.values()];
-  // The EFX-1000 sits above the DJM-A9 in the centre column, on the mixer's SEND/RETURN.
+  // The EFX-1000 sits below the DJM-A9, on the mixer's SEND/RETURN.
   efxPanel = new EfxPanel(efxUnit, { getMeter: () => engine.efxMeter || null });
   const centre = document.createElement('div');
   centre.className = 'rig-centre';
@@ -340,7 +339,7 @@ function build() {
     onFxLoop: (v) => { rmxUnit.setFxLoop(v); engine.setFxLoop(rmxUnit.fxLoop); },
   });
   for (const type of ['pointerdown','click']) rmxPanel.root.addEventListener(type, () => powerOn(), true);
-  centre.append(efxPanel.root, mixerPanel.root, rmxPanel.root);
+  centre.append(mixerPanel.root, efxPanel.root, rmxPanel.root);
   stage.append(leftDeck.root, centre, rightDeck.root);
   // MIDI MAP mode scopes (browser extra): binding ids are relative to these.
   for (const [id, panel] of deckPanels) panel.root.dataset.midiScope = `deck${id}`;

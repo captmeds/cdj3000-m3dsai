@@ -30,7 +30,9 @@ export function bottomBar(doc = globalThis.document, vh = globalThis.innerHeight
     const cs = getComputedStyle(n);
     if (cs.position !== 'fixed' || cs.display === 'none' || cs.visibility === 'hidden' || cs.pointerEvents === 'none') continue;
     const r = n.getBoundingClientRect();
-    if (r.height > 0 && r.height < vh / 3) bars.push(r);
+    // The full-rig toolbar and credit can wrap beyond a third of a short phone.
+    // It still intercepts clicks, so reserve the whole visible bar.
+    if (r.height > 0 && r.height < vh) bars.push(r);
   }
   let top = vh;
   for (const r of bars.sort((a,b) => b.bottom - a.bottom)) if (r.bottom >= top - 16) top = Math.min(top, r.top);
@@ -74,10 +76,12 @@ export function attachFit(stage, { onView = () => {} } = {}) {
 
   function frameOn(el) {
     if (!el || isSideways()) { home(); return; }
-    // Native offsets remain stable while an earlier view's transform is animating.
-    let ex = 0, ey = 0, parent = el;
-    while (parent && parent !== stage) { ex += parent.offsetLeft; ey += parent.offsetTop; parent = parent.offsetParent; }
-    const ew = el.offsetWidth, eh = el.offsetHeight;
+    // Cancel the stage's current transform, including an in-flight view transition.
+    // Rects include the mixer's native CSS zoom; offsetWidth/Height do not.
+    const sr = stage.getBoundingClientRect(), er = el.getBoundingClientRect();
+    const renderedScale = sr.width / stage.offsetWidth;
+    const ex = (er.left - sr.left) / renderedScale, ey = (er.top - sr.top) / renderedScale;
+    const ew = er.width / renderedScale, eh = er.height / renderedScale;
     // Fit the whole unit: by width, but never taller than the visible band, so its lower
     // controls are neither off screen nor under the fixed footer (they would get no clicks).
     const byW = (st.vw.w * (1 - 2 * EDGE)) / (ew * st.base);
@@ -244,6 +248,8 @@ export function attachFit(stage, { onView = () => {} } = {}) {
     const observer = new ResizeObserver(schedule); observer.observe(stage);
     // Async toolbar entries can wrap onto another row without resizing the window.
     const header = document.querySelector('.app-header'); if (header) observer.observe(header);
+    // Power/connection status and recording controls can also wrap the fixed footer.
+    for (const bar of document.querySelectorAll('footer, .m3-credit, [data-bottom-bar]')) observer.observe(bar);
   }
   schedule();
   stage.addEventListener('transitionend', () => stage.classList.remove('gliding'));

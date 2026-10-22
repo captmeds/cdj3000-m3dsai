@@ -25,7 +25,25 @@ export class GearWorkspace {
   }
   this.defaults();this.observer=new ResizeObserver(()=>{for(const f of this.frames){f.width=f.root.offsetWidth||f.width;f.height=f.root.offsetHeight||f.height;}this.paint();});for(const f of this.frames)this.observer.observe(f.root);this.dialog.addEventListener('close',()=>this.close(),{once:true});this.paint();close.focus();
  }
- defaults(){let y=20;const order=[['deckA','mixer','deckB'],['efx','rmx'],['djs','ignite']];for(const row of order){let x=20,max=0;for(const id of row){const f=this.frames.find(f=>f.id===id);if(!f)continue;if(!this.state.gear[id])this.state.gear[id]={x,y,width:row.length===3?300:460};const p=this.state.gear[id];max=Math.max(max,f.height*p.width/f.width+48/this.state.zoom);x+=p.width+24;}y+=max+24;}this.size.value=this.state.gear[this.choose.value]?.width||320;}
+ defaults(){
+  const gear=this.state.gear,gap=24,header=44/this.state.zoom;
+  const frame=id=>this.frames.find(f=>f.id===id);
+  let x=20;
+  for(const id of ['deckA','mixer','deckB']){
+   if(!frame(id))continue;
+   if(!gear[id])gear[id]={x,y:20,width:300};
+   x+=gear[id].width+gap;
+  }
+  // Only fill missing positions; opening an existing custom layout never moves it.
+  let previous='mixer';
+  for(const id of ['efx','rmx','djs','ignite']){
+   const f=frame(id),above=frame(previous),p=gear[previous];
+   if(!f||!above||!p)continue;
+   if(!gear[id])gear[id]={x:Math.max(0,p.x+(p.width-300)/2),y:p.y+above.height*p.width/above.width+header+gap,width:300};
+   previous=id;
+  }
+  this.size.value=gear[this.choose.value]?.width||320;
+ }
  paint(){if(!this.opened)return;const z=this.state.zoom;let width=0,height=0;for(const f of this.frames){const p=this.state.gear[f.id];if(!p)continue;const scale=p.width/f.width*z,bodyHeight=f.height*scale;f.card.style.left=p.x*z+'px';f.card.style.top=p.y*z+'px';f.card.style.width=p.width*z+'px';f.card.style.height=bodyHeight+44+'px';f.content.style.transform=`scale(${scale})`;f.content.style.width=f.width+'px';f.content.style.height=f.height+'px';width=Math.max(width,(p.x+p.width)*z+30);height=Math.max(height,p.y*z+bodyHeight+80);}this.canvas.style.width=Math.max(width,this.scroller.clientWidth)+'px';this.canvas.style.height=Math.max(height,this.scroller.clientHeight)+'px';}
  focus(id){const f=this.frames.find(f=>f.id===id);if(!f)return;this.size.value=this.state.gear[id].width;f.card.style.zIndex=String(++this.z);f.card.scrollIntoView({block:'center',inline:'center'});f.handle.focus({preventScroll:true});}
  close(){if(!this.opened)return;this.opened=false;this.drag=null;this.observer?.disconnect();for(const f of this.frames)f.home.replaceWith(f.root);this.frames=[];this.toolbarHome.replaceWith(this.toolbar);this.dialog.remove();this.app.mobile.show(this.previousView);dispatchEvent(new Event('resize'));}
