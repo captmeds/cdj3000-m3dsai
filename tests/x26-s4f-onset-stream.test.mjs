@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {script} from './fixtures/s4/record-onset-stream.mjs';
+import * as M from '../public/src/core/beatgrid.js';
+const gold=JSON.parse(readFileSync(new URL('./fixtures/s4/onset-stream-golden.json',import.meta.url)));
+const actual=script(M);
+const round=x=>typeof x==='number'&&Number.isFinite(x)?+x.toPrecision(12):Array.isArray(x)?x.map(round):x&&typeof x==='object'?Object.fromEntries(Object.entries(x).map(([k,v])=>[k,round(v)])):x;
+assert.equal(actual.length,gold.length);
+for(let i=0;i<gold.length;i++)assert.deepEqual(round(actual[i]),round(gold[i]),'onset stream state '+i);
+console.log(actual.length,'pre-recorded onset preprocessing states pass');
+
+const {script:extra}=await import('./fixtures/s4/record-onset-stream-extra.mjs');
+const extraGold=JSON.parse(readFileSync(new URL('./fixtures/s4/onset-stream-extra-golden.json',import.meta.url)));
+const extraActual=extra(M);assert.equal(extraActual.length,extraGold.length);
+for(let i=0;i<extraGold.length;i++)assert.deepEqual(round(extraActual[i]),round(extraGold[i]),'segmented onset state '+i);
+const {script:tempo}=await import('./fixtures/s4/record-onset.mjs');
+const tempoGold=JSON.parse(readFileSync(new URL('./fixtures/s4/onset-golden.json',import.meta.url)));
+const tempoActual=tempo(M);
+for(let i=0;i<tempoGold.length;i++)assert.deepEqual(round(tempoActual[i]),round(tempoGold[i]),'unchanged tempo/grid state '+i);
+assert.throws(()=>new M.OnsetStream({hop:0}),RangeError);
+console.log(extraGold.length,'segmented/threshold states and',tempoGold.length,'tempo/grid states pass');
