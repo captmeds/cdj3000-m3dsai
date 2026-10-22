@@ -101,3 +101,50 @@ assignment edits and recall, mapped targeting, external ownership, power/view
 cleanup and persistent headphone controls. Existing real-WAV Performance tests
 cover transport and view-switching regressions. These are local browser checks,
 not physical phone, headphone hardware or authenticated production evidence.
+
+### Mix Moments
+
+Mix Moments keeps a volatile, stereo 30-second ring of the existing final
+`masterFormat` recording tap. An original AudioWorklet transfers small PCM blocks
+to a bounded main-thread ring; taking a 30-second copy never runs on the audio
+render thread. Epoch checks discard queued blocks after power/suspension clears. At most eight
+small PCM blocks wait for the UI; an overrun resets the retained window instead
+of stitching discontinuous audio into a clip. It excludes headphone
+CUE, never resumes the rig or enumerates devices, and starts only when the
+existing master context is running. The persistent SAVE 30s action snapshots
+whatever has accumulated (at least half a second), reveals the editor and leaves
+the ring running. A saved moment replaces the previous in-memory clip; audio is
+not persisted or uploaded. Suspension / MASTER OFF clears the retrospective
+buffer; a saved clip survives until discarded or the tab is reloaded.
+
+The workspace editor offers native trim sliders (minimum 0.25 s), bounded DJ
+name/title and three accent colors. Branding alone recalls with the local set
+session. The 9:16 canvas uses the recorded master envelope and bounded, sampled
+deck/FX state; it is a visualizer, not a screen recording. PREVIEW CLIP is muted
+by default; optional audio requires the same explicitly applied headphone route
+as library audition and connects only to CUE. Starting it stops library audition.
+The exported video has native playback controls and starts muted; unmuting those
+controls follows the browser's media output rather than the CUE adapter. Video
+keyboard events cannot trigger deck keyboard shortcuts.
+
+Export creates a real 720x1280, 24 fps MP4 where supported, otherwise WebM, using
+canvas capture and MediaRecorder. It runs for approximately the trim duration on
+an independent silent encoding context, with recorded PCM connected only to its
+MediaStreamDestination. It neither records the live microphone/screen nor feeds
+encoded audio back to the master or headphones. The live decks remain usable.
+Progress and cancellation are available; hiding the tab, leaving Performance or
+powering off cancels an export. Completed videos remain available for download
+when the rig is off. An edit invalidates the old export. All media tracks,
+encoder contexts, timers and object URLs are released on cancel/replace/discard
+or unload. The ring supports 8–96 kHz, one saved clip and one export are retained,
+and encoded output is capped at 64 MiB. Existing full-mix recording is separate.
+
+SHARE VIDEO checks file sharing support only on an explicit click and hands the
+file to the native share sheet. Unsupported file sharing downloads the same file
+instead. Canceling a share retains the video; nothing is posted automatically.
+Native share-sheet delivery is covered by a controlled browser fixture, not a
+physical-device or social-platform publishing claim.
+
+API references: [canvas capture](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/captureStream),
+[MediaRecorder capabilities](https://developer.mozilla.org/en-US/docs/Web/API/MediaRecorder/isTypeSupported_static),
+and [Web Share](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/share).
