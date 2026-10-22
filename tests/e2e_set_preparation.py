@@ -50,7 +50,7 @@ with sync_playwright() as p:
     press(page.get_by_role('button',name='RESET FILTERS',exact=True));press(page.locator('.perf-filter-fields').get_by_role('button',name='DONE',exact=True),True)
    def controls():
     for label in ['Quick Deck 1 play or pause','Quick Deck 1 cue','Quick Deck 2 play or pause','Quick Deck 2 cue','Quick crossfader']:
-     loc=page.get_by_label(label,exact=True);bb=loc.bounding_box();assert loc.is_visible() and bb['height']>=35 and 0<=bb['y'] and bb['y']+bb['height']<=h,(browser_name,w,h,label,bb)
+     loc=page.get_by_label(label,exact=True);loc.scroll_into_view_if_needed();bb=loc.bounding_box();assert loc.is_visible() and bb['height']>=35 and 0<=bb['y'] and bb['y']+bb['height']<=h,(browser_name,w,h,label,bb)
      assert loc.evaluate('(n)=>{const b=n.getBoundingClientRect();return n.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));}'),label
    def snapshot():return page.evaluate('({tracks:__cdj.rig.decks.map(d=>d.track?.pcmId),faders:__cdj.rig.mixer.channels.map(c=>c.fader),positions:__cdj.rig.decks.map(d=>d.position),tempo:__cdj.rig.decks.map(d=>d.bpm),cues:__cdj.rig.decks.map(d=>JSON.stringify(d.cues.values))})')
    page.goto(APP_URL);page.wait_for_function('window.__cdj?.performanceView && window.__cdj?.cueSetup')

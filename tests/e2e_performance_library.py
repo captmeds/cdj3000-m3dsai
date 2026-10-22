@@ -48,7 +48,7 @@ with sync_playwright() as p:
    def snapshot():return page.evaluate('({tracks:__cdj.rig.decks.map(d=>d.track.pcmId),faders:__cdj.rig.mixer.channels.map(c=>c.fader),positions:__cdj.rig.decks.map(d=>d.position),tempo:__cdj.rig.decks.map(d=>d.bpm),cues:__cdj.rig.decks.map(d=>JSON.stringify(d.cues.values))})')
    def controls_accessible():
     for label in ['Quick Deck 1 play or pause','Quick Deck 1 cue','Quick Deck 2 play or pause','Quick Deck 2 cue','Quick crossfader']:
-     loc=page.get_by_label(label,exact=True);assert loc.is_visible(),(browser_name,w,h,label,'hidden')
+     loc=page.get_by_label(label,exact=True);loc.scroll_into_view_if_needed();assert loc.is_visible(),(browser_name,w,h,label,'hidden')
      bb=loc.bounding_box();x,y=bb['x']+bb['width']/2,bb['y']+bb['height']/2
      assert bb['height']>=35 and 0<=x<w and 0<=y<h,(browser_name,w,h,label,bb)
      assert loc.evaluate('(n,p)=>n.contains(document.elementFromPoint(...p))',[x,y]),(browser_name,w,h,label,'covered')

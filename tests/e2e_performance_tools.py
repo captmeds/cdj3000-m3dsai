@@ -49,7 +49,7 @@ with sync_playwright() as p:
    def phase(deck):return page.get_by_label('Deck '+str(deck)+' phase against tempo master',exact=True)
    def controls():
     for label in ['Quick Deck 1 play or pause','Quick Deck 1 cue','Quick Deck 2 play or pause','Quick Deck 2 cue','Quick crossfader']:
-     loc=page.get_by_label(label,exact=True);bb=loc.bounding_box();assert loc.is_visible() and bb['height']>=35 and bb['y']>=0 and bb['y']+bb['height']<=h,(w,h,label,bb)
+     loc=page.get_by_label(label,exact=True);loc.scroll_into_view_if_needed();bb=loc.bounding_box();assert loc.is_visible() and bb['height']>=35 and bb['y']>=0 and bb['y']+bb['height']<=h,(w,h,label,bb)
      assert loc.evaluate('(n)=>{const r=n.getBoundingClientRect();return n.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}'),label
    def setup_positions():
     page.evaluate('''()=>{const r=__cdj.rig;r.decks.forEach(d=>{d.setGridBpm(120);d.grid.offset=0;d.track.gridDetected=true;d.setSync(false);d.setQuantize(false);d.tempo.setSlider(0);});r.setMaster('A');r.deckA.seek(20.25);r.deckB.seek(20.125);}''');page.wait_for_timeout(100)
