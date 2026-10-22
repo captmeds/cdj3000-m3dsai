@@ -19,24 +19,13 @@ function stats(samples, n) {
 
 export class Diagnostics {
   constructor(options = {}) {
-    const { capacity = 400, frameWindow = 240, now = clockNow } = options;
-    Object.assign(this, { capacity, frameWindow, now, echo: false, sink: null });
-    this.entries = [];
-    this.counters = new Map();
-    this.gauges = new Map();
-    this.levelCounts = { debug: 0, info: 0, warn: 0, error: 0 };
-    this.lastError = null;
-    this.started = now();
-    this.phases = new Map();
-    this.intervals = new Float64Array(frameWindow);
-    this.work = new Float64Array(frameWindow);
-    this.frameCount = 0;
-    this.frameIndex = -1;
-    this.frameStart = 0;
-    this.lastFrameAt = null;
-    this.longFrames = 0;
-    this.recentLong = { count: 0, ms: 0 };
-  }
+  this.now = options.now ?? clockNow;
+  this.capacity = options.capacity ?? 400;
+  this.frameWindow = options.frameWindow ?? 240;
+  Object.assign(this, { echo: false, sink: null, entries: [], levelCounts: Object.fromEntries([...LEVEL_NAMES].map((k) => [k, 0])), lastError: null, started: this.now(), frameCount: 0, frameIndex: -1, frameStart: 0, lastFrameAt: null, longFrames: 0, recentLong: { count: 0, ms: 0 } });
+  for (const k of ["counters", "gauges", "phases"]) this[k] = /* @__PURE__ */ new Map();
+  for (const k of ["intervals", "work"]) this[k] = new Float64Array(this.frameWindow);
+}
 
   elapsed() { return Math.round(this.now() - this.started); }
 

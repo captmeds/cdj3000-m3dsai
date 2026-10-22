@@ -79,61 +79,70 @@ export class TrackLoader {
   }
 
   async open(track, file, { analyse = true, meta = null, onProgress = () => {} } = {}) {
-    if (!(await this.whenReady())) throw unsupportedError('unsupported: no track worker');
-    return this.job({ type: 'open', track, file, analyse, meta }, [], STALL_MS, onProgress);
-  }
+  if (!await this.whenReady()) throw unsupportedError("unsupported: no track worker");
+  return this.job({ type: "open", track, file, analyse, meta }, [], jobTimeoutMs(), onProgress);
+}
 
   useRelay() {
-    if (this.state === 'ready') this.worker.postMessage({ type: 'relay' });
-    else this.relayWanted = true;
-  }
+  this.relayWanted = true;
+  if (this.state === "ready") this.worker.postMessage({ type: "relay" });
+}
 
-  want(track, blocks) { if (this.state === 'ready') this.worker.postMessage({ type: 'want', track, blocks }); }
+  want(track, blocks) {
+  if (this.state === "ready") this.worker.postMessage({ type: "want", track, blocks });
+}
 
-  close(track) { if (this.state === 'ready') this.worker.postMessage({ type: 'close', track }); }
+  close(track) {
+  if (this.state === "ready") this.worker.postMessage({ type: "close", track });
+}
 
   job(message, transfer, timeoutMs, onProgress) {
-    const id = this.nextId++;
-    const p = this.expect(id, message, timeoutMs, onProgress);
-    this.worker.postMessage(Object.assign({}, message, { id }), transfer);
-    return p;
-  }
+  const id = this.nextId++;
+  const result = this.expect(id, message, timeoutMs, onProgress);
+  this.worker.postMessage({ ...message, id }, transfer || []);
+  return result;
+}
 
   expect(id, message, timeoutMs, onProgress = null) {
-    return new Promise((resolve, reject) => {
-      const entry = { message, resolve, reject, onProgress, timeoutMs, started: performance.now(), timer: null };
-      entry.timer = setTimeout(() => this.stalled(id), timeoutMs);
-      this.pending.set(id, entry);
-    });
-  }
+  return new Promise((resolve, reject) => {
+    const entry = { message, resolve, reject, onProgress, timeoutMs, started: performance.now(), timer: setTimeout(() => this.stalled(id), timeoutMs) };
+    this.pending.set(id, entry);
+  });
+}
 
   receive(data) {
-    if (data && data.ready) {
-      this.state = 'ready';
-      const feed = this.relayWanted ? null : this.connect();
-      this.worker.postMessage({ type: 'init', feed, wasm: this.wasm, threads: this.threads }, feed ? [feed] : []);
-      this.waiting.splice(0).forEach((res) => res(true));
-      return;
-    }
-    if (data && data.type === 'relay') return this.relay(data.message);
-    if (data && data.type === 'stream-error') return this.log('error', 'tracks.stream', { track: data.track, error: data.error });
-    const entry = this.pending.get(data.id);
-    if (!entry) return;
-    clearTimeout(entry.timer);
-    if (data.progress !== undefined) {
-      entry.timer = setTimeout(() => this.stalled(data.id), entry.timeoutMs);
-      if (entry.onProgress) entry.onProgress(data.progress);
-      return;
-    }
-    this.pending.delete(data.id);
-    if (data.error) {
-      entry.reject(Object.assign(new Error(data.error), { unsupported: data.unsupported, probe: data.probe }));
-      return;
-    }
-    const waited = performance.now() - entry.started - data.ms;
-    this.log('info', 'tracks.job', { kind: entry.message.type, ms: Math.round(data.ms), waitedMs: Math.round(waited) });
-    entry.resolve(data);
+  if (data.ready) {
+    const feed = this.relayWanted ? null : this.connect();
+    this.worker.postMessage({ type: "init", feed, wasm: this.wasm, threads: this.threads }, feed ? [feed] : []);
+    this.state = "ready";
+    for (const resolve of this.waiting.splice(0)) resolve(true);
+    return;
   }
+  if (data.type === "relay") {
+    this.relay(data.message);
+    return;
+  }
+  if (data.type === "stream-error") {
+    this.log("error", "tracks.stream", { track: data.track, error: data.error });
+    return;
+  }
+  const job = this.pending.get(data.id);
+  if (!job) return;
+  clearTimeout(job.timer);
+  if (data.progress !== void 0) {
+    job.timer = setTimeout(() => this.stalled(data.id), job.timeoutMs);
+    if (job.onProgress) job.onProgress(data.progress);
+    return;
+  }
+  this.pending.delete(data.id);
+  if (data.error) {
+    const error = Object.assign(new Error(data.error), { unsupported: data.unsupported, probe: data.probe });
+    job.reject(error);
+    return;
+  }
+  this.log("info", "tracks.job", { kind: job.message.type, ms: data.ms, waitedMs: Math.round(performance.now() - job.started) - data.ms });
+  job.resolve(data);
+}
 
   stalled(id) {
     const entry = this.pending.get(id);

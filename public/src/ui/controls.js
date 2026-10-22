@@ -228,61 +228,68 @@ export function group(title, className = '') {
 
 const METER_SEGMENTS = 12;
 export function meterBar(vertical = true) {
-  const root = el('div', vertical ? 'meter meter-vertical' : 'meter');
-  const segs = Array.from({ length: METER_SEGMENTS }, () => root.appendChild(el('div', 'meter-seg')));
-  return {
-    root,
-    set(level) {
-      const on = Math.round(clampTo(0, 1, level) * METER_SEGMENTS);
-      segs.forEach((s, i) => { s.classList.toggle('lit', i < on); s.classList.toggle('hot', i >= METER_SEGMENTS - 2); });
-    },
-  };
+  const root = el("div", vertical ? "meter meter-vertical" : "meter");
+  const lamps = Array.from({ length: METER_SEGMENTS }, () => el("div", "meter-seg"));
+  root.append(...lamps);
+  return { root, set(level) {
+    const lit = Math.round(clampTo(0, 1, level) * METER_SEGMENTS);
+    lamps.forEach((lamp, index) => {
+      lamp.classList.toggle("hot", index >= METER_SEGMENTS - 2);
+      lamp.classList.toggle("lit", index < lit);
+    });
+  } };
 }
 
 // Hardware-style long-throw slider: slot, cap, optional ticks (every 4th long) and legend.
 // Cap centre runs from `start` over `travel` px along `axis`; `reverse` puts max first;
 // `detent` snaps within 0.6 % of the span; double-click returns to detent or centre.
 export function createSlider({ className = '', axis = 'y', start, travel, min = 0, max = 1, value = 0, reverse = false, detent = null, ticks = 0, legend = '', onInput } = {}) {
-  const root = el('div', ('slider slider-' + axis + ' ' + className).trim());
-  const side = axis === 'y' ? 'top' : 'left';
-  root.append(el('div', 'slider-slot'));
-  if (legend) root.append(el('div', 'slider-legend', legend));
-  if (ticks > 0) for (let i = 0; i <= ticks; i++) {
-    const t = el('div', i % 4 ? 'slider-tick' : 'slider-tick long');
-    t.style[side] = start + (travel * i) / ticks + 'px';
-    root.append(t);
+  const root = el("div", ["slider", "slider-" + axis, className].filter(Boolean).join(" "));
+  const position = axis === "x" ? "left" : "top";
+  root.append(el("div", "slider-slot"));
+  if (legend) root.append(el("div", "slider-legend", legend));
+  for (let index = 0; index <= ticks && ticks > 0; index++) {
+    const tick = el("div", index % 4 === 0 ? "slider-tick long" : "slider-tick");
+    tick.style[position] = start + travel * index / ticks + "px";
+    root.append(tick);
   }
-  const cap = el('div', 'slider-cap');
+  const cap = el("div", "slider-cap");
   root.append(cap);
-  const range = max - min;
-  let v = value;
-  const pos = () => { const f = (v - min) / range; return start + (reverse ? 1 - f : f) * travel; };
-  const draw = () => { cap.style[side] = pos() + 'px'; };
-  const update = (next, emit) => {
-    let n = clampTo(min, max, next);
-    if (detent !== null && Math.abs(n - detent) < range * 0.006) n = detent;
-    if (n === v && !emit) return;
-    v = n;
-    draw();
-    if (emit && onInput) onInput(v);
+  let current = value;
+  const span = max - min;
+  const write = (next, notify) => {
+    current = clampTo(min, max, next);
+    if (detent !== null && Math.abs(current - detent) < span * 6e-3) current = detent;
+    const fraction = span ? (current - min) / span : 0;
+    setStyle(cap, position, start + travel * (reverse ? 1 - fraction : fraction) + "px");
+    if (notify && onInput) onInput(current);
   };
-  const along = (ev) => { const f = pointerFraction(ev, root); return axis === 'y' ? f.ny * root.offsetHeight : f.nx * root.offsetWidth; };
-  let hold = null;
-  root.addEventListener('pointerdown', (ev) => { ev.preventDefault(); root.setPointerCapture(ev.pointerId); hold = { p: along(ev), v: v }; });
-  root.addEventListener('pointermove', (ev) => {
-    if (!hold) return;
-    const d = ((along(ev) - hold.p) / travel) * range * (reverse ? -1 : 1);
-    update(hold.v + d * (ev.shiftKey ? 0.2 : 1), true);
+  let active = null;
+  const point = (event) => {
+    const fraction = pointerFraction(event, root);
+    return axis === "x" ? fraction.nx * root.offsetWidth : fraction.ny * root.offsetHeight;
+  };
+  const move = (event) => {
+    const delta = (point(event) - active.point) / travel * (reverse ? -1 : 1);
+    write(active.value + delta * span * (event.shiftKey ? 0.2 : 1), true);
+  };
+  root.addEventListener("pointerdown", (event) => {
+    active = { id: event.pointerId, point: point(event), value: current };
+    root.setPointerCapture(event.pointerId);
+    event.preventDefault();
   });
-  root.addEventListener('pointerup', () => { hold = null; });
-  root.addEventListener('pointercancel', () => { hold = null; });
-  root.addEventListener('dblclick', () => update(detent ?? (min + max) / 2, true));
-  draw();
-  midiHandle(root, {
-    kind: 'fader',
-    label: legend || className.split(' ')[0] || 'slider',
-    get norm() { return (v - min) / range; },
-    setNorm: (n) => update(min + n * range, true),
+  root.addEventListener("pointermove", (event) => {
+    if (active?.id === event.pointerId) move(event);
   });
-  return { root, set: (n) => update(n, false), get value() { return v; } };
+  for (const type of ["pointerup", "pointercancel"]) root.addEventListener(type, () => {
+    active = null;
+  });
+  root.addEventListener("dblclick", () => write(detent === null ? (min + max) / 2 : detent, true));
+  write(value, false);
+  midiHandle(root, { kind: "fader", label: legend || "slider", get norm() {
+    return span ? (current - min) / span : 0;
+  }, setNorm: (n) => write(min + n * span, true) });
+  return { root, set: (next) => write(next, false), get value() {
+    return current;
+  } };
 }
