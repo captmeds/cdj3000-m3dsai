@@ -81,6 +81,7 @@ jobs:
       - name: Browser tests (Chromium + WebKit)
         timeout-minutes: 55
         run: |
+          set -o pipefail
           sudo mkdir -p /workspace/cdj-mobile /workspace/cdjw/fixtures && sudo chown -R $USER /workspace
           cp tests/fixtures/own-wall.png /workspace/cdjw/fixtures/
           mkdir -p artifacts
@@ -88,6 +89,7 @@ jobs:
           echo $! > static.pid
           sleep 2
           fail=0
+          group_index=0
           browser_tests=(tests/e2e_optin.py tests/e2e_phone.py)
           for t in tests/e2e_*.py; do
             case "$t" in tests/e2e_optin.py|tests/e2e_phone.py) continue ;; esac
@@ -100,8 +102,8 @@ jobs:
               *) group=core ;;
             esac
             [ "$group" = "$BROWSER_GROUP" ] || continue
-            # Stable exhaustive partition: every file runs in exactly one of two shards.
-            shard=$(( $(printf %s "$(basename "$t")" | cksum | cut -d " " -f1) % 2 ))
+            # Exhaustive alternating partition keeps both measured groups balanced.
+            shard=$(( group_index % 2 )); group_index=$(( group_index + 1 ))
             [ "$shard" = "$BROWSER_SHARD" ] || continue
             # QUARANTINE: tests listed in tests/ci-quarantine.txt run but do not fail the build.
             if grep -qx "$(basename $t)" tests/ci-quarantine.txt 2>/dev/null; then
@@ -111,7 +113,7 @@ jobs:
             # Per-test cap: 5 min, then SIGKILL (exit 124/137 = timed out, reported as a failure).
             start=$SECONDS
             limit=300; case "$(basename $t)" in e2e_efx_click.py|e2e_sampler_rack.py|e2e_rmx1000.py|e2e_sync_precision.py|e2e_music.py|e2e_scroll_rig.py|e2e_performance_view.py|e2e_performance_fx.py|e2e_performance_tools.py|e2e_performance_library.py|e2e_set_preparation.py|e2e_rig_session.py|e2e_full_rig.py|e2e_cue_prepared.py) limit=600 ;; esac
-            rc=0; timeout -k 15 $limit python "$t" > "artifacts/$(basename $t).log" 2>&1 || rc=$?
+            rc=0; timeout -k 15 $limit python "$t" 2>&1 | tee "artifacts/$(basename $t).log" || rc=$?
             echo "   ($((SECONDS-start)) s, exit $rc)"
             if [ $rc -ne 0 ]; then [ $rc -ge 124 ] && echo "TIMED OUT: $t"; echo "FAILED: $t"; tail -25 "artifacts/$(basename $t).log"; fail=1; fi
             pkill -f 'ms-playwright|google-chrome.*--headless' 2>/dev/null || true  # no stray browsers between files
