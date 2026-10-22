@@ -611,7 +611,9 @@ class Deck {
     return this.seek(this.position + bars * 4 * this.beatSeconds);
   }
   search(direction = 1, { bars = 2, frames = 1 } = {}) {
-    return this.playing ? this.searchBars(direction * bars) : this.frameSearch(direction, frames);
+    if (!this.playing) return this.frameSearch(direction, frames);
+    const distanceInBars = direction * bars;
+    return this.searchBars(distanceInBars);
   }
   frameSearch(direction = 1, frames = 1) {
     return this.seek(this.position + direction * frames / 75);
@@ -622,11 +624,13 @@ class Deck {
     return this.seek(Math.min(this.duration, this.position + turns * SUPER_FAST_SECONDS_PER_TURN));
   }
   touchWaveform(seconds) {
-    if (this.locked) return null;
-    if (!this.loaded) return null;
-    this.seek(seconds);
-    this.play();
-    return this.position;
+    const canStartHere = !this.locked && this.loaded;
+    if (canStartHere) {
+      this.seek(seconds);
+      this.play();
+      return this.position;
+    }
+    return null;
   }
   touchCueAt(seconds) {
     if (this.locked) return null;
