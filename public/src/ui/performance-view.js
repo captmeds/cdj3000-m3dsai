@@ -43,7 +43,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
     button.addEventListener('click', fn); return button;
   };
   const heading = make('div', 'perf-heading');
-  const title = make('div'); title.append(make('span', 'perf-eyebrow', 'DJPRO3000 / LIVE WORKSPACE'), make('h2', '', 'Performance'));
+  const title = make('div'); title.append(make('span', 'perf-eyebrow', 'PRODJ3000 / LIVE WORKSPACE'), make('h2', '', 'Performance'));
   const audioState = make('span', 'perf-audio-state'); audioState.setAttribute('role', 'status');
   heading.append(title, audioState); root.append(heading);
   const waves = make('section', 'perf-waves'); waves.setAttribute('aria-label', 'Stacked beat waveforms'); root.append(waves);

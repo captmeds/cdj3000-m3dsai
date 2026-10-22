@@ -3,6 +3,8 @@ import { hostOk, mintBoot, verifyBoot, parseRekordboxXmlMeta } from '../worker/p
 import assert from 'node:assert/strict';
 
 assert.equal(hostOk('cdj3000.m3dsai.com'), true);
+assert.equal(hostOk('prodj3000.m3dsai.com'), true);
+assert.equal(hostOk('prodj3000.m3dsai.com.evil.example'), false);
 assert.equal(hostOk('evil.example'), false);
 assert.equal(hostOk('cdj3000-m3dsai.foo.workers.dev'), true);
 

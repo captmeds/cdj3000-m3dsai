@@ -450,7 +450,7 @@ function nodeXml(node, depth) {
 }
 
 /** The library as a DJ_PLAYLISTS document rekordbox can import (File > Import > rekordbox xml). */
-export function exportRekordboxXml(library, { company = 'M3DS AI', name = 'DJPRO3000', version = '' } = {}) {
+export function exportRekordboxXml(library, { company = 'M3DS AI', name = 'PRODJ3000', version = '' } = {}) {
   const tracks = library && library.tracks ? library.tracks : [];
   const tree = library && library.tree ? library.tree : { type: 'folder', name: 'ROOT', children: [] };
   return '<?xml version="1.0" encoding="UTF-8"?>\n'
