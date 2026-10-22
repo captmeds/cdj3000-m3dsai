@@ -1,5 +1,11 @@
 # HANDOFF: DJPRO3000 / cdj3000.m3dsai.com (to Codex)
 
+## Live Stripe subscriptions — 2026-10-23
+
+- **Live v0.1.5**, Cloudflare **4c740d34-ad16-4d20-aa71-dd5528253d2a** at 100%; runtime **bc0aa99d**. Both domains retained. Rollback **87cea43a-de57-4d21-a3cd-6d9c9bd698a1** is v0.1.5 with enforcement off and the same secrets/billing routes. Use this rollback to preserve subscriber management; do not restore old unconfigured billing code after payments begin.
+- **APP_BILLING_ENABLED=1**. migrate-009.sql applied once after recovery export; **8 existing accounts grandfathered**, one launch marker, zero paid members. Registration discloses USD3/month; existing signed-in user shows Free existing-user access and opens decks. Provider Checkout visibly shows $3.00/month USD, automatic tax enabled, adaptive pricing disabled; dedicated portal opens and returns. No payment submitted. Generic public payment link is deactivated; registration creates account-bound Checkout links.
+- **228 unit tests, 12 native billing/signup cases, 14 transport/scroll layout cases**, production build and dry run passed. Both domains: registration/login/health and unsigned webhook rejection checked. GitHub CI is not green; billing/spending restrictions prevent jobs from running. Real/sandbox paid renewal and end-to-end cancellation remain unperformed; local provider fixtures cover those states. Physical audio untested.
+
 ## Stripe activation release prepared — 2026-10-23
 
 - User approved USD3/month for new registrations, existing users free, and restricted key creation/storage in this Worker. Dedicated live product/price, webhook and app-specific portal are configured. Secret values are only in Cloudflare; transient credential transfer files removed.
