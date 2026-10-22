@@ -23,7 +23,7 @@ Webhook `we_1UTTa9ILail2UiuzK6tSHo55`: `https://prodj3000.m3dsai.com/api/subscri
 
 The app, protected assets, APIs and WebSocket relays require legacy access or a confirmed paid period. Account, verification, recovery and billing remain reachable. Return query parameters never unlock access. Raw bounded webhook bodies, fresh signatures, duplicate records, current live customer/subscription/price/invoice checks and atomic updates protect entitlement. Provider failures return retryable 503. Test-mode events cannot grant production access. No card details enter the app.
 
-The reusable payment link `plink_1UTTO7ILail2UiuzUHyWBdBS` is not used for registration because it cannot establish the same secure account binding. Registration uses its own Checkout payment link.
+The reusable payment link `plink_1UTTO7ILail2UiuzUHyWBdBS` is deactivated and not used for registration because it cannot establish the same secure account binding. Registration uses its own Checkout payment link.
 
 ## Validation and rollback
 
