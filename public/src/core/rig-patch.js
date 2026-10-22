@@ -1,7 +1,8 @@
 // Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 // Original patch controller using observed public mixer and audio-bus contracts.
+import {awaitPowerStep} from './power-step.js';
 export class RigPatch {
- constructor(app,djs,ignite){this.app=app;this.djs=djs;this.ignite=ignite;this.poweredOff=false;this.disconnected=false;}
+ constructor(app,djs,ignite){this.app=app;this.djs=djs;this.ignite=ignite;this.poweredOff=false;this.disconnected=false;this.powerListeners=new Set();}
  connect(audio){
   this.disconnected=false;
   const {rig,engine,efx,rmx}=this.app,m=rig.mixer;
@@ -17,9 +18,11 @@ export class RigPatch {
   audio?.setConnected(true);this.tick();return this.describe();
  }
  disconnect(audio){this.app.samplerRack?.master?.set(false);this.disconnected=true;const m=this.app.rig.mixer;m.setInsert(false);m.setInsertSendLevel(0);m.channels[2].setInputSource('DIGITAL');this.djs.syncOn=false;this.ignite.bpmMode='TAP';this.app.efx.bpmMode='TAP';this.app.rmx.bpmMode='TAP';audio?.setConnected(false);return this.describe();}
- async powerOn(audio){const generation=this.powerGeneration=(this.powerGeneration||0)+1;this.poweredOff=false;await audio.ensure();if(this.poweredOff||generation!==this.powerGeneration)return;await this.app.engine.ctx.resume();if(this.poweredOff||generation!==this.powerGeneration)return;await this.app.engine.resumeInputs?.();}
+ watchPower(listener){this.powerListeners.add(listener);return()=>this.powerListeners.delete(listener);}
+ notifyPower(){for(const listener of this.powerListeners)listener();}
+ async powerOn(audio){const generation=this.powerGeneration=(this.powerGeneration||0)+1;this.poweredOff=false;this.notifyPower();const current=()=>!this.poweredOff&&generation===this.powerGeneration,cancel=()=>{if(this.poweredOff){if(this.app.engine.inputsPaused===false)this.app.engine.pauseInputs?.();if(this.app.engine.ctx?.state==='running')this.app.engine.ctx.suspend().catch(()=>{});}},step=operation=>awaitPowerStep(this,current,operation,cancel);if(!await step(()=>audio.ensure()))return false;if(!await step(()=>this.app.engine.ctx.resume()))return false;if(!await step(()=>this.app.engine.resumeInputs?.()))return false;return true;}
  async powerOff(audio){
-  const generation=this.powerGeneration=(this.powerGeneration||0)+1;this.poweredOff=true;this.app.engine.pauseInputs?.();
+  const generation=this.powerGeneration=(this.powerGeneration||0)+1;this.poweredOff=true;this.app.engine.pauseInputs?.();this.notifyPower();
   await this.app.samplerRack?.recorder?.stop();if(generation!==this.powerGeneration)return;
   const {rig,rmx,engine}=this.app;rig.stopAll();this.djs.heldPads.clear();this.djs.repeatCursors.clear();this.djs.stop();audio.midi?.stop();audio.stopCapture?.();
   for(const key of ['rolls','rollOwners','heldRolls','cursors','replayCursors'])this.ignite[key].clear();

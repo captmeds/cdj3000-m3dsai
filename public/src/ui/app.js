@@ -2,6 +2,7 @@
 // Independent application coordinator. Browser extras are original M3DS modules.
 import {requireBootToken} from '../core/guard.js';
 import {Rig} from '../core/rig.js';
+import {awaitPowerStep} from '../core/power-step.js';
 import {AudioEngine} from '../audio/engine.js';
 import {isSupportedAudioFile} from '../audio/library.js';
 import {readAudioTags,fileNameOf} from '../core/media.js';
@@ -48,11 +49,11 @@ async function start(){
  await requireBootToken();const rig=new Rig(),engine=new AudioEngine(rig),efx=new Efx1000(),rmx=new Rmx1000(),midiSettings=new MidiSettings(),midi=new MidiOut({settings:midiSettings}),deckPanels=new Map(),fileSources=new Map(),playerMidi=new Map(),stage=$('#stage');rig.efx=efx;rig.rmx=rmx;
  const app={cloud:{enabled:false},rig,engine,efx,rmx,midi,midiSettings,deckPanels,fileSources,playerMidi,diagnostics};let performanceView=null,rigPlayback=null;let focus='A';const setFocus=id=>{focus=id;for(const [key,p]of deckPanels)p.root.classList.toggle('focused',key===id);};
  async function powerOn(){
-  const patch=app.samplerRack?.patch;if(patch?.poweredOff){patch.poweredOff=false;patch.powerGeneration=(patch.powerGeneration||0)+1;}const generation=patch?.powerGeneration;
-  const current=()=>!patch||(!patch.poweredOff&&patch.powerGeneration===generation);const cancelled=async()=>{if(current())return false;if(patch?.poweredOff){engine.pauseInputs?.();if(engine.ctx?.state==='running')await engine.ctx.suspend();}return true;};
-  if(await cancelled())return false;await engine.unlock();if(await cancelled())return false;await engine.init();if(await cancelled())return false;await engine.ctx.resume();if(await cancelled())return false;
-  if(engine.inputsPaused){await engine.resumeInputs?.();if(await cancelled())return false;}await engine.attachEfx1000();if(await cancelled())return false;await engine.attachRmx1000();if(await cancelled())return false;
-  if(app.audioPanel&&!app._audioRestored){app._audioRestored=true;await app.audioPanel.restore();if(await cancelled())return false;}status('Audio ready');return true;
+  const patch=app.samplerRack?.patch;if(patch?.poweredOff){patch.poweredOff=false;patch.powerGeneration=(patch.powerGeneration||0)+1;patch.notifyPower?.();}const generation=patch?.powerGeneration;
+  const current=()=>!patch||(!patch.poweredOff&&patch.powerGeneration===generation);const cancelled=()=>{if(current())return false;if(patch?.poweredOff){if(engine.inputsPaused===false)engine.pauseInputs?.();if(engine.ctx?.state==='running')engine.ctx.suspend().catch(()=>{});}return true;},step=operation=>awaitPowerStep(patch,current,operation,cancelled);
+  if(cancelled())return false;if(!await step(()=>engine.unlock()))return false;if(!await step(()=>engine.init()))return false;if(!await step(()=>engine.ctx.resume()))return false;
+  if(engine.inputsPaused&&!await step(()=>engine.resumeInputs?.()))return false;if(!await step(()=>engine.attachEfx1000()))return false;if(!await step(()=>engine.attachRmx1000()))return false;
+  if(app.audioPanel&&!app._audioRestored){app._audioRestored=true;if(!await step(()=>app.audioPanel.restore()))return false;}status('Audio ready');return true;
  }
  app.powerOn=powerOn;
  for(const d of rig.decks){d.setSettingsStore(store('cdj:deck:'+d.id+':'));d.setHotCueStore(store('cdj:hotcues:'));const panel=new DeckPanel(d,engine,{onFocus:setFocus});deckPanels.set(d.id,panel);playerMidi.set(d.id,new PlayerMidi({deck:d}));panel.onSync=()=>rig.toggleSync(d.id);panel.onMaster=()=>rig.setMaster(d.id);panel.getMasterDeck=()=>rig.masterDeck;panel.onKeySync=()=>d.keySyncTo(rig.masterDeck?.track);panel.onPlayEmpty=()=>panel.fileInput.click();panel.fileInput.addEventListener('change',()=>app.loadFiles(d.id,panel.fileInput.files));panel.onInsertMedia=()=>panel.fileInput.click();panel.onFileEntry=async entry=>{const file=fileSources.get(entry.fileKey)||entry.file||await app.rekordbox?.fileFor(entry);if(!file){panel.note('Reconnect the music folder to load this track');return false;}await app.loadFile(d.id,file,{name:entry.name,artist:entry.artist});app.rekordbox?.apply(d,entry);return true;};panel.onTrackInstalled=()=>invalidate();panel.root.addEventListener('dragover',e=>e.preventDefault());panel.root.addEventListener('drop',e=>{e.preventDefault();app.loadFiles(d.id,e.dataTransfer.files);});d.setMediaLoader(entry=>panel.loadEntry(entry));}
