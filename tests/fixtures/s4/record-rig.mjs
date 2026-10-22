@@ -10,7 +10,7 @@ const r6 = x => (typeof x === 'number' && Number.isFinite(x) ? Math.round(x * 1e
 const out = v => typeof v === 'symbol' ? 'SYMBOL:' + v.description : v && typeof v === 'object' ? (typeof v.id === 'string' && v.playhead ? { deck: v.id } : JSON.parse(JSON.stringify(v, (k, x) => r6(x)))) : r6(v);
 function snap(r) {
   return { master: r.masterDeckId, decks: r.decks.map(d => ({ id: d.id, ch: d.mixerChannel, master: d.master, sync: d.sync, sf: r6(d.syncFactor), slider: r6(d.tempo.slider), rate: r6(d.tempo.rate), lock: d.tempo.syncLock,
-    pos: r6(d.position), playing: d.playing, trim: r6(d.playhead.syncTrim), bpm: r6(d.bpm), loaded: d.loaded })), fxBpm: r6(r.mixer.beatFx.measuredBpm), fxAuto: r.mixer.beatFx.autoMeasured,
+    pos: r6(d.position), playing: d.playing, trim: r6(d.playhead.syncTrim), bpm: r6(d.bpm), loaded: d.loaded })), fxBpm: r6(r.mixer.beatFx.measuredBpm), fxAuto: r.mixer.beatFx.autoMeasured, chans: r.mixer.channels.map(c => c.crossfaderAssign + "/" + c.source).join(" "),
     stateKeys: Object.keys(r.state()).join(','), stateMaster: r.state().master };
 }
 const track = (bpm, offset, dur = 240) => ({ name: 't' + bpm, duration: dur, bpm, beatgrid: { bpm, offset }, waveform: [] });
