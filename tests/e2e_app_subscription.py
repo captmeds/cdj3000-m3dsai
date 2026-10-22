@@ -22,6 +22,7 @@ def user(uid):
     users.append((uid, token))
 user('old_fixture')
 sql('\n'.join(line for line in (ROOT/'migrate-009.sql').read_text().splitlines() if not line.lstrip().startswith('--')))
+sql("INSERT INTO app_subscriptions(user_id,stripe_customer) VALUES('old_fixture','cus_local_legacy');")
 user('new_fixture')
 user('paid_fixture')
 sql(f"INSERT INTO app_subscriptions(user_id,status,paid_until) VALUES('paid_fixture','active',{int(time.time())+3600});")
@@ -90,6 +91,14 @@ try:
                 page.screenshot(path=str(STATE/f'{engine}-{width}.png'))
                 context.add_cookies([{'name':'__Host-m3sess','value':users[0][1],'url':BASE+'/','secure':True,'httpOnly':True,'sameSite':'Lax'}])
                 page.goto(BASE+'/auth/subscription'); assert 'Your app access stays free' in page.locator('body').inner_text()
+                manage=page.get_by_role('button',name='Manage billing account',exact=True)
+                manage.scroll_into_view_if_needed()
+                box=manage.bounding_box(); x=box['x']+box['width']/2; y=box['y']+box['height']/2
+                if width<900: page.touchscreen.tap(x,y)
+                else: page.mouse.move(x,y); page.mouse.down(); page.wait_for_timeout(120); page.mouse.up()
+                page.wait_for_function("document.querySelector('#subscription-message').textContent.includes('not available')")
+                assert manage.is_enabled()
+                assert page.get_by_role('link',name='Back to decks',exact=True).is_visible()
                 assert not errors, errors
                 results.append({'browser':engine,'width':width,'height':height,'pass':True})
                 context.close()
