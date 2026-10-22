@@ -10,6 +10,7 @@ with sync_playwright() as p:
    errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
    page.goto(APP_URL);page.wait_for_function('window.__cdj?.samplerRack')
    def press(button):
+    button.scroll_into_view_if_needed();page.wait_for_timeout(80)
     r=button.bounding_box();x,y=r['x']+r['width']/2,r['y']+r['height']/2
     if (w<600 or h<500):page.touchscreen.tap(x,y)
     else:page.mouse.move(x,y);page.mouse.down();page.wait_for_timeout(110);page.mouse.up()
