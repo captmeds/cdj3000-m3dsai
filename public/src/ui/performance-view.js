@@ -36,10 +36,12 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
   const waves = make('section', 'perf-waves'); waves.setAttribute('aria-label', 'Stacked beat waveforms'); root.append(waves);
   const desk = make('div', 'perf-desk'); root.append(desk);
   const note = make('p', 'perf-note', 'Load your music to begin. Audio stays on this device.'); note.setAttribute('role', 'status');
-  const say = message => text(note, message);
+  const say = message => { text(note, message); library.classList.remove('has-preview-status'); };
   const preview = new LibraryPreview(app, () => renderPreview());
   let previewContext = null;
-  const stopOnSuspend = () => { if (previewContext?.state !== 'running') preview.stop('Audio suspended. Press MASTER ON before previewing.', true); };
+  const stopOnSuspend = () => {
+    if (previewContext?.state !== 'running' && ['loading', 'playing'].includes(preview.state.status)) preview.stop('Preview stopped: audio suspended.', true);
+  };
 
   // Native buttons retain their keyboard behavior. Tab navigates this interface
   // rather than the hardware view's deck-switching shortcut; sliders never trigger
@@ -214,6 +216,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
   }
   function renderPreview() {
     const state = preview.state, active = ['loading', 'playing'].includes(state.status);
+    library.classList.toggle('has-preview-status', !!state.message);
     stopPreview.hidden = !active; previewMessage.hidden = !state.message;
     text(previewMessage, state.message); previewMessage.dataset.status = state.status;
     for (const button of list.querySelectorAll('[data-preview]')) {

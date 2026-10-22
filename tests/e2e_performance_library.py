@@ -69,7 +69,7 @@ with sync_playwright() as p:
    before=snapshot();preview();assert page.evaluate('__cdj.performanceView.preview.source===null')
    assert 'HEADPHONE SETUP' in page.locator('.perf-preview-message').inner_text()
    assert snapshot()['tracks']==before['tracks']
-   press(page.locator('[data-control=cue-setup]'),True);box=page.locator('.cue-setup');box.get_by_label('Routing mode',exact=True).select_option('split')
+   press(page.locator('.perf-library-sources>summary'),True);press(page.locator('.perf-library-sources').get_by_role('button',name='HEADPHONE SETUP',exact=True),True);box=page.locator('.cue-setup');box.get_by_label('Routing mode',exact=True).select_option('split')
    box.get_by_label('CUE to MASTER mix',exact=True).press('Home');box.get_by_label('Headphone level',exact=True).press('End')
    press(box.get_by_role('button',name='APPLY CUE SETUP',exact=True));page.wait_for_function('__cdj.cueSetup.setup.active');press(box.get_by_role('button',name='DONE',exact=True),True)
    before=snapshot()
