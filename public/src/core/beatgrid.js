@@ -1,8 +1,8 @@
+// Portions (c) Dinkum, MIT, see THIRD-PARTY-NOTICES.md. Other parts Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 import {BeatGrid,TapTempo} from './grid-timing.js';
 import { ONSET_REFERENCE_RATE, ONSET_WARM_WINDOWS, FINE_ONSET_LEAD, onsetSettings, onsetDifference, onsetEnvelope, OnsetStream, onsetPeaks } from './onset-envelope.js';
 export { ONSET_REFERENCE_RATE, ONSET_WARM_WINDOWS, FINE_ONSET_LEAD, onsetSettings, onsetDifference, onsetEnvelope, OnsetStream, onsetPeaks };
 export {BeatGrid,TapTempo};
-// Portions (c) Dinkum, MIT, see THIRD-PARTY-NOTICES.md. Other parts Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 import { clamp } from './units.js';
 
 /**

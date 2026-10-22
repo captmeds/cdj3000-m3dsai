@@ -14,6 +14,7 @@ import {SamplerMaster} from '../core/sampler-master.js';
 import {RigPatch} from '../core/rig-patch.js';
 import {MidiClock} from '../core/midi-clock.js';
 import {IgniteMidi} from '../core/ignite-midi.js';
+import {igniteBrowse} from './ignite-browse.js';
 import {IGNITE_TUNES} from '../core/rmx-ignite.js';
 import {packProject,unpackProject} from '../core/sampler-project.js';
 const make=(tag,text='')=>{const n=document.createElement(tag);n.textContent=text;return n;};
@@ -60,7 +61,8 @@ async function mount(app){
   d.finish();
  };
  const djsPanel=new DjsPanel(djs,{ensure:()=>audio.ensure(),wake,browse:()=>browse('djs',()=>djs.selected),project,master:()=>master.set(!master.enabled),sync:()=>{if(master.enabled)master.set(false);djs.syncOn=!djs.syncOn;},utility:()=>utility('djs')});
- const ignitePanel=new IgnitePanel(ignite,{wake,browse:()=>browse('ignite',()=>ignite.selected),utility:()=>utility('ignite')});
+ const openIgniteBrowse=igniteBrowse({ignite,audio,status,dialog,pickFile,render:()=>ignitePanel.render()});
+ const ignitePanel=new IgnitePanel(ignite,{wake,browse:()=>openIgniteBrowse().catch(e=>status(e.message)),utility:()=>utility('ignite')});
  for(const panel of [djsPanel,ignitePanel]){const wakeControl=event=>{if(!event.target.closest('[data-control=power-off-rig]'))wake();};panel.root.addEventListener('pointerdown',wakeControl,true);panel.root.addEventListener('click',wakeControl,true);}
  const routing=make('div');routing.className='sampler-route';const routeText=make('span'),route=make('button','ENABLE MIXER INSERT');route.addEventListener('click',()=>app.rig.mixer.setInsert(true));routing.append(routeText,route);ignitePanel.root.append(routing);
  const djsRouting=make('div');djsRouting.className='sampler-route';const djsRouteText=make('span'),djsRoute=make('button','PATCH CH3 TO LINE');djsRoute.addEventListener('click',()=>app.rig.mixer.channels[2].setInputSource('LINE'));djsRouting.append(djsRouteText,djsRoute);djsPanel.root.append(djsRouting);

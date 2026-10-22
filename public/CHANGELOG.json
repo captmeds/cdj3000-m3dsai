@@ -3,6 +3,15 @@
  "entries": [
 {
   "date": "2026-10-22",
+  "version": "0.0.96",
+  "title": "IGNITE sample browse",
+  "added": [
+    "IGNITE BROWSE opens a sample browser: FAVORITE BANK, BANK SELECT (built-in or your saved banks), TEMPORARY BANK for the selected slot, SAVE CURRENT BANK and LOAD FILE.",
+    "Saved banks and samples stay in this browser. Manufacturer Sample Manager/USB banks are not supported."
+  ]
+},
+{
+  "date": "2026-10-22",
   "version": "0.0.95",
   "title": "TRACKS list no longer hidden; About text",
   "changed": [
