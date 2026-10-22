@@ -13,7 +13,7 @@ try: urllib.request.urlopen(BASE + '/healthz', timeout=5).read()
 except Exception as e: print(f'SKIP e2e_optin: needs the Worker at {BASE}: {e}'); sys.exit(0)
 sql('DELETE FROM rate_limits')
 os.makedirs(f'{TEST_WORKSPACE}/cdj-mobile', exist_ok=True)
-LABEL = 'Send me DJPRO3000 product updates and news (unsubscribe anytime)'
+LABEL = 'Send me PRODJ3000 product updates and news (unsubscribe anytime)'
 def signup(pg, em, tick):
   pg.goto(BASE + '/auth/register')
   pg.fill('#full_name', 'Optin Test'); pg.fill('#email', em); pg.fill('#password', 'correct-horse-9'); pg.fill('#phone', '0812-3456-7890')
