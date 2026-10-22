@@ -1,5 +1,17 @@
 # HANDOFF: DJPRO3000 / cdj3000.m3dsai.com (to Codex)
 
+## Live PRODJ3000 launch checkpoint — 2026-10-23
+
+This checkpoint supersedes the older public-address and live-version entries below; the independent audio rewrite remains separate.
+
+- App: **https://prodj3000.m3dsai.com**, live **v0.1.4**, Cloudflare **570dcea8-4d4f-4b44-918d-9d55494b8e01**, source merge **ba62c599** / PR #52. Rollback **6c0a0d08-0f7b-442d-9fed-4c0bbdd0314c** (v0.1.3). Both old/new hostnames, login 200, protected subscription redirect and healthz verified. Same user/library/room bindings; cookies and browser-local data remain origin scoped.
+- Sales page: **https://m3dsai.com/prodj3000/**, website PR #60 / main **b1a7f218**, Pages **e96e936b-f572-4078-bdd3-403e5a0fba9e**. Menu/footer/portfolio/sitemap, feature tour, signup/login, US$3 monthly plan and FAQ live. Desktop/mobile inspected.
+- Optional membership: **app_subscriptions** and **app_subscription_events**, additive migrate-008.sql applied remotely. **/auth/subscription** shows renewal date/days remaining. Dedicated PRODJ_STRIPE_* credentials are not configured, so checkout is unavailable. No charge, paid subscription, paid storage or existing-user paywall enabled. docs/prodj3000-launch.md contains activation instructions.
+- CRM PR #82 / merge **809a4335**, Worker **feab317a-ec37-4698-8255-2023cc2e0846**; rollback **d7e087d9-dd0b-4ae4-8b63-14541841e7ae**. Both addresses accepted; versioned membership metadata and prodj3000-paid tag supported. Marketing consent stays separate. Live readback: **7/7 eligible signups linked, 7 new-format CRM profiles, 0 pending profiles/consent, 0 paid members**. Historical unverified test user was not backfilled. No synthetic production user added.
+- Local validation: **218 app tests, 559 CRM tests, 4 website tests**, builds and dry runs pass. Hosted app/security jobs did not start due GitHub account billing/spending restriction. No Linux CI or physical-audio claim.
+- Parallel **PR #53 / feature/app-subscription** proposes new-registration access gating. Reconcile its differently shaped **migrate-008.sql**, app_accounts ledger and billing routes with the live app_subscriptions design before merging/deploying. Avoid dual billing ledgers and preserve the new domain/CRM release. No messaging to the other chat was authorized or sent.
+- Stripe catalogue contains existing **PRODJ3000 App Access**, product **prod_VUSHhLrLHa3JbK**, live **US$3/month**, price **price_1UTTN2ILail2UiuzYufTSDfU**, in merchant **acct_1A6HQbILail2Uiuz**. Verified in dashboard; this chat did not create it. Use this product instead of creating a duplicate. Credential/webhook access still needs action-time confirmation.
+
 Written 2026-10-21 15:20 WIB by Grok Bot (the Delivery executor). This brief is meant to be
 self-contained. All times are WIB (UTC+7).
 
@@ -314,9 +326,6 @@ git tag live-vNN-<8hex>; git push origin HEAD:main --tags        # never force-p
 - Production health/login returned 200, protected unauthenticated app 302. Signed-in Chrome confirmed v0.1.3, capture, trim to 2 seconds, preview and actual MP4 ready at 720x1280 / 2.042933 seconds. Fixed playback controls remained accessible. Screenshot in user outputs. No actual social posting or physical device claim.
 - CI remains separate from local evidence. User subsequently requested a 30-second IG promo and $3/month app subscription; this overrides the prior no-billing instruction for app access only. Paid storage remains disabled.
 
-## 2026-10-23 App subscription and IG promo continuation
-- User approved $3 USD/month for new registrations; all existing users remain free. Stripe owner login: medsdeb74@gmail.com. Paid storage stays disabled.
-- Branch `feature/app-subscription` prepares registration pricing, account-bound Checkout links, portal, paid app/API/assets/WebSocket gate, signed authoritative webhook reconciliation, one-time grandfather snapshot in migrate-008.sql. APP_BILLING_ENABLED is absent in production and no billing migration/resource/payment has run. See docs/app-subscription.md for activation/rollback.
-- 221 Node tests pass, production build/Worker dry run pass. Final disposable local HTTPS Worker registration/gate/CSP checks and 12 Chromium/WebKit browser cases across six sizes pass. Provider behavior is fixture-only; authenticated real Stripe setup/staging payment validation remain pending.
-- IG promo: ChatCut project `4eb537d2-4e24-4123-b6e4-ba6863e6916a`, timeline `55149831-5c52-409b-9fc9-485f0e583453`; approved focus full rig/sampler/effects, voice Alex, original music bed. Browser export `cf8b5dd4-5d9c-4480-b26a-fc7edd487f49` completed. Native preview download recovered to outputs/DJPRO3000-Instagram-30s.mp4; ffprobe confirms H.264 1080x1920 / 30s video and AAC 30.08s. No social posting.
-- Production remains v0.1.3 / `6c0a0d08-0f7b-442d-9fed-4c0bbdd0314c`, rollback v0.1.2 / `5373d974-d63c-486e-a333-928857e37da2`. Mix Moments PR #51 is merged (`eb749b394ffacd507d810df26651dedb2463f5dc`). No fresh runtime CI green claim.
+## PRODJ3000 domain and membership — 2026-10-23
+
+Isolated implementation branch feature/prodj3000-domain is based on merged live v0.1.3 (eb749b3), not the pending full audio rewrite. Candidate v0.1.4 adds prodj3000.m3dsai.com alongside the old hostname, product branding, optional US$3/month app membership and an authenticated renewal screen. Details and deploy order: docs/prodj3000-launch.md. Requires additive migrate-008.sql and the compatible CRM signup endpoint before deployment. No paid storage activation or existing-user paywall. Merchant credentials were absent; payment collection is not live. Refresh actual live IDs before publishing.

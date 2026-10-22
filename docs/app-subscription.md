@@ -1,46 +1,32 @@
-# DJPRO3000 app subscription
+# PRODJ3000 app subscriptions
 
-New registrations subscribe for **$3 USD per month**. Existing users at launch keep free app access. This is independent of music-storage billing: do not configure `STRIPE_STORAGE_PRICE_ID` or its webhook secret. The 100 MB library remains available to app subscribers and grandfathered users.
+New registrations require **USD $3 per month**, billed monthly until canceled. Existing users at the one-time launch snapshot retain free app access. Applicable tax is displayed by Stripe. Paid music storage remains disabled and separate.
 
-## Current state
+## Provider configuration
 
-Implementation is prepared behind `APP_BILLING_ENABLED=1`; production activation is pending authenticated access to the owner's Stripe account (`medsdeb74@gmail.com`). No live product, payment link, subscription, customer, charge, or database migration has been created by this change. Production Mix Moments remains v0.1.3.
+Merchant `acct_1A6HQbILail2Uiuz` (m3dsai). Product `prod_VUSHhLrLHa3JbK`; live recurring price `price_1UTTN2ILail2UiuzYufTSDfU`. Restricted key scopes: Customers, Customer Portal and Checkout Sessions write; Prices, Invoices and Subscriptions read. Cloudflare secrets contain the credential and webhook secret; no values belong in source or logs.
 
-## Registration and access
+- `PRODJ_STRIPE_SECRET_KEY`
+- `PRODJ_STRIPE_PRICE_ID`
+- `PRODJ_STRIPE_WEBHOOK_SECRET`
+- `PRODJ_STRIPE_PORTAL_CONFIG_ID`: `bpc_1UTTcjILail2UiuzUkh2q3QO`
 
-When enabled, registration explains the recurring price before account creation. After required email/phone steps, `/auth/subscribe` offers a same-origin POST to `/api/app-billing/checkout`. The server creates an account-bound Stripe Checkout subscription session and redirects to its unique HTTPS payment link. A generic reusable public link cannot establish entitlement by itself. Only the subscription page permits form redirects to the exact Stripe Checkout and billing-portal HTTPS hosts; the global app policy is unchanged.
+Dedicated portal permits invoices, payment updates and cancellation at period end; subscription switching and pause remain off. Other apps' default portal is untouched.
 
-The app, protected assets, APIs and both WebSocket relays require either a grandfathered account or a paid period. Account, email verification, password recovery and subscription management remain reachable. Redirect query parameters never grant access. An expired paid period closes access without deleting the user's account or library.
+Webhook `we_1UTTa9ILail2UiuzK6tSHo55`: `https://prodj3000.m3dsai.com/api/subscription/webhook`, five events: checkout.session.completed, invoice.paid, invoice.payment_failed, customer.subscription.updated, customer.subscription.deleted. Snapshot version 2026-06-24.dahlia uses an already enabled merchant version (Stripe limits the account to three distinct versions). Event bodies identify resources only: authoritative API reads explicitly use 2025-06-30.basil.
 
-Signed webhooks at `/api/app-billing/webhook` refetch authoritative Stripe objects, verify live USD 300-cent monthly licensed pricing, customer/user binding, subscription purpose and the latest paid invoice. Bounded raw bodies, five-minute HMAC freshness, duplicate event records and atomic D1 batches protect processing. Failures return 503 for Stripe to retry. Test-mode events never grant production access. No card details enter the app.
+## Registration and entitlement
 
-## Activation checklist
+`APP_BILLING_ENABLED=1` enforces paid access. Registration discloses the recurring price. Required email/phone steps precede checkout. `/auth/subscription` creates an account-bound Checkout URL via same-origin POST `/api/subscription/checkout`; `/api/subscription/portal` opens customer management. The old `/auth/subscribe` address redirects. Checkout explicitly disables adaptive currency conversion and enables automatic tax, matching the USD offer.
 
-1. Sign in to the intended Stripe business account. Confirm that live payments and USD recurring subscriptions are available.
-2. Create **DJPRO3000 App Access**, with a single active **USD $3.00 / month** licensed recurring price. No trial, coupon, metered price, adjustable quantity or storage upsell. Record its `price_…` ID.
-3. Enable a Stripe customer portal that permits payment-method updates and cancellation. Test that cancellation is available to the same customer. The app's Manage subscription POST creates a fresh portal session.
-4. Add a webhook endpoint: `https://cdj3000.m3dsai.com/api/app-billing/webhook`, API version `2025-06-30.basil`. Subscribe to `checkout.session.completed`, `invoice.paid`, `invoice.payment_failed`, `customer.subscription.updated` and `customer.subscription.deleted`.
-5. Enter secrets directly in a trusted terminal; never paste their values in chat, source, logs or PRs:
+`app_subscriptions` and `app_subscription_events` (migrate-008.sql) are the canonical membership/CRM records. No parallel app_accounts ledger is used. Apply migrate-009.sql once immediately before activation after a D1 recovery export: it snapshots existing users into app_free_accounts and writes a permanent app_billing_launch marker. Reruns never grandfather later signups. Never run it automatically during builds or ordinary deploys.
 
-   ```sh
-   npx -y wrangler@4.86.0 secret put STRIPE_SECRET_KEY
-   npx -y wrangler@4.86.0 secret put STRIPE_APP_WEBHOOK_SECRET
-   npx -y wrangler@4.86.0 secret put STRIPE_APP_PRICE_ID
-   ```
+The app, protected assets, APIs and WebSocket relays require legacy access or a confirmed paid period. Account, verification, recovery and billing remain reachable. Return query parameters never unlock access. Raw bounded webhook bodies, fresh signatures, duplicate records, current live customer/subscription/price/invoice checks and atomic updates protect entitlement. Provider failures return retryable 503. Test-mode events cannot grant production access. No card details enter the app.
 
-6. Validate the exact product, checkout, paid renewal, failed payment, cancellation and portal in a Stripe sandbox against an isolated staging database. Unit provider fixtures are engineering checks, not evidence of a real Stripe payment. The production handler intentionally ignores test events.
-7. Immediately before enabling, save current production/rollback versions, export a D1 recovery snapshot and run `migrate-008.sql` once. Its launch marker makes reruns safe: only users present on the first run are grandfathered. Do not run it during ordinary deploy/build/CI. Verify existing owner/user rows have `grandfathered=1` and new fixture rows do not.
-8. Set `APP_BILLING_ENABLED=1` in Worker vars and deploy the reviewed release. Preserve existing bindings/secrets and verify production registration, existing-user access, checkout's displayed price and signed paid entitlement. Do not submit a real card/payment without a separately authorized payer.
+The reusable payment link `plink_1UTTO7ILail2UiuzUHyWBdBS` is not used for registration because it cannot establish the same secure account binding. Registration uses its own Checkout payment link.
 
-## Rollback
+## Validation and rollback
 
-Removing/disabling `APP_BILLING_ENABLED` opens app access without changing subscription or grandfathering records. It does **not** cancel subscriptions at Stripe. If a billing launch is rolled back, pause new checkout and explicitly manage affected Stripe subscriptions; rolling back Worker code alone must not leave customers paying for unavailable access. Preserve migration tables and the launch marker.
+228 local unit tests and Chromium/WebKit browser checks cover legacy access, expiration, CSRF, price contract, forged returns/signatures, duplicate/late/canceled events and responsive signup. Provider responses are mocked in unit tests; they are not a completed live payment or a sandbox renewal test. Live Checkout creation is verified separately without submitting payment.
 
-## Local checks
-
-```sh
-node --test tests/app-billing.test.mjs
-~/.venvs/cdj-pw158/bin/python tests/e2e_app_subscription.py
-```
-
-The unit suite uses real isolated SQLite and mocked provider responses. The HTTPS browser suite uses a disposable local Worker/D1 state, Chromium and WebKit at desktop, phone, tablet and landscape sizes. It makes no real Stripe requests or charges.
+Disable APP_BILLING_ENABLED to restore free app access; preserve grandfathering and membership tables. Disabling access enforcement does not cancel Stripe subscriptions. Do not roll back to code that lacks billing management after accepting subscribers. Never delete the one-time marker or rerun launch with a fresh marker.
