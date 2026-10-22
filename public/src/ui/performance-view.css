@@ -112,7 +112,7 @@ body.performance-active .master-rig-state{font-size:10px}
 }
 @media(max-width:600px){
  .performance-view{padding:14px 10px 24px;scroll-padding-top:56px}
- .perf-jumps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;position:sticky;top:-14px;z-index:3;padding:6px 0;margin:0 0 10px;background:#090e17}
+ .perf-jumps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;position:sticky;top:-14px;z-index:3;padding:6px 0;margin:0 0 10px;background:#090e17}
  .performance-view .perf-jumps button{font-size:10px;padding:8px 4px}
  .perf-deck,.perf-mixer,.perf-library{scroll-margin-top:8px}
  .perf-heading{margin-bottom:12px}
@@ -299,3 +299,17 @@ body.performance-active .master-rig-state{font-size:10px}
  body.performance-active .view-switch{gap:4px}
  body.performance-active .view-switch>button{font-size:10px;padding:8px}
 }
+/* Performance macros share the existing mixer Beat FX slot. */
+.perf-fx-bank{padding:14px;border:1px solid #52647c;border-radius:10px;background:#101d2d;margin:12px 0}
+.perf-fx-bank-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.perf-fx-bank h3{font-size:12px;letter-spacing:.1em}
+.perf-fx-hint,.perf-fx-status,.perf-fx-caption{font-size:11px;line-height:1.5;color:#c0d2e8}
+.perf-fx-status{color:#8ae7ca;min-height:18px}
+.perf-fx-pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.perf-fx-card{min-width:0}.performance-view .perf-fx-pad{width:100%;min-height:72px;touch-action:none;user-select:none;overflow-wrap:anywhere}
+.performance-view .perf-fx-pad[aria-pressed=true]{background:#205e51;border-color:#88f6cc;color:white}
+.perf-fx-caption{display:block;min-height:36px;margin:6px 0}
+.perf-fx-card summary{min-height:44px;padding:10px 0;cursor:pointer;font-size:12px}
+.perf-fx-card label{display:block;font-size:11px;margin:6px 0}.perf-fx-card select,.perf-fx-card input{display:block;width:100%;min-width:0;min-height:44px}
+.perf-fx-card input:not([type=range]){background:#091522;color:#eaf2ff;border:1px solid #60758e;border-radius:5px;padding:8px;font:inherit}
+@media(max-width:800px){.perf-fx-pads{grid-template-columns:repeat(2,minmax(0,1fr))}}

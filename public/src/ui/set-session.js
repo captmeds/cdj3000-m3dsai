@@ -1,6 +1,7 @@
 // Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 // Versioned browser-local metadata only. File handles, PCM and transport state
 // are deliberately excluded; recalling a set cannot start or route audio.
+import { cleanFxPads } from './performance-fx.js';
 export const SET_SESSION_KEY = 'djpro3000:performance-set:v1';
 const limit = 500;
 const string = value => typeof value === 'string' ? value.slice(0, 300) : '';
@@ -26,7 +27,7 @@ export function filterSet(rows, filters) {
 export class SetSession {
   constructor(storage) {
     this.storage = storage; this.warning = ''; this.catalog = []; this.queue = [];
-    this.settings = { query: '', min: '', max: '', key: '', sort: 'Added', tab: 'tracks', view: 'rig' };
+    this.settings = { query: '', min: '', max: '', key: '', sort: 'Added', tab: 'tracks', view: 'rig', fxPads: cleanFxPads() };
     if (!storage) this.warning = 'Session recall is unavailable in this browser. Keep this tab open to retain your set.';
     try {
       const saved = JSON.parse(storage?.getItem(SET_SESSION_KEY) || 'null');
@@ -35,6 +36,7 @@ export class SetSession {
       this.catalog = this.catalog.filter((row, i, all) => all.findIndex(r => r.rowId === row.rowId) === i);
       this.queue = [...new Set((Array.isArray(saved.queue) ? saved.queue : []).filter(id => this.catalog.some(row => row.rowId === id)))].slice(0, limit);
       const s = saved.settings || {};
+      this.settings.fxPads = cleanFxPads(s.fxPads);
       for (const key of ['query', 'min', 'max', 'key']) this.settings[key] = string(s[key]);
       for (const key of ['min', 'max']) if (!Number.isFinite(Number(this.settings[key]))) this.settings[key] = '';
       if (['Added', 'Title', 'BPM', 'Key'].includes(s.sort)) this.settings.sort = s.sort;

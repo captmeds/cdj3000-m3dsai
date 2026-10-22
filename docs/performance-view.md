@@ -73,3 +73,31 @@ Validation on 2026-10-23: 199 Node tests and production build; 14 full native to
 Default Full Rig validation: 14 built native layout workflows across seven Chromium/WebKit sizes check centered order, card artwork bounds, custom-layout persistence/reset, live power and all hardware views above fixed bars. Four built Performance workflows at 320x568/1440x900 preserve real WAV playback through view changes; six built sampler workflows cover portrait/landscape phones and desktop in both engines. 199 Node tests and the production build pass. These are local browser/emulation checks; physical devices and authenticated production remain unverified.
 
 Scrollable Full Rig and signed crossfader validation: 14 native scrolling/transport workflows and 14 existing Performance workflows at seven Chromium/WebKit sizes, plus four preview/quick-crossfader cases at phone/desktop sizes, pass on build a2bf99e. The layout candidate also passes all 14 gear, 18 toolbar and 18 EFX regression cases. These include real WAV playback, native pointer/touch/keyboard, lower-stack controls, full A/center/B and view/rotation/power transitions. 199 Node tests pass. Earlier intermediate browser cleanup stalls are excluded from completed runs; subsequent reruns completed.
+
+### Performance FX bank
+
+Four named, editable pads share the existing mixer Beat FX slot. Defaults are Echo
+Out, Filter Sweep, Beat Roll and Reverb Wash. These are named effect presets;
+Echo Out does not automatically fade or stop a deck. Each pad stores a name,
+effect, beat/size, deck/master target, amount and HOLD/LATCH mode in the existing
+browser-local set session. Changes do not upload audio or engage an effect.
+Recall never restores the active pad or starts playback.
+
+HOLD engages on native pointer/key down and releases on up, cancel, lost capture
+or focus. LATCH toggles on each press. Starting another pad replaces the shared
+slot. Deck targets resolve the deck's current mixer channel at activation. The
+pad caption shows that channel; the live status reports the actual effect and
+routing. Hardware parameter edits relinquish pad ownership, so releasing an old
+pad cannot switch off a subsequently edited effect. RESET FX turns off both
+Beat FX activation paths (button and X-pad), including a hardware-owned effect;
+existing DSP tails can decay normally. It does not clear delay buffers or stop
+any deck. Leaving the workspace, hiding its compact drawer, blur, suspension and
+MASTER OFF release bank-owned effects. Full Rig and the persistent transport
+strip remain available. Compact section navigation now includes FX.
+
+Validation uses `tests/e2e_performance_fx.py` for seven desktop/mobile viewport
+sizes in Chromium and WebKit: held pointer/keyboard, touch latch/reset,
+assignment edits and recall, mapped targeting, external ownership, power/view
+cleanup and persistent headphone controls. Existing real-WAV Performance tests
+cover transport and view-switching regressions. These are local browser checks,
+not physical phone, headphone hardware or authenticated production evidence.

@@ -6,6 +6,7 @@
   "version": "Unreleased",
   "title": "Performance view for desktop and mobile",
   "changed": [
+    "Performance FX adds four named, assignable HOLD/LATCH pads with deck/master targeting, beat/size and amount settings, live shared-slot status, RESET FX and local session recall with effects off. Playback controls remain accessible.",
     "FULL RIG now sizes decks and mixer to the screen width and scrolls the other hardware below. Phones stack hardware vertically. A fixed PLAY/CUE/headphone/crossfader strip and DECKS return keep playback accessible while browsing the stack.",
     "Full Rig and Performance crossfaders now reach both full A and full B with the correct center position, using the existing mixer range.",
     "The default FULL RIG places decks on either side of the mixer, with EFX-1000, RMX-1000, sampler and IGNITE stacked below it. ARRANGE GEAR and RESET LAYOUT use the same arrangement; saved custom layouts are retained.",

@@ -1,12 +1,13 @@
 // Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 // Original performance interface. Uses the existing rig's public APIs; no second
 // transport, audio graph, analysis implementation, or copied hardware panel.
-import { BEAT_FX_TYPES, BEAT_FX_SELECTS } from '../core/fx.js';
+import { BEAT_FX_TYPES, BEAT_FX_SELECTS, BEAT_FX_BEATS } from '../core/fx.js';
 import { LibraryPreview } from '../audio/library-preview.js';
 import { PreparationLibrary } from '../audio/track-preparation.js';
 import { applyPerformance, performanceData } from '../core/prepared-performance.js';
 import { keyLabel } from '../core/track-analysis.js';
 import { SetSession, filterSet } from './set-session.js';
+import { PerformanceFxBank } from './performance-fx.js';
 import { NudgeHold, phaseReading, cuePadState } from './performance-tools.js';
 const make = (tag, className = '', text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
 const clock = seconds => { const n = Math.max(0, Math.floor(seconds || 0)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; };
@@ -51,6 +52,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
   const preview = new LibraryPreview(app, () => renderPreview());
   let previewContext = null;
   const stopOnSuspend = () => {
+    if (previewContext?.state !== 'running') fxBank?.stopOwned();
     if (previewContext?.state !== 'running' && ['loading', 'playing'].includes(preview.state.status)) preview.stop('Preview stopped: audio suspended.', true);
   };
 
@@ -83,7 +85,8 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
     button.addEventListener('keyup', event => { if (event.key === key) { event.preventDefault(); end(); } });
     button.addEventListener('blur', end); return button;
   };
-  const releaseAll = () => { for (const release of [...releases]) release(); for (const nudge of nudges.values()) nudge.stop(); };
+  let fxBank;
+  const releaseAll = () => { fxBank?.stopOwned(); for (const release of [...releases]) release(); for (const nudge of nudges.values()) nudge.stop(); };
   addEventListener('blur', () => { releaseAll(); preview.stop('', true); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { releaseAll(); preview.stop('', true); } });
   navigator.mediaDevices?.addEventListener('devicechange', () => preview.stop('Audio devices changed. Check HEADPHONE SETUP.', true));
@@ -191,6 +194,46 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
   range(fxControls, 'FX level / depth', 0, 1, .01, () => fx.level, value => fx.setLevel(value));
   const fxToggle = action('FX ON / OFF', () => { if (!cold()) fx.toggle(); }); fxControls.append(fxToggle);
   root.append(effects);
+  fxBank = new PerformanceFxBank(fx, app.rig.decks, session.settings.fxPads);
+  const bank = make('section', 'perf-fx-bank'); bank.setAttribute('aria-label', 'Performance FX bank');
+  const bankHead = make('div', 'perf-fx-bank-head');
+  bankHead.append(make('h3', '', 'PERFORMANCE FX'), action('RESET FX', () => fxBank.reset()));
+  const bankStatus = make('p', 'perf-fx-status'); bankStatus.setAttribute('role', 'status');
+  bank.append(bankHead, make('p', 'perf-fx-hint', 'One shared Beat FX slot. Pads replace its effect. Release stops HOLD; tap LATCH again to stop. RESET turns Beat FX off; existing tails may decay.'), bankStatus);
+  const padGrid = make('div', 'perf-fx-pads'); bank.append(padGrid);
+  const bankPads = [];
+  fxBank.pads.forEach((pad, index) => {
+    const card = make('div', 'perf-fx-card');
+    const button = held(pad.name, () => fxBank.start(index), () => fxBank.release(index), 'perf-fx-pad');
+    button.dataset.fxPad = index;
+    const caption = make('span', 'perf-fx-caption');
+    const editor = make('details'); editor.append(make('summary', '', `Edit pad ${index + 1}`));
+    const save = () => { fxBank.stopOwned(); session.update({ fxPads: fxBank.pads.map(p => ({ ...p })) }); };
+    const nameWrap = make('label', '', 'Pad name'), name = make('input'); name.value = pad.name; name.maxLength = 32;
+    name.setAttribute('aria-label', `FX pad ${index + 1} name`);
+    name.addEventListener('change', () => { save(); pad.name = name.value.trim() || `Pad ${index + 1}`; name.value = pad.name; save(); });
+    nameWrap.append(name); editor.append(nameWrap);
+    const choice = (label, values, value, change) => {
+      const wrap = make('label', '', label), input = make('select'); input.setAttribute('aria-label', `FX pad ${index + 1} ${label}`);
+      for (const [id, title] of values) input.append(new Option(title, id)); input.value = value;
+      input.addEventListener('change', () => { fxBank.stopOwned(); change(input.value); save(); }); wrap.append(input); editor.append(wrap); return input;
+    };
+    const beatChoice = () => BEAT_FX_BEATS[pad.type].map(v => [String(v), String(v)]);
+    let beatInput;
+    choice('effect', BEAT_FX_TYPES.map(v => [v,v]), pad.type, v => {
+      pad.type = v; pad.beat = BEAT_FX_BEATS[v][0];
+      beatInput.replaceChildren(...beatChoice().map(([id, title]) => new Option(title, id))); beatInput.value = String(pad.beat);
+    });
+    if (!BEAT_FX_BEATS[pad.type].includes(pad.beat)) pad.beat = BEAT_FX_BEATS[pad.type][0];
+    beatInput = choice('beat / size', beatChoice(), String(pad.beat), v => { pad.beat = Number(v); });
+    choice('target', [['A','Deck 1'],['B','Deck 2'],['MASTER','Master']], pad.target, v => { pad.target = v; });
+    choice('mode', [['hold','Hold'],['latch','Latch']], pad.mode, v => { pad.mode = v; });
+    const amountWrap = make('label', '', 'Amount'), amount = make('input'); amount.type = 'range'; amount.min = 0; amount.max = 1; amount.step = .01; amount.value = pad.amount;
+    amount.setAttribute('aria-label', `FX pad ${index + 1} amount`);
+    amount.addEventListener('input', () => { fxBank.stopOwned(); pad.amount = Number(amount.value); save(); }); amountWrap.append(amount); editor.append(amountWrap);
+    card.append(button, caption, editor); padGrid.append(card); bankPads.push({ button, caption, pad });
+  });
+
 
   const library = make('section', 'perf-library'); library.setAttribute('aria-label', 'Performance track browser');
   const libraryHeader = make('div', 'perf-library-header'); libraryHeader.append(make('h3', '', 'YOUR TRACKS'));
@@ -205,7 +248,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
   libraryHeader.append(search, add); const list = make('div', 'perf-track-list');
   library.append(libraryHeader, shortcuts, pick, note, list); root.append(library);
   const jumps = make('nav', 'perf-jumps'); jumps.setAttribute('aria-label', 'Performance sections');
-  for (const [label, target] of [['DECK 1', decks.get('A').card], ['MIXER', mixer], ['DECK 2', decks.get('B').card], ['TRACKS', library]]) {
+  for (const [label, target] of [['DECK 1', decks.get('A').card], ['MIXER', mixer], ['DECK 2', decks.get('B').card], ['FX', bank], ['TRACKS', library]]) {
     const button = action(label, () => {
       setLibraryOpen(label === 'TRACKS');
       if (label === 'TRACKS') search.focus({ preventScroll: true });
@@ -217,7 +260,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
   // Independent scroll regions keep browsing from pushing playback controls out
   // of reach. The drawer is a region, not a modal, so transport stays interactive.
   const workspace = make('div', 'perf-workspace-scroll');
-  workspace.append(heading, jumps, waves, desk, effects); root.prepend(workspace);
+  workspace.append(heading, jumps, waves, desk, bank, effects); root.prepend(workspace);
   const quick = make('section', 'perf-quick-controls'); quick.setAttribute('aria-label', 'Persistent playback controls');
   const quickDecks = [];
   for (const deck of app.rig.decks) {
@@ -527,6 +570,14 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
       item.play.setAttribute('aria-pressed', String(item.deck.playing)); item.hp.setAttribute('aria-pressed', String(channel.cueA));
     }
     fxControls.inert = isCold;
+    if (isCold) fxBank.stopOwned();
+    fxBank.tick();
+    for (const { button, caption, pad } of bankPads) {
+      text(button, pad.name); button.disabled = isCold;
+      button.setAttribute('aria-pressed', String(fxBank.owner?.index === Number(button.dataset.fxPad)));
+      text(caption, `${pad.type} · ${pad.target === 'MASTER' ? 'MASTER' : `DECK ${pad.target === 'A' ? 1 : 2} / ${fxBank.channel(pad.target)}`} · ${pad.mode.toUpperCase()} · ${Math.round(pad.amount * 100)}%`);
+    }
+    text(bankStatus, `${fx.active || fx.xpadTouched ? 'ON' : 'OFF'} · ${fx.type} → ${fx.channel === 'MASTER' ? 'MASTER' : fx.channel}${fxBank.owner ? ` · ${fxBank.pads[fxBank.owner.index].name}` : ' · shared mixer FX'}`);
     for (const binding of [fxType, fxChannel]) if (document.activeElement !== binding.input) binding.input.value = binding.read();
     const fractions = fx.fractions.map(String);
     if (JSON.stringify([...fxBeat.input.options].map(option => option.value)) !== JSON.stringify(fractions)) fxBeat.input.replaceChildren(...fractions.map(value => new Option(value, value)));
