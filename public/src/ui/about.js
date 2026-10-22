@@ -6,7 +6,7 @@
 export const DISCLAIMER = "CDJ, DJM and rekordbox are trademarks of AlphaTheta Corporation (Pioneer DJ). DJPRO3000 is an independent M3DS AI product and is not affiliated with, endorsed or sponsored by them.";
 export function aboutHtml(version = '') {
   return `<div class="cl-panel"><div class="cl-head"><b>ABOUT</b><button type="button" class="cl-close" aria-label="Close">✕</button></div><div class="cl-body about-body">`
-    + `<h3>DJPRO3000</h3><p>${version ? `Version ${version} · ` : ''}An M3DS AI product. © 2026 M3DS AI. All rights reserved.</p>`
+    + `<h3>DJPRO3000</h3><p>${version ? `Version ${version} · ` : ''}A Meds product. © 2026 m3dsai.com. All rights reserved.</p>`
     + `<p class="about-disclaimer">${DISCLAIMER}</p>`
     + `<p>Hardware manuals: <a href="https://support.alphatheta.com/en-us/articles/4404617347865" target="_blank" rel="noopener noreferrer">CDJ-3000</a> · <a href="https://support.alphatheta.com/en-us/articles/15916598774553" target="_blank" rel="noopener noreferrer">DJM-A9</a> (official AlphaTheta downloads).</p>`
     + `<p><a id="about-notices" href="/THIRD-PARTY-NOTICES.md" target="_blank" rel="noopener">Third-party notices</a> · <a id="about-terms" href="/terms" target="_blank" rel="noopener">Terms of use</a> · <a href="/LICENSE.txt" target="_blank" rel="noopener">Licence</a> · <a id="about-account" href="/auth/account">Account &amp; product updates</a> · <a href="https://m3dsai.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="https://m3dsai.com/terms-of-service" target="_blank" rel="noopener">Terms</a></p>`
