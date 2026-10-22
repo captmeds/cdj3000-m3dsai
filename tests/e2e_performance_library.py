@@ -2,7 +2,7 @@
 from browser_support import CHROME, APP_URL, TEST_WORKSPACE
 from playwright.sync_api import sync_playwright
 from pathlib import Path
-import json, math, os, struct, wave
+import json, math, os, struct, wave, subprocess
 ART=Path(os.environ.get('LIBRARY_ARTIFACT_DIR',Path(TEST_WORKSPACE)/'cdj-mobile'/'performance-library'));ART.mkdir(parents=True,exist_ok=True)
 FIX=Path(TEST_WORKSPACE)/'library-fixtures';FIX.mkdir(exist_ok=True)
 for name,hz in [('Deck A',220),('Deck B',330),('Audition',997)]:
@@ -11,6 +11,11 @@ for name,hz in [('Deck A',220),('Deck B',330),('Audition',997)]:
   with wave.open(str(path),'wb') as f:
    f.setparams((1,2,16000,16000*60,'NONE','not compressed'))
    f.writeframes(b''.join(struct.pack('<h',int(6000*math.sin(2*math.pi*hz*i/16000))) for i in range(16000*60)))
+CODEC=os.environ.get('LIBRARY_PREVIEW_CODEC','wav')
+assert CODEC in ['wav','mp3']
+if CODEC=='mp3':
+ subprocess.run(['ffmpeg','-y','-loglevel','error','-i',str(FIX/'Audition.wav'),str(FIX/'Audition.mp3')],check=True)
+AUDITION='Audition.'+CODEC
 BAD=FIX/'Broken.wav';BAD.write_bytes(b'not an audio file')
 SIZES=json.loads(os.environ.get('PERFORMANCE_SIZES','[[320,568],[390,844],[430,932],[844,390],[820,1180],[1180,820],[1440,900]]'))
 results=[]
@@ -20,6 +25,10 @@ with sync_playwright() as p:
   for w,h in SIZES:
    context=browser.new_context(viewport={'width':w,'height':h},has_touch=True)
    context.route('**/auth/me',lambda route:route.fulfill(status=401,json={'signedIn':False}))
+   def signed_in_header(route):
+    response=route.fetch();badge='<span class="m3-user" style="margin-left:12px;font-size:11px;white-space:nowrap">performer.with.long.address@example.test · Account · Sign out</span>'
+    route.fulfill(response=response,body=response.text().replace('</h1>',badge+'</h1>',1))
+   context.route('**/index.html',signed_in_header)
    page=context.new_page();errors=[];writes=[];page.on('pageerror',lambda e:errors.append(str(e)));page.on('request',lambda r:writes.append(r.url) if r.method in ['POST','PUT','DELETE'] else None)
    def press(loc,touch=False):
     loc.scroll_into_view_if_needed();bb=loc.bounding_box();x,y=bb['x']+bb['width']/2,bb['y']+bb['height']/2
@@ -33,8 +42,8 @@ with sync_playwright() as p:
     if b.get_attribute('aria-expanded')!='true':press(b,True)
    def find(name):
     open_library();page.get_by_label('Search performance tracks',exact=True).fill(name)
-   def preview(name='Audition.wav'):
-    find(name);press(page.locator('.perf-track-row [data-preview]').first,True)
+   def preview(name=None):
+    find(name or AUDITION);press(page.locator('.perf-track-row [data-preview]').first,True)
    def wait_playing():page.wait_for_function('__cdj.performanceView.preview.state.status==="playing"',timeout=30000)
    def snapshot():return page.evaluate('({tracks:__cdj.rig.decks.map(d=>d.track.pcmId),faders:__cdj.rig.mixer.channels.map(c=>c.fader),positions:__cdj.rig.decks.map(d=>d.position),tempo:__cdj.rig.decks.map(d=>d.bpm),cues:__cdj.rig.decks.map(d=>JSON.stringify(d.cues.values))})')
    def controls_accessible():
@@ -45,7 +54,7 @@ with sync_playwright() as p:
      assert loc.evaluate('(n,p)=>n.contains(document.elementFromPoint(...p))',[x,y]),(browser_name,w,h,label,'covered')
    page.goto(APP_URL);page.wait_for_function('window.__cdj?.performanceView && window.__cdj?.cueSetup && window.__cdj?.samplerRack?.recorder')
    press(page.locator('#performance-toggle'),True);open_library()
-   page.get_by_label('Add performance tracks',exact=True).set_input_files([str(FIX/'Deck A.wav'),str(FIX/'Deck B.wav'),str(FIX/'Audition.wav'),str(BAD)])
+   page.get_by_label('Add performance tracks',exact=True).set_input_files([str(FIX/'Deck A.wav'),str(FIX/'Deck B.wav'),str(FIX/AUDITION),str(BAD)])
    page.get_by_label('Add performance tracks',exact=True).set_input_files([{'name':f'Scroll track {i:02}.wav','mimeType':'audio/wav','buffer':b'listing only; never decoded'} for i in range(20)])
    assert page.locator('.perf-track-row').count()==24
    controls_accessible()
@@ -114,7 +123,7 @@ with sync_playwright() as p:
    page.screenshot(path=str(ART/f'{browser_name}-{w}x{h}.png'))
    assert not errors,(browser_name,w,h,errors)
    assert not writes,(browser_name,w,h,writes)
-   result={'browser':browser_name,'viewport':[w,h],'passed':True,'spectra':spectra};results.append(result);print(json.dumps(result),flush=True)
+   result={'browser':browser_name,'viewport':[w,h],'codec':CODEC,'passed':True,'spectra':spectra};results.append(result);print(json.dumps(result),flush=True)
    context.close()
   browser.close()
 (ART/'results.json').write_text(json.dumps(results,indent=2)+'\n')

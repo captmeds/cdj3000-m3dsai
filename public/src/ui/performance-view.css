@@ -190,6 +190,7 @@ body.performance-active .master-rig-state{font-size:10px}
  .perf-quick-title{overflow:hidden;text-overflow:ellipsis}
  body.performance-browsing #rbx-toggle,body.performance-browsing #mp-toggle,body.performance-browsing #midimap-toggle,body.performance-browsing #rec-toggle{display:none}
  body.performance-browsing .app-header .header-meta{flex:0 1 auto;justify-content:flex-end}
+ body.performance-browsing .app-header .m3-user{display:none!important}
  body.performance-browsing .view-switch>[data-control=cloud-music],body.performance-browsing .view-switch>[data-control=prep-library],body.performance-browsing .view-switch>[data-control=arrange-gear]{display:none!important}
  body.performance-browsing .view-switch>[data-control=cue-setup]{display:none!important}
  body.performance-browsing .master-rig-controls [data-control=connect-full-rig],body.performance-browsing .master-rig-controls [data-control=disconnect-full-rig],body.performance-browsing .master-rig-controls [data-control=rig-presets]{display:none}
@@ -215,9 +216,9 @@ body.performance-active .master-rig-state{font-size:10px}
  .perf-track-row button{min-width:0}
 }
 @media(min-width:601px) and (max-height:600px){
- body.performance-browsing .app-header{gap:4px 8px;padding:4px 8px}
- body.performance-browsing .app-header .view-switch{order:1;flex:0 1 auto!important;width:auto;padding:0}
- body.performance-browsing .app-header .header-meta{order:2;flex:0 1 auto}
+ body.performance-active.performance-browsing .app-header{gap:4px 8px;padding:4px 8px}
+ body.performance-active.performance-browsing .app-header .view-switch{order:1;flex:0 1 auto!important;width:auto;padding:0}
+ body.performance-active.performance-browsing .app-header .header-meta{order:2;flex:0 1 auto}
  .perf-library-open .perf-library-dock-head{position:absolute;right:4px;top:2px;z-index:6;border:0;padding:0 4px;min-height:44px}
  .perf-library-open .perf-library-dock-head h3,.perf-library-open .perf-library-count{display:none}
  .perf-library-open .perf-library-header{padding-right:170px}
