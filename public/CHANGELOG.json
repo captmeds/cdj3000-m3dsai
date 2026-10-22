@@ -13,6 +13,25 @@
 },
 
 {
+  "date": "2026-10-23",
+  "version": "0.1.2",
+  "title": "Performance view for desktop and mobile",
+  "changed": [
+    "Performance FX adds four named, assignable HOLD/LATCH pads with deck/master targeting, beat/size and amount settings, live shared-slot status, RESET FX and local session recall with effects off. Playback controls remain accessible.",
+    "FULL RIG now sizes decks and mixer to the screen width and scrolls the other hardware below. Phones stack hardware vertically. A fixed PLAY/CUE/headphone/crossfader strip and DECKS return keep playback accessible while browsing the stack.",
+    "Full Rig and Performance crossfaders now reach both full A and full B with the correct center position, using the existing mixer range.",
+    "The default FULL RIG places decks on either side of the mixer, with EFX-1000, RMX-1000, sampler and IGNITE stacked below it. ARRANGE GEAR and RESET LAYOUT use the same arrangement; saved custom layouts are retained.",
+    "Performance decks add a master-relative grid phase meter, held jog nudges, selectable beat jumps and named/color cue pads with visible loop state. The fixed playback strip stays accessible. The controls use the existing rig timing and transport APIs.",
+    "Set preparation is available in the dock: prepared BPM/key and saved-cue metadata, combined filters and sorting, a manual Up Next queue, CUE-only waveform scrubbing, and browser-local session recall without autoplay. Loose files require an explicit reconnect after reload.",
+    "The track library now docks beneath persistent transport and crossfader controls, with a drawer on small screens.",
+    "Track-row PREVIEW auditions up to 30 seconds through an explicitly applied headphone route, preserving both decks and excluding preview from the master path. Cancellation and output changes stop it.",
+    "PERFORMANCE opens stacked beat waveforms, large deck controls, a compact mixer and Beat FX, plus searchable local tracks with LOAD 1 / LOAD 2.",
+    "FULL RIG keeps the live hardware and running playback available. Phones add quick section jumps and compact performance toolbars.",
+    "Both views share cue, loop, tempo, mixer, recording and MASTER OFF state. Session recall retains metadata and layout only; audio is not uploaded."
+  ]
+},
+
+{
   "date": "2026-10-22",
   "version": "0.1.1",
   "title": "Rewritten mixer utility / MY SETTINGS model",
