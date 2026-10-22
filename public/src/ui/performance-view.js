@@ -168,7 +168,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
     range(strip, `Deck ${number} level`, 0, 1, .01, () => channel().fader, v => channel().setFader(v)); strips.append(strip);
   }
   mixerControls.append(strips);
-  range(mixerControls, 'Crossfader', 0, 1, .01, () => app.rig.mixer.crossfader, v => app.rig.mixer.setCrossfader(v));
+  range(mixerControls, 'Crossfader', -1, 1, .01, () => app.rig.mixer.crossfader, v => app.rig.mixer.setCrossfader(v));
   range(mixerControls, 'Master level', 0, 1, .01, () => app.rig.mixer.masterLevel, v => app.rig.mixer.setMasterLevel(v));
   const phones = make('details', 'perf-phones'); phones.append(make('summary', '', 'Headphone mix & level'));
   range(phones, 'Headphone cue to master mix', 0, 1, .01, () => app.rig.mixer.headphones.A.mix, v => app.rig.mixer.setHeadphoneMix('A', v));
@@ -230,7 +230,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
     const hp = action('🎧', () => { if (!cold()) { const ch = app.rig.mixer.channels[deck.mixerChannel]; ch.setCue(!ch.cueA); } }); hp.setAttribute('aria-label', `Quick Deck ${number} headphone cue`); hp.title = `Deck ${number} headphone CUE`;
     buttons.append(cue, play, hp); group.append(title, buttons); quick.append(group); quickDecks.push({ deck, name, cue, play, hp });
   }
-  const quickFader = range(quick, 'Quick crossfader', 0, 1, .01, () => app.rig.mixer.crossfader, value => app.rig.mixer.setCrossfader(value));
+  const quickFader = range(quick, 'Quick crossfader', -1, 1, .01, () => app.rig.mixer.crossfader, value => app.rig.mixer.setCrossfader(value));
   quickFader.previousElementSibling.firstChild.nodeValue = 'CROSSFADER';
   root.insertBefore(quick, library);
   const dockHead = make('div', 'perf-library-dock-head'), count = make('span', 'perf-library-count');

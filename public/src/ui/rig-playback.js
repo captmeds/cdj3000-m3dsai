@@ -23,7 +23,7 @@ export function createRigPlayback(app,{setFocus,fit}) {
   const hp=button(buttons,'🎧',`Rig Deck ${number} headphone cue`,()=>{const channel=app.rig.mixer.channels[deck.mixerChannel];channel.setCue(!channel.cueA);});
   decks.push({deck,track,cue,play,hp});
  }
- const mix=make('div','rig-playback-mix'),label=make('label','','CROSSFADER'),fader=make('input');fader.type='range';fader.min='0';fader.max='1';fader.step='.01';fader.value=app.rig.mixer.crossfader;fader.setAttribute('aria-label','Rig crossfader');
+ const mix=make('div','rig-playback-mix'),label=make('label','','A · CROSSFADER · B'),fader=make('input');fader.type='range';fader.min='-1';fader.max='1';fader.step='.01';fader.value=app.rig.mixer.crossfader;fader.setAttribute('aria-label','Rig crossfader');
  fader.addEventListener('input',()=>{if(available())app.rig.mixer.setCrossfader(Number(fader.value));});label.append(fader);mix.append(label);
  const top=button(mix,'DECKS ↑','Back to decks and mixer');top.addEventListener('click',()=>fit.scrollToTop());root.append(mix);
  for(const type of ['keydown','keyup'])root.addEventListener(type,event=>event.stopPropagation());

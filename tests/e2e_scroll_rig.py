@@ -88,7 +88,9 @@ with sync_playwright() as p:
    # Fixed mixer controls continue to target the deck's actual channel assignment.
    hp=g.get_by_label('Rig Deck 1 headphone cue',exact=True);before=g.evaluate('__cdj.rig.mixer.channels[0].cueA');press(hp,True);assert g.evaluate('__cdj.rig.mixer.channels[0].cueA')!=before
    g.evaluate('__cdj.rig.patchDeck("A",3)');before=g.evaluate('__cdj.rig.mixer.channels[3].cueA');press(hp);assert g.evaluate('__cdj.rig.mixer.channels[3].cueA')!=before;g.evaluate('__cdj.rig.patchDeck("A",0)')
-   fader=g.get_by_label('Rig crossfader',exact=True);fader.focus();fader.press('End');assert g.evaluate('__cdj.rig.mixer.crossfader')==1;fader.press('Home');assert g.evaluate('__cdj.rig.mixer.crossfader')==0
+   fader=g.get_by_label('Rig crossfader',exact=True);fader.focus();fader.press('End');assert g.evaluate('__cdj.rig.mixer.crossfader')==1;fader.press('Home');assert g.evaluate('__cdj.rig.mixer.crossfader')==-1
+   for _ in range(100):fader.press('ArrowRight')
+   assert g.evaluate('__cdj.rig.mixer.crossfader')==0
    g.screenshot(path=str(ART/f'scroll-rig-{name}-{w}-lower.png'))
    press(g.get_by_label('Back to decks and mixer',exact=True),True);assert scroller.evaluate('(n)=>n.scrollTop')<1
    assert g.evaluate('[__cdj.rig.deckA.track.pcmId,__cdj.rig.deckB.track.pcmId]')==identity

@@ -90,7 +90,8 @@ with sync_playwright() as p:
             slider('Deck 1 level','Home');assert page.evaluate('__cdj.rig.mixer.channels[0].fader')==0
             press(page.get_by_label('Deck 1 headphone cue',exact=True),True);assert page.evaluate('__cdj.rig.mixer.channels[0].cueA')
             slider('Deck 1 level','End');slider('Crossfader','End');assert page.evaluate('__cdj.rig.mixer.crossfader')==1
-            slider('Crossfader','Home');slider('Crossfader','ArrowRight',50)
+            slider('Crossfader','Home');assert page.evaluate('__cdj.rig.mixer.crossfader')==-1
+            slider('Crossfader','ArrowRight',100);assert page.evaluate('__cdj.rig.mixer.crossfader')==0
             page.evaluate('__cdj.rig.patchDeck("A",3)')
             slider('Deck 1 level','Home');assert page.evaluate('__cdj.rig.mixer.channels[3].fader')==0
             slider('Deck 1 level','End');page.evaluate('__cdj.rig.patchDeck("A",0)')

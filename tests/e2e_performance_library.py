@@ -95,8 +95,8 @@ with sync_playwright() as p:
    # These controls remain real hit targets while the list is scrolled/filtered.
    controls_accessible();press(page.get_by_label('Quick Deck 1 play or pause',exact=True),True);assert not page.evaluate('__cdj.rig.deck("A").playing')
    press(page.get_by_label('Quick Deck 1 play or pause',exact=True));assert page.evaluate('__cdj.rig.deck("A").playing')
-   cf=page.get_by_label('Quick crossfader',exact=True);cf.press('End');assert page.evaluate('__cdj.rig.mixer.crossfader')==1;cf.press('Home');assert page.evaluate('__cdj.rig.mixer.crossfader')==0
-   page.evaluate('__cdj.rig.mixer.setCrossfader(.5)')
+   cf=page.get_by_label('Quick crossfader',exact=True);cf.press('End');assert page.evaluate('__cdj.rig.mixer.crossfader')==1;cf.press('Home');assert page.evaluate('__cdj.rig.mixer.crossfader')==-1
+   page.evaluate('__cdj.rig.mixer.setCrossfader(0)')
    press(page.get_by_label('Stop headphone preview',exact=True),True);assert page.evaluate('__cdj.performanceView.preview.source===null')
    page.wait_for_timeout(150);cue_rms=page.evaluate('''()=>{const d=new Float32Array(4096);libraryMeters.cue.getFloatTimeDomainData(d);return Math.sqrt(d.reduce((s,x)=>s+x*x,0)/d.length)}''');assert cue_rms<.00001,(browser_name,w,h,cue_rms)
    # Corrupt audio cannot replace either loaded track.

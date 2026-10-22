@@ -83,8 +83,9 @@ with sync_playwright() as p:
       key = pg.locator('.efx-beatbtn', has_text=re.compile('^\\s*1/4\\s*$')).first
       key.focus(); pg.keyboard.press('Enter'); pg.wait_for_timeout(50)
       check(pg.evaluate('__cdj.efx.state().beat') == '1/4', f'{name} {tag} keyboard Enter')
-      print(name, tag, counts)
+      print(name, tag, counts, flush=True)
       check(not errs, f'{name} {tag} errors {errs}')
+      pg.evaluate('async()=>{__cdj.rig.stopAll();if(__cdj.engine.ctx?.state==="running")await __cdj.engine.ctx.suspend();}')
       ctx.close()
     b.close()
 print('FAILS', len(fails)); [print(' -', f) for f in fails]
