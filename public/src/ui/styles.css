@@ -61,3 +61,6 @@ body.rig-workspace-ready.performance-active .app-header .wordmark .m3-user{displ
  body.rig-workspace-ready.performance-active .perf-jumps{position:static}
  .performance-view button,.performance-view input,.performance-view select{scroll-margin-block:30px}
 }
+
+/* Phone HELP is anchored to the full wrapping header, not its small button. */
+@media(max-width:600px){.help-menu{position:static}.help-menu-list{left:8px;right:8px;min-width:0;width:auto;max-height:min(50dvh,420px)}}
