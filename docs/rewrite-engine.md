@@ -193,3 +193,11 @@ The Linux standalone-sampler failure was a real coordinator conflict: RigPatch's
 The RMX native fixture separately waits for genuine external DSP meter messages before triggering its continuous loop and samples until the same .01 peak floor (bounded five seconds, retaining at least the previous 20 samples). The original upper bound and cross-loop continuity assertions remain unchanged. No browser runs or native/Linux success claims were made during the interface agent's exclusive slot.
 
 Final power/tempo follow-up checks: all 266 unit entries and production build pass. Focused power/capture 18/18 and effect-clock 2/2 pass. Python readiness fixtures compile. Logs: `/tmp/engine-linux-power-{target,all-units,build}.log` and `/tmp/engine-linux-tempo-{target,all-units,build}.log`. No old app/deck/engine implementation bodies were read; the new app coordinator was edited in an isolated `engine-linux` worktree based on root `0c6f099`.
+
+### Coherent model/DSP frame timestamp
+
+The app previously read `ctx.currentTime` once for model advancement, then the engine read it again independently. Crossing a 128-frame rendering boundary between those calls can make an aligned model appear roughly 2.9 ms behind the DSP, exceeding the retained 1 ms drift-correction threshold and generating an unnecessary seek/crossfade. A deterministic test reproduces that false correction on the prior independently authored engine.
+
+`engine.update(dt, audioTime)` now accepts an optional captured timestamp; the app uses one native clock value for both model delta and engine updates. Legacy callers that omit the timestamp still use the current context clock. The real-drift correction threshold and DSP transition remain unchanged. Focused tests verify no false seek from an intra-frame quantum crossing, continued correction of real drift, and the legacy fallback. This fixes a proven timing defect; native held-nudge spectrum validation remains with the exclusive interface agent/root and is not claimed by the unit evidence.
+
+Coherent timestamp verification: all 268 unit entries and production build pass (`/tmp/engine-coherent-clock-{baseline,target,all-units,build}.log`). No browser was launched by this agent.

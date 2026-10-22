@@ -169,8 +169,8 @@ export class AudioEngine {
   trimResident() {const active=new Set(this.rig.decks.map(deck=>deck.track?.pcmId));const spare=[...this.tracks.values()].filter(entry=>!active.has(entry.id)).sort((a,b)=>b.used-a.used);let bytes=0;spare.forEach((entry,index)=>{bytes+=entry.bytes||0;if(index>=this.spareFiles||bytes>this.spareBudget)this.release(entry);});}
   release(entry) {this.tracks.delete(entry.id);entry.open=false;entry.blocks=null;this.loader.close(entry.id);this.relayToWorklet({type:'forget',id:entry.id});}
   underran(chain,report) {chain.underruns=report.underruns||0;this.reportedBytes=report.residentBytes||0;}
-  update(dt) {
-    if(!this.ready)return;const now=this.ctx.currentTime;
+  update(dt,audioTime) {
+    if(!this.ready)return;const now=Number.isFinite(audioTime)?audioTime:this.ctx.currentTime;
     for(const deck of this.rig.decks){const chain=this.chains.get(deck.id);if(!chain)continue;this.bindTrack(chain,deck,now);const rate=Number(deck.playhead.effectiveRate)||0;chain.node.parameters.get('rate').setValueAtTime(rate,now);chain.node.parameters.get('pitchShift').setValueAtTime(deck.playhead.scratching?1:deck.pitchShift||1,now);this.correctPosition(chain,deck,rate,now);
       const loop=deck.loops?.active?{in:deck.loops.in,out:deck.loops.out}:null;if(JSON.stringify(loop)!==JSON.stringify(chain.loop)){chain.loop=loop;chain.node.port.postMessage({type:'loop',loop});}
       const monitor=Number.isFinite(deck.touchCue)?{seconds:deck.touchCue,rate:1}:null;if(JSON.stringify(monitor)!==JSON.stringify(chain.monitor)){chain.monitor=monitor;chain.node.port.postMessage({type:'monitor',monitor});}
