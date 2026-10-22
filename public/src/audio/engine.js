@@ -22,8 +22,10 @@ export class AudioEngine {
     this.testToneSource=null;this.testToneSourceKind=null;this.testNoiseBuffer=null;this.remoteDecks={};this.phonesDevice=null;this.masterDevice=null;
     this.loader=new TrackLoader({connect:()=>this.connectFeed(),relay:message=>this.relayToWorklet(message),onRestart:()=>this.loaderRestarted()});
   }
-  context() {if(!this.ctx){const Context=globalThis.AudioContext||globalThis.webkitAudioContext;this.ctx=new Context({latencyHint:'interactive'});this.rawCtx=this.ctx;this.watchContext(this.ctx);}return this.ctx;}
-  watchContext(ctx) {ctx.addEventListener?.('statechange',()=>{if(ctx.state==='closed')this.ready=false;});}
+  // Stop autoplay-enabled contexts before building; an already suspended WebKit
+  // context needs no extra suspend request (that promise can await its first start).
+  context() {if(!this.ctx){const Context=globalThis.AudioContext||globalThis.webkitAudioContext;this.ctx=new Context({latencyHint:'interactive'});this.rawCtx=this.ctx;this.initialSuspend=this.ctx.state==='running'?this.ctx.suspend():Promise.resolve();this.watchContext(this.ctx);}return this.ctx;}
+  watchContext(ctx) {ctx.addEventListener?.('statechange',()=>{if(ctx.state==='closed')this.ready=false;else if(this.ready)this.applyMixer();});}
   unlock() {const ctx=this.context();return ctx.state==='suspended'?ctx.resume():Promise.resolve();}
   init() {if(this.ready)return Promise.resolve(this);if(!this.initPromise)this.initPromise=this.build().catch(error=>{this.initPromise=null;throw error;});return this.initPromise;}
   async build() {
@@ -31,6 +33,7 @@ export class AudioEngine {
     await ctx.audioWorklet.addModule(new URL('./worklet/deck-processor.js',import.meta.url));
     this.buildMaster();await this.beatFx.ready;
     for(const deck of this.rig.decks)this.buildDeckChain(deck);
+    await this.initialSuspend;
     this.ready=true;this.loader.useRelay();this.handFeed();this.applyMixer();return this;
   }
   async resume() {await this.init();await this.ctx.resume();return this;}
@@ -52,15 +55,15 @@ export class AudioEngine {
     this.masterLimiter=c.createDynamicsCompressor();this.masterLimiter.threshold.value=-1;this.masterLimiter.ratio.value=20;this.masterLimiter.knee.value=0;this.masterLimiter.attack.value=.003;this.masterLimiter.release.value=.1;
     this.balanceMerge.connect(this.masterGain).connect(this.masterLimiter).connect(this.masterAtten).connect(this.masterFormat);
     this.masterSplit=c.createChannelSplitter(2);this.masterFormat.connect(this.masterSplit);this.masterAnalysers=[c.createAnalyser(),c.createAnalyser()];this.masterAnalysers.forEach((n,i)=>{n.fftSize=2048;this.masterSplit.connect(n,i);});
-    this.masterDelay=c.createDelay(2);this.masterFormat.connect(this.masterDelay).connect(this.localOut);this.localOut.connect(c.destination);this.localMuted=false;
+    this.masterDelay=c.createDelay(2);this.masterFormat.connect(this.masterDelay).connect(this.localOut);this.localMuted=false;
     this.cueSumA.connect(this.cueGainA).connect(this.phonesBus);this.cueSumB.connect(this.cueGainB).connect(this.phonesBus);
     this.masterFormat.connect(this.cueMasterA).connect(this.headphoneMaster);this.masterFormat.connect(this.cueMasterB).connect(this.headphoneMaster);this.headphoneMaster.connect(this.phonesBus);
     // Split output is built from two mono sums, never from a stereo bus merger input.
     this.splitMerger=c.createChannelMerger(2);this.splitLeft=g(0);this.splitRight=g(0);this.splitMaster=g();
     this.phonesBus.connect(this.splitLeft);this.splitLeft.channelCount=1;this.splitLeft.connect(this.splitMerger,0,0);
-    this.masterFormat.connect(this.splitMaster);this.splitMaster.channelCount=1;this.splitMaster.connect(this.splitRight);this.splitRight.channelCount=1;this.splitRight.connect(this.splitMerger,0,1);this.splitMerger.connect(c.destination);
-    this.boothLow=this.filter('lowshelf',100);this.boothHigh=this.filter('highshelf',10000);this.masterBus.connect(this.boothGain).connect(this.boothLow).connect(this.boothHigh).connect(this.boothAtten).connect(this.boothFormat).connect(this.boothMonitor).connect(c.destination);this.boothMonitor.gain.value=0;this.boothMonitorOn=false;
-    this.digitalLimiter=c.createDynamicsCompressor();this.masterBus.connect(this.digitalRef).connect(this.digitalLimiter).connect(this.digitalFormat).connect(this.digitalMonitor).connect(c.destination);this.digitalMonitor.gain.value=0;this.digitalMonitorOn=false;
+    this.masterFormat.connect(this.splitMaster);this.splitMaster.channelCount=1;this.splitMaster.connect(this.splitRight);this.splitRight.channelCount=1;this.splitRight.connect(this.splitMerger,0,1);
+    this.boothLow=this.filter('lowshelf',100);this.boothHigh=this.filter('highshelf',10000);this.masterBus.connect(this.boothGain).connect(this.boothLow).connect(this.boothHigh).connect(this.boothAtten).connect(this.boothFormat).connect(this.boothMonitor);this.boothMonitor.gain.value=0;this.boothMonitorOn=false;
+    this.digitalLimiter=c.createDynamicsCompressor();this.masterBus.connect(this.digitalRef).connect(this.digitalLimiter).connect(this.digitalFormat).connect(this.digitalMonitor);this.digitalMonitor.gain.value=0;this.digitalMonitorOn=false;
     this.testToneLeft=g();this.testToneRight=g();this.testToneMerge=c.createChannelMerger(2);this.testTone.connect(this.testToneLeft);this.testTone.connect(this.testToneRight);this.testToneLeft.connect(this.testToneMerge,0,0);this.testToneRight.connect(this.testToneMerge,0,1);this.testToneMerge.connect(this.testToneMaster).connect(this.masterSum);this.testToneMerge.connect(this.testToneBooth).connect(this.boothFormat);this.testTone.gain.value=0;this.testToneMaster.gain.value=0;this.testToneBooth.gain.value=0;
   }
   buildDeckChain(deck) {
@@ -166,9 +169,11 @@ export class AudioEngine {
   correctPosition(chain,deck,rate,now) {const report=this.reports.get(deck.id);const previous=this.lastPositions.get(deck.id);const expected=previous?previous.position+previous.rate*(now-previous.at):deck.position;const intentional=Math.abs(this.loopDistance(deck.position,expected,chain.loop))>.006;const drift=report?.seq===chain.seq&&Math.abs(this.loopDistance(deck.position,this.predictedPosition(report,now),chain.loop))>.001;if(intentional||drift){chain.node.port.postMessage({type:'position',seconds:deck.position,seq:++chain.seq,at:now,speed:rate});}this.lastPositions.set(deck.id,{position:deck.position,rate,at:now});}
   predictedPosition(report,now) {return report.seconds+(now-report.at)*report.rate;}
   loopDistance(a,b,loop) {let distance=a-b;if(loop&&loop.out>loop.in){const length=loop.out-loop.in;distance=((distance+length/2)%length+length)%length-length/2;}return Math.abs(distance);}
-  gateOutput(node,heard,target=this.ctx.destination) {const key=this.outputGates.get(node);if(heard&&!key){node.connect(target);this.outputGates.set(node,target);}else if(!heard&&key){try{node.disconnect(key);}catch{}this.outputGates.delete(node);}}
+  gateOutput(node,heard,target=this.ctx.destination) {if(target===this.ctx.destination)heard=heard&&this.ctx.state==='running';const key=this.outputGates.get(node);if(heard&&!key){node.connect(target);this.outputGates.set(node,target);}else if(!heard&&key){try{node.disconnect(key);}catch{}this.outputGates.delete(node);}}
   applyMixer() {
     if(!this.ready)return;const mixer=this.rig.mixer;
+    // Even silent destination edges can trigger WebKit autoplay interruption.
+    for(const node of [this.localOut,this.splitMerger,this.boothMonitor,this.digitalMonitor])this.gateOutput(node,true);
     for(const chain of this.chains.values()) {const index=chain.deck.mixerChannel,channel=mixer.channels[index];if(!channel)continue;const set=(node,value)=>this.set(node.gain,value);set(chain.deckGate,channel.inputSourceGain&&!this.remoteDecks[chain.deck.id]?1:0);set(chain.extIn,channel.inputSource==='Bluetooth'?1:0);set(chain.returnIn,channel.inputSource === 'RETURN'?1:0);this.gateOutput(chain.returnIn,channel.inputSource === 'RETURN',chain.trim);set(chain.trim,channel.trimGain);set(chain.fader,channel.faderGain);set(chain.crossfader,mixer.gainForChannel(index));
       for(const band of ['low','mid','high'])this.set(chain[band].gain,db(channel.eqGains[band]));chain.colorFx.setParameters(mixer.colorFxType,channel.colorFx,mixer.colorFxParameter,mixer.colorFxParameters(index)||{},mixer.colorFxEnabled);
       set(chain.beatFxDry,mixer.insertReplacesChannel(index)?0:mixer.beatFxDryGain(index));set(chain.beatFxSend,mixer.beatFxTapsChannel(index)?mixer.beatFxSendGain(index):0);const insertGain=mixer.insertSendGain(index);set(chain.insertSend,insertGain);this.gateOutput(chain.insertSend,insertGain>0,this.insertSendSum);set(chain.cueSendA,mixer.cueSend(index,'A'));set(chain.cueSendB,mixer.cueSend(index,'B'));set(chain.touchCue,Number.isFinite(chain.deck.touchCue)?1:0);
