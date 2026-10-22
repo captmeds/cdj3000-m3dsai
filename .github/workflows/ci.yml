@@ -48,9 +48,14 @@ jobs:
           # output visible so a stalled mirror is diagnosable before the job cap.
           printf '%s\n' 'Acquire::Retries "2";' 'Acquire::http::Timeout "30";' 'Acquire::https::Timeout "30";' | sudo tee /etc/apt/apt.conf.d/80-ci-network
           # The Azure mirror can trickle bytes indefinitely despite socket timeouts.
-          sudo sed -i 's|http://azure.archive.ubuntu.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' /etc/apt/sources.list.d/ubuntu.sources
+          # Hosted runners also use mirror+file:/etc/apt/apt-mirrors.txt.
+          for source in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources /etc/apt/*mirrors*.txt; do
+            if [ -f "$source" ]; then
+              sudo sed -E -i 's|https?://azure.archive.ubuntu.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' "$source"
+            fi
+          done
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ffmpeg
+          sudo apt-get install -y --no-install-recommends ffmpeg gstreamer1.0-tools
       - name: Cache Playwright browsers
         uses: actions/cache@v4
         with:
@@ -75,8 +80,13 @@ jobs:
           cp -R dist dist-static
       - name: Browser tests (Chromium + WebKit)
         timeout-minutes: 55
+        env:
+          # Ubuntu's libav AAC encoder is rank NONE; WebKit only discovers
+          # encoders ranked MARGINAL or higher. Enable genuine M4A recording.
+          GST_PLUGIN_FEATURE_RANK: avenc_aac:256
         run: |
           set -o pipefail
+          gst-inspect-1.0 avenc_aac
           sudo mkdir -p /workspace/cdj-mobile /workspace/cdjw/fixtures && sudo chown -R $USER /workspace
           cp tests/fixtures/own-wall.png /workspace/cdjw/fixtures/
           mkdir -p artifacts

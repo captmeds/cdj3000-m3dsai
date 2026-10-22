@@ -1,5 +1,5 @@
 """Native sampler-master, rig preset and final-master recording flows."""
-from browser_support import CHROME,APP_URL,TEST_WORKSPACE,close_audio_context,scroll_control_into_view
+from browser_support import close_audio_context,CHROME,APP_URL,TEST_WORKSPACE,scroll_control_into_view
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import fixture_tracks,json,os,subprocess,struct,math,faulthandler
@@ -11,6 +11,7 @@ with sync_playwright() as p:
  for name in os.environ.get('BROWSERS','chromium webkit').split():
   b=p.chromium.launch(executable_path=CHROME,args=['--autoplay-policy=no-user-gesture-required']) if name=='chromium' else p.webkit.launch()
   for w,h in SIZES:
+   print('starting case',name,w,h,flush=True)
    if os.environ.get('CI'):faulthandler.dump_traceback_later(90,repeat=True)
    if os.environ.get('SESSION_DESKTOP') and w!=1440:continue
    if os.environ.get('SESSION_WIDTH') and w!=int(os.environ['SESSION_WIDTH']):continue
@@ -82,6 +83,6 @@ with sync_playwright() as p:
     assert len(decode(Path(recovered.value.path())))>4000;press('dialog button:has-text("DELETE TAKE")');press('dialog button:has-text("CLOSE")')
    press('[data-control=arrange-gear]',True);press('[data-control=rig-presets]');assert g.get_by_role('dialog',name='Rig presets',exact=True).is_visible();press('dialog[aria-label="Rig presets"] button:has-text("CLOSE")');press('[data-control=record-full-mix]',True);assert g.get_by_role('dialog',name='Full mix recording',exact=True).is_visible();press('dialog[aria-label="Full mix recording"] button:has-text("CLOSE")');press('.gear-workspace button:has-text("CLOSE ARRANGEMENT")')
    assert not errors,(name,w,h,errors);print(name,w,h,'master/preset/recording/reload PASS',flush=True)
-   close_audio_context(g)
-   c.close()
-  b.close()
+   print("closing audio context",name,w,h,flush=True);close_audio_context(g);print("closed audio context",name,w,h,flush=True)
+   print("disposing isolated context",name,w,h,flush=True);c.close();print("disposed isolated context",name,w,h,flush=True)
+  print("disposing browser",name,flush=True);b.close();print("disposed browser",name,flush=True)

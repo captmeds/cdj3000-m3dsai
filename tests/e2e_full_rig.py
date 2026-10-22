@@ -1,5 +1,5 @@
 """Native full-rig power/patch controls plus signal continuity in both engines."""
-from browser_support import CHROME,APP_URL,close_audio_context,scroll_control_into_view
+from browser_support import close_audio_context,CHROME,APP_URL,scroll_control_into_view
 from playwright.sync_api import sync_playwright
 import os,faulthandler
 if os.environ.get('CI'):faulthandler.dump_traceback_later(90,repeat=True)
@@ -8,6 +8,7 @@ with sync_playwright() as p:
  for name in ['chromium','webkit']:
   b=p.chromium.launch(executable_path=CHROME,args=['--autoplay-policy=no-user-gesture-required']) if name=='chromium' else p.webkit.launch()
   for w,h in SIZES:
+   print('starting case',name,w,h,flush=True)
    if os.environ.get('CI'):faulthandler.dump_traceback_later(90,repeat=True)
    c=b.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=name=='chromium' and w<900)
    g=c.new_page();errors=[];g.on('pageerror',lambda e:errors.append(str(e)));g.goto(APP_URL);g.wait_for_function('window.__cdj?.samplerRack')
@@ -38,5 +39,6 @@ with sync_playwright() as p:
     assert all(.001<v<1 for v in result.values()),(name,result)
     print(name,'signal through CH3, EFX, RMX, IGNITE, master',result,flush=True)
    assert not errors,errors;print(name,w,h,'power/connect native mouse + touch PASS',flush=True)
-   close_audio_context(g);c.close()
-  b.close()
+   print("closing audio context",name,w,h,flush=True);close_audio_context(g);print("closed audio context",name,w,h,flush=True)
+   print("disposing isolated context",name,w,h,flush=True);c.close();print("disposed isolated context",name,w,h,flush=True)
+  print("disposing browser",name,flush=True);b.close();print("disposed browser",name,flush=True)
