@@ -2,8 +2,13 @@
 from browser_support import CHROME, APP_URL, TEST_WORKSPACE
 from playwright.sync_api import sync_playwright
 from pathlib import Path
-import os,json
+import os,json,math,struct,wave
 ART=Path(os.environ.get('FX_ARTIFACT_DIR',Path(TEST_WORKSPACE)/'performance-fx'));ART.mkdir(parents=True,exist_ok=True)
+FIX=Path(TEST_WORKSPACE)/'performance-fx-tone.wav'
+if not FIX.exists():
+ with wave.open(str(FIX),'wb') as f:
+  f.setnchannels(1);f.setsampwidth(2);f.setframerate(8000)
+  f.writeframes(b''.join(struct.pack('<h',int(10000*math.sin(2*math.pi*220*i/8000))) for i in range(8000*60)))
 results=[]
 with sync_playwright() as p:
  for engine in os.environ.get('BROWSERS','chromium webkit').split():
@@ -21,7 +26,14 @@ with sync_playwright() as p:
     page.wait_for_timeout(100)
    press(page.locator('#performance-toggle'))
    toggle=page.get_by_label('Toggle performance library',exact=True)
+   if toggle.get_attribute('aria-expanded')!='true':press(toggle,True)
+   page.get_by_label('Add performance tracks',exact=True).set_input_files(str(FIX))
+   press(page.locator('.perf-track-row [data-load="A"]'))
+   page.wait_for_function('__cdj.rig.deck("A").loaded',timeout=60000)
    if page.locator('.perf-workspace-scroll').evaluate('(n)=>n.hidden'):press(toggle,True)
+   press(page.get_by_label('Quick Deck 1 play or pause',exact=True),True)
+   page.wait_for_function('__cdj.rig.deck("A").playing')
+   position=page.evaluate('__cdj.rig.deck("A").position')
    if w<=600:press(page.get_by_role('button',name='Jump to FX',exact=True),True)
    pad=page.locator('[data-fx-pad="0"]');pad.scroll_into_view_if_needed();pad.focus()
    page.keyboard.down('Space');page.wait_for_timeout(150)
@@ -44,13 +56,18 @@ with sync_playwright() as p:
    page.get_by_label('FX pad 1 mode',exact=True).select_option('latch')
    page.get_by_label('FX pad 1 effect',exact=True).select_option('ROLL')
    page.get_by_label('FX pad 1 beat / size',exact=True).select_option('0.5')
+   page.evaluate('__cdj.rig.patchDeck("B",3)')
    press(editor.locator('summary'));press(pad,True);page.screenshot(path=str(ART/f'{engine}-{w}x{h}-active.png'));assert page.evaluate('__cdj.rig.mixer.beatFx.active && __cdj.rig.mixer.beatFx.channel==="CH"+(__cdj.rig.deck("B").mixerChannel+1) && __cdj.rig.mixer.beatFx.fraction===.5')
    assert pad.get_attribute('aria-pressed')=='true'
    assert page.locator('.perf-quick-controls').count() or page.locator('.perf-quick').count()
    quick=page.get_by_label('Quick Deck 1 headphone cue',exact=True);press(quick,True)
+   page.evaluate('__cdj.rig.patchDeck("B",2)');page.wait_for_timeout(120)
+   assert page.evaluate('!__cdj.rig.mixer.beatFx.active')
+   press(pad,True);assert page.evaluate('__cdj.rig.mixer.beatFx.channel==="CH3"')
    # A hardware edit must not be undone by the old pad release or view cleanup.
    page.evaluate('__cdj.rig.mixer.beatFx.setChannel("MASTER")');page.wait_for_timeout(120);assert pad.get_attribute('aria-pressed')=='false'
    press(page.get_by_role('button',name='RESET FX',exact=True))
+   assert page.evaluate('__cdj.rig.deck("A").playing && __cdj.rig.deck("A").position')>position
    press(pad);press(page.locator('[data-view="all"]'));assert page.evaluate('!__cdj.rig.mixer.beatFx.active')
    press(page.locator('#performance-toggle'));page.reload();page.wait_for_function('__cdj?.performanceView?.opened')
    assert page.locator('[data-fx-pad="0"]').inner_text()=='My Echo'

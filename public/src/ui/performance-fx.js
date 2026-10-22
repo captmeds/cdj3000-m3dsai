@@ -24,7 +24,11 @@ export class PerformanceFxBank {
   constructor(fx, decks, pads) { this.fx = fx; this.decks = decks; this.pads = cleanFxPads(pads); this.owner = null; }
   signature() { const f = this.fx; return JSON.stringify([f.type, f.channel, f.fraction, f.timeMillis, f.level, f.depth, f.frequencyBands, f.quantize, f.active, f.xpadTouched, f.xpadPosition]); }
   channel(target) { return target === 'MASTER' ? 'MASTER' : `CH${this.decks.find(d => d.id === target).mixerChannel + 1}`; }
-  tick() { if (this.owner && (this.signature() !== this.owner.signature || this.channel(this.pads[this.owner.index].target) !== this.fx.channel)) this.owner = null; }
+  tick() {
+    if (!this.owner) return;
+    if (this.signature() !== this.owner.signature) this.owner = null;
+    else if (this.channel(this.pads[this.owner.index].target) !== this.fx.channel) this.reset();
+  }
   start(index) {
     this.tick(); const p = this.pads[index];
     if (p.mode === 'latch' && this.owner?.index === index) { this.reset(); return; }

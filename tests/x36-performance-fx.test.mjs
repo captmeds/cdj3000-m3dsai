@@ -13,7 +13,7 @@ test('hold and latch replace one shared slot; stale release cannot stop another 
 test('targets resolve live channel remapping; external edits relinquish ownership', () => {
  const {fx,decks,bank} = setup(); decks[0].mixerChannel=3;bank.start(1);assert.equal(fx.channel,'CH4');
  fx.setChannel('MASTER');bank.release(1);assert.equal(fx.active,true);assert.equal(bank.owner,null);
- bank.start(1);decks[0].mixerChannel=2;bank.tick();assert.equal(bank.owner,null);
+ bank.start(1);decks[0].mixerChannel=2;bank.tick();assert.equal(bank.owner,null);assert.equal(fx.active,false);
  bank.reset();assert.equal(fx.active,false);assert.equal(fx.xpadTouched,false);
 });
 test('reset bypasses both activation paths without changing transport or assignments', () => {

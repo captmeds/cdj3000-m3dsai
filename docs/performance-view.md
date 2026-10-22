@@ -85,8 +85,8 @@ Recall never restores the active pad or starts playback.
 
 HOLD engages on native pointer/key down and releases on up, cancel, lost capture
 or focus. LATCH toggles on each press. Starting another pad replaces the shared
-slot. Deck targets resolve the deck's current mixer channel at activation. The
-pad caption shows that channel; the live status reports the actual effect and
+slot. Deck targets resolve the deck's current mixer channel at activation. Changing the deck mapping releases a bank-owned effect before the old
+channel can affect a different deck. The pad caption shows that channel; the live status reports the actual effect and
 routing. Hardware parameter edits relinquish pad ownership, so releasing an old
 pad cannot switch off a subsequently edited effect. RESET FX turns off both
 Beat FX activation paths (button and X-pad), including a hardware-owned effect;
