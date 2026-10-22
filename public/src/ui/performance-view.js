@@ -267,7 +267,8 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
     catch { say('Prepared tracks could not be read. Your session tracks are still available.'); }
     finally { preparedRefreshing = false; }
   }
-  document.addEventListener('close', event => { if (event.target.matches?.('.prep-library')) queueMicrotask(refreshPrepared); }, true);
+  // Wait for the dialog's own close handler to remove it before reading edits.
+  document.addEventListener('close', event => { if (event.target.matches?.('.prep-library')) setTimeout(refreshPrepared, 0); }, true);
   function renderPreview() {
     const state = preview.state, active = ['loading', 'playing'].includes(state.status);
     library.classList.toggle('has-preview-status', !!state.message);

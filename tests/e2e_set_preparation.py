@@ -58,10 +58,15 @@ with sync_playwright() as p:
    # preparation suite separately validates analysis and editing.
    page.evaluate('''async()=>{const {PreparationLibrary}=await import('/src/audio/track-preparation.js');const library=new PreparationLibrary();
     for(const [id,name,title,bpm,key]of [['a','Low','Pulse',124,'8A'],['b','High','Horizon',128,'9A'],['s','Signal','Signal',126,'8A']]){
-     const bytes=await(await fetch('/set-audio/'+name+'.wav')).arrayBuffer();const record={id:'prep:set-'+id,name:name+'.wav',title,artist:'Fixture artist',bytes:bytes.byteLength,modified:1,bpm,key,keyName:key,duration:80,offset:.125,tempoConfidence:1,keyConfidence:1,wave:[],performance:{version:1,slots:[{at:12,out:16,name:'Intro loop'},null,null,null,null,null,null,null]}};
+     const bytes=await(await fetch('/set-audio/'+name+'.wav')).arrayBuffer();const record={id:'prep:set-'+id,name:name+'.wav',title,artist:'Fixture artist',bytes:bytes.byteLength,modified:1,bpm,key,keyName:key,duration:80,offset:.125,tempoConfidence:1,keyConfidence:1,previewStart:0,previewDuration:80,wave:[],performance:{version:1,slots:[{at:12,out:16,name:'Intro loop'},null,null,null,null,null,null,null]}};
      await library.store.put({id:record.id,bytes,type:'audio/wav'});library.records.push(record);
     }await library.save();}''')
    press(page.locator('#performance-toggle'),True);open_library();page.wait_for_function('document.querySelectorAll(".perf-track-row").length===3')
+   # Native edits in the existing preparation editor refresh the dock on close.
+   press(page.locator('.perf-library-sources>summary'),True);press(page.locator('.perf-library-sources').get_by_role('button',name='PREP LIBRARY',exact=True),True)
+   prep=page.locator('.prep-library');prepared_row=prep.locator('[data-track-id="prep:set-a"]');prepared_row.get_by_label('Artist',exact=True).fill('Updated artist')
+   press(prepared_row.get_by_role('button',name='SAVE CORRECTIONS',exact=True));page.wait_for_function('document.querySelector(".prep-library [role=status]").textContent.includes("Corrections saved")')
+   press(prep.get_by_role('button',name='DONE',exact=True),True);page.wait_for_function('document.querySelector(".perf-track-info").textContent.includes("Updated artist")')
    page.get_by_label('Add performance tracks',exact=True).set_input_files([str(LOOSE),str(BAD)])
    assert page.locator('.perf-track-row').count()==5
    press(page.locator('.perf-set-filters>summary'),True)
