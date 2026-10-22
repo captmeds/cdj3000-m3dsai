@@ -71,3 +71,20 @@ On the combined replacement, exposure, recording and inventory evidence, no know
 ## Final validation gate
 
 At integrated source `9f228a2`, all unit files and the production build pass. The complete serialized Chromium/WebKit browser matrix is running against that immutable build. Final counts, failures/fixes and the notice decision will be appended once this run completes. No production deployment is established by this checkpoint.
+
+## Intervening release and refreshed provenance check
+
+Main advanced to `cbda8f8` (v0.1.2 Performance workspace) during final validation. Merge
+`5aa72c2` preserved the independent app.js, styles.css and index.html blobs exactly from
+its first parent. Original Performance addons were retained and independently wired to
+the replacement interface in `c12a3f0`/`d7ea3de`; toolbar wrap refinements follow.
+
+Read-only provenance extension at `d7ea3de` hashed all 208 shipped public files across
+paths against the original mirror: only the three separately licensed vendor bundles
+match. Cross-path Acorn scan compared 1,035 original and 1,695 current complete functions
+of at least 40 tokens: zero matches and zero parse errors. The same 1,499 lexical windows
+in the same 13 files retain their documented dispositions. Two embedded image payloads
+have no imported matches; no source maps are shipped. Six original Performance addons
+were introduced in M3DS feature commits `6032047`, `2b98169`, `437731e`, `57b106a`,
+`6c49cd0` and `0684ea4`; absent in their parents and in the imported mirror. These checks
+update the engineering record; the functional gate and final release inventory remain pending.

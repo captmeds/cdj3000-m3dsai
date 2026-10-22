@@ -15,7 +15,8 @@ jobs:
       fail-fast: false
       matrix:
         browser-group: [core, performance]
-    name: test (${{ matrix.browser-group }})
+        shard: [0, 1]
+    name: test (${{ matrix.browser-group }}-${{ matrix.shard }})
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     steps:
@@ -28,7 +29,7 @@ jobs:
       - name: Private source maps (artifact only)
         uses: actions/upload-artifact@v4
         with:
-          name: private-source-maps-${{ matrix.browser-group }}
+          name: private-source-maps-${{ matrix.browser-group }}-${{ matrix.shard }}
           path: build/.maps/
           retention-days: 30
       - name: Unit tests (node)
@@ -41,6 +42,7 @@ jobs:
       - name: Playwright (python) + ffmpeg
         timeout-minutes: 8
         run: |
+          set -euo pipefail
           pip install playwright==1.58.0
           # Apply to Playwright's later --with-deps install as well. Keep apt
           # output visible so a stalled mirror is diagnosable before the job cap.
@@ -98,6 +100,9 @@ jobs:
               *) group=core ;;
             esac
             [ "$group" = "$BROWSER_GROUP" ] || continue
+            # Stable exhaustive partition: every file runs in exactly one of two shards.
+            shard=$(( $(printf %s "$(basename "$t")" | cksum | cut -d " " -f1) % 2 ))
+            [ "$shard" = "$BROWSER_SHARD" ] || continue
             # QUARANTINE: tests listed in tests/ci-quarantine.txt run but do not fail the build.
             if grep -qx "$(basename $t)" tests/ci-quarantine.txt 2>/dev/null; then
               echo "== $t (quarantined)"; timeout -k 15 300 python "$t" > "artifacts/$(basename $t).log" 2>&1 || echo "quarantined test failed: $t"; continue
@@ -105,7 +110,7 @@ jobs:
             echo "== $t"
             # Per-test cap: 5 min, then SIGKILL (exit 124/137 = timed out, reported as a failure).
             start=$SECONDS
-            limit=300; case "$(basename $t)" in e2e_efx_click.py|e2e_sampler_rack.py|e2e_rmx1000.py|e2e_sync_precision.py|e2e_music.py|e2e_scroll_rig.py|e2e_performance_view.py|e2e_performance_fx.py|e2e_performance_tools.py|e2e_performance_library.py|e2e_set_preparation.py|e2e_rig_session.py) limit=600 ;; esac
+            limit=300; case "$(basename $t)" in e2e_efx_click.py|e2e_sampler_rack.py|e2e_rmx1000.py|e2e_sync_precision.py|e2e_music.py|e2e_scroll_rig.py|e2e_performance_view.py|e2e_performance_fx.py|e2e_performance_tools.py|e2e_performance_library.py|e2e_set_preparation.py|e2e_rig_session.py|e2e_full_rig.py|e2e_cue_prepared.py) limit=600 ;; esac
             rc=0; timeout -k 15 $limit python "$t" > "artifacts/$(basename $t).log" 2>&1 || rc=$?
             echo "   ($((SECONDS-start)) s, exit $rc)"
             if [ $rc -ne 0 ]; then [ $rc -ge 124 ] && echo "TIMED OUT: $t"; echo "FAILED: $t"; tail -25 "artifacts/$(basename $t).log"; fail=1; fi
@@ -114,6 +119,7 @@ jobs:
           exit $fail
         env:
           BROWSER_GROUP: ${{ matrix.browser-group }}
+          BROWSER_SHARD: ${{ matrix.shard }}
           PYTHONUNBUFFERED: '1'
           CDJ_TEST_WORKSPACE: /workspace
       - name: Tear down local servers
@@ -127,7 +133,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: e2e-artifacts-${{ matrix.browser-group }}
+          name: e2e-artifacts-${{ matrix.browser-group }}-${{ matrix.shard }}
           path: |
             artifacts/
             /workspace/cdj-mobile/
