@@ -82,6 +82,8 @@ with sync_playwright() as p:
    # Wheel and keyboard scroll the real hardware region, never a synthetic event.
    scroller.focus();g.keyboard.press('End');g.wait_for_timeout(350);assert scroller.evaluate('(n)=>n.scrollTop>30')
    bar_bounds();assert g.evaluate('__cdj.rig.deckA.playing && __cdj.rig.deckA.position')>position
+   lower=g.locator('.ignite-unit [data-control=lever-fx-REVERB]');before=g.evaluate('__cdj.samplerRack.ignite.leverFx');press(lower,True)
+   assert g.evaluate('__cdj.samplerRack.ignite.leverFx')==(None if before=='REVERB' else 'REVERB');bar_bounds()
    before=scroller.evaluate('(n)=>n.scrollTop');bb=scroller.bounding_box();g.mouse.move(w-22,bb['y']+bb['height']/2);g.mouse.wheel(0,-180);g.wait_for_timeout(250);assert scroller.evaluate('(n)=>n.scrollTop')<before
    # Fixed mixer controls continue to target the deck's actual channel assignment.
    hp=g.get_by_label('Rig Deck 1 headphone cue',exact=True);before=g.evaluate('__cdj.rig.mixer.channels[0].cueA');press(hp,True);assert g.evaluate('__cdj.rig.mixer.channels[0].cueA')!=before
@@ -94,6 +96,12 @@ with sync_playwright() as p:
    press(g.locator('[data-view=mixer]'),True);g.wait_for_timeout(450);assert not g.evaluate('document.body.classList.contains("rig-scroll-active")')
    r=g.locator('.mixer').bounding_box();bar=g.locator('.rig-playback').bounding_box();assert r['x']>=-1 and r['x']+r['width']<=w+1 and r['y']+r['height']<=bar['y']+1,(name,w,h,r,bar)
    press(g.locator('[data-view=all]'),True);g.wait_for_timeout(400);assert g.evaluate('document.body.classList.contains("rig-scroll-active")')
+   press(g.locator('[data-control=arrange-gear]'),True);g.wait_for_selector('.gear-workspace[open]');assert g.locator('.gear-card').count()==7 and g.locator('.rig-playback').is_hidden()
+   press(g.get_by_role('button',name='CLOSE ARRANGEMENT',exact=True));g.wait_for_selector('.gear-workspace',state='detached');g.wait_for_timeout(400)
+   assert g.evaluate('document.body.classList.contains("rig-scroll-active") && __cdj.rig.deckA.playing');bar_bounds()
+   if w==390:
+    g.set_viewport_size({'width':844,'height':390});g.wait_for_timeout(450);assert g.evaluate('document.body.classList.contains("rig-scroll-active")')
+    g.set_viewport_size({'width':w,'height':h});g.wait_for_timeout(450);assert g.evaluate('document.body.classList.contains("rig-scroll-active")');bar_bounds()
    press(g.locator('#performance-toggle'),True);assert g.locator('.rig-playback').is_hidden() and g.evaluate('__cdj.rig.deckA.playing && document.querySelector(".rig-scroll").inert')
    press(g.locator('[data-view=all]'),True);g.wait_for_timeout(400);bar_bounds();assert g.evaluate('__cdj.rig.deckA.playing && !document.querySelector(".rig-scroll").inert')
    press(g.locator('[data-control=power-off-rig]'),True);assert play.is_disabled() and cue.is_disabled() and fader.is_disabled();assert g.evaluate('__cdj.engine.ctx.state==="suspended" && !__cdj.rig.deckA.playing && !__cdj.rig.deckB.playing')

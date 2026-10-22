@@ -32,7 +32,7 @@ export function attachMobile({ rig, deckPanels, fit, viewPart, setFocus }) {
   }
   for (const type of ['resize', 'orientationchange']) window.addEventListener(type, apply);
   for (const button of document.querySelectorAll('.view-switch [data-view]')) {
-    button.addEventListener('click', () => { if (ORDER.includes(button.dataset.view)) current = button.dataset.view; });
+    button.addEventListener('click', () => { if (button.dataset.view === 'all' || ORDER.includes(button.dataset.view)) current = button.dataset.view; });
   }
 
   // Swipe between units: one finger, mostly horizontal, quick, not on a control.

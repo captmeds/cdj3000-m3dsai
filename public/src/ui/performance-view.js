@@ -466,7 +466,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
     if (!opened) return; releaseAll(); preview.stop('', true); opened = false; root.hidden = true; stage.inert = false; stage.removeAttribute('aria-hidden');
     sources.open = false; filters.open = false; session.update({ view: 'rig' });
     document.body.classList.remove('performance-browsing');
-    document.body.classList.remove('performance-active'); toggle.setAttribute('aria-pressed', 'false'); fit.showView(null); markView(null);
+    document.body.classList.remove('performance-active'); toggle.setAttribute('aria-pressed', 'false'); app.mobile.show('all'); markView(null);
     fit.setActive(true);
   }
   toggle.addEventListener('click', () => opened ? hide() : show());
