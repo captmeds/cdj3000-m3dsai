@@ -313,3 +313,7 @@ git tag live-vNN-<8hex>; git push origin HEAD:main --tags        # never force-p
 - Release build, 211 unit tests, deployment dry run and four release-package Chromium/WebKit desktop/mobile workflows passed. Earlier final native matrix passed all 14 cases at seven sizes.
 - Production health/login returned 200, protected unauthenticated app 302. Signed-in Chrome confirmed v0.1.3, capture, trim to 2 seconds, preview and actual MP4 ready at 720x1280 / 2.042933 seconds. Fixed playback controls remained accessible. Screenshot in user outputs. No actual social posting or physical device claim.
 - CI remains separate from local evidence. User subsequently requested a 30-second IG promo and $3/month app subscription; this overrides the prior no-billing instruction for app access only. Paid storage remains disabled.
+
+## PRODJ3000 domain and membership — 2026-10-23
+
+Isolated implementation branch feature/prodj3000-domain is based on merged live v0.1.3 (eb749b3), not the pending full audio rewrite. Candidate v0.1.4 adds prodj3000.m3dsai.com alongside the old hostname, product branding, optional US$3/month app membership and an authenticated renewal screen. Details and deploy order: docs/prodj3000-launch.md. Requires additive migrate-008.sql and the compatible CRM signup endpoint before deployment. No paid storage activation or existing-user paywall. Merchant credentials were absent; payment collection is not live. Refresh actual live IDs before publishing.

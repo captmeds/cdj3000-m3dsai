@@ -7,7 +7,7 @@ import {crmContactBody, crmConsentBody, pushToCrm, retryCrmSync} from '../worker
 const id='usr_11111111-1111-4111-8111-111111111111';
 function fixture(t,{optedIn=0,verified=true,pending=1}={}) {
   const db=new DatabaseSync(':memory:'); t.after(()=>db.close());
-  for(const file of ['schema.sql','migrate-004.sql','migrate-006.sql']) db.exec(readFileSync(new URL('../'+file,import.meta.url),'utf8'));
+  for(const file of ['schema.sql','migrate-004.sql','migrate-006.sql','migrate-008.sql']) db.exec(readFileSync(new URL('../'+file,import.meta.url),'utf8'));
   db.prepare(`INSERT INTO users (id,email,full_name,phone,pw_hash,pw_salt,pw_iter,email_verified_at,created_at,marketing_opt_in,opt_in_at,crm_sync_pending)
     VALUES (?,'signup@example.test','Signup','+628123456789','h','s',1,?,'2026-10-20 00:00:00',?,?,?)`)
     .run(id,verified?'2026-10-20 00:00:01':null,optedIn,optedIn?'2026-10-20T01:00:00Z':null,pending);
@@ -110,4 +110,18 @@ test('a success status without matching consent acknowledgement does not clear p
   t.mock.method(globalThis,'fetch',async(url,init)=>url.endsWith('/consent')?Response.json({data:{state:'no_contact'}}):f.network(url,init));
   assert.equal(await pushToCrm(f.env,{id}),false);
   assert.equal(f.user().crm_sync_pending,1);assert.equal(f.user().crm_consent_pending,1);
+});
+
+test('paid membership status and renewal accompany signup sync without opting into marketing; expiry is reconciled',async t=>{
+ const f=fixture(t),end=Math.floor(Date.now()/1000)+86400;
+ f.db.prepare("INSERT INTO app_subscriptions(user_id,status,paid_until,renews_at,updated_at) VALUES(?,'active',?,?,1)").run(id,end,end);
+ await pushToCrm(f.env,{id});
+ let body=JSON.parse(f.calls.find(v=>v.url.endsWith('/contacts')).init.body);
+ assert.equal(body.metadata.cdj3000_profile.subscription.paid,true);assert.equal(body.metadata.cdj3000_profile.subscription.renews_at,end);
+ assert.equal(f.remote.get('signup@example.test').optedIn,false);
+ f.db.prepare('UPDATE app_subscriptions SET paid_until=1 WHERE user_id=?').run(id);
+ await retryCrmSync(f.env);
+ body=JSON.parse(f.calls.filter(v=>v.url.endsWith('/contacts')).at(-1).init.body);
+ assert.equal(body.metadata.cdj3000_profile.subscription.paid,false);assert.equal(f.user().crm_sync_version,2);
+ assert.equal(f.db.prepare('SELECT crm_synced_paid FROM app_subscriptions WHERE user_id=?').get(id).crm_synced_paid,0);
 });

@@ -6,7 +6,7 @@ const fromB64url = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g
 const hex = (buf) => [...new Uint8Array(buf)].map((x) => x.toString(16).padStart(2, '0')).join('');
 const sha = async (s) => hex(await crypto.subtle.digest('SHA-256', enc.encode(s)));
 
-export const ALLOWED_HOSTS = new Set(['cdj3000.m3dsai.com', 'localhost', '127.0.0.1', '[::1]']);
+export const ALLOWED_HOSTS = new Set(['prodj3000.m3dsai.com', 'cdj3000.m3dsai.com', 'localhost', '127.0.0.1', '[::1]']);
 export function hostOk(host) {
   const h = String(host || '').toLowerCase();
   if (ALLOWED_HOSTS.has(h)) return true;
@@ -47,7 +47,7 @@ export const CSP = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "media-src 'self' blob:",
-  "connect-src 'self' https://cdj3000.m3dsai.com wss://cdj3000.m3dsai.com",
+  "connect-src 'self' https://prodj3000.m3dsai.com wss://prodj3000.m3dsai.com https://cdj3000.m3dsai.com wss://cdj3000.m3dsai.com",
   "worker-src 'self' blob:",
   "font-src 'self' data:",
   "object-src 'none'",

@@ -1,6 +1,7 @@
 {
- "title": "DJPRO3000 changelog",
+ "title": "PRODJ3000 changelog",
  "entries": [
+ {"date": "2026-10-23", "version": "0.1.4", "title": "PRODJ3000 official app address", "changed": ["PRODJ3000 now opens at prodj3000.m3dsai.com. Existing accounts and the previous address remain supported.", "Updated interface, sharing and video-export branding. Audio, libraries, saved formats and paid storage are unchanged.", "Added optional US$3/month app membership, account renewal countdown and CRM paid-member synchronization. Checkout stays unavailable until the merchant connection is configured."]},
  {"date":"2026-10-23","version":"0.1.3","title":"Mix Moments","changed":["Save the latest 30 seconds of master audio to a local Mix Moment, trim it and add your DJ name, title and accent branding.","Preview muted or through configured headphone CUE, export a real 9:16 MP4/WebM video, then download or explicitly open the native file share sheet. Playback controls stay accessible; no automatic media upload or posting."]},
 {
   "date": "2026-10-23",
