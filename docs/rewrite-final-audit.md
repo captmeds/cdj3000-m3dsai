@@ -1,4 +1,25 @@
-# Full replacement audit — provenance review complete, regression gate running
+# Full replacement audit — final release gate complete
+
+## Final decision, 2026-10-23
+
+At release source `3f50c7e`, no known inherited Dinkum implementation or imported artwork remains identified on the documented engineering evidence. All 39 imported source paths have replacement/removal dispositions. The Dinkum application-source section has therefore been removed from both shipped and repository notices, together with two obsolete attribution comments. All separate codec/vendor licences, hardware-manual links and trademark disclosures remain; the proprietary LICENSE bytes are unchanged. Historical exposure disclosures below remain applicable. This is an engineering provenance finding, not legal certification or a claim that the app has no third-party components.
+
+The refreshed `rewrite-release-inventory.json` hashes all **219 public files** at `3f50c7e`. The reproducible release audit compares all paths against the initial mirror: **three exact blobs, all explicitly retained vendor bundles; zero unexpected blobs; zero identical complete functions of at least 40 tokens across 1,035 original and 1,754 current functions; two embedded image payloads with zero imported matches; zero source maps or parse errors**. The original 200-file independent inventory remains historical evidence. Re-run `node tools/audit-release-provenance.mjs <report.json>` to verify current source without printing imported bodies.
+
+## Functional evidence and limits
+
+- **302 unit tests pass with zero skips**, including physical output gating, power-generation cancellation, coherent model/DSP timestamps, codec/loading recordings, the provenance regression and the final licence checks.
+- All **69 distinct browser test files** are covered by the completed serialized Chromium/WebKit campaign and targeted integration reruns. The initial frozen production build `d81f667` executed 68 files: 65 returned zero; opt-in branding, native touch targeting and the obsolete structural-ready cold assertion needed follow-up. Its help-menu log also exposed a phone bounds failure that the original test did not assert. None of those initial failures is represented as an initial pass.
+- Final integration at the rebuilt `7a45205` public artifact passed full 14-case scroll rig, strengthened six-case Help, accessible Help, 18 toolbar layouts, compact cue setup, incoming app subscriptions, music ownership/quota, multiplayer, phone and opt-in. The preparation rerun exposed an internal insert-send entry incorrectly counted as a physical output; `031b637` separates internal topology accounting without changing the actual signal graph.
+- Final immutable engine artifact `fa2c55c` has public runtime bytes identical to `031b637`: **14/14 set preparation, 6/6 cold audio, 2/2 actual-PCM cue signal and 12/12 full rig pass**. The cold recall poll waits for sampler construction before measuring its unchanged strict suspended-clock/no-output/no-device/no-preview invariants. Chromium finger hit adjustment was recorded selecting a nearby CALL/DELETE button; the scroll fixture now verifies a genuinely inert native start target with 32px control clearance, preserving its gesture and >30px threshold.
+- Moments includes actual 9:16 video export, master/cue isolation and a real 30-second Chromium recording/export. All 14 sync scenarios passed; largest measured absolute offset was approximately 0.058ms. Full native browser logs, screenshots, PCM and video artifacts are in the local `work/rewrite/final-matrix-v5`, `final-integration` and `final-engine-native` evidence directories.
+- Hosted **Linux CI is not green**: GitHub billing/spending restrictions prevent jobs from starting. Earlier Linux failures and subsequent local fixes are recorded below; local native results are not a replacement claim of Linux verification. Physical audio devices, acoustic listening and physical MIDI remain unverified.
+
+Main `f1348f5` and its v0.1.5 membership release are preserved, including the existing-user grandfather ledger, live gate configuration, subscription routes and both app domains. Only disposable local fixture databases received migration 009 during this rewrite. No production schema migration, payment or paid-storage activation was performed. Release packaging/deployment is recorded in HANDOFF.md after publishing.
+
+## Historical checkpoint records
+
+The following sections document earlier source snapshots and pending gates. The final decision above supersedes their current-status wording, while retaining provenance and exposure history.
 
 The Dinkum notice remains during the final integrated regression gate. The independent provenance review at `9f228a2` identifies no known remaining Dinkum implementation or imported artwork; see `rewrite-independent-audit.md` and its complete hashed inventory. This is an
 engineering provenance record, not an assertion that token similarity alone establishes authorship.

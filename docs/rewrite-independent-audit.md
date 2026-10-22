@@ -1,5 +1,7 @@
 # Independent integration provenance review — 9f228a2
 
+Final closure (2026-10-23): release source `3f50c7e` refreshes the complete shipped inventory to 219 files in `rewrite-release-inventory.json`; the original inventory below remains historical. Reproducible cross-path audit: 1,035 original / 1,754 current complete functions, zero matches; exactly three allowed vendor blobs, zero unexpected blobs, zero embedded-image matches, no maps/parse errors. The documented functional campaign and reruns now pass; Dinkum's application-source notice is removed, separate vendor notices remain. See `rewrite-final-audit.md` for exact frozen-build coverage, corrections and the unavailable Linux/physical-hardware limitations. Earlier exposure disclosures are unchanged.
+
 This read-only review inspected `/Users/neo/dev/cdj-clean2` at `9f228a2`, against imported mirror `e4e02fdd36b617a6a487045c14d737cdeaa47885`. It reviewed the final-audit checkpoint, interface, engine, deck, stage and residual-contract provenance. No historical implementation bodies or body-containing diffs were displayed. Historical bytes were processed mechanically for hashes and token metadata only. The reviewer authored the independent deck lane, so this is not a second independent attestation of that lane's authorship.
 
 ## Finding

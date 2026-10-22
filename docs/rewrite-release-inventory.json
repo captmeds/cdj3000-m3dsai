@@ -1,5 +1,5 @@
 {
-  "sourceHead": "c44d20ae2f4791cc6b4623b5e5d5cbc8045609fb",
+  "sourceHead": "3f50c7efad429bf05043107be633af8c2509dff9",
   "reference": "e4e02fdd36b617a6a487045c14d737cdeaa47885",
   "conclusion": "No known inherited Dinkum implementation or imported artwork remains identified on the documented engineering evidence.",
   "review": "docs/rewrite-independent-audit.md",
@@ -340,8 +340,8 @@
   "releasePublicFiles": [
     {
       "path": "public/CHANGELOG.json",
-      "bytes": 42484,
-      "sha256": "bf3bb27baaa4f23924a67fa8040c1ec027fcf3b4ceacf46c6dea2c6496954da2"
+      "bytes": 47638,
+      "sha256": "3e675724a6dbedeadce21c265de26660eafa702d5c5246cbeae240e50de34816"
     },
     {
       "path": "public/LICENSE",
@@ -360,8 +360,8 @@
     },
     {
       "path": "public/THIRD-PARTY-NOTICES.md",
-      "bytes": 3810,
-      "sha256": "b4be95295db5a454cd5853e7d20fc1dda5e3fa22eb29be95650aad51df2ed63f"
+      "bytes": 2392,
+      "sha256": "09e86b1c93a48cf79a3021f8515475ce9c362d2e1856b5121408c91c5d058511"
     },
     {
       "path": "public/_headers",
@@ -550,8 +550,8 @@
     },
     {
       "path": "public/help.json",
-      "bytes": 61267,
-      "sha256": "71ca1754f73eff6d1d51b91ab363c7883af536e9d1595ac509191642fa37f333"
+      "bytes": 63080,
+      "sha256": "5fc5554abf85d8103c6783e46117da77016054573349c9f52d2f924295551e24"
     },
     {
       "path": "public/icon-512.png",
@@ -560,8 +560,8 @@
     },
     {
       "path": "public/index.html",
-      "bytes": 11793,
-      "sha256": "185feeb9b42dd5db38813a1f91f8a35d23988de7d60d97d2a692adf72a6b0f5d"
+      "bytes": 11854,
+      "sha256": "35f9f84fd0285c8b47d3a9e3391d09faf0d41be8dad41353586cbf706fad6347"
     },
     {
       "path": "public/og-image.png",
@@ -576,7 +576,7 @@
     {
       "path": "public/site.webmanifest",
       "bytes": 598,
-      "sha256": "240adc0f49b331b014f5519b00bf16700800ad2b68bb54354886b88dbf0ae005"
+      "sha256": "ae6e06fadc80bb723bdbc513a17248508a3ad10cf8646ae2434c8818f6d5c963"
     },
     {
       "path": "public/sitemap.xml",
@@ -620,8 +620,8 @@
     },
     {
       "path": "public/src/audio/engine.js",
-      "bytes": 39094,
-      "sha256": "a1f638a8115ae303939b886e93cc4d35c1eef4f2171bc0e76521750b13998565"
+      "bytes": 39532,
+      "sha256": "adaf402d4ec7ea6f9b8ea3b139575face74b246b897ad6092c8d160e377a45aa"
     },
     {
       "path": "public/src/audio/file-headers.js",
@@ -672,6 +672,21 @@
       "path": "public/src/audio/mix-recorder.js",
       "bytes": 5489,
       "sha256": "db61dc27ab4c2d3c0d4399b1955474787e4fd7607e46e02bc18ea6403b11e06e"
+    },
+    {
+      "path": "public/src/audio/moment-capture.js",
+      "bytes": 5870,
+      "sha256": "fde641f831e69aaef342b56cd5858c1ea003e2b26321ac44d7f09c599517ab27"
+    },
+    {
+      "path": "public/src/audio/moment-ring.js",
+      "bytes": 1748,
+      "sha256": "5026d7676d9c07c29f16d8f3bcc69519cc438d537e7fddcd7c143d814836acad"
+    },
+    {
+      "path": "public/src/audio/moment-video.js",
+      "bytes": 9047,
+      "sha256": "6d56abc5e6a45e655e6e8723c26c1b1eada1f860245d0eef1713b66a2e0545b9"
     },
     {
       "path": "public/src/audio/params.js",
@@ -764,6 +779,11 @@
       "sha256": "2f29fd96d39b3716aae11a33d159990b191f721a6c7bf946b0ba6b99bd780199"
     },
     {
+      "path": "public/src/audio/worklet/moment-capture.js",
+      "bytes": 1829,
+      "sha256": "28190d0321690847d07b26fdbe5b61fa7d76363e45ccbcd431c64e088b66368d"
+    },
+    {
       "path": "public/src/audio/worklet/pad-processor.js",
       "bytes": 1199,
       "sha256": "d57c8aa0fb25044d21c92314d997bab6d6cc18103beb5974124e923bd6257b3f"
@@ -819,6 +839,11 @@
       "sha256": "b983982c6153cbe2ef84034782ee44227768eedc2f0d599f5d222c0bb0484676"
     },
     {
+      "path": "public/src/core/effect-clock.js",
+      "bytes": 509,
+      "sha256": "c267261babb6960ae5bb0ed9666a220a2126b1395d8d3f5a805857ff910ed118"
+    },
+    {
       "path": "public/src/core/efx1000.js",
       "bytes": 28802,
       "sha256": "1f8f4e43c7e5f0079cc9a3fb7df584b0af33ba7678d5c504d14c15a6728f587f"
@@ -840,8 +865,8 @@
     },
     {
       "path": "public/src/core/guard.js",
-      "bytes": 2844,
-      "sha256": "485e5670d57cbc0a512c1010633f07582f80e6679b75ede6c28c58309b6c1748"
+      "bytes": 2870,
+      "sha256": "c20a99def83d005909c6ff8b8ed364dfe054d4eb8e10dfee90c14ffe5de16fbc"
     },
     {
       "path": "public/src/core/hotcues.js",
@@ -914,6 +939,11 @@
       "sha256": "3298433849d91094b638c66d30f15eef224f5cdd4dbc3d9bfea7753c010ec75e"
     },
     {
+      "path": "public/src/core/power-step.js",
+      "bytes": 764,
+      "sha256": "1c6a8219d6a56e01a5acf2bd8e40fa63298018417477b6efacccd78df7488199"
+    },
+    {
       "path": "public/src/core/prepared-performance.js",
       "bytes": 2031,
       "sha256": "656e6f6840409bdae4ec2449b5324bdb3b8a575724b9cd763b86b0122cca8621"
@@ -926,12 +956,12 @@
     {
       "path": "public/src/core/rekordbox.js",
       "bytes": 19353,
-      "sha256": "9aeb1df908904352299c7856866d35a245e55703ea2b9ec5c5ab37df52ca3c83"
+      "sha256": "a0154109a1356c8dfa7bb8460596bbd4d26c7b9a69f1d31de5b96fb4691d3a14"
     },
     {
       "path": "public/src/core/rig-patch.js",
-      "bytes": 5881,
-      "sha256": "77267dc0226d99deababd44dd00ae811a741c307ff328ca80b201e2492b39932"
+      "bytes": 6520,
+      "sha256": "ea4ddf23bda47eb106248dad7b45c95bcc82fb87499287a1c001133a125455d9"
     },
     {
       "path": "public/src/core/rig-presets.js",
@@ -1035,13 +1065,13 @@
     },
     {
       "path": "public/src/ui/about.js",
-      "bytes": 2785,
-      "sha256": "e20c4046d1e159b4070c5a1e8ecb036bf082b96c37e14eb2d4bc45f88ebce0dc"
+      "bytes": 2848,
+      "sha256": "c9343e6ebbda85094c783c1991a39c82f1c90ea5b14bafd108400eb87a9e6464"
     },
     {
       "path": "public/src/ui/app.js",
-      "bytes": 26139,
-      "sha256": "54e012b7b084b79a91bc8a8bdcebf11cac0c7bf1b0e6268c8d7f6dedb1a6c0c0"
+      "bytes": 26471,
+      "sha256": "14ca79682e223126f428898363a1da62ae9eb2501656ba705fd98ae7dd9eff07"
     },
     {
       "path": "public/src/ui/audio-panel.js",
@@ -1139,14 +1169,24 @@
       "sha256": "d6a9a9a6cdf8a575324f929bf34a17d9dd2a244cbbc62673bc645a74788521e9"
     },
     {
+      "path": "public/src/ui/load-feedback.js",
+      "bytes": 506,
+      "sha256": "edaede4c0395d9961c9c9e02f05d87978e1b5451229792de4cb23bd93df89414"
+    },
+    {
       "path": "public/src/ui/midi-map-mode.js",
       "bytes": 10729,
       "sha256": "85eb99589b5839abc0b5f49ffd9ce60bea8af84554a6af6759a4dfad13ecdb57"
     },
     {
+      "path": "public/src/ui/mix-moments.js",
+      "bytes": 12765,
+      "sha256": "c081a02340e60551d00685b84e527f0d080614e5b50a18d9729bfc734f5e9ec2"
+    },
+    {
       "path": "public/src/ui/mixer-panel.js",
-      "bytes": 15425,
-      "sha256": "6b0a9ef6d5b2336e0c1881e9e312a98797a2fff51f34871657bf02062dfbea30"
+      "bytes": 15431,
+      "sha256": "8f70c54f0a961cfe9f7851be8ede6a6bd1b3ffe9f5ead54afd9dcd96395d2519"
     },
     {
       "path": "public/src/ui/mobile.js",
@@ -1175,13 +1215,13 @@
     },
     {
       "path": "public/src/ui/performance-view.css",
-      "bytes": 26292,
-      "sha256": "de45a02c7bf01219556f250cdaf806e1c3812ccedc559d01d139e3ff40946a47"
+      "bytes": 29006,
+      "sha256": "f0df208b8ceba38c3e4421d5b81ad01cc1bf71b67bf58b0ef3f30e39a643fe14"
     },
     {
       "path": "public/src/ui/performance-view.js",
-      "bytes": 54717,
-      "sha256": "5cadd4948519248d57a2274d8eff0019cc5e9aee0abb3dd95a70cc17dc79c84c"
+      "bytes": 55090,
+      "sha256": "5709cb95c60b0f3d8a1740ca68288c07dcd6d2ec44f566984734327925fd84ec"
     },
     {
       "path": "public/src/ui/phone-prompt.js",
@@ -1225,8 +1265,8 @@
     },
     {
       "path": "public/src/ui/rig-tools.js",
-      "bytes": 5279,
-      "sha256": "0f310f34377ed5d0ab3353c163a313a41da669c71fdecfed1c8a9b26cfb46e71"
+      "bytes": 6228,
+      "sha256": "b589cae168d66362c7d9307b08e0282b651c5f97c9fe54e0a6c4edc8cd258cb5"
     },
     {
       "path": "public/src/ui/rig-workspace.css",
@@ -1260,13 +1300,13 @@
     },
     {
       "path": "public/src/ui/set-session.js",
-      "bytes": 4772,
-      "sha256": "095a0a94dbd76d15055b83917665c51886a02cbf13cfb4c97a21b50fdd137866"
+      "bytes": 4978,
+      "sha256": "b5c2a32e08abca01ccef3d470c2107f7d1df35419d3b6535e9c452ffa466e270"
     },
     {
       "path": "public/src/ui/styles.css",
-      "bytes": 23466,
-      "sha256": "120624d6e4103eb73b8e43e3fc7a31f1f3a75ce4c61554d03d6bec37ade214ed"
+      "bytes": 25461,
+      "sha256": "ac1c2bdd5c47348949642db080e3218510419760f33ab6beff771692a1cc164f"
     },
     {
       "path": "public/src/ui/toolbar.css",
@@ -1277,6 +1317,11 @@
       "path": "public/src/ui/wallpaper.js",
       "bytes": 7306,
       "sha256": "be94666b70f5775ebe142cf33831b844260ec61749a392b33b9ca4a8f11f62b3"
+    },
+    {
+      "path": "public/subscription.js",
+      "bytes": 1264,
+      "sha256": "5ac342535ada20c5f8d92bd181d1823d5d69bfd3d9043a141d2949cf5755991f"
     },
     {
       "path": "public/vendor/audiobox/LICENSE",
