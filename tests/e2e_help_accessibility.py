@@ -14,7 +14,7 @@ with sync_playwright() as p:
    assert page.evaluate('document.querySelector("#help").classList.contains("open") && document.querySelector("#help").contains(document.activeElement)'),(name,width,'help did not receive focus')
    page.keyboard.press('Escape')
    assert page.evaluate('!document.querySelector("#help").classList.contains("open") && document.activeElement.id==="help-menu-btn"'),(name,width,'Escape failed or focus not restored')
-   disclosure=page.locator('footer .m3-disclaimer');assert disclosure.is_visible() and 'DJPRO3000 is an independent M3DS AI product' in disclosure.inner_text(),(name,width,'disclosure hidden')
+   disclosure=page.locator('footer .m3-disclaimer');assert disclosure.is_visible() and 'PRODJ3000 is an independent M3DS AI product' in disclosure.inner_text(),(name,width,'disclosure hidden')
    assert page.locator('footer').evaluate('(n)=>n.clientHeight>0 && n.scrollHeight>=n.clientHeight'),(name,width,'footer is unreachable')
    page.evaluate('__cdj.engine.ctx?.close()');page.close();print(name,width,'native help / focus / Escape / visible footer disclosure PASS',flush=True)
   browser.close()
