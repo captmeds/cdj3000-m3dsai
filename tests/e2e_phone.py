@@ -29,6 +29,9 @@ with sync_playwright() as p:
     if not out or out[0].get('phone') != '+6281234567890': fails.append((name, 'not stored E.164', out[-200:]))
     if name == 'webkit':  # WebKit drops Secure session cookies on http://localhost; session flow covered in Chromium
       print(name, 'done (form + server validation)', flush=True); b.close(); continue
+    # This phase explicitly models a grandfathered legacy account. New-signup paid access
+    # is tested separately by e2e_app_subscription in its own disposable HTTPS database.
+    sql(f"INSERT INTO app_free_accounts(user_id) SELECT id FROM users WHERE email='{em}' ON CONFLICT(user_id) DO NOTHING")
     # legacy account without a number: held at /auth/phone, app blocked on the server, no dismiss, logout works
     sql(f"UPDATE users SET phone=NULL, email_verified_at=COALESCE(email_verified_at, datetime('now')) WHERE email='{em}'")
     ctx.close(); ctx = b.new_context(); pg = ctx.new_page()

@@ -67,6 +67,9 @@ jobs:
         timeout-minutes: 8
         run: |
           for f in schema.sql migrate-003.sql migrate-004.sql migrate-005.sql migrate-006.sql migrate-007.sql migrate-008.sql; do timeout 60 npx -y wrangler@4.86.0 d1 execute cdj3000-users --local --file $f > /dev/null 2>&1 || true; done
+          # Disposable CI database only: snapshot before browser tests create new registrations.
+          # Never run the one-time production launch migration during ordinary deploys.
+          timeout 60 npx -y wrangler@4.86.0 d1 execute cdj3000-users --local --file migrate-009.sql > /dev/null 2>&1
           # Own process group so the teardown step can kill npx, esbuild and workerd together.
           # dist/ was built in the Build step. wrangler.jsonc's build command (watching public/ and build/,
           # where the build itself writes build/.maps) re-ran and re-triggered the build under wrangler dev,
