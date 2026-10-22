@@ -151,6 +151,7 @@ git tag live-vNN-<8hex>; git push origin HEAD:main --tags        # never force-p
 - Grok will update this file later for the cleanroom worktree and the DJS branch.
 
 ## Progress log
+- 2026-10-22 15:56 WIB: S5b fx rewrite (v0.1.0, `feature/rewrite-fx`). Original `core/fx.js` replaces the Dinkum-derived module; written from manuals plus black-box recordings (golden + digests byte-identical; extra seeds 11–13 also matched). **MIT-notice rule:** fx.js Dinkum header removed in the replacing commit; no Dinkum code left in fx.js; THIRD-PARTY-NOTICES entry kept (settings/mixer/deck/effects/engine/UI/worklet remain). 170/170 unit tests; all 44 e2e files pass on the v0.1.0 dist (Chromium+WebKit × 6 sizes, Playwright 1.58.0, `~/.venvs/cdj-pw158`). See docs/rewrite-s5b.md (discloses one-line stack-trace exposure during probing).
 - 2026-10-21 15:20 WIB: handoff written. live-v66-9aa6be91 (rollback 8457bbde); 229f4b81 is the CRM deploy (see §1). `fix/efx-buttons` is pushed but not deployed.
 
 - 2026-10-21 Codex resumed in `/Users/neo/dev/cdj-protect`, branch `fix/handoff-resume`. Actual live at takeover: `3befed69-a795-47cc-8666-bdd6cc590af5`, with CRM code from local `cleanroom` (`653baec`), not the older CRM branch. Merged all four CRM commits and EFX fix without rewriting existing branches. Remote D1 read-only schema check confirms migration 006 columns already exist. All 68 unit tests pass. EFX real-input and full browser validation in progress; no Codex deployment yet.
