@@ -28,7 +28,7 @@ with sync_playwright() as p:
       pg.screenshot(path=f'{TEST_WORKSPACE}/cdj-mobile/changelog-{name}-{w}.png'); pg.keyboard.press('Escape'); r['clClosed']=pg.locator('.changelog-modal').count()==0
       print(name,w,r,errs[:2])
       assert all(r[key] for key in ['open','inView','outsideCloses','escCloses','helpSheet','helpEsc','manual','about','aboutClosed','footer','clClosed']),(name,w,h,r)
-      assert r['kbFocus']=='Help' and r['kb4']=='Changelog',(name,w,h,r)
+      assert r['kbFocus']=='Headphone setup' and r['kb4']=='DJM-A9 Manual ↗',(name,w,h,r)
       assert r['changelog']>0 and not errs,(name,w,h,r,errs)
       ctx.close()
     b.close()
