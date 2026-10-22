@@ -39,9 +39,14 @@ jobs:
         with:
           python-version: '3.12'
       - name: Playwright (python) + ffmpeg
+        timeout-minutes: 8
         run: |
           pip install playwright==1.58.0
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          # Apply to Playwright's later --with-deps install as well. Keep apt
+          # output visible so a stalled mirror is diagnosable before the job cap.
+          printf '%s\n' 'Acquire::Retries "2";' 'Acquire::http::Timeout "30";' 'Acquire::https::Timeout "30";' | sudo tee /etc/apt/apt.conf.d/80-ci-network
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
       - name: Cache Playwright browsers
         uses: actions/cache@v4
         with:
