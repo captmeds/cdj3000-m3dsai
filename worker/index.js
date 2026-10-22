@@ -1,3 +1,4 @@
+import { appAccess, appBillingEnabled, appCheckout } from './app-billing.js';
 import { nextParam } from './auth-redirect.js';
 import { subscriptionRoutes, subscriptionWebhook, readSubscription, subscriptionReady } from './subscription.js';
 import { musicRoutes } from './music.js';
@@ -57,8 +58,8 @@ function loginForm(err = '', email = '', next = '/', resetOn = false) {
 <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="200">
 <button type="submit">Sign in</button></form><div class="alt">${resetOn ? '<a href="/auth/forgot">Forgot password?</a>' : 'Forgot password? Contact <a href="mailto:meds@m3dsai.com">meds@m3dsai.com</a>'}</div><div class="alt">New here? <a href="/auth/register">Create an account</a></div>`, err ? 400 : 200);
 }
-function registerForm(err = '', v = {}) {
-  return page('Create account', `<h1>Create your account</h1>${err ? `<div class="err">${esc(err)}</div>` : ''}<form method="post" action="/auth/register">
+function registerForm(err = '', v = {}, paid = false) {
+  return page('Create account', `<h1>Create your account</h1>${paid ? '<p><strong>$3 USD per month</strong> for new accounts. After creating your account, subscribe securely through Stripe to open the app. Renews monthly until canceled. Applicable tax is shown at checkout. Existing users keep free access.</p>' : ''}${err ? `<div class="err">${esc(err)}</div>` : ''}<form method="post" action="/auth/register">
 <label for="full_name">Full name *</label><input id="full_name" name="full_name" required maxlength="120" autocomplete="name" value="${esc(v.full_name)}">
 <label for="email">Email *</label><input id="email" name="email" type="email" required maxlength="254" autocomplete="email" value="${esc(v.email)}">
 ${phoneFields(v, /WhatsApp/.test(err))}
@@ -85,7 +86,7 @@ function cookieOf(req) {
 const TERMS_HTML = `<h1>PRODJ3000 terms of use</h1>
 <p style="font-size:13px">Copyright (c) 2026 M3DS AI (m3dsai.com). All rights reserved.</p>
 <p style="font-size:13px">PRODJ3000, including its source code, design, graphics and documentation (the "Software"), is the property of M3DS AI.</p>
-<p style="font-size:13px"><b>Optional membership:</b> PRODJ3000 membership is US$3 per month, billed monthly and renewed until canceled. Any applicable tax is shown before payment. Manage renewal and payment details from <a href="/auth/subscription">Subscription</a>. Cancel before the next renewal to stop future charges; access continues for the paid period shown in your account. Music storage upgrades are separate. Your applicable statutory rights are unaffected.</p>
+<p style="font-size:13px"><b>App membership:</b> New accounts require PRODJ3000 membership at US$3 per month when paid access is enabled; existing users keep free app access. Membership is US$3 per month, billed monthly and renewed until canceled. Any applicable tax is shown before payment. Manage renewal and payment details from <a href="/auth/subscription">Subscription</a>. Cancel before the next renewal to stop future charges; access continues for the paid period shown in your account. Music storage upgrades are separate. Your applicable statutory rights are unaffected.</p>
 <ol style="font-size:13px;padding-left:18px">
 <li>You may use the Software only as an end user through the service M3DS AI provides, under these terms.</li>
 <li>You may not copy, modify, adapt, translate, reverse engineer (except where the law expressly allows it), distribute, publish, sublicense, sell, rent or make any commercial use of the Software or any part of it, unless you hold a paid, written commercial licence signed by M3DS AI.</li>
@@ -198,6 +199,7 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const p = url.pathname;
+    const renderRegister = (err = '', values = {}) => registerForm(err, values, appBillingEnabled(env));
     if(p==='/api/subscription/webhook')return subscriptionWebhook(req,env,ctx);
     if(p==='/api/music-billing/webhook')return stripeWebhook(req,env);
     const ip = req.headers.get('cf-connecting-ip') || 'unknown';
@@ -226,25 +228,25 @@ export default {
       return startSession(env, u.id, next);
     }
     if (p === '/auth/register') {
-      if (req.method === 'GET') return registerForm();
+      if (req.method === 'GET') return renderRegister();
       if (req.method !== 'POST' || !sameOrigin(req, url)) return new Response('Forbidden', { status: 403 });
       if (await limited(env, `register:${ip}`, 5, 3600)) return page('Slow down', '<h1>Too many sign-ups</h1><p>Please try again later.</p>', 429);
       const f = await req.formData();
       const v = { full_name: String(f.get('full_name') || '').trim().replace(/\s+/g, ' '), email: String(f.get('email') || '').trim().toLowerCase(), phone: String(f.get('phone') || '').trim(), phone_cc: String(f.get('phone_cc') || '62'), marketing_opt_in: f.get('marketing_opt_in') === '1' };
       const pw = String(f.get('password') || '');
-      if (v.full_name.length < 2 || v.full_name.length > 120 || /[<>]/.test(v.full_name)) return registerForm('Please enter your full name (2–120 characters).', v);
-      if (v.email.length > 254 || !/^[^\s@<>"'`]+@[^\s@<>"'`]+\.[^\s@<>"'`]{2,}$/.test(v.email)) return registerForm('Please enter a valid email address.', v);
+      if (v.full_name.length < 2 || v.full_name.length > 120 || /[<>]/.test(v.full_name)) return renderRegister('Please enter your full name (2–120 characters).', v);
+      if (v.email.length > 254 || !/^[^\s@<>"'`]+@[^\s@<>"'`]+\.[^\s@<>"'`]{2,}$/.test(v.email)) return renderRegister('Please enter a valid email address.', v);
       const ph = normalizePhone(v.phone_cc, v.phone);
-      if (ph.error) return registerForm(ph.error.includes('WhatsApp') ? ph.error : `WhatsApp number: ${ph.error}`, v);
-      if (pw.length < 10 || pw.length > 200) return registerForm('Password must be 10–200 characters.', v);
-      if (await env.DB.prepare('SELECT 1 FROM users WHERE email = ?').bind(v.email).first()) return registerForm('That email is already registered. Please sign in.', v);
+      if (ph.error) return renderRegister(ph.error.includes('WhatsApp') ? ph.error : `WhatsApp number: ${ph.error}`, v);
+      if (pw.length < 10 || pw.length > 200) return renderRegister('Password must be 10–200 characters.', v);
+      if (await env.DB.prepare('SELECT 1 FROM users WHERE email = ?').bind(v.email).first()) return renderRegister('That email is already registered. Please sign in.', v);
       const salt = b64(rand(16));
       const optAt = v.marketing_opt_in ? new Date().toISOString() : null;
       const user = { id: `usr_${crypto.randomUUID()}`, full_name: v.full_name, email: v.email, phone: ph.e164, marketing_opt_in: v.marketing_opt_in ? 1 : 0, opt_in_at: optAt };
       await env.DB.prepare('INSERT INTO users (id, email, full_name, phone, pw_hash, pw_salt, pw_iter, marketing_opt_in, opt_in_at, crm_sync_pending) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)').bind(user.id, v.email, v.full_name, ph.e164, await pbkdf2(pw, salt, ITER), salt, ITER, user.marketing_opt_in, optAt).run();
       ctx.waitUntil(pushToCrm(env, user));
       if (verifyRequired(env)) { ctx.waitUntil(sendVerification(env, url.origin, user)); return startSession(env, user.id, '/auth/check-email'); }
-      return startSession(env, user.id, '/');
+      return startSession(env, user.id, appBillingEnabled(env) ? '/auth/subscription' : '/');
     }
     if (p === '/auth/logout') {
       const tok = cookieOf(req);
@@ -328,6 +330,7 @@ export default {
       ctx.waitUntil(pushToCrm(env, me));
       return new Response(null, { status: 303, headers: { location: '/?phone=saved', ...SEC } });
     }
+    if (p === '/auth/subscribe') return new Response(null, {status:302, headers:{ location: '/auth/subscription' + url.search, ...SEC }});
     if (p === '/auth/subscription') {
       const me = await currentUser(req, env);
       if (!me) return new Response(null, { status: 302, headers: { location: '/auth/login?next=%2Fauth%2Fsubscription', ...SEC } });
@@ -337,7 +340,8 @@ export default {
       const dateLabel = sub.cancelAt ? 'Access ends' : sub.renewsAt ? 'Next renewal' : sub.paidUntil ? 'Paid through' : '';
       const dateAt = sub.cancelAt ? Math.min(sub.cancelAt, sub.paidUntil) : sub.renewsAt || sub.paidUntil;
       const days = sub.renewsAt ? sub.daysUntilRenewal : sub.daysRemaining;
-      return page('Subscription', `<h1>Your PRODJ3000 subscription</h1><p style="font-size:34px;font-weight:750;margin:16px 0">US$3 <span style="font-size:15px;color:#b9b3c7">/ month</span></p><p>Status: <b>${esc(sub.status === 'none' ? 'No paid subscription' : sub.status.replaceAll('_', ' '))}</b></p>${sub.paid ? `<p style="font-size:26px;margin:22px 0"><b>${days}</b> day${days === 1 ? '' : 's'} ${sub.renewsAt ? 'until renewal' : 'of paid access remaining'}</p>` : ''}${dateAt ? `<p>${dateLabel}: <time datetime="${new Date(dateAt*1000).toISOString()}">${date(dateAt)}</time></p>` : ''}${sub.cancelAt ? '<p>Your subscription will not renew. Paid access continues until the date shown.</p>' : sub.status === 'past_due' ? '<p>Your renewal payment needs attention. Manage your subscription to update payment details.</p>' : ''}<p class="alt">Billed monthly. Any applicable tax is shown at checkout. No music storage upgrade is included.</p>${subscriptionReady(env) ? `<button type="button" data-billing-action="${sub.canManage && !['none','canceled','incomplete_expired'].includes(sub.status) ? 'portal' : 'checkout'}">${sub.canManage && !['none','canceled','incomplete_expired'].includes(sub.status) ? 'Manage subscription' : 'Subscribe — US$3 / month'}</button>` : '<p class="alt">Subscriptions are US$3 per month. Online checkout is being connected; no payment can be taken here yet.</p>'}<p id="subscription-message" role="status" aria-live="polite">${url.searchParams.get('payment') === 'processing' ? 'Your payment is being verified. Refresh to see the confirmed status.' : url.searchParams.get('payment') === 'cancelled' ? 'Checkout was cancelled. Your plan has not changed.' : ''}</p><p class="alt"><a href="/auth/subscription">Refresh status</a> · <a href="/auth/account">Account</a> · <a href="/">Back to decks</a></p><script type="module" src="/subscription.js"></script>`);
+      const access = appBillingEnabled(env) ? await appAccess(env, me.id) : {grandfathered:false};
+      return page('Subscription', `<h1>Your PRODJ3000 subscription</h1><p style="font-size:34px;font-weight:750;margin:16px 0">US$3 <span style="font-size:15px;color:#b9b3c7">/ month</span></p><p>Status: <b>${esc(access.grandfathered ? 'Free existing-user access' : sub.status === 'none' ? 'No paid subscription' : sub.status.replaceAll('_', ' '))}</b></p>${sub.paid ? `<p style="font-size:26px;margin:22px 0"><b>${days}</b> day${days === 1 ? '' : 's'} ${sub.renewsAt ? 'until renewal' : 'of paid access remaining'}</p>` : ''}${dateAt ? `<p>${dateLabel}: <time datetime="${new Date(dateAt*1000).toISOString()}">${date(dateAt)}</time></p>` : ''}${sub.cancelAt ? '<p>Your subscription will not renew. Paid access continues until the date shown.</p>' : sub.status === 'past_due' ? '<p>Your renewal payment needs attention. Manage your subscription to update payment details.</p>' : ''}<p class="alt">Billed monthly. Any applicable tax is shown at checkout. No music storage upgrade is included.</p>${access.grandfathered ? '<p>You registered before subscriptions launched. Your app access stays free.</p>' : subscriptionReady(env) ? `<button type="button" data-billing-action="${sub.canManage && !['none','canceled','incomplete_expired'].includes(sub.status) ? 'portal' : 'checkout'}">${sub.canManage && !['none','canceled','incomplete_expired'].includes(sub.status) ? 'Manage subscription' : 'Subscribe — US$3 / month'}</button>` : '<p class="alt">Subscriptions are US$3 per month. Online checkout is being connected; no payment can be taken here yet.</p>'}${sub.canManage && (access.grandfathered || ['none','canceled','incomplete_expired'].includes(sub.status)) ? '<button type="button" data-billing-action="portal">Manage billing account</button>' : ''}<p id="subscription-message" role="status" aria-live="polite">${url.searchParams.get('payment') === 'processing' ? 'Your payment is being verified. Refresh to see the confirmed status.' : url.searchParams.get('payment') === 'cancelled' ? 'Checkout was cancelled. Your plan has not changed.' : ''}</p><p class="alt"><a href="/auth/subscription">Refresh status</a> · <a href="/auth/account">Account</a> · <a href="/">Back to decks</a></p><script type="module" src="/subscription.js"></script>`);
     }
     if (p === '/subscription.js') return env.ASSETS.fetch(req);
     if (p === '/auth/account') {
@@ -369,11 +373,35 @@ export default {
       if (!me) return new Response(JSON.stringify({ signedIn: false }), { status: 401, headers: { 'content-type': 'application/json', ...SEC } });
       return new Response(JSON.stringify({ signedIn: true, email: me.email, verified: isVerified(me), hasPhone: !!me.phone }), { headers: { 'content-type': 'application/json', ...SEC } });
     }
+    if (p === '/api/app-billing/checkout' || p === '/api/app-billing/portal') {
+      const me = await currentUser(req, env);
+      if (!me) return new Response(null,{status:302,headers:{location:'/auth/login',...SEC}});
+      if (verifyRequired(env) && !isVerified(me)) return new Response(null,{status:302,headers:{location:'/auth/check-email',...SEC}});
+      if (!me.phone) return new Response(null,{status:302,headers:{location:'/auth/phone',...SEC}});
+      const response = await appCheckout(req,env,me,url);
+      if (response.status >= 400 && (req.headers.get('accept') || '').includes('text/html')) {
+        const error=await response.json();
+        return page('Checkout unavailable',`<h1>Checkout could not continue</h1><p>${esc(error.error)}</p><a href="/auth/subscription">Back to subscription</a>`,response.status);
+      }
+      return response;
+    }
     if (p.startsWith('/auth/')) return new Response('Not found', { status: 404 });
 
     const user = await currentUser(req, env);
+    if (p.startsWith('/api/subscription') && user) {
+      if (verifyRequired(env) && !isVerified(user)) return Response.json({error:'Verify your email before subscribing.'},{status:403});
+      if (!user.phone) return Response.json({error:'Complete your phone details before subscribing.'},{status:403});
+    }
     const membershipResponse = await subscriptionRoutes(req, env, user, url);
     if (membershipResponse) return membershipResponse;
+    if (user && appBillingEnabled(env) && (!verifyRequired(env) || isVerified(user)) && user.phone) {
+      try {
+        if (!(await appAccess(env, user.id)).allowed) {
+          if (req.method === 'GET' && !p.startsWith('/api/') && !p.endsWith('/ws') && (req.headers.get('accept') || '').includes('text/html')) return new Response(null,{status:302,headers:{location:'/auth/subscription',...SEC}});
+          return new Response(JSON.stringify({error:'subscription_required',location:'/auth/subscription'}),{status:402,headers:{'content-type':'application/json',...SEC}});
+        }
+      } catch { return new Response('Subscription status unavailable. Please retry.',{status:503,headers:SEC}); }
+    }
     // PRO DJ LINK relay (extra): signed-in, same-origin WebSocket upgrades only.
     if (p === '/link/ws') {
       if (!user) return new Response('Sign in required', { status: 401, headers: SEC });

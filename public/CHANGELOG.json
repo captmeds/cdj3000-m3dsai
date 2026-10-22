@@ -1,1000 +1,1025 @@
 {
- "title": "PRODJ3000 changelog",
- "entries": [
- {"date": "2026-10-23", "version": "0.1.4", "title": "PRODJ3000 official app address", "changed": ["PRODJ3000 now opens at prodj3000.m3dsai.com. Existing accounts and the previous address remain supported.", "Updated interface, sharing and video-export branding. Audio, libraries, saved formats and paid storage are unchanged.", "Added optional US$3/month app membership, account renewal countdown and CRM paid-member synchronization. Checkout stays unavailable until the merchant connection is configured."]},
- {"date":"2026-10-23","version":"0.1.3","title":"Mix Moments","changed":["Save the latest 30 seconds of master audio to a local Mix Moment, trim it and add your DJ name, title and accent branding.","Preview muted or through configured headphone CUE, export a real 9:16 MP4/WebM video, then download or explicitly open the native file share sheet. Playback controls stay accessible; no automatic media upload or posting."]},
-{
-  "date": "2026-10-23",
-  "version": "0.1.2",
-  "title": "Performance view for desktop and mobile",
-  "changed": [
-    "Performance FX adds four named, assignable HOLD/LATCH pads with deck/master targeting, beat/size and amount settings, live shared-slot status, RESET FX and local session recall with effects off. Playback controls remain accessible.",
-    "FULL RIG now sizes decks and mixer to the screen width and scrolls the other hardware below. Phones stack hardware vertically. A fixed PLAY/CUE/headphone/crossfader strip and DECKS return keep playback accessible while browsing the stack.",
-    "Full Rig and Performance crossfaders now reach both full A and full B with the correct center position, using the existing mixer range.",
-    "The default FULL RIG places decks on either side of the mixer, with EFX-1000, RMX-1000, sampler and IGNITE stacked below it. ARRANGE GEAR and RESET LAYOUT use the same arrangement; saved custom layouts are retained.",
-    "Performance decks add a master-relative grid phase meter, held jog nudges, selectable beat jumps and named/color cue pads with visible loop state. The fixed playback strip stays accessible. The controls use the existing rig timing and transport APIs.",
-    "Set preparation is available in the dock: prepared BPM/key and saved-cue metadata, combined filters and sorting, a manual Up Next queue, CUE-only waveform scrubbing, and browser-local session recall without autoplay. Loose files require an explicit reconnect after reload.",
-    "The track library now docks beneath persistent transport and crossfader controls, with a drawer on small screens.",
-    "Track-row PREVIEW auditions up to 30 seconds through an explicitly applied headphone route, preserving both decks and excluding preview from the master path. Cancellation and output changes stop it.",
-    "PERFORMANCE opens stacked beat waveforms, large deck controls, a compact mixer and Beat FX, plus searchable local tracks with LOAD 1 / LOAD 2.",
-    "FULL RIG keeps the live hardware and running playback available. Phones add quick section jumps and compact performance toolbars.",
-    "Both views share cue, loop, tempo, mixer, recording and MASTER OFF state. Session recall retains metadata and layout only; audio is not uploaded."
+  "title": "PRODJ3000 changelog",
+  "entries": [
+    {
+      "date": "2026-10-23",
+      "version": "0.1.5",
+      "title": "New-account app subscriptions",
+      "changed": [
+        "New registrations subscribe through secure Stripe Checkout for US$3 per month. Existing accounts retain free app access.",
+        "Account-bound payments, renewal status and end-of-period cancellation use the shared PRODJ3000 subscription record. Music storage remains separate."
+      ]
+    },
+    {
+      "date": "2026-10-23",
+      "version": "0.1.4",
+      "title": "PRODJ3000 official app address",
+      "changed": [
+        "PRODJ3000 now opens at prodj3000.m3dsai.com. Existing accounts and the previous address remain supported.",
+        "Updated interface, sharing and video-export branding. Audio, libraries, saved formats and paid storage are unchanged.",
+        "Added optional US$3/month app membership, account renewal countdown and CRM paid-member synchronization. Checkout stays unavailable until the merchant connection is configured."
+      ]
+    },
+    {
+      "date": "2026-10-23",
+      "version": "0.1.3",
+      "title": "Mix Moments",
+      "changed": [
+        "Save the latest 30 seconds of master audio to a local Mix Moment, trim it and add your DJ name, title and accent branding.",
+        "Preview muted or through configured headphone CUE, export a real 9:16 MP4/WebM video, then download or explicitly open the native file share sheet. Playback controls stay accessible; no automatic media upload or posting."
+      ]
+    },
+    {
+      "date": "2026-10-23",
+      "version": "0.1.2",
+      "title": "Performance view for desktop and mobile",
+      "changed": [
+        "Performance FX adds four named, assignable HOLD/LATCH pads with deck/master targeting, beat/size and amount settings, live shared-slot status, RESET FX and local session recall with effects off. Playback controls remain accessible.",
+        "FULL RIG now sizes decks and mixer to the screen width and scrolls the other hardware below. Phones stack hardware vertically. A fixed PLAY/CUE/headphone/crossfader strip and DECKS return keep playback accessible while browsing the stack.",
+        "Full Rig and Performance crossfaders now reach both full A and full B with the correct center position, using the existing mixer range.",
+        "The default FULL RIG places decks on either side of the mixer, with EFX-1000, RMX-1000, sampler and IGNITE stacked below it. ARRANGE GEAR and RESET LAYOUT use the same arrangement; saved custom layouts are retained.",
+        "Performance decks add a master-relative grid phase meter, held jog nudges, selectable beat jumps and named/color cue pads with visible loop state. The fixed playback strip stays accessible. The controls use the existing rig timing and transport APIs.",
+        "Set preparation is available in the dock: prepared BPM/key and saved-cue metadata, combined filters and sorting, a manual Up Next queue, CUE-only waveform scrubbing, and browser-local session recall without autoplay. Loose files require an explicit reconnect after reload.",
+        "The track library now docks beneath persistent transport and crossfader controls, with a drawer on small screens.",
+        "Track-row PREVIEW auditions up to 30 seconds through an explicitly applied headphone route, preserving both decks and excluding preview from the master path. Cancellation and output changes stop it.",
+        "PERFORMANCE opens stacked beat waveforms, large deck controls, a compact mixer and Beat FX, plus searchable local tracks with LOAD 1 / LOAD 2.",
+        "FULL RIG keeps the live hardware and running playback available. Phones add quick section jumps and compact performance toolbars.",
+        "Both views share cue, loop, tempo, mixer, recording and MASTER OFF state. Session recall retains metadata and layout only; audio is not uploaded."
+      ]
+    },
+    {
+      "date": "2026-10-22",
+      "version": "0.1.1",
+      "title": "Rewritten mixer utility / MY SETTINGS model",
+      "changed": [
+        "UTILITY menus, LOCK, auto standby, SOUND CHECK, OWNER/MY save-load and MIDI channel settings run on a new M3DS AI implementation. Behaviour is unchanged."
+      ]
+    },
+    {
+      "date": "2026-10-22",
+      "version": "0.1.0",
+      "title": "Rewritten BEAT FX and SOUND COLOR FX model",
+      "changed": [
+        "BEAT FX timing, TAP tempo, X-PAD and SOUND COLOR FX parameter laws run on a new M3DS AI implementation. Behaviour is unchanged."
+      ]
+    },
+    {
+      "date": "2026-10-22",
+      "version": "0.0.99",
+      "title": "Rewritten MIDI output",
+      "changed": [
+        "DJM-A9 / CDJ-3000 style MIDI output tables and senders run on a new M3DS AI implementation. Messages sent are unchanged."
+      ]
+    },
+    {
+      "date": "2026-10-22",
+      "version": "0.0.98",
+      "title": "Rewritten player rig",
+      "changed": [
+        "MASTER hand-over, BEAT SYNC, fader start and BEAT FX/MULTI I/O tempo sources run on a new M3DS AI implementation. Behaviour is unchanged."
+      ]
+    },
+    {
+      "date": "2026-10-22",
+      "version": "0.0.97",
+      "title": "New tempo and beat-grid analysis",
+      "changed": [
+        "Track BPM and first-beat detection use a new M3DS AI analyser: fractional BPM, fewer half/double-tempo mistakes at 150-180 BPM, and first beats within about 1 ms on clean kicks."
+      ]
+    },
+    {
+      "date": "2026-10-22",
+      "version": "0.0.96",
+      "title": "IGNITE sample browse",
+      "added": [
+        "IGNITE BROWSE opens a sample browser: FAVORITE BANK, BANK SELECT (built-in or your saved banks), TEMPORARY BANK for the selected slot, SAVE CURRENT BANK and LOAD FILE.",
+        "Saved banks and samples stay in this browser. Manufacturer Sample Manager/USB banks are not supported."
+      ]
+    },
+    {
+      "date": "2026-10-22",
+      "version": "0.0.95",
+      "title": "TRACKS list no longer hidden; About text",
+      "changed": [
+        "The TRACKS list now opens above the bottom toolbar and support footer, so its header, close button, tracks and load buttons are visible and clickable.",
+        "HELP > About reads: A Meds product. \u00a9 2026 m3dsai.com. All rights reserved."
+      ]
+    },
+    {
+      "date": "2026-10-22",
+      "version": "0.0.94",
+      "title": "Original onset preprocessing",
+      "changed": [
+        "Track loading now uses a new original onset preprocessing implementation, with existing tempo, beatgrid and streaming behavior preserved."
+      ]
+    },
+    {
+      "date": "2026-10-22",
+      "version": "0.0.93",
+      "title": "All toolbar buttons visible",
+      "fixed": [
+        "All top controls wrap into visible rows instead of requiring horizontal scrolling, including phone and landscape layouts.",
+        "The rig refits when the toolbar height changes, keeping its controls below the expanded menu."
+      ]
+    },
+    {
+      "date": "2026-10-22",
+      "version": "0.0.92",
+      "title": "Reachable headphone setup menu",
+      "fixed": [
+        "HELP now includes Headphone setup so it remains reachable when the view toolbar is crowded.",
+        "The setup panel uses compact action columns and a scrolling body; Close and Done stay visible on small screens."
+      ]
+    },
+    {
+      "date": "2026-10-22",
+      "version": "0.0.91",
+      "title": "M3DS AI logo wallpaper",
+      "changed": [
+        "The default wallpaper now repeats the silver M3DS AI logo at a slight angle across the rig, login and account pages, replacing Deck Society.",
+        "Saved wallpaper choices are kept; optional wallpapers remain in HELP > Wallpaper."
+      ]
+    },
+    {
+      "date": "2026-10-22",
+      "version": "0.0.90",
+      "title": "IGNITE utility settings and MIDI clock",
+      "added": [
+        "IGNITE UTILITY lists the manual's settings: mixer delay sync, AUTO REF. PLAYER, analog out tune, input/output mono, display and indicator brightness, MIDI CH and power management.",
+        "MIDI tempo mode follows an external MIDI timing clock; a selected MIDI output always sends timing clock. Pads and rolls respond to an original M3DS note map on the chosen channel."
+      ],
+      "changed": [
+        "Mono, tune and AUTO REF. apply to the effector in the mixer FX loop. Mixer delay sync and power management are stored only. The manufacturer MIDI message list is not reproduced."
+      ]
+    },
+    {
+      "date": "2026-10-22",
+      "version": "0.0.89",
+      "title": "Headphone cue setup and saved prepared hot cues/loops",
+      "added": [
+        "HEADPHONE SETUP guides separate stereo or split-mono routing, cue/master test tones and cue-only deck selection.",
+        "Prepared tracks store eight named hot cues or loops, with manual edits and capture from the matching deck; slots restore on LOAD A/B."
+      ],
+      "changed": [
+        "Separate headphone routes mute on detected disconnect and require reapply after reload. Split mono works without browser sink selection.",
+        "Prepared markers stay local. Paid storage remains disabled."
+      ]
+    },
+    {
+      "date": "2026-10-22",
+      "version": "0.0.88",
+      "title": "Track preparation, beatgrids, key and library search",
+      "added": [
+        "PREP LIBRARY analyses local audio with confidence and review flags, editable tempo/beatgrid/key, title and artist, and prepared deck loading.",
+        "Search and filter prepared tracks by title, artist, filename, BPM and key; private cloud MP3 filenames are searchable too."
+      ],
+      "changed": [
+        "Bounded worker analysis samples beginning, middle and end; cancellation and local cached audio survive normal workflow without uploading.",
+        "Existing decoder and normal deck analysis remain unchanged. Paid storage remains disabled."
+      ]
+    },
+    {
+      "date": "2026-10-22",
+      "version": "0.0.87",
+      "title": "Sampler master, rig presets and full mix recording",
+      "added": [
+        "SAMPLER MASTER leads both synced decks and the connected effectors, with beat alignment and deck-master handover.",
+        "RIG PRESETS saves named layouts, routing, mixer/effects and sampler setup locally, with JSON import/export.",
+        "RECORD MIX captures the final stereo master without headphone cue; local saved chunks recover after reload and download as WebM/Opus or M4A."
+      ],
+      "changed": [
+        "MASTER OFF stops and keeps the current recording. Preset recall stops playback and preserves an already powered-off rig.",
+        "Rig controls fit phone landscape layouts. Paid cloud storage remains disabled."
+      ]
+    },
+    {
+      "date": "2026-10-21",
+      "version": "0.0.86",
+      "title": "Portable local banks for IGNITE and RMX-1000",
+      "added": [
+        "IGNITE UTILITY exports and imports a four-slot bank with its local samples.",
+        "RMX-1000 BANK FILES moves a selected bank between browsers; bank audio saves on this device and restores after refresh."
+      ],
+      "changed": [
+        "RMX bank playback preserves sample pitch and duration across audio device rates.",
+        "Bank files are an original browser format. Audio remains local; paid cloud storage stays disabled."
+      ]
+    },
+    {
+      "date": "2026-10-21",
+      "version": "0.0.85",
+      "title": "Original waveform and beat timing models",
+      "changed": [
+        "Original waveform band analysis, overview/detail peaks, streaming and segment merge match 215 recorded public states.",
+        "Original beat positioning, bar/phase/snap and tap tempo match 432 recorded public states.",
+        "Remaining audio onset/tempo analysis, rig and later rewrites are still pending; third-party attribution is retained."
+      ]
+    },
+    {
+      "date": "2026-10-21",
+      "version": "0.0.84",
+      "title": "Sampler track tools, live recording and WAV rendering",
+      "added": [
+        "Per-track insert effects and LFO, performance effects, USER strip assignments, tempo ranges, scene/track management and MIDI note/chord/CC controls in UTILITY.",
+        "Live local recording from input, mixer master or internal resample; stereo 44.1 kHz 24-bit WAV rendering.",
+        "BEAT and four-beat BAR alignment plus external MIDI clock input."
+      ],
+      "changed": [
+        "Standalone sampler keeps its own BPM when decks stop and shares it with the full-rig effects.",
+        "Master Off ignores sampler MIDI input and clears queued notes; all new functions remain compatible with Arrange Gear.",
+        "Local deck-master takeover and physical MIDI validation remain pending."
+      ]
+    },
+    {
+      "date": "2026-10-21",
+      "version": "0.0.83",
+      "title": "Original hot cue and memory-bank models",
+      "changed": [
+        "Replaced the hot cue and memory-bank implementation from manufacturer control descriptions and 864 recorded public states.",
+        "Preserved A\u2013H cues/loops, memory call/delete, bank persistence and cue colours; remaining third-party attribution is retained."
+      ]
+    },
+    {
+      "date": "2026-10-21",
+      "version": "0.0.82",
+      "title": "Private MP3 library connected to both decks",
+      "added": [
+        "MY MUSIC private MP3 uploads with 100 MB free storage per registered account and LOAD A / LOAD B deck controls.",
+        "Storage usage, upload progress and cancellation, private track deletion and owner-only audio downloads.",
+        "Prepared optional 1 GB total storage for USD $5/month; checkout stays disabled until Stripe is configured."
+      ],
+      "changed": [
+        "Concurrent uploads reserve quota atomically; paid expiry keeps existing tracks available.",
+        "Spotify DJ partner options are linked from the library; direct streaming into this rig requires partner authorization."
+      ]
+    },
+    {
+      "date": "2026-10-21",
+      "version": "0.0.81",
+      "title": "Master power, disconnect and movable DJ workspace",
+      "added": [
+        "Arrange Gear workspace with seven real live devices, drag handles, keyboard movement, zoom, per-device sizes, local layout persistence and reset.",
+        "One always-visible master control bar: MASTER ON, MASTER OFF, CONNECT FULL RIG and DISCONNECT RIG.",
+        "Master Off stops audio, clears repeating notes and makes every device cold, dark and inactive. Master On restores all device displays."
+      ],
+      "changed": [
+        "Disconnect removes the sampler and effect return links, disables the insert and clock follow, while Connect restores the complete chain including IGNITE.",
+        "Visible power and connection state with keyboard and native touch controls."
+      ]
+    },
+    {
+      "date": "2026-10-21",
+      "version": "0.0.80",
+      "title": "Full rig power and connection controls",
+      "added": [
+        "Full Power On, Full Power Off and Connect full rig in each sampler/effects panel.",
+        "One preset connects CH1/CH2 decks and CH3 sampler through EFX, RMX-1000 and IGNITE with shared master tempo and routing status."
+      ],
+      "changed": [
+        "Removes RETURN inputs before MASTER send to prevent feedback; individual effect settings remain under your control.",
+        "Bounded CI sync and EFX tab waits include audio-context teardown and timing diagnostics."
+      ]
+    },
+    {
+      "date": "2026-10-21 18:11 WIB",
+      "version": "0.0.79",
+      "title": "RMX-1000 loop integration and transport rewrite",
+      "added": [
+        "Original RMX-1000 style scene/isolate/X-PAD/release effects, generated drums, session-local banks and MIDI transmission/setup.",
+        "Selectable EFX/RMX order with IGNITE following the selected loop; visible INSERT/RETURN guidance and keyboard controls."
+      ],
+      "changed": [
+        "Clean-room transport implementation validated against 2,135 black-box golden entries; zero-duration ticks and zero-tempo scratch release remain finite.",
+        "The full DJS sampler build and the remaining S4\u2013S7 rewrites continue separately. Existing MIT attribution is retained."
+      ]
+    },
+    {
+      "date": "2026-10-21 17:58 WIB",
+      "version": "0.0.78",
+      "title": "Performance sampler core and RMX-IGNITE browser effects",
+      "added": [
+        "PADS: original sixteen-track sampler, local/generated audio, 64-step patterns and scenes, record/undo, equal slices, pitch and repeat strip, mixer CH3 LINE routing and deck beat sync.",
+        "IGNITE: original six lever and six isolate effects, independent source switches, release echo, four local sample slots, roll/hold/overdub and six sampler color effects.",
+        "Local sampler project export/import with audio; metadata-only MY SETTINGS; responsive PADS and IGNITE views with native pointer, touch and keyboard controls."
+      ],
+      "changed": [
+        "This is the first sampler stage. Full live sampling/rendering, track FX/LFO, local master takeover, complete MIDI and hardware bank/utility functions remain pending; see the gap documents."
+      ]
+    },
+    {
+      "date": "2026-10-21 15:59 WIB",
+      "version": "0.0.77",
+      "title": "EFX MIDI THRU and fader control",
+      "added": [
+        "Optional MIDI THRU forwards incoming messages to a selected Web MIDI output; SysEx is skipped.",
+        "Optional channel-fader or crossfader control for JOG BREAK, DEPTH or MIX, off by default and saved in MY SETTINGS."
+      ]
+    },
+    {
+      "date": "2026-10-21 15:27 WIB",
+      "version": "0.0.76",
+      "title": "Reliable effects buttons and complete view framing",
+      "fixed": [
+        "EFX buttons now respond to held mouse, trackpad and touch presses while their LEDs refresh.",
+        "View presets fit both width and height and keep controls clear of the support footer.",
+        "Preserved deployed CRM profile and consent reconciliation, including versioned retries."
+      ]
+    },
+    {
+      "date": "2026-10-21 14:38 WIB",
+      "version": "0.0.75",
+      "title": "Engine internals rewritten (part 3): tempo and loops",
+      "changed": [
+        "The tempo slider, tempo ranges, master tempo, key shift and key sync, and the loop controls are rewritten as M3DS AI code. Behaviour is unchanged."
+      ]
+    },
+    {
+      "date": "2026-10-21 13:46 WIB",
+      "version": "0.0.74",
+      "title": "EFX-1000 effects unit",
+      "added": [
+        "New EFX-1000 style effects unit in the rig (original M3DS code and artwork): 7 beat effects with LOW/MID/HI isolation, beat 1/8 to 8/1, TIME, TAP and DEPTH/CHARACTER/MIX; 7 jog effects with jog memory SINGLE/LOOP/HOLD and a jog break meter.",
+        "Connects to the DJM-A9 through SEND/RETURN or INSERT, with channel and master assignment.",
+        "BPM sync in AUTO (decks / Pro DJ Link), TAP and MIDI modes, plus MIDI MAP actions.",
+        "Settings saved in MY SETTINGS and cloud sync. On phones, a new FX tab."
+      ]
+    },
+    {
+      "date": "2026-10-21 12:41 WIB",
+      "version": "0.0.73",
+      "title": "Help updated for empty decks",
+      "changed": [
+        "HELP (English and Bahasa Indonesia) now says decks start empty and explains how to load a track: drag audio files onto a deck, or press USB/SD."
+      ]
+    },
+    {
+      "date": "2026-10-21 12:14 WIB",
+      "version": "0.0.72",
+      "title": "Removed demo tracks",
+      "removed": [
+        "Removed demo tracks: the built-in SUN LOOP / DEEP ROOM tracks and the DEMO DECK entries are gone. Decks now start empty, with a LOAD A TRACK hint: drag audio files onto a deck, or press USB/SD to choose them."
+      ]
+    },
+    {
+      "date": "2026-10-21 11:20 WIB",
+      "version": "0.0.71",
+      "title": "Protect follow-up: BOOT_HMAC + cloud sync pull",
+      "added": [
+        "Signed boot tokens now use a rotated Worker secret (BOOT_HMAC).",
+        "On sign-in the app pulls MY SETTINGS and MIDI maps from Cloudflare (metadata only; audio never leaves the device)."
+      ]
+    },
+    {
+      "date": "2026-10-21 11:40 WIB",
+      "version": "0.0.70",
+      "title": "Copy protection: minify, obfuscate, domain lock, cloud logic",
+      "added": [
+        "Deploy build minifies and obfuscates first-party JS (audio/hot paths minify-only; UI gets string-array obfuscation; source maps private as a CI artifact).",
+        "Domain lock and a short-lived signed boot token from the Worker; a copied static bundle refuses to start off-host.",
+        "Content-Security-Policy, frame-ancestors none, CORS locked to own origin.",
+        "Cloud APIs for MY SETTINGS and MIDI maps, feature flags, and rekordbox XML metadata parse (no audio upload).",
+        "Per-build watermark constants for leak tracing."
+      ],
+      "changed": [
+        "Public assets are served from dist/ (built at deploy). Readable source stays in git under public/."
+      ]
+    },
+    {
+      "date": "2026-10-21 10:58 WIB",
+      "version": "0.0.69",
+      "title": "Product updates opt-in",
+      "changed": [
+        "Sign-up has an optional, unticked box to get DJPRO3000 product updates and news.",
+        "New Account page (next to Sign out, and in HELP \u203a About) to subscribe or unsubscribe anytime. Existing accounts are not subscribed."
+      ]
+    },
+    {
+      "date": "2026-10-21 10:47 WIB",
+      "version": "0.0.68",
+      "title": "Deck Society watermark angle",
+      "changed": [
+        "The repeating Deck Society logos behind the rig are now tilted at about -15 degrees."
+      ]
+    },
+    {
+      "date": "2026-10-21 10:43 WIB",
+      "version": "0.0.67",
+      "title": "Deck Society watermark",
+      "changed": [
+        "The Deck Society wallpaper is now a faint repeating pattern of tilted logos covering the whole page behind the rig, on desktop and mobile. The small logo above the rig is gone."
+      ]
+    },
+    {
+      "date": "2026-10-21 10:45 WIB",
+      "version": "0.0.66",
+      "title": "Deck Society logo tilt",
+      "changed": [
+        "The Deck Society logo above the decks now has a slight sticker-style tilt and a soft shadow. It still fits the space without covering any controls."
+      ]
+    },
+    {
+      "date": "2026-10-21 10:33 WIB",
+      "version": "0.0.65",
+      "title": "Engine internals rewritten (part 2): file loading",
+      "changed": [
+        "File decoding, loading and the track list are rewritten as M3DS AI code. The built-in demo tracks have a new sound (same names, tempo, key and length)."
+      ]
+    },
+    {
+      "date": "2026-10-21 10:32 WIB",
+      "version": "0.0.64",
+      "title": "Engine internals rewritten (part 1)",
+      "changed": [
+        "Diagnostics, screen fit and zoom, display quality and the control kit are rewritten as M3DS AI code. Behaviour is unchanged."
+      ]
+    },
+    {
+      "date": "2026-10-21 10:15 WIB",
+      "version": "0.0.63",
+      "title": "DJPRO3000 is now under the M3DS AI licence",
+      "added": [
+        "Terms of use at /terms, linked from HELP \u203a About."
+      ],
+      "changed": [
+        "DJPRO3000 is now licensed under M3DS AI's proprietary licence: all rights reserved, and commercial use needs a paid written licence (contact meds@m3dsai.com). The open-source notices for third-party parts and for the original Dinkum code are in Third-party notices."
+      ]
+    },
+    {
+      "date": "2026-10-21 09:45 WIB",
+      "version": "0.0.62",
+      "title": "Deck Society logo above the rig",
+      "fixed": [
+        "The Deck Society logo is no longer hidden behind the decks and mixer. It now sits in full in the space between the top buttons and the rig, sized to fit on phones, tablets and desktops, and it hides itself when there isn't room. The background stays plain dark."
+      ]
+    },
+    {
+      "date": "2026-10-21 09:25 WIB",
+      "version": "0.0.61",
+      "title": "Multiplayer: guest deck audio fixed",
+      "fixed": [
+        "Multiplayer: when the direct audio link connected, the host's computer could replace the guest's deck with its own mix, so the guest's deck went silent in the room. The host now keeps the guest's deck and sends its mix on the separate return line.",
+        "Multiplayer: if no audio path is agreed within about 15 seconds, the room switches to fallback instead of waiting."
+      ]
+    },
+    {
+      "date": "2026-10-21 09:10 WIB",
+      "version": "0.0.60",
+      "title": "Deck Society wallpaper (new default)",
+      "added": [
+        "New wallpaper: Deck Society, the owner's logo centred on a near-black background, with sizes for desktop, 4K screens and phones held upright."
+      ],
+      "changed": [
+        "Deck Society is now the default wallpaper for new users and anyone who hasn't picked one. A wallpaper you already chose is kept, and Astronaut DJ, Club Crowd, None and Upload your own are still in HELP \u203a Wallpaper."
+      ]
+    },
+    {
+      "date": "2026-10-21 08:40 WIB",
+      "version": "0.0.59",
+      "title": "Multiplayer (B2B): two DJs, one rig",
+      "added": [
+        "MULTIPLAYER button: create a room and share its link. Each signed-in DJ claims DECK 1 or DECK 2; the other deck is locked for you, and the server refuses control of a deck that is not yours.",
+        "The DJM-A9 mixer (faders, trim, EQ, crossfader, CH SELECT, Beat FX, Color FX, cue) is shared live between both DJs.",
+        "Audio: the host's computer plays the final mix. The guest's deck streams to the host and the host's mix streams back (peer to peer, music is never uploaded). If no direct path can be made, the host plays both decks and the guest's buttons drive the host's copy.",
+        "The room panel shows who is on which deck, ping and audio status, with KICK for the host and LEAVE. Solo mode is unchanged and stays the default."
+      ],
+      "changed": [
+        "Test: the MENU-hold test waits for the deck instead of fixed timings and is back in the required CI set."
+      ]
+    },
+    {
+      "date": "2026-10-21 08:20 WIB",
+      "version": "0.0.58",
+      "title": "Own code, stage 1: core utilities rewritten by M3DS AI",
+      "changed": [
+        "Time, tempo and BPM readouts, beat jump, canvas redraw timing, microphone capture, audio parameter helpers and phone orientation helpers are now new M3DS AI code, written from the hardware behaviour and our own tests.",
+        "The elapsed-time counter now shows the right tenth of a second on very long tracks."
+      ]
+    },
+    {
+      "date": "2026-10-21 07:10 WIB",
+      "version": "0.0.57",
+      "title": "DJM-A9: MIDI clock, Multi I/O, Bluetooth and LAN made active",
+      "added": [
+        "MIDI clock (DJM-A9 p.57\u201358): AUDIO \u203a DJM-A9 I/O sends timing clock (24 per beat) at the master BPM to the MIDI output you choose; the mixer's MIDI START/STOP button sends Start/Stop on it.",
+        "External MIDI clock in: the Beat FX BPM can follow a clock from a chosen MIDI input.",
+        "Multi I/O made audible (p.42\u201345): SEND goes to an audio output you choose (e.g. a USB interface to an FX unit) and RETURN comes back from an input you choose, unprocessed (no echo cancellation, noise suppression or auto gain). SEND CH, SEND LEVEL, INSERT and the auto-off rules work as on the mixer. Input permission is asked only when RETURN is first turned on.",
+        "Bluetooth (p.59): a Bluetooth (or any) audio input plays on channels whose INPUT SELECTOR is on BLUETOOTH; Bluetooth outputs are listed for MASTER/HEADPHONES.",
+        "Wi-Fi/LAN (p.60\u201373): the mixer's screen and the I/O panel show the live link status (connected devices, player numbers, relay)."
+      ],
+      "changed": [
+        "Limits: pairing happens in the operating system's Bluetooth settings; there is no real Wi-Fi/LAN or Ethernet PRO DJ LINK in a browser; Safari cannot pick output devices or use Web MIDI, so SEND and MIDI clock are disabled there."
+      ],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 06:55 WIB",
+      "version": "0.0.56",
+      "title": "MENU press/hold, PRO DJ LINK and MIDI in UTILITY",
+      "added": [
+        "MENU works like the CDJ-3000: a short press opens the recently played list (HISTORY), press and hold for about 1 second opens UTILITY, and MENU closes UTILITY from any level. Works with mouse, touch and a mapped MIDI note (holding the note counts as holding the button).",
+        "UTILITY \u203a PRO DJ LINK \u203a PLAYER No. (AUTO/1\u20136) is now the number the player uses on the browser link; a clash with another linked player is shown in the link status.",
+        "DUPLICATION now also copies the settings to linked players in other tabs and on your other devices; a player that is playing refuses, as on the unit.",
+        "MIDI CHANNEL now also sets the channel the classic MIDI mapping listens on for that deck, as well as the channel the player's MIDI output sends on.",
+        "New UTILITY rows: LINK (BROWSER) OFF/TABS/MY DEVICES, and MIDI MAP (EXTRA) to turn MIDI MAP on from the deck."
+      ],
+      "changed": [
+        "PRO DJ LINK items stay out of MY SETTINGS, because the manual does not mark them with a dagger."
+      ],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 06:50 WIB",
+      "version": "0.0.55",
+      "title": "DJPRO3000: new name, disclaimer, notices, WhatsApp number required",
+      "added": [
+        "HELP \u203a About: who makes DJPRO3000, the trademark disclaimer, and links to Third-party notices, Licence, Privacy and Terms.",
+        "THIRD-PARTY-NOTICES.md listing mediabunny (MPL-2.0, shipped unmodified), mpg123-decoder (bundles LGPL-2.1 mpg123), flac-decoder (licence to be confirmed) and audiobox (MIT)."
+      ],
+      "changed": [
+        "The app is now called DJPRO3000 everywhere you see it: page title, header, sign-in, sign-up and verify pages, emails, app install name and footer.",
+        "Footer and About now carry the full disclaimer: CDJ, DJM and rekordbox are trademarks of AlphaTheta Corporation (Pioneer DJ). DJPRO3000 is an independent M3DS AI product and is not affiliated with, endorsed or sponsored by them.",
+        "HELP \u203a CDJ-3000 Manual and DJM-A9 Manual now open the official AlphaTheta download pages; the PDFs are no longer hosted here.",
+        "A WhatsApp number is now required for every account. Accounts without one are taken to a page to add it before the app opens (you can still sign out). No codes are sent by WhatsApp; verification and password resets stay on email."
+      ]
+    },
+    {
+      "date": "2026-10-21 06:40 WIB",
+      "version": "0.0.54",
+      "title": "MIDI MAP mode (Ableton-style)",
+      "added": [
+        "MIDI MAP button in the header: every knob, fader, button, jog, pad and FX control on both decks and the mixer lights up. Click one, move a control on your MIDI controller, and it is mapped. The binding shows on the control (e.g. CC 7 ch1).",
+        "Delete/Backspace or right-click clears a mapping; Esc or the MIDI MAP button leaves map mode.",
+        "Automatic type: notes become buttons, CCs become knobs/faders, relative encoders (1/127 or 63/65) are detected and drive the jogs and selectors, pitch bend drives faders in 14-bit.",
+        "Per-mapping MIN/MAX range, INVERT and absolute/relative mode in the MIDI MAP panel.",
+        "Soft takeover: a fader or knob on the controller does not move the on-screen one until it reaches its position, so nothing jumps.",
+        "Mappings are saved per controller, can be saved/loaded as a JSON file, and are included in the MY SETTINGS file."
+      ],
+      "changed": [
+        "The older list-style MIDI mapping stays available (LIST VIEW in the MIDI MAP panel); MIDI MAP bindings take priority over it."
+      ],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 06:05 WIB",
+      "version": "0.0.53",
+      "title": "WhatsApp number at sign-up",
+      "added": [
+        "Sign-up now asks for a WhatsApp number (required) with a country-code picker (+62 Indonesia default, +61 Australia, or other). It is used for verification and password resets.",
+        "Accounts without a number see a one-time, dismissible reminder after sign-in and can add it at /auth/phone."
+      ],
+      "changed": [
+        "Numbers are checked on the server and stored in international (E.164) format, and passed to the M3DS CRM for new sign-ups."
+      ],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 05:55 WIB",
+      "version": "0.0.52",
+      "title": "BEAT SYNC precision and headphone latency",
+      "added": [
+        "AUDIO > HEADPHONE LATENCY: shows the browser-reported output latency, auto-estimate for Bluetooth headphones, manual 0-300 ms slider, and an optional 'delay master to match' (off by default)."
+      ],
+      "changed": [
+        "SYNC now locks phase continuously on the audio clock (small tempo trims, snap on large errors) instead of only matching tempo.",
+        "Own-file beatgrid analysis refines BPM to 0.01 and the first beat to within about 1 ms."
+      ],
+      "fixed": [
+        "Synced decks drifting out of phase after jog nudges, hot cue jumps, loops and SYNC re-engage.",
+        "Deck position messages to the audio thread now compensate for message latency."
+      ]
+    },
+    {
+      "date": "2026-10-21 05:45 WIB",
+      "version": "0.0.51",
+      "title": "Licence screen",
+      "added": [],
+      "changed": [
+        "Removed licence screen from INFO."
+      ],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 05:40 WIB",
+      "version": "0.0.50",
+      "title": "Footer: disclaimer, Privacy Policy and Terms",
+      "added": [
+        "A small footer on every page, including sign-in and sign-up: 'Not affiliated with Pioneer DJ', with Privacy Policy and Terms links.",
+        "The sign-up form says that signing up means agreeing to the Terms and Privacy Policy."
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 05:05 WIB",
+      "version": "0.0.49",
+      "title": "Mix recording setup",
+      "added": [
+        "\u25cf REC opens a setup dialog first: MP3 (320/256/192 kbps) or WAV (16/24-bit, 44.1/48 kHz), and a file name (default cdj3000-mix-date-time in WIB).",
+        "Chrome/Edge: Choose save location\u2026 writes the recording straight to that file while you record, so a long WAV does not fill memory.",
+        "Safari/Firefox: the dialog says the file will download to your Downloads folder when you stop.",
+        "MP3 is encoded on the device in the background (open-source MIT encoder, nothing is uploaded). Your last choices are remembered."
+      ],
+      "changed": [
+        "Recordings are now MP3 or WAV instead of the browser's WebM/Opus."
+      ],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 04:55 WIB",
+      "version": "0.0.48",
+      "title": "Wallpaper picker",
+      "added": [
+        "A wallpaper behind the decks and mixer, darkened so the controls stay readable; a smaller picture loads on phones.",
+        "HELP \u203a Wallpaper opens a picker: None, Astronaut DJ (default), Club Crowd, or upload your own picture.",
+        "Your own picture is resized and kept only in this browser on this device; it is never uploaded.",
+        "DIM slider to make the wallpaper darker or lighter. Your choice is remembered."
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 04:45 WIB",
+      "version": "0.0.47",
+      "title": "Help menu, changelog, UTILITY polish",
+      "added": [
+        "HELP is now a menu: Help, CDJ-3000 Manual, DJM-A9 Manual and this Changelog.",
+        "ON AIR DISPLAY (CDJ-3000 p.76) now works: the deck screen gets a red frame while its mixer channel is on air (fader up, crossfader open)."
+      ],
+      "changed": [
+        "The two manual buttons moved from the top bar into the HELP menu; the top bar is less crowded."
+      ],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 04:31 WIB",
+      "version": "0.0.46",
+      "title": "Cue warning",
+      "added": [
+        "AUDIO panel warns when a deck is cued but its channel fader is up (it is then on the speakers too).",
+        "How-to-cue hint: CUE adds a channel to the headphones only; keep its fader down to keep it off the speakers."
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 04:28 WIB",
+      "version": "0.0.45",
+      "title": "Pin the master output",
+      "added": [
+        "MASTER OUTPUT can be pinned to one device (e.g. MacBook Pro Speakers) so it no longer follows the system output when headphones connect.",
+        "Warning when MASTER and HEADPHONES are set to the same device."
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 04:24 WIB",
+      "version": "0.0.44",
+      "title": "Audio devices that come and go",
+      "added": [
+        "Device lists refresh when headphones are connected or removed (e.g. AirPods connected after opening the page), plus a Refresh devices button.",
+        "Bluetooth latency note for AirPods and other Bluetooth headphones."
+      ],
+      "changed": [
+        "If a chosen output disappears, sound falls back to the default output with a note, and switches back when the device returns."
+      ],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 04:20 WIB",
+      "version": "0.0.43",
+      "title": "AUDIO settings",
+      "added": [
+        "AUDIO button in the top bar: master and headphones output devices, test tones, headphones MIX, LEVEL and MONO SPLIT (DJM-A9 p.31), and a short guide to cueing. Choices are remembered."
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 04:15 WIB",
+      "version": "0.0.42",
+      "title": "Top bar and deck MENU",
+      "added": [],
+      "changed": [
+        "Top bar is one evenly spaced row with larger tap targets."
+      ],
+      "fixed": [
+        "Deck MENU/UTILITY: turning the rotary selector now moves through the categories (CDJ-3000 p.73).",
+        "BACK steps up one level in UTILITY; MENU closes it from any level."
+      ]
+    },
+    {
+      "date": "2026-10-21 03:52 WIB",
+      "version": "0.0.41",
+      "title": "PRO DJ LINK between devices",
+      "added": [
+        "Link this page on several signed-in computers or phones with a 6-character link code (or MY DEVICES): player numbers, tempo master and BEAT SYNC across devices (browser extra; CDJ-3000 p.13, p.66-67)."
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 03:29 WIB",
+      "version": "0.0.40",
+      "title": "Mix recording",
+      "added": [
+        "REC button records the master output to a file you can download, with elapsed time."
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 03:26 WIB",
+      "version": null,
+      "title": "Effects sound",
+      "added": [],
+      "changed": [
+        "Sound Color FILTER is a steeper, more resonant sweep; Beat FX LEVEL/DEPTH blends without a volume dip (DJM-A9 p.48)."
+      ],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 03:24 WIB",
+      "version": null,
+      "title": "PRO DJ LINK between tabs",
+      "added": [
+        "Tabs of this page on one computer link as separate players with a shared tempo master and BEAT SYNC (CDJ-3000 p.66-67)."
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 03:20 WIB",
+      "version": null,
+      "title": "MIDI controller mapping",
+      "added": [
+        "Map a USB MIDI controller to decks and mixer with a learn screen; save and load mappings (browser extra)."
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 03:17 WIB",
+      "version": null,
+      "title": "Jog wheel feel",
+      "added": [],
+      "changed": [
+        "Jog wheel scratching follows the hand one-to-one with platter weight; vinyl start/stop follows VINYL SPEED ADJUST (CDJ-3000 p.50, p.74)."
+      ],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 03:10 WIB",
+      "version": null,
+      "title": "RGB waveforms",
+      "added": [
+        "WAVEFORM COLOR RGB: rekordbox-style coloured low/mid/high waveforms on the overview and zoomed wave."
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 03:09 WIB",
+      "version": null,
+      "title": "Track analysis",
+      "added": [
+        "Your own audio files get BPM, beatgrid and key (Camelot and musical) detected and remembered, for SYNC, quantize and the KEY display."
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 03:05 WIB",
+      "version": null,
+      "title": "Headphones output",
+      "added": [
+        "HEADPHONES OUTPUT DEVICE: send the headphone mix to a second sound card or headset (Chrome/Edge)."
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 02:57 WIB",
+      "version": null,
+      "title": "Fader start",
+      "added": [
+        "FADER START and CROSSFADER START (extra, off by default): opening a fader plays the deck from its cue point, closing it returns to the cue."
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 02:55 WIB",
+      "version": null,
+      "title": "MY SETTINGS files",
+      "added": [
+        "Save MY SETTINGS to a file and load them back, including Beat FX settings (DJM-A9 p.85-86, CDJ-3000 p.81-82)."
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 02:51 WIB",
+      "version": null,
+      "title": "Beat FX AUTO BPM",
+      "added": [],
+      "changed": [],
+      "fixed": [
+        "AUTO BPM follows the deck feeding the CH SELECT channel and blinks outside 70-180 BPM (DJM-A9 p.48-51)."
+      ]
+    },
+    {
+      "date": "2026-10-21 01:16 WIB",
+      "version": null,
+      "title": "rekordbox USB/SD",
+      "added": [
+        "Read rekordbox USB/SD exports directly in the browser."
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 01:12 WIB",
+      "version": "0.0.28",
+      "title": "rekordbox export",
+      "added": [
+        "Export cue and hot cue edits back to rekordbox XML."
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 01:08 WIB",
+      "version": null,
+      "title": "Playlists, language, Beat FX",
+      "added": [
+        "rekordbox playlist folders in BROWSE (CDJ-3000 p.35, p.45).",
+        "LANGUAGE BAHASA INDONESIA translates the screen (CDJ-3000 p.75)."
+      ],
+      "changed": [
+        "Beat FX on CF.A/CF.B quantizes to a player on that crossfader side (DJM-A9 p.49)."
+      ],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 01:01 WIB",
+      "version": null,
+      "title": "Mobile layout",
+      "added": [
+        "Phone layout: Deck 1 / Mixer / Deck 2 switcher with swipe, TRACKS sheet with Load to Deck 1/2."
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 00:45 WIB",
+      "version": "0.0.26",
+      "title": "CH3/CH4",
+      "added": [
+        "Patch the decks to mixer channels 1-4 (DJM-A9 p.10-11)."
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 00:42 WIB",
+      "version": "0.0.23",
+      "title": "UTILITY details",
+      "added": [],
+      "changed": [
+        "OUTPUT ATT. ignored under MIDI control (CDJ-3000 p.77)."
+      ],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 00:40 WIB",
+      "version": "0.0.22",
+      "title": "UTILITY items",
+      "added": [
+        "LANGUAGE, OUTPUT ATT., HISTORY NAME, LICENSE and the screen saver rule (CDJ-3000 p.75-77)."
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 00:37 WIB",
+      "version": null,
+      "title": "Touch Preview",
+      "added": [
+        "Touch Preview on browse rows plays from the touched point in the headphones (CDJ-3000 p.40)."
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 00:33 WIB",
+      "version": null,
+      "title": "Power management",
+      "added": [
+        "DJM POWER MANAGEMENT: off mode after 20 minutes without audio, WAKE UP returns (DJM-A9 p.77, p.84)."
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 00:30 WIB",
+      "version": null,
+      "title": "Sync master handover",
+      "added": [
+        "Sync master hands over automatically as on the CDJ (CDJ-3000 p.67); rekordbox key on the KEY readout."
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 00:26 WIB",
+      "version": null,
+      "title": "Half/double sync",
+      "added": [
+        "BEAT SYNC at half and double tempo; hot cue colours and names (CDJ-3000 p.58, p.66)."
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 00:24 WIB",
+      "version": null,
+      "title": "Beat FX channel select",
+      "added": [
+        "Beat FX CH SELECT CF.A/CF.B routing with indicators (DJM-A9 p.48)."
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 00:19 WIB",
+      "version": null,
+      "title": "rekordbox XML import",
+      "added": [
+        "Import your rekordbox library (XML): tracks, playlists, grids, hot cues, memory cues and loops."
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-21 00:06 WIB",
+      "version": null,
+      "title": "Emails",
+      "added": [],
+      "changed": [],
+      "fixed": [
+        "Account emails come from m3DS ai DJ <noreply@m3dsai.com> with clean text and HTML."
+      ]
+    },
+    {
+      "date": "2026-10-21 00:04 WIB",
+      "version": null,
+      "title": "Manuals",
+      "added": [
+        "CDJ-3000 and DJM-A9 manuals readable inside the app (signed-in users)."
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-20 23:56 WIB",
+      "version": null,
+      "title": "Sync messages",
+      "added": [
+        "On-screen messages explain when SYNC cannot engage, and a How to beatmatch help page (EN/ID)."
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-20 23:49 WIB",
+      "version": null,
+      "title": "Sign-up",
+      "added": [
+        "New sign-ups are connected to the M3DS AI customer list."
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-20 22:04 WIB",
+      "version": null,
+      "title": "Accounts",
+      "added": [
+        "Accounts with email verification and password reset; your email and Sign out in the header; help in English and Bahasa Indonesia."
+      ],
+      "changed": [],
+      "fixed": []
+    },
+    {
+      "date": "2026-10-20 21:31 WIB",
+      "version": null,
+      "title": "m3DS ai DJ",
+      "added": [
+        "The rig rebranded as m3DS ai DJ with sign-in and a support contact."
+      ],
+      "changed": [],
+      "fixed": []
+    }
   ]
-},
-{
-  "date": "2026-10-22",
-  "version": "0.1.1",
-  "title": "Rewritten mixer utility / MY SETTINGS model",
-  "changed": [
-    "UTILITY menus, LOCK, auto standby, SOUND CHECK, OWNER/MY save-load and MIDI channel settings run on a new M3DS AI implementation. Behaviour is unchanged."
-  ]
-},
-
-{
-  "date": "2026-10-22",
-  "version": "0.1.0",
-  "title": "Rewritten BEAT FX and SOUND COLOR FX model",
-  "changed": [
-    "BEAT FX timing, TAP tempo, X-PAD and SOUND COLOR FX parameter laws run on a new M3DS AI implementation. Behaviour is unchanged."
-  ]
-},
-{
-  "date": "2026-10-22",
-  "version": "0.0.99",
-  "title": "Rewritten MIDI output",
-  "changed": [
-    "DJM-A9 / CDJ-3000 style MIDI output tables and senders run on a new M3DS AI implementation. Messages sent are unchanged."
-  ]
-},
-{
-  "date": "2026-10-22",
-  "version": "0.0.98",
-  "title": "Rewritten player rig",
-  "changed": [
-    "MASTER hand-over, BEAT SYNC, fader start and BEAT FX/MULTI I/O tempo sources run on a new M3DS AI implementation. Behaviour is unchanged."
-  ]
-},
-{
-  "date": "2026-10-22",
-  "version": "0.0.97",
-  "title": "New tempo and beat-grid analysis",
-  "changed": [
-    "Track BPM and first-beat detection use a new M3DS AI analyser: fractional BPM, fewer half/double-tempo mistakes at 150-180 BPM, and first beats within about 1 ms on clean kicks."
-  ]
-},
-{
-  "date": "2026-10-22",
-  "version": "0.0.96",
-  "title": "IGNITE sample browse",
-  "added": [
-    "IGNITE BROWSE opens a sample browser: FAVORITE BANK, BANK SELECT (built-in or your saved banks), TEMPORARY BANK for the selected slot, SAVE CURRENT BANK and LOAD FILE.",
-    "Saved banks and samples stay in this browser. Manufacturer Sample Manager/USB banks are not supported."
-  ]
-},
-{
-  "date": "2026-10-22",
-  "version": "0.0.95",
-  "title": "TRACKS list no longer hidden; About text",
-  "changed": [
-    "The TRACKS list now opens above the bottom toolbar and support footer, so its header, close button, tracks and load buttons are visible and clickable.",
-    "HELP > About reads: A Meds product. © 2026 m3dsai.com. All rights reserved."
-  ]
-},
-{
-  "date": "2026-10-22",
-  "version": "0.0.94",
-  "title": "Original onset preprocessing",
-  "changed": [
-    "Track loading now uses a new original onset preprocessing implementation, with existing tempo, beatgrid and streaming behavior preserved."
-  ]
-},
-{
-  "date": "2026-10-22",
-  "version": "0.0.93",
-  "title": "All toolbar buttons visible",
-  "fixed": [
-    "All top controls wrap into visible rows instead of requiring horizontal scrolling, including phone and landscape layouts.",
-    "The rig refits when the toolbar height changes, keeping its controls below the expanded menu."
-  ]
-},
-{
-  "date": "2026-10-22",
-  "version": "0.0.92",
-  "title": "Reachable headphone setup menu",
-  "fixed": [
-    "HELP now includes Headphone setup so it remains reachable when the view toolbar is crowded.",
-    "The setup panel uses compact action columns and a scrolling body; Close and Done stay visible on small screens."
-  ]
-},
-{
-  "date": "2026-10-22",
-  "version": "0.0.91",
-  "title": "M3DS AI logo wallpaper",
-  "changed": [
-    "The default wallpaper now repeats the silver M3DS AI logo at a slight angle across the rig, login and account pages, replacing Deck Society.",
-    "Saved wallpaper choices are kept; optional wallpapers remain in HELP > Wallpaper."
-  ]
-},
-{
-  "date": "2026-10-22",
-  "version": "0.0.90",
-  "title": "IGNITE utility settings and MIDI clock",
-  "added": [
-    "IGNITE UTILITY lists the manual's settings: mixer delay sync, AUTO REF. PLAYER, analog out tune, input/output mono, display and indicator brightness, MIDI CH and power management.",
-    "MIDI tempo mode follows an external MIDI timing clock; a selected MIDI output always sends timing clock. Pads and rolls respond to an original M3DS note map on the chosen channel."
-  ],
-  "changed": [
-    "Mono, tune and AUTO REF. apply to the effector in the mixer FX loop. Mixer delay sync and power management are stored only. The manufacturer MIDI message list is not reproduced."
-  ]
-},
-{
-  "date": "2026-10-22",
-  "version": "0.0.89",
-  "title": "Headphone cue setup and saved prepared hot cues/loops",
-  "added": [
-    "HEADPHONE SETUP guides separate stereo or split-mono routing, cue/master test tones and cue-only deck selection.",
-    "Prepared tracks store eight named hot cues or loops, with manual edits and capture from the matching deck; slots restore on LOAD A/B."
-  ],
-  "changed": [
-    "Separate headphone routes mute on detected disconnect and require reapply after reload. Split mono works without browser sink selection.",
-    "Prepared markers stay local. Paid storage remains disabled."
-  ]
-},
-{
-  "date": "2026-10-22",
-  "version": "0.0.88",
-  "title": "Track preparation, beatgrids, key and library search",
-  "added": [
-    "PREP LIBRARY analyses local audio with confidence and review flags, editable tempo/beatgrid/key, title and artist, and prepared deck loading.",
-    "Search and filter prepared tracks by title, artist, filename, BPM and key; private cloud MP3 filenames are searchable too."
-  ],
-  "changed": [
-    "Bounded worker analysis samples beginning, middle and end; cancellation and local cached audio survive normal workflow without uploading.",
-    "Existing decoder and normal deck analysis remain unchanged. Paid storage remains disabled."
-  ]
-},
-{
-  "date": "2026-10-22",
-  "version": "0.0.87",
-  "title": "Sampler master, rig presets and full mix recording",
-  "added": [
-    "SAMPLER MASTER leads both synced decks and the connected effectors, with beat alignment and deck-master handover.",
-    "RIG PRESETS saves named layouts, routing, mixer/effects and sampler setup locally, with JSON import/export.",
-    "RECORD MIX captures the final stereo master without headphone cue; local saved chunks recover after reload and download as WebM/Opus or M4A."
-  ],
-  "changed": [
-    "MASTER OFF stops and keeps the current recording. Preset recall stops playback and preserves an already powered-off rig.",
-    "Rig controls fit phone landscape layouts. Paid cloud storage remains disabled."
-  ]
-},
-{
-  "date": "2026-10-21",
-  "version": "0.0.86",
-  "title": "Portable local banks for IGNITE and RMX-1000",
-  "added": [
-    "IGNITE UTILITY exports and imports a four-slot bank with its local samples.",
-    "RMX-1000 BANK FILES moves a selected bank between browsers; bank audio saves on this device and restores after refresh."
-  ],
-  "changed": [
-    "RMX bank playback preserves sample pitch and duration across audio device rates.",
-    "Bank files are an original browser format. Audio remains local; paid cloud storage stays disabled."
-  ]
-},
-{
-  "date": "2026-10-21",
-  "version": "0.0.85",
-  "title": "Original waveform and beat timing models",
-  "changed": [
-    "Original waveform band analysis, overview/detail peaks, streaming and segment merge match 215 recorded public states.",
-    "Original beat positioning, bar/phase/snap and tap tempo match 432 recorded public states.",
-    "Remaining audio onset/tempo analysis, rig and later rewrites are still pending; third-party attribution is retained."
-  ]
-},
-{
-  "date": "2026-10-21",
-  "version": "0.0.84",
-  "title": "Sampler track tools, live recording and WAV rendering",
-  "added": [
-    "Per-track insert effects and LFO, performance effects, USER strip assignments, tempo ranges, scene/track management and MIDI note/chord/CC controls in UTILITY.",
-    "Live local recording from input, mixer master or internal resample; stereo 44.1 kHz 24-bit WAV rendering.",
-    "BEAT and four-beat BAR alignment plus external MIDI clock input."
-  ],
-  "changed": [
-    "Standalone sampler keeps its own BPM when decks stop and shares it with the full-rig effects.",
-    "Master Off ignores sampler MIDI input and clears queued notes; all new functions remain compatible with Arrange Gear.",
-    "Local deck-master takeover and physical MIDI validation remain pending."
-  ]
-},
-{
-  "date": "2026-10-21",
-  "version": "0.0.83",
-  "title": "Original hot cue and memory-bank models",
-  "changed": [
-    "Replaced the hot cue and memory-bank implementation from manufacturer control descriptions and 864 recorded public states.",
-    "Preserved A\u2013H cues/loops, memory call/delete, bank persistence and cue colours; remaining third-party attribution is retained."
-  ]
-},
-{
-  "date": "2026-10-21",
-  "version": "0.0.82",
-  "title": "Private MP3 library connected to both decks",
-  "added": [
-    "MY MUSIC private MP3 uploads with 100 MB free storage per registered account and LOAD A / LOAD B deck controls.",
-    "Storage usage, upload progress and cancellation, private track deletion and owner-only audio downloads.",
-    "Prepared optional 1 GB total storage for USD $5/month; checkout stays disabled until Stripe is configured."
-  ],
-  "changed": [
-    "Concurrent uploads reserve quota atomically; paid expiry keeps existing tracks available.",
-    "Spotify DJ partner options are linked from the library; direct streaming into this rig requires partner authorization."
-  ]
-},
-{
-  "date": "2026-10-21",
-  "version": "0.0.81",
-  "title": "Master power, disconnect and movable DJ workspace",
-  "added": [
-    "Arrange Gear workspace with seven real live devices, drag handles, keyboard movement, zoom, per-device sizes, local layout persistence and reset.",
-    "One always-visible master control bar: MASTER ON, MASTER OFF, CONNECT FULL RIG and DISCONNECT RIG.",
-    "Master Off stops audio, clears repeating notes and makes every device cold, dark and inactive. Master On restores all device displays."
-  ],
-  "changed": [
-    "Disconnect removes the sampler and effect return links, disables the insert and clock follow, while Connect restores the complete chain including IGNITE.",
-    "Visible power and connection state with keyboard and native touch controls."
-  ]
-},
-{
-  "date": "2026-10-21",
-  "version": "0.0.80",
-  "title": "Full rig power and connection controls",
-  "added": [
-    "Full Power On, Full Power Off and Connect full rig in each sampler/effects panel.",
-    "One preset connects CH1/CH2 decks and CH3 sampler through EFX, RMX-1000 and IGNITE with shared master tempo and routing status."
-  ],
-  "changed": [
-    "Removes RETURN inputs before MASTER send to prevent feedback; individual effect settings remain under your control.",
-    "Bounded CI sync and EFX tab waits include audio-context teardown and timing diagnostics."
-  ]
-},
-{
-  "date": "2026-10-21 18:11 WIB",
-  "version": "0.0.79",
-  "title": "RMX-1000 loop integration and transport rewrite",
-  "added": [
-    "Original RMX-1000 style scene/isolate/X-PAD/release effects, generated drums, session-local banks and MIDI transmission/setup.",
-    "Selectable EFX/RMX order with IGNITE following the selected loop; visible INSERT/RETURN guidance and keyboard controls."
-  ],
-  "changed": [
-    "Clean-room transport implementation validated against 2,135 black-box golden entries; zero-duration ticks and zero-tempo scratch release remain finite.",
-    "The full DJS sampler build and the remaining S4\u2013S7 rewrites continue separately. Existing MIT attribution is retained."
-  ]
-},
-{
-  "date": "2026-10-21 17:58 WIB",
-  "version": "0.0.78",
-  "title": "Performance sampler core and RMX-IGNITE browser effects",
-  "added": [
-    "PADS: original sixteen-track sampler, local/generated audio, 64-step patterns and scenes, record/undo, equal slices, pitch and repeat strip, mixer CH3 LINE routing and deck beat sync.",
-    "IGNITE: original six lever and six isolate effects, independent source switches, release echo, four local sample slots, roll/hold/overdub and six sampler color effects.",
-    "Local sampler project export/import with audio; metadata-only MY SETTINGS; responsive PADS and IGNITE views with native pointer, touch and keyboard controls."
-  ],
-  "changed": [
-    "This is the first sampler stage. Full live sampling/rendering, track FX/LFO, local master takeover, complete MIDI and hardware bank/utility functions remain pending; see the gap documents."
-  ]
-},
-{
-   "date": "2026-10-21 15:59 WIB",
-   "version": "0.0.77",
-   "title": "EFX MIDI THRU and fader control",
-   "added": [
-    "Optional MIDI THRU forwards incoming messages to a selected Web MIDI output; SysEx is skipped.",
-    "Optional channel-fader or crossfader control for JOG BREAK, DEPTH or MIX, off by default and saved in MY SETTINGS."
-   ]
-  },
-{
-   "date": "2026-10-21 15:27 WIB",
-   "version": "0.0.76",
-   "title": "Reliable effects buttons and complete view framing",
-   "fixed": [
-    "EFX buttons now respond to held mouse, trackpad and touch presses while their LEDs refresh.",
-    "View presets fit both width and height and keep controls clear of the support footer.",
-    "Preserved deployed CRM profile and consent reconciliation, including versioned retries."
-   ]
-  },
-  {
-   "date": "2026-10-21 14:38 WIB",
-   "version": "0.0.75",
-   "title": "Engine internals rewritten (part 3): tempo and loops",
-   "changed": [
-    "The tempo slider, tempo ranges, master tempo, key shift and key sync, and the loop controls are rewritten as M3DS AI code. Behaviour is unchanged."
-   ]
-  },
-  {
-   "date": "2026-10-21 13:46 WIB",
-   "version": "0.0.74",
-   "title": "EFX-1000 effects unit",
-   "added": [
-    "New EFX-1000 style effects unit in the rig (original M3DS code and artwork): 7 beat effects with LOW/MID/HI isolation, beat 1/8 to 8/1, TIME, TAP and DEPTH/CHARACTER/MIX; 7 jog effects with jog memory SINGLE/LOOP/HOLD and a jog break meter.",
-    "Connects to the DJM-A9 through SEND/RETURN or INSERT, with channel and master assignment.",
-    "BPM sync in AUTO (decks / Pro DJ Link), TAP and MIDI modes, plus MIDI MAP actions.",
-    "Settings saved in MY SETTINGS and cloud sync. On phones, a new FX tab."
-   ]
-  },
-  {
-   "date": "2026-10-21 12:41 WIB",
-   "version": "0.0.73",
-   "title": "Help updated for empty decks",
-   "changed": [
-    "HELP (English and Bahasa Indonesia) now says decks start empty and explains how to load a track: drag audio files onto a deck, or press USB/SD."
-   ]
-  },
-  {
-   "date": "2026-10-21 12:14 WIB",
-   "version": "0.0.72",
-   "title": "Removed demo tracks",
-   "removed": [
-    "Removed demo tracks: the built-in SUN LOOP / DEEP ROOM tracks and the DEMO DECK entries are gone. Decks now start empty, with a LOAD A TRACK hint: drag audio files onto a deck, or press USB/SD to choose them."
-   ]
-  },
-  {
-   "date": "2026-10-21 11:20 WIB",
-   "version": "0.0.71",
-   "title": "Protect follow-up: BOOT_HMAC + cloud sync pull",
-   "added": [
-    "Signed boot tokens now use a rotated Worker secret (BOOT_HMAC).",
-    "On sign-in the app pulls MY SETTINGS and MIDI maps from Cloudflare (metadata only; audio never leaves the device)."
-   ]
-  },
-  {
-   "date": "2026-10-21 11:40 WIB",
-   "version": "0.0.70",
-   "title": "Copy protection: minify, obfuscate, domain lock, cloud logic",
-   "added": [
-    "Deploy build minifies and obfuscates first-party JS (audio/hot paths minify-only; UI gets string-array obfuscation; source maps private as a CI artifact).",
-    "Domain lock and a short-lived signed boot token from the Worker; a copied static bundle refuses to start off-host.",
-    "Content-Security-Policy, frame-ancestors none, CORS locked to own origin.",
-    "Cloud APIs for MY SETTINGS and MIDI maps, feature flags, and rekordbox XML metadata parse (no audio upload).",
-    "Per-build watermark constants for leak tracing."
-   ],
-   "changed": [
-    "Public assets are served from dist/ (built at deploy). Readable source stays in git under public/."
-   ]
-  },
-  {
-   "date": "2026-10-21 10:58 WIB",
-   "version": "0.0.69",
-   "title": "Product updates opt-in",
-   "changed": [
-    "Sign-up has an optional, unticked box to get DJPRO3000 product updates and news.",
-    "New Account page (next to Sign out, and in HELP › About) to subscribe or unsubscribe anytime. Existing accounts are not subscribed."
-   ]
-  },
-  {
-   "date": "2026-10-21 10:47 WIB",
-   "version": "0.0.68",
-   "title": "Deck Society watermark angle",
-   "changed": [
-    "The repeating Deck Society logos behind the rig are now tilted at about -15 degrees."
-   ]
-  },
-  {
-   "date": "2026-10-21 10:43 WIB",
-   "version": "0.0.67",
-   "title": "Deck Society watermark",
-   "changed": [
-    "The Deck Society wallpaper is now a faint repeating pattern of tilted logos covering the whole page behind the rig, on desktop and mobile. The small logo above the rig is gone."
-   ]
-  },
-  {
-   "date": "2026-10-21 10:45 WIB",
-   "version": "0.0.66",
-   "title": "Deck Society logo tilt",
-   "changed": [
-    "The Deck Society logo above the decks now has a slight sticker-style tilt and a soft shadow. It still fits the space without covering any controls."
-   ]
-  },
-  {
-   "date": "2026-10-21 10:33 WIB",
-   "version": "0.0.65",
-   "title": "Engine internals rewritten (part 2): file loading",
-   "changed": [
-    "File decoding, loading and the track list are rewritten as M3DS AI code. The built-in demo tracks have a new sound (same names, tempo, key and length)."
-   ]
-  },
-  {
-   "date": "2026-10-21 10:32 WIB",
-   "version": "0.0.64",
-   "title": "Engine internals rewritten (part 1)",
-   "changed": [
-    "Diagnostics, screen fit and zoom, display quality and the control kit are rewritten as M3DS AI code. Behaviour is unchanged."
-   ]
-  },
-  {
-   "date": "2026-10-21 10:15 WIB",
-   "version": "0.0.63",
-   "title": "DJPRO3000 is now under the M3DS AI licence",
-   "added": [
-    "Terms of use at /terms, linked from HELP › About."
-   ],
-   "changed": [
-    "DJPRO3000 is now licensed under M3DS AI's proprietary licence: all rights reserved, and commercial use needs a paid written licence (contact meds@m3dsai.com). The open-source notices for third-party parts and for the original Dinkum code are in Third-party notices."
-   ]
-  },
-  {
-   "date": "2026-10-21 09:45 WIB",
-   "version": "0.0.62",
-   "title": "Deck Society logo above the rig",
-   "fixed": [
-    "The Deck Society logo is no longer hidden behind the decks and mixer. It now sits in full in the space between the top buttons and the rig, sized to fit on phones, tablets and desktops, and it hides itself when there isn't room. The background stays plain dark."
-   ]
-  },
-  {
-   "date": "2026-10-21 09:25 WIB",
-   "version": "0.0.61",
-   "title": "Multiplayer: guest deck audio fixed",
-   "fixed": [
-    "Multiplayer: when the direct audio link connected, the host's computer could replace the guest's deck with its own mix, so the guest's deck went silent in the room. The host now keeps the guest's deck and sends its mix on the separate return line.",
-    "Multiplayer: if no audio path is agreed within about 15 seconds, the room switches to fallback instead of waiting."
-   ]
-  },
-  {
-   "date": "2026-10-21 09:10 WIB",
-   "version": "0.0.60",
-   "title": "Deck Society wallpaper (new default)",
-   "added": [
-    "New wallpaper: Deck Society, the owner's logo centred on a near-black background, with sizes for desktop, 4K screens and phones held upright."
-   ],
-   "changed": [
-    "Deck Society is now the default wallpaper for new users and anyone who hasn't picked one. A wallpaper you already chose is kept, and Astronaut DJ, Club Crowd, None and Upload your own are still in HELP › Wallpaper."
-   ]
-  },
-  {
-   "date": "2026-10-21 08:40 WIB",
-   "version": "0.0.59",
-   "title": "Multiplayer (B2B): two DJs, one rig",
-   "added": [
-    "MULTIPLAYER button: create a room and share its link. Each signed-in DJ claims DECK 1 or DECK 2; the other deck is locked for you, and the server refuses control of a deck that is not yours.",
-    "The DJM-A9 mixer (faders, trim, EQ, crossfader, CH SELECT, Beat FX, Color FX, cue) is shared live between both DJs.",
-    "Audio: the host's computer plays the final mix. The guest's deck streams to the host and the host's mix streams back (peer to peer, music is never uploaded). If no direct path can be made, the host plays both decks and the guest's buttons drive the host's copy.",
-    "The room panel shows who is on which deck, ping and audio status, with KICK for the host and LEAVE. Solo mode is unchanged and stays the default."
-   ],
-   "changed": [
-    "Test: the MENU-hold test waits for the deck instead of fixed timings and is back in the required CI set."
-   ]
-  },
-  {
-   "date": "2026-10-21 08:20 WIB",
-   "version": "0.0.58",
-   "title": "Own code, stage 1: core utilities rewritten by M3DS AI",
-   "changed": [
-    "Time, tempo and BPM readouts, beat jump, canvas redraw timing, microphone capture, audio parameter helpers and phone orientation helpers are now new M3DS AI code, written from the hardware behaviour and our own tests.",
-    "The elapsed-time counter now shows the right tenth of a second on very long tracks."
-   ]
-  },
-  {
-   "date": "2026-10-21 07:10 WIB",
-   "version": "0.0.57",
-   "title": "DJM-A9: MIDI clock, Multi I/O, Bluetooth and LAN made active",
-   "added": [
-    "MIDI clock (DJM-A9 p.57–58): AUDIO › DJM-A9 I/O sends timing clock (24 per beat) at the master BPM to the MIDI output you choose; the mixer's MIDI START/STOP button sends Start/Stop on it.",
-    "External MIDI clock in: the Beat FX BPM can follow a clock from a chosen MIDI input.",
-    "Multi I/O made audible (p.42–45): SEND goes to an audio output you choose (e.g. a USB interface to an FX unit) and RETURN comes back from an input you choose, unprocessed (no echo cancellation, noise suppression or auto gain). SEND CH, SEND LEVEL, INSERT and the auto-off rules work as on the mixer. Input permission is asked only when RETURN is first turned on.",
-    "Bluetooth (p.59): a Bluetooth (or any) audio input plays on channels whose INPUT SELECTOR is on BLUETOOTH; Bluetooth outputs are listed for MASTER/HEADPHONES.",
-    "Wi-Fi/LAN (p.60–73): the mixer's screen and the I/O panel show the live link status (connected devices, player numbers, relay)."
-   ],
-   "changed": [
-    "Limits: pairing happens in the operating system's Bluetooth settings; there is no real Wi-Fi/LAN or Ethernet PRO DJ LINK in a browser; Safari cannot pick output devices or use Web MIDI, so SEND and MIDI clock are disabled there."
-   ],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 06:55 WIB",
-   "version": "0.0.56",
-   "title": "MENU press/hold, PRO DJ LINK and MIDI in UTILITY",
-   "added": [
-    "MENU works like the CDJ-3000: a short press opens the recently played list (HISTORY), press and hold for about 1 second opens UTILITY, and MENU closes UTILITY from any level. Works with mouse, touch and a mapped MIDI note (holding the note counts as holding the button).",
-    "UTILITY › PRO DJ LINK › PLAYER No. (AUTO/1–6) is now the number the player uses on the browser link; a clash with another linked player is shown in the link status.",
-    "DUPLICATION now also copies the settings to linked players in other tabs and on your other devices; a player that is playing refuses, as on the unit.",
-    "MIDI CHANNEL now also sets the channel the classic MIDI mapping listens on for that deck, as well as the channel the player's MIDI output sends on.",
-    "New UTILITY rows: LINK (BROWSER) OFF/TABS/MY DEVICES, and MIDI MAP (EXTRA) to turn MIDI MAP on from the deck."
-   ],
-   "changed": [
-    "PRO DJ LINK items stay out of MY SETTINGS, because the manual does not mark them with a dagger."
-   ],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 06:50 WIB",
-   "version": "0.0.55",
-   "title": "DJPRO3000: new name, disclaimer, notices, WhatsApp number required",
-   "added": [
-    "HELP › About: who makes DJPRO3000, the trademark disclaimer, and links to Third-party notices, Licence, Privacy and Terms.",
-    "THIRD-PARTY-NOTICES.md listing mediabunny (MPL-2.0, shipped unmodified), mpg123-decoder (bundles LGPL-2.1 mpg123), flac-decoder (licence to be confirmed) and audiobox (MIT)."
-   ],
-   "changed": [
-    "The app is now called DJPRO3000 everywhere you see it: page title, header, sign-in, sign-up and verify pages, emails, app install name and footer.",
-    "Footer and About now carry the full disclaimer: CDJ, DJM and rekordbox are trademarks of AlphaTheta Corporation (Pioneer DJ). DJPRO3000 is an independent M3DS AI product and is not affiliated with, endorsed or sponsored by them.",
-    "HELP › CDJ-3000 Manual and DJM-A9 Manual now open the official AlphaTheta download pages; the PDFs are no longer hosted here.",
-    "A WhatsApp number is now required for every account. Accounts without one are taken to a page to add it before the app opens (you can still sign out). No codes are sent by WhatsApp; verification and password resets stay on email."
-   ]
-  },
-  {
-   "date": "2026-10-21 06:40 WIB",
-   "version": "0.0.54",
-   "title": "MIDI MAP mode (Ableton-style)",
-   "added": [
-    "MIDI MAP button in the header: every knob, fader, button, jog, pad and FX control on both decks and the mixer lights up. Click one, move a control on your MIDI controller, and it is mapped. The binding shows on the control (e.g. CC 7 ch1).",
-    "Delete/Backspace or right-click clears a mapping; Esc or the MIDI MAP button leaves map mode.",
-    "Automatic type: notes become buttons, CCs become knobs/faders, relative encoders (1/127 or 63/65) are detected and drive the jogs and selectors, pitch bend drives faders in 14-bit.",
-    "Per-mapping MIN/MAX range, INVERT and absolute/relative mode in the MIDI MAP panel.",
-    "Soft takeover: a fader or knob on the controller does not move the on-screen one until it reaches its position, so nothing jumps.",
-    "Mappings are saved per controller, can be saved/loaded as a JSON file, and are included in the MY SETTINGS file."
-   ],
-   "changed": [
-    "The older list-style MIDI mapping stays available (LIST VIEW in the MIDI MAP panel); MIDI MAP bindings take priority over it."
-   ],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 06:05 WIB",
-   "version": "0.0.53",
-   "title": "WhatsApp number at sign-up",
-   "added": [
-    "Sign-up now asks for a WhatsApp number (required) with a country-code picker (+62 Indonesia default, +61 Australia, or other). It is used for verification and password resets.",
-    "Accounts without a number see a one-time, dismissible reminder after sign-in and can add it at /auth/phone."
-   ],
-   "changed": [
-    "Numbers are checked on the server and stored in international (E.164) format, and passed to the M3DS CRM for new sign-ups."
-   ],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 05:55 WIB",
-   "version": "0.0.52",
-   "title": "BEAT SYNC precision and headphone latency",
-   "added": [
-    "AUDIO > HEADPHONE LATENCY: shows the browser-reported output latency, auto-estimate for Bluetooth headphones, manual 0-300 ms slider, and an optional 'delay master to match' (off by default)."
-   ],
-   "changed": [
-    "SYNC now locks phase continuously on the audio clock (small tempo trims, snap on large errors) instead of only matching tempo.",
-    "Own-file beatgrid analysis refines BPM to 0.01 and the first beat to within about 1 ms."
-   ],
-   "fixed": [
-    "Synced decks drifting out of phase after jog nudges, hot cue jumps, loops and SYNC re-engage.",
-    "Deck position messages to the audio thread now compensate for message latency."
-   ]
-  },
-  {
-   "date": "2026-10-21 05:45 WIB",
-   "version": "0.0.51",
-   "title": "Licence screen",
-   "added": [],
-   "changed": [
-    "Removed licence screen from INFO."
-   ],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 05:40 WIB",
-   "version": "0.0.50",
-   "title": "Footer: disclaimer, Privacy Policy and Terms",
-   "added": [
-    "A small footer on every page, including sign-in and sign-up: 'Not affiliated with Pioneer DJ', with Privacy Policy and Terms links.",
-    "The sign-up form says that signing up means agreeing to the Terms and Privacy Policy."
-   ],
-   "changed": [],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 05:05 WIB",
-   "version": "0.0.49",
-   "title": "Mix recording setup",
-   "added": [
-    "● REC opens a setup dialog first: MP3 (320/256/192 kbps) or WAV (16/24-bit, 44.1/48 kHz), and a file name (default cdj3000-mix-date-time in WIB).",
-    "Chrome/Edge: Choose save location… writes the recording straight to that file while you record, so a long WAV does not fill memory.",
-    "Safari/Firefox: the dialog says the file will download to your Downloads folder when you stop.",
-    "MP3 is encoded on the device in the background (open-source MIT encoder, nothing is uploaded). Your last choices are remembered."
-   ],
-   "changed": [
-    "Recordings are now MP3 or WAV instead of the browser's WebM/Opus."
-   ],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 04:55 WIB",
-   "version": "0.0.48",
-   "title": "Wallpaper picker",
-   "added": [
-    "A wallpaper behind the decks and mixer, darkened so the controls stay readable; a smaller picture loads on phones.",
-    "HELP › Wallpaper opens a picker: None, Astronaut DJ (default), Club Crowd, or upload your own picture.",
-    "Your own picture is resized and kept only in this browser on this device; it is never uploaded.",
-    "DIM slider to make the wallpaper darker or lighter. Your choice is remembered."
-   ],
-   "changed": [],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 04:45 WIB",
-   "version": "0.0.47",
-   "title": "Help menu, changelog, UTILITY polish",
-   "added": [
-    "HELP is now a menu: Help, CDJ-3000 Manual, DJM-A9 Manual and this Changelog.",
-    "ON AIR DISPLAY (CDJ-3000 p.76) now works: the deck screen gets a red frame while its mixer channel is on air (fader up, crossfader open)."
-   ],
-   "changed": [
-    "The two manual buttons moved from the top bar into the HELP menu; the top bar is less crowded."
-   ],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 04:31 WIB",
-   "version": "0.0.46",
-   "title": "Cue warning",
-   "added": [
-    "AUDIO panel warns when a deck is cued but its channel fader is up (it is then on the speakers too).",
-    "How-to-cue hint: CUE adds a channel to the headphones only; keep its fader down to keep it off the speakers."
-   ],
-   "changed": [],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 04:28 WIB",
-   "version": "0.0.45",
-   "title": "Pin the master output",
-   "added": [
-    "MASTER OUTPUT can be pinned to one device (e.g. MacBook Pro Speakers) so it no longer follows the system output when headphones connect.",
-    "Warning when MASTER and HEADPHONES are set to the same device."
-   ],
-   "changed": [],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 04:24 WIB",
-   "version": "0.0.44",
-   "title": "Audio devices that come and go",
-   "added": [
-    "Device lists refresh when headphones are connected or removed (e.g. AirPods connected after opening the page), plus a Refresh devices button.",
-    "Bluetooth latency note for AirPods and other Bluetooth headphones."
-   ],
-   "changed": [
-    "If a chosen output disappears, sound falls back to the default output with a note, and switches back when the device returns."
-   ],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 04:20 WIB",
-   "version": "0.0.43",
-   "title": "AUDIO settings",
-   "added": [
-    "AUDIO button in the top bar: master and headphones output devices, test tones, headphones MIX, LEVEL and MONO SPLIT (DJM-A9 p.31), and a short guide to cueing. Choices are remembered."
-   ],
-   "changed": [],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 04:15 WIB",
-   "version": "0.0.42",
-   "title": "Top bar and deck MENU",
-   "added": [],
-   "changed": [
-    "Top bar is one evenly spaced row with larger tap targets."
-   ],
-   "fixed": [
-    "Deck MENU/UTILITY: turning the rotary selector now moves through the categories (CDJ-3000 p.73).",
-    "BACK steps up one level in UTILITY; MENU closes it from any level."
-   ]
-  },
-  {
-   "date": "2026-10-21 03:52 WIB",
-   "version": "0.0.41",
-   "title": "PRO DJ LINK between devices",
-   "added": [
-    "Link this page on several signed-in computers or phones with a 6-character link code (or MY DEVICES): player numbers, tempo master and BEAT SYNC across devices (browser extra; CDJ-3000 p.13, p.66-67)."
-   ],
-   "changed": [],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 03:29 WIB",
-   "version": "0.0.40",
-   "title": "Mix recording",
-   "added": [
-    "REC button records the master output to a file you can download, with elapsed time."
-   ],
-   "changed": [],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 03:26 WIB",
-   "version": null,
-   "title": "Effects sound",
-   "added": [],
-   "changed": [
-    "Sound Color FILTER is a steeper, more resonant sweep; Beat FX LEVEL/DEPTH blends without a volume dip (DJM-A9 p.48)."
-   ],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 03:24 WIB",
-   "version": null,
-   "title": "PRO DJ LINK between tabs",
-   "added": [
-    "Tabs of this page on one computer link as separate players with a shared tempo master and BEAT SYNC (CDJ-3000 p.66-67)."
-   ],
-   "changed": [],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 03:20 WIB",
-   "version": null,
-   "title": "MIDI controller mapping",
-   "added": [
-    "Map a USB MIDI controller to decks and mixer with a learn screen; save and load mappings (browser extra)."
-   ],
-   "changed": [],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 03:17 WIB",
-   "version": null,
-   "title": "Jog wheel feel",
-   "added": [],
-   "changed": [
-    "Jog wheel scratching follows the hand one-to-one with platter weight; vinyl start/stop follows VINYL SPEED ADJUST (CDJ-3000 p.50, p.74)."
-   ],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 03:10 WIB",
-   "version": null,
-   "title": "RGB waveforms",
-   "added": [
-    "WAVEFORM COLOR RGB: rekordbox-style coloured low/mid/high waveforms on the overview and zoomed wave."
-   ],
-   "changed": [],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 03:09 WIB",
-   "version": null,
-   "title": "Track analysis",
-   "added": [
-    "Your own audio files get BPM, beatgrid and key (Camelot and musical) detected and remembered, for SYNC, quantize and the KEY display."
-   ],
-   "changed": [],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 03:05 WIB",
-   "version": null,
-   "title": "Headphones output",
-   "added": [
-    "HEADPHONES OUTPUT DEVICE: send the headphone mix to a second sound card or headset (Chrome/Edge)."
-   ],
-   "changed": [],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 02:57 WIB",
-   "version": null,
-   "title": "Fader start",
-   "added": [
-    "FADER START and CROSSFADER START (extra, off by default): opening a fader plays the deck from its cue point, closing it returns to the cue."
-   ],
-   "changed": [],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 02:55 WIB",
-   "version": null,
-   "title": "MY SETTINGS files",
-   "added": [
-    "Save MY SETTINGS to a file and load them back, including Beat FX settings (DJM-A9 p.85-86, CDJ-3000 p.81-82)."
-   ],
-   "changed": [],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 02:51 WIB",
-   "version": null,
-   "title": "Beat FX AUTO BPM",
-   "added": [],
-   "changed": [],
-   "fixed": [
-    "AUTO BPM follows the deck feeding the CH SELECT channel and blinks outside 70-180 BPM (DJM-A9 p.48-51)."
-   ]
-  },
-  {
-   "date": "2026-10-21 01:16 WIB",
-   "version": null,
-   "title": "rekordbox USB/SD",
-   "added": [
-    "Read rekordbox USB/SD exports directly in the browser."
-   ],
-   "changed": [],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 01:12 WIB",
-   "version": "0.0.28",
-   "title": "rekordbox export",
-   "added": [
-    "Export cue and hot cue edits back to rekordbox XML."
-   ],
-   "changed": [],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 01:08 WIB",
-   "version": null,
-   "title": "Playlists, language, Beat FX",
-   "added": [
-    "rekordbox playlist folders in BROWSE (CDJ-3000 p.35, p.45).",
-    "LANGUAGE BAHASA INDONESIA translates the screen (CDJ-3000 p.75)."
-   ],
-   "changed": [
-    "Beat FX on CF.A/CF.B quantizes to a player on that crossfader side (DJM-A9 p.49)."
-   ],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 01:01 WIB",
-   "version": null,
-   "title": "Mobile layout",
-   "added": [
-    "Phone layout: Deck 1 / Mixer / Deck 2 switcher with swipe, TRACKS sheet with Load to Deck 1/2."
-   ],
-   "changed": [],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 00:45 WIB",
-   "version": "0.0.26",
-   "title": "CH3/CH4",
-   "added": [
-    "Patch the decks to mixer channels 1-4 (DJM-A9 p.10-11)."
-   ],
-   "changed": [],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 00:42 WIB",
-   "version": "0.0.23",
-   "title": "UTILITY details",
-   "added": [],
-   "changed": [
-    "OUTPUT ATT. ignored under MIDI control (CDJ-3000 p.77)."
-   ],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 00:40 WIB",
-   "version": "0.0.22",
-   "title": "UTILITY items",
-   "added": [
-    "LANGUAGE, OUTPUT ATT., HISTORY NAME, LICENSE and the screen saver rule (CDJ-3000 p.75-77)."
-   ],
-   "changed": [],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 00:37 WIB",
-   "version": null,
-   "title": "Touch Preview",
-   "added": [
-    "Touch Preview on browse rows plays from the touched point in the headphones (CDJ-3000 p.40)."
-   ],
-   "changed": [],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 00:33 WIB",
-   "version": null,
-   "title": "Power management",
-   "added": [
-    "DJM POWER MANAGEMENT: off mode after 20 minutes without audio, WAKE UP returns (DJM-A9 p.77, p.84)."
-   ],
-   "changed": [],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 00:30 WIB",
-   "version": null,
-   "title": "Sync master handover",
-   "added": [
-    "Sync master hands over automatically as on the CDJ (CDJ-3000 p.67); rekordbox key on the KEY readout."
-   ],
-   "changed": [],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 00:26 WIB",
-   "version": null,
-   "title": "Half/double sync",
-   "added": [
-    "BEAT SYNC at half and double tempo; hot cue colours and names (CDJ-3000 p.58, p.66)."
-   ],
-   "changed": [],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 00:24 WIB",
-   "version": null,
-   "title": "Beat FX channel select",
-   "added": [
-    "Beat FX CH SELECT CF.A/CF.B routing with indicators (DJM-A9 p.48)."
-   ],
-   "changed": [],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 00:19 WIB",
-   "version": null,
-   "title": "rekordbox XML import",
-   "added": [
-    "Import your rekordbox library (XML): tracks, playlists, grids, hot cues, memory cues and loops."
-   ],
-   "changed": [],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-21 00:06 WIB",
-   "version": null,
-   "title": "Emails",
-   "added": [],
-   "changed": [],
-   "fixed": [
-    "Account emails come from m3DS ai DJ <noreply@m3dsai.com> with clean text and HTML."
-   ]
-  },
-  {
-   "date": "2026-10-21 00:04 WIB",
-   "version": null,
-   "title": "Manuals",
-   "added": [
-    "CDJ-3000 and DJM-A9 manuals readable inside the app (signed-in users)."
-   ],
-   "changed": [],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-20 23:56 WIB",
-   "version": null,
-   "title": "Sync messages",
-   "added": [
-    "On-screen messages explain when SYNC cannot engage, and a How to beatmatch help page (EN/ID)."
-   ],
-   "changed": [],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-20 23:49 WIB",
-   "version": null,
-   "title": "Sign-up",
-   "added": [
-    "New sign-ups are connected to the M3DS AI customer list."
-   ],
-   "changed": [],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-20 22:04 WIB",
-   "version": null,
-   "title": "Accounts",
-   "added": [
-    "Accounts with email verification and password reset; your email and Sign out in the header; help in English and Bahasa Indonesia."
-   ],
-   "changed": [],
-   "fixed": []
-  },
-  {
-   "date": "2026-10-20 21:31 WIB",
-   "version": null,
-   "title": "m3DS ai DJ",
-   "added": [
-    "The rig rebranded as m3DS ai DJ with sign-in and a support contact."
-   ],
-   "changed": [],
-   "fixed": []
-  }
- ]
 }

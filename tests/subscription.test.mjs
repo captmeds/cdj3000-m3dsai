@@ -46,9 +46,9 @@ test('subscription endpoint is account scoped, ignores forged payment success an
 test('verified invoice updates membership, queues CRM and handles duplicate, late and canceled events using current provider state',async t=>{
  const f=fixture(t),end=Math.floor(Date.now()/1000)+86400*20;
  f.db.prepare("INSERT INTO app_subscriptions(user_id,stripe_customer) VALUES(?,'cus_member')").run(uid);
- const sub={id:'sub_member',livemode:true,status:'active',customer:'cus_member',metadata:{app:'PRODJ3000',m3ds_user_id:uid},items:{data:[{price:{id:'price_monthly'},current_period_end:end}]},latest_invoice:'in_member',cancel_at_period_end:false};
+ const sub={id:'sub_member',livemode:true,status:'active',customer:'cus_member',metadata:{app:'PRODJ3000',m3ds_user_id:uid},items:{data:[{quantity:1,price:{id:'price_monthly',active:true,livemode:true,type:'recurring',currency:'usd',unit_amount:300,billing_scheme:'per_unit',recurring:{interval:'month',interval_count:1,usage_type:'licensed'}},current_period_end:end}]},latest_invoice:'in_member',cancel_at_period_end:false};
  let requests=0;
- t.mock.method(globalThis,'fetch',async url=>{requests++;return Response.json(String(url).includes('/subscriptions/')?sub:{id:'in_member',livemode:true,status:'paid',subscription:'sub_member',customer:'cus_member',lines:{data:[{price:{id:'price_monthly'},amount:300,period:{end}}]}})});
+ t.mock.method(globalThis,'fetch',async url=>{requests++;return Response.json(String(url).includes('/subscriptions/')?sub:{id:'in_member',livemode:true,status:'paid',currency:'usd',amount_paid:300,subscription:'sub_member',customer:'cus_member',lines:{data:[{price:{id:'price_monthly'},amount:300,period:{end}}]}})});
  assert.equal((await subscriptionWebhook(await signed(f.env,'evt_first'),f.env,f.ctx)).status,200);
  let a=f.db.prepare('SELECT * FROM app_subscriptions WHERE user_id=?').get(uid);assert.equal(a.paid_until,end);assert.equal(a.renews_at,end);assert.equal(a.status,'active');
  assert.equal(f.db.prepare('SELECT crm_sync_pending FROM users WHERE id=?').get(uid).crm_sync_pending,1);
@@ -66,7 +66,7 @@ test('unsigned events and mismatched customers never grant membership',async t=>
  const invalid=new Request('https://prodj3000.m3dsai.com/api/subscription/webhook',{method:'POST',body:'{}'});
  assert.equal((await subscriptionWebhook(invalid,f.env,f.ctx)).status,400);
  const end=Math.floor(Date.now()/1000)+10000;
- t.mock.method(globalThis,'fetch',async url=>Response.json(String(url).includes('/subscriptions/')?{id:'sub_other',livemode:true,status:'active',customer:'cus_other',metadata:{app:'PRODJ3000',m3ds_user_id:uid},items:{data:[{price:{id:'price_monthly'},current_period_end:end}]}}:{id:'in_member',subscription:'sub_other'}));
+ t.mock.method(globalThis,'fetch',async url=>Response.json(String(url).includes('/subscriptions/')?{id:'sub_other',livemode:true,status:'active',customer:'cus_other',metadata:{app:'PRODJ3000',m3ds_user_id:uid},items:{data:[{quantity:1,price:{id:'price_monthly',active:true,livemode:true,type:'recurring',currency:'usd',unit_amount:300,billing_scheme:'per_unit',recurring:{interval:'month',interval_count:1,usage_type:'licensed'}},current_period_end:end}]}}:{id:'in_member',subscription:'sub_other'}));
  assert.equal((await subscriptionWebhook(await signed(f.env,'evt_other'),f.env,f.ctx)).status,200);
  assert.equal(f.db.prepare('SELECT paid_until FROM app_subscriptions WHERE user_id=?').get(uid).paid_until,0);
 });

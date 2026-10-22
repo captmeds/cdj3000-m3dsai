@@ -5,6 +5,7 @@ for (const button of document.querySelectorAll('[data-billing-action]')) button.
   try {
     const r = await fetch('/api/subscription/' + button.dataset.billingAction, { method: 'POST', credentials: 'same-origin' });
     const data = await r.json(); if (!r.ok) throw new Error(data.error || 'Billing is unavailable.');
+    if (data.grandfathered) { location.assign('/'); return; }
     const u = new URL(data.url); if (u.protocol !== 'https:' || !['checkout.stripe.com','billing.stripe.com'].includes(u.hostname)) throw new Error('Unexpected billing destination.');
     location.assign(u.href);
   } catch (e) { status.textContent = e.message; button.disabled = false; }
