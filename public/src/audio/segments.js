@@ -93,14 +93,10 @@ export async function runSegments(segments, { local, remote, pool }) {
 /** Pool of helper workers: lazy start, replacement on death/stall, release after idling. */
 export class HelperPool {
   constructor({ url, size = helperCount() } = {}) {
-    this.url = url;
-    this.size = size;
-    this.live = [];
-    this.idle = [];
-    this.waiting = [];
+    Object.assign(this, { url, size });
+    for (const key of ['live', 'idle', 'waiting']) this[key] = [];
     this.nextJob = 1;
-    this.idleTimer = null;
-    this.preparation = null;
+    Object.assign(this, { idleTimer: null, preparation: null });
   }
 
   warm() {

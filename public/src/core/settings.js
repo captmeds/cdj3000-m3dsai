@@ -348,27 +348,9 @@ export class MixerSettings {
   }
 
   midiItem(key) {
-    const midi = this.midi;
-    if (!midi) return null;
-    if (key === 'my.midiChannel') {
-      return {
-        read: () => midi.channel,
-        write: (value) => {
-          if (typeof midi.setChannel === 'function') midi.setChannel(value);
-          else midi.channel = value;
-        },
-      };
-    }
-    if (key === 'my.midiButtonType') {
-      return {
-        read: () => midi.buttonType,
-        write: (value) => {
-          if (typeof midi.setButtonType === 'function') midi.setButtonType(value);
-          else midi.buttonType = value;
-        },
-      };
-    }
-    return null;
+    const target = this.midi;
+    const field = { 'my.midiChannel': 'channel', 'my.midiButtonType': 'buttonType' }[key];
+    return target && field ? { read: () => target[field], write: next => { target[field] = next; } } : null;
   }
 
   attachMidi(midi) {
@@ -377,43 +359,45 @@ export class MixerSettings {
   }
 
   get(key) {
-    const item = settingsItem(key);
-    if (!item) return null;
-    if (key.startsWith('my.headphones') && this.values[key] === 'NONE') return 'NONE';
+    const definition = settingsItem(key);
+    if (!definition || !isValueItem(definition)) return null;
     const midi = this.midiItem(key);
     if (midi) return midi.read();
-    const binding = settingsBinding(key);
-    if (binding && this.mixer) return binding.read(this.mixer);
-    return isValueItem(item) ? this.values[key] : null;
+    if (phonesSide(key) && this.values[key] === 'NONE') return 'NONE';
+    const route = settingsBinding(key);
+    return route && this.mixer ? route.read(this.mixer) : this.values[key];
   }
 
   set(key, value) {
-    const item = settingsItem(key);
-    if (!item || !isValueItem(item)) return null;
-    if (item.emulable === false) return this.get(key);
-    if (item.menu === 'MIXER SETTINGS' && key !== 'lock' && this.locked) return this.get(key);
-    const snapped = snapToItem(item, value, this.get(key));
-    if (snapped === null || snapped === undefined) return this.get(key);
-    const binding = settingsBinding(key);
+    const definition = settingsItem(key);
+    if (!definition || !isValueItem(definition)) return null;
+    const current = this.get(key);
+    const blocked = definition.menu === 'MIXER SETTINGS' && key !== 'lock' && this.locked;
+    if (blocked || definition.emulable === false || key === 'general.wifi') return current;
+    const next = snapToItem(definition, value, current);
+    if (next === undefined || next === current) return current;
     const midi = this.midiItem(key);
-    const skipped = snapped === 'NONE' && key.startsWith('my.headphones');
-    if (midi) midi.write(snapped);
-    else if (binding && this.mixer && !skipped) binding.write(this.mixer, snapped);
-    this.values[key] = midi ? midi.read() : snapped;
-    if (key === 'autoStandby') this.standby.enabled = snapped === 'ON';
+    const route = settingsBinding(key);
+    if (midi) midi.write(next);
+    else if (route && this.mixer) route.write(this.mixer, next);
+    this.values[key] = next;
+    if (key === 'autoStandby') this.standby.enabled = next === 'ON';
     return this.get(key);
   }
 
   step(key, direction = 1) {
-    const item = settingsItem(key);
-    if (!item || !isValueItem(item)) return null;
-    if (item.kind === 'range') {
-      const step = item.range.step || 1;
-      return this.set(key, (this.get(key) ?? item.factory) + direction * step);
+    const definition = settingsItem(key);
+    if (!definition || !isValueItem(definition)) return null;
+    let base = this.get(key);
+    const movement = Number(direction);
+    if (definition.range) {
+      if (!Number.isFinite(base)) base = definition.factory;
+      return this.set(key, base + movement * definition.range.step);
     }
-    const index = item.options.findIndex((option) => option === this.get(key));
-    const next = (index + direction + item.options.length) % item.options.length;
-    return this.set(key, item.options[next]);
+    const choices = definition.options;
+    const index = choices.indexOf(base);
+    const target = ((index + movement) % choices.length + choices.length) % choices.length;
+    return this.set(key, choices[target]);
   }
 
   get items() {
@@ -687,29 +671,29 @@ export class MixerSettings {
   }
 
   loadOwnerSetting() {
-    const saved = this.readStore(SETTINGS_STORE_KEYS.owner);
-    if (!saved) return null;
-    this.applySnapshot(saved);
+    const stored = this.readStore(SETTINGS_STORE_KEYS.owner);
+    if (!stored) return null;
+    this.applySnapshot(stored);
     this.applyTo();
-    this.ownerSaved = saved;
-    return saved;
+    this.ownerSaved = stored;
+    return stored;
   }
 
   saveMySettings() {
     this.syncFrom();
-    const saved = this.snapshot('MY SETTINGS');
-    this.writeStore(SETTINGS_STORE_KEYS.mySettings, saved);
-    this.mySettingsSaved = saved;
-    return saved;
+    const stored = this.snapshot('MY SETTINGS');
+    this.writeStore(SETTINGS_STORE_KEYS.mySettings, stored);
+    this.mySettingsSaved = stored;
+    return stored;
   }
 
   loadMySettings() {
-    const saved = this.readStore(SETTINGS_STORE_KEYS.mySettings);
-    if (!saved) return null;
-    this.applySnapshot(saved);
+    const stored = this.readStore(SETTINGS_STORE_KEYS.mySettings);
+    if (!stored) return null;
+    this.applySnapshot(stored);
     this.applyTo();
-    this.mySettingsSaved = saved;
-    return saved;
+    this.mySettingsSaved = stored;
+    return stored;
   }
 
   factoryReset() {

@@ -669,28 +669,12 @@ export class MicSection {
   }
 
   toJSON() {
-    return {
-      on: this.on,
-      micOn: this.micOn,
-      pushToTalk: this.pushToTalk,
-      levels: { ...this.levels },
-      eq: { ...this.eq },
-      talkover: this.talkover,
-      talkoverMode: this.talkoverMode,
-      talkoverLevelDb: this.talkoverLevelDb,
-      ducking: this.ducking,
-      fx: this.fx,
-      fxParameter: this.fxParameter,
-      reverb: this.reverb,
-      reverbParameter: this.reverbParameter,
-      lowCut: this.lowCut,
-      echoBeats: this.echoBeats,
-      phantom: this.phantom,
-      phantomLock: this.phantomLock,
-      capture: this.captureState,
-      captureReason: this.captureReason,
-      signal: this.signal,
-    };
+    const names = ['on', 'micOn', 'pushToTalk', 'levels', 'eq', 'talkover', 'talkoverMode', 'talkoverLevelDb', 'ducking', 'fx', 'fxParameter', 'reverb', 'reverbParameter', 'lowCut', 'echoBeats', 'phantom', 'phantomLock', 'capture', 'captureReason', 'signal'];
+    return Object.fromEntries(names.map(key => {
+      if (key === 'capture') return [key, this.captureState];
+      const value = this[key];
+      return [key, key === 'levels' || key === 'eq' ? Object.assign({}, value) : value];
+    }));
   }
 }
 
