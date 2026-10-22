@@ -57,14 +57,17 @@ with sync_playwright() as p:
       pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.efxPanel'); pg.wait_for_timeout(1200)
       counts = {}
       if not mob or not pg.locator('.view-switch [data-view="efx"]').is_visible():
-        counts['fit'] = run(pg, name, tag + ' fit', mob, cdp, False)
+        # Full Rig now uses width-sized hardware in a real vertical scroll area.
+        pg.locator('.efx1000').scroll_into_view_if_needed(); pg.wait_for_timeout(300)
+        counts['scrolled-rig'] = run(pg, name, tag + ' scrolled rig', mob, cdp, False)
       sw = pg.locator('.view-switch [data-view="efx"]')
       if sw.is_visible():
         (sw.tap() if mob else sw.click()); pg.wait_for_timeout(900)
         counts['fx-view'] = run(pg, name, tag + ' FX view', mob, cdp, True)
         pg.screenshot(path=f'{OUT}/efx-click-{name}-{tag}.png')
       if not mob:
-        pg.locator('.view-switch [data-view="all"]').click(); pg.wait_for_timeout(900)
+        # Individual hardware views retain pinch/drag zoom; Full Rig uses scrolling.
+        pg.locator('.view-switch [data-view="efx"]').click(); pg.wait_for_timeout(900)
         fx = pg.locator('.efx1000').bounding_box(); cx, cy = fx['x'] + fx['width'] / 2, fx['y'] + fx['height'] / 2
         pg.mouse.move(cx, cy); pg.keyboard.down('Control'); pg.mouse.wheel(0, -100); pg.keyboard.up('Control'); pg.wait_for_timeout(500)
         counts['pinch-zoom'] = run(pg, name, tag + ' ctrl-wheel zoom', False, None, False)
@@ -80,8 +83,9 @@ with sync_playwright() as p:
       key = pg.locator('.efx-beatbtn', has_text=re.compile('^\\s*1/4\\s*$')).first
       key.focus(); pg.keyboard.press('Enter'); pg.wait_for_timeout(50)
       check(pg.evaluate('__cdj.efx.state().beat') == '1/4', f'{name} {tag} keyboard Enter')
-      print(name, tag, counts)
+      print(name, tag, counts, flush=True)
       check(not errs, f'{name} {tag} errors {errs}')
+      pg.evaluate('async()=>{__cdj.rig.stopAll();if(__cdj.engine.ctx?.state==="running")await __cdj.engine.ctx.suspend();}')
       ctx.close()
     b.close()
 print('FAILS', len(fails)); [print(' -', f) for f in fails]

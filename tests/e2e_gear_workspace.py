@@ -1,7 +1,30 @@
 """Move the actual live panels with native pointers; persist, reset and restore."""
 from browser_support import CHROME,APP_URL
 from playwright.sync_api import sync_playwright
-SIZES=[(390,844),(430,932),(844,390),(820,1180),(1180,820),(1440,900)]
+SIZES=[(320,568),(390,844),(430,932),(844,390),(820,1180),(1180,820),(1440,900)]
+def check_stack(g,arranging=False):
+ # The actual visible panels (including restored homes) remain in the requested order.
+ boxes=g.evaluate('''arranging=>{
+  const nodes=arranging?[...document.querySelectorAll('.gear-card')]:[...document.querySelectorAll('#stage [data-midi-scope]')];
+  return Object.fromEntries(nodes.map(n=>{const r=n.getBoundingClientRect();return[n.dataset.gear||n.dataset.midiScope,{x:r.x,y:r.y,w:r.width,h:r.height}];}));
+ }''',arranging)
+ a,m,b=[boxes[k] for k in ['deckA','mixer','deckB']]
+ if not arranging and g.evaluate('innerWidth<=760 && document.body.classList.contains("rig-scroll-active")'):
+  assert a['y']+a['h']<=b['y'] and b['y']+b['h']<=m['y'],boxes
+ else:
+  assert abs(a['y']-m['y'])<1 and abs(b['y']-m['y'])<1,boxes
+  assert a['x']+a['w']<m['x'] and m['x']+m['w']<b['x'],boxes
+ above=m
+ for key in ['efx','rmx','djs','ignite']:
+  unit=boxes[key]
+  assert abs(unit['x']+unit['w']/2-m['x']-m['w']/2)<1,(key,boxes)
+  assert unit['y']>=above['y']+above['h'],(key,boxes)
+  above=unit
+ if arranging:
+  assert g.evaluate('''()=>[...document.querySelectorAll('.gear-card')].every(card=>{
+   const r=card.getBoundingClientRect(),body=card.querySelector('.gear-content>*').getBoundingClientRect();
+   return body.width<=r.width+1 && body.height+44<=r.height+2;
+  })'''),'the live artwork must fit inside each card without cropping'
 with sync_playwright() as p:
  for name in ['chromium','webkit']:
   b=p.chromium.launch(executable_path=CHROME,args=['--autoplay-policy=no-user-gesture-required']) if name=='chromium' else p.webkit.launch()
@@ -14,7 +37,14 @@ with sync_playwright() as p:
     if touch:g.touchscreen.tap(x,y)
     else:g.mouse.move(x,y);g.mouse.down();g.wait_for_timeout(110);g.mouse.up()
     g.wait_for_timeout(140)
+   g.wait_for_timeout(700);check_stack(g)
+   # The scroll band stops above persistent playback even with a wrapped footer.
+   if w==320:
+    box=g.locator('.rig-scroll').bounding_box()
+    header=g.locator('.app-header').bounding_box();bar=g.locator('.rig-playback').bounding_box()
+    assert box['y']>=header['y']+header['height']-1 and box['y']+box['height']<=bar['y']+1,(name,'wrapped footer',box,header,bar)
    press('[data-control=arrange-gear]',True);g.wait_for_selector('.gear-workspace[open]');assert g.locator('.gear-card').count()==7
+   check_stack(g,True)
    # The same real panels have moved, not decorative clones.
    assert g.evaluate('__cdj.samplerRack.panels.djs.root===document.querySelector(".gear-card[data-gear=djs] .djs-unit")')
    before=g.evaluate('__cdj.samplerRack.workspace.settings().gear.deckA')
@@ -33,10 +63,20 @@ with sync_playwright() as p:
    press('[data-control=power-off-rig]',True);assert g.evaluate('document.body.classList.contains("rig-powered-off")&&[...document.querySelectorAll(".gear-content>section,.gear-content>.deck")].every(n=>n.inert)')
    press('[data-control=power-on-rig]');g.wait_for_function('__cdj.engine.ctx.state==="running"');assert g.evaluate('!document.querySelector(".gear-card .deck").inert')
    g.get_by_label('Focus gear',exact=True).select_option('efx');press('.gear-card[data-gear=efx] .efx-beatbtn:has-text("1/2")');assert g.evaluate('__cdj.efx.state().beat')=='1/2'
-   press('.gear-workspace button:has-text("CLOSE ARRANGEMENT")',True);g.wait_for_selector('.gear-workspace',state='detached');assert g.evaluate('document.querySelector("footer .master-rig-controls")!==null&&document.querySelector(".stage>.deck")!==null')
+   custom=g.evaluate('__cdj.samplerRack.workspace.settings().gear')
+   press('.gear-workspace button:has-text("CLOSE ARRANGEMENT")',True);g.wait_for_selector('.gear-workspace',state='detached');g.wait_for_timeout(400);assert g.evaluate('document.querySelector("footer .master-rig-controls")!==null&&document.querySelector(".stage>.deck")!==null');check_stack(g)
    g.reload();g.wait_for_function('window.__cdj?.samplerRack?.workspace');press('[data-control=arrange-gear]');saved=g.evaluate('__cdj.samplerRack.workspace.settings().gear.deckA');assert saved==moved,(name,saved,moved)
-   press('.gear-workspace button:has-text("RESET LAYOUT")',True);assert g.evaluate('__cdj.samplerRack.workspace.settings().gear.deckA.x')==20
-   press('.gear-workspace button:has-text("CLOSE ARRANGEMENT")');assert not errors,(name,w,h,errors);print(name,w,h,'move/keyboard/persist/reset/live power/restore PASS',flush=True)
-   if g.evaluate('!!__cdj.engine.ctx'):g.evaluate('__cdj.engine.ctx.close()')
+   assert g.evaluate('__cdj.samplerRack.workspace.settings().gear')==custom,(name,'all custom positions must survive reload')
+   press('.gear-workspace button:has-text("RESET LAYOUT")',True);assert g.evaluate('__cdj.samplerRack.workspace.settings().gear.deckA.x')==20;check_stack(g,True)
+   press('.gear-workspace button:has-text("CLOSE ARRANGEMENT")')
+   # Moving panels into the centre column must preserve every hardware view's
+   # framing, including CSS zoom and fixed bars after the power status changes.
+   for view,scope in [('A','deckA'),('mixer','mixer'),('B','deckB'),('efx','efx'),('rmx','rmx'),('djs','djs'),('ignite','ignite')]:
+    press(f'.view-switch [data-view={view}]',w<900);g.wait_for_timeout(400)
+    box=g.locator(f'#stage [data-midi-scope={scope}]').bounding_box()
+    header=g.locator('.app-header').bounding_box();footer=g.locator('.rig-playback').bounding_box()
+    assert box['x']>=-1 and box['x']+box['width']<=w+1 and box['y']>=header['y']+header['height']-1 and box['y']+box['height']<=footer['y']+1,(name,w,h,'hardware framing',view,box,header,footer)
+   assert not errors,(name,w,h,errors);print(name,w,h,'stack/move/keyboard/persist/reset/live power/restore/all hardware views PASS',flush=True)
+   g.evaluate('async()=>{__cdj.rig.stopAll();if(__cdj.engine.ctx?.state==="running")await __cdj.engine.ctx.suspend();}')
    c.close()
   b.close()

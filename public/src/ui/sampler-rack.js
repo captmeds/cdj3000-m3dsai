@@ -80,7 +80,7 @@ async function mount(app){
  await rigTools(app,app.samplerRack,toolbar);
  for(const [name,panel] of [['djs',djsPanel],['ignite',ignitePanel]])panel.root.addEventListener('click',event=>{if(event.target.closest('[data-control^="phone-"]'))requestAnimationFrame(()=>app.mobile.show(name));});
  if(window.__samplerSettingsPending){applyPreferences(window.__samplerSettingsPending);delete window.__samplerSettingsPending;}
- const stage=document.getElementById('stage');stage.append(djsPanel.root,ignitePanel.root);djsPanel.root.append(note);
+ const centre=document.querySelector('#stage .rig-centre');centre.append(djsPanel.root,ignitePanel.root);djsPanel.root.append(note);
  const layout=()=>{const was=document.body.classList.contains('sampler-landscape'),land=innerWidth<=900&&innerHeight<=500;document.body.classList.toggle('sampler-landscape',land);document.documentElement.style.setProperty('--sampler-foot-h',`${document.querySelector('footer')?.getBoundingClientRect().height||0}px`);if(land||was)requestAnimationFrame(()=>app.mobile.show(app.mobile.current));};addEventListener('resize',layout);layout();requestAnimationFrame(()=>dispatchEvent(new Event('resize')));
  const bar=document.querySelector('.view-switch');for(const [view,label]of[['djs','PADS'],['ignite','IGNITE']]){const b=make('button',label);b.type='button';b.dataset.view=view;b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>app.mobile.show(view));bar.append(b);}
  const midiClock=new MidiClock({getBpm:()=>djs.bpm});let midiPort=null,midiRunning=false;

@@ -4,6 +4,23 @@
     "intro": "Welcome! Here's everything you need to start mixing in a minute or two.",
     "sections": [
       {
+        "id": "performance-view",
+        "heading": "Performance view",
+        "body": [
+          "Each deck has GRID PHASE relative to the current deck or sampler tempo master. AHEAD/BEHIND shows the nearest-beat correction, not phrase alignment or a physical-output measurement. Estimated grids are labeled; check them by ear. Hold NUDGE −/+ for a temporary jog bend (about 4%); releasing it restores the tempo-fader rate. Nudge releases Beat Sync and is available only during playback. Leaving the view, hiding the deck workspace, losing focus or MASTER OFF releases held controls.",
+          "Choose a BEAT JUMP size and use backward/forward; jumps use the existing grid, clamp to track boundaries and move an active loop with the playhead. Named cue pads show the saved name, color, time and CUE/LOOP type; LOOP ON marks the matching active saved loop. Empty pads still set a cue, and held cue behavior is shared with Full Rig. Persistent PLAY/CUE/headphone controls and the crossfader remain accessible while the deck workspace scrolls.",
+          "TRACKS combines local files with prepared tracks from this browser. FILTERS combines minimum/maximum BPM and key; unknown values are excluded only when that filter is set. Sort tracks by title, BPM or key. Prepare or correct metadata through SOURCES → PREP LIBRARY.",
+          "Use ＋ NEXT to build Up Next. Arrow buttons change queue order; REMOVE deletes a queue entry. A successful LOAD consumes that entry; a failed or locked load keeps it. Queue order is independent of track filters. While PREVIEW is running, its waveform slider seeks headphone CUE only; each seek auditions up to 30 seconds from that position.",
+          "This browser recalls the queue, search/filter/sort settings, selected tab, preferred view and drawer state. It never restores playback or headphone routing. Prepared audio stays in its existing local cache. Loose files show RECONNECT AUDIO after reload; ADD MUSIC reconnects the original file by name, size and last-modified time. Clearing browser data removes the saved set.",
+          "The library docks below a persistent PLAY/CUE/headphone strip and crossfader. On small screens OPEN LIBRARY expands a drawer; COLLAPSE returns to the gear controls. SOURCES opens PREP LIBRARY, MY MUSIC and HEADPHONE SETUP. Scrolling tracks does not move playback controls.",
+          "Apply HEADPHONE SETUP first, then press a track row's PREVIEW to audition up to 30 seconds on headphone CUE without loading or seeking either deck. STOP PREVIEW or the same row stops it. Preview requires a separate output or split mono with a breakout cable, a nonzero headphone level and a mix toward CUE. Output selection cannot verify your physical cables.",
+          "Preview stops when the library closes, the view changes, devices change, audio suspends, the page loses focus, or MASTER OFF is pressed. Canceled reads cannot start later. Audio stays local; preview accepts up to 64 MB per file and retains at most one decoded file, up to 128 MB of PCM.",
+          "Choose PERFORMANCE for stacked beat waveforms, large deck controls and a compact mixer. FULL RIG returns to your hardware layout without stopping playback or changing routing.",
+          "ADD MUSIC lists local audio for this session. Search title or artist, then LOAD 1 or LOAD 2. Existing LOAD LOCK is respected; use PREP LIBRARY for saved preparation and MY MUSIC for your private library. Adding files does not upload or start them.",
+          "Hold CUE or a hot cue with mouse, touch or keyboard. Use SYNC, MASTER, tempo, loops, EQ, channel levels and the crossfader as on the full rig. Headphone mix and level are in the mixer. MASTER OFF keeps both views inactive until MASTER ON. On phones, scroll the workspace to reach every control."
+        ]
+      },
+      {
         "id": "headphone-prepared",
         "heading": "Headphone cue setup and saved hot cues",
         "body": [
@@ -37,13 +54,15 @@
         "body": [
           "Choose ARRANGE GEAR in the view menu to open a workspace containing the seven actual live devices. Drag a device by its name bar; its audio controls remain usable.",
           "Use Workspace zoom, Focus gear and Gear size to reach and resize a device. Focus a name bar and use arrow keys to move it; hold Shift for larger movements.",
-          "Positions, sizes and zoom save automatically on this browser. RESET LAYOUT restores the starting arrangement. CLOSE ARRANGEMENT returns every device to the normal rig view. The master power and connect/disconnect controls remain available in the workspace."
+          "Positions, sizes and zoom save automatically on this browser. The default and RESET LAYOUT place Deck 1 / Mixer / Deck 2 across the top, then EFX-1000, RMX-1000, sampler and IGNITE in a centered stack below the mixer. Saved custom layouts stay intact until reset. CLOSE ARRANGEMENT returns every device to the normal rig view. The master power and connect/disconnect controls remain available in the workspace."
         ]
       },
       {
         "id": "full-rig",
         "heading": "Full rig power and connection",
         "body": [
+          "FULL RIG shows large decks and mixer with the remaining hardware in a scrollable stack below. Phones stack the units vertically. Scroll with the wheel, a touch on bare hardware background, or focus the hardware region and use navigation keys. Hardware tabs still focus one unit; slide the view menu sideways on compact screens.",
+          "The fixed playback strip keeps PLAY/PAUSE, held CUE, headphone cue and the crossfader available while scrolling. DECKS ↑ returns to the top. These controls share the live rig state, release held CUE on cancellation or view changes, and stay inactive after MASTER OFF. Performance and Arrange Gear keep their own controls.",
           "Use the master bar at the bottom of every view. MASTER ON powers all device displays and audio. MASTER OFF stops playback and repeating pads, suspends audio, and makes every device cold, dark and inactive. Loaded tracks and settings are kept.",
           "CONNECT FULL RIG patches decks to CH1/CH2 and the sampler to CH3 LINE, opens those faders, centres the crossfader and enables the MASTER insert through EFX-1000 → RMX-1000 → IGNITE. It removes RETURN inputs to prevent return feedback.",
           "The preset clears bypass, enables input/sample sources and shares master tempo. DISCONNECT RIG removes the sampler/effect return patch and clock links. Individual effect levers and amounts stay as you set them. Load music or play pads; connection does not start a deck.",
@@ -468,6 +487,23 @@
     "intro": "Selamat datang! Ini semua yang kamu perlukan untuk mulai nge-mix dalam satu-dua menit.",
     "sections": [
       {
+        "id": "performance-view",
+        "heading": "Tampilan Performance",
+        "body": [
+          "Setiap deck memiliki GRID PHASE terhadap tempo master deck atau sampler. AHEAD/BEHIND menunjukkan koreksi beat terdekat, bukan keselarasan frasa atau pengukuran output fisik. Grid perkiraan diberi label; periksa dengan mendengarkan. Tahan NUDGE −/+ untuk jog bend sementara sekitar 4%; lepaskan untuk kembali ke kecepatan fader tempo. Nudge melepaskan Beat Sync dan hanya aktif saat lagu diputar. Berganti tampilan, menyembunyikan workspace deck, kehilangan fokus atau MASTER OFF melepaskan kontrol yang ditahan.",
+          "Pilih ukuran BEAT JUMP lalu gunakan mundur/maju; perpindahan mengikuti grid, dibatasi awal/akhir lagu dan memindahkan loop aktif bersama playhead. Pad cue menampilkan nama, warna, waktu dan tipe CUE/LOOP tersimpan; LOOP ON menandai loop tersimpan yang sedang aktif. Pad kosong tetap dapat membuat cue. Kontrol PLAY/CUE/headphone dan crossfader tetap terjangkau saat workspace deck digulir.",
+          "TRACKS menggabungkan file lokal dan lagu yang sudah disiapkan di browser ini. FILTERS menggabungkan BPM minimum/maksimum dan key; nilai yang belum diketahui disembunyikan hanya jika filter terkait aktif. Urutkan menurut judul, BPM atau key. Siapkan atau koreksi metadata melalui SOURCES → PREP LIBRARY.",
+          "Gunakan ＋ NEXT untuk menyusun Up Next. Tombol panah mengubah urutan; REMOVE menghapus entri antrean. LOAD yang berhasil mengeluarkan lagu dari antrean; kegagalan atau LOAD LOCK mempertahankannya. Antrean tidak dipengaruhi filter. Saat PREVIEW berjalan, slider waveform memindahkan posisi CUE headphone saja; setiap perpindahan memutar hingga 30 detik.",
+          "Browser mengingat antrean, pencarian/filter/urutan, tab, tampilan dan posisi laci. Pemutaran dan routing headphone tidak dipulihkan. Audio yang disiapkan tetap di cache lokal. File lepas menampilkan RECONNECT AUDIO setelah reload; ADD MUSIC menyambungkan file asli berdasarkan nama, ukuran dan waktu modifikasi. Menghapus data browser menghapus set tersimpan.",
+          "Pustaka berada di bawah strip PLAY/CUE/headphone dan crossfader yang selalu terlihat. Pada layar kecil OPEN LIBRARY membuka laci pustaka; COLLAPSE kembali ke kontrol perangkat. SOURCES membuka PREP LIBRARY, MY MUSIC dan HEADPHONE SETUP. Menggulir lagu tidak memindahkan kontrol pemutaran.",
+          "Terapkan HEADPHONE SETUP dahulu, lalu tekan PREVIEW pada baris lagu untuk mendengarkan hingga 30 detik melalui CUE tanpa memuat atau memindahkan posisi kedua deck. STOP PREVIEW atau baris yang sama menghentikannya. Gunakan output terpisah atau split mono dengan kabel breakout, level headphone di atas nol dan mix ke arah CUE. Pemilihan output tidak memverifikasi kabel fisik.",
+          "Preview berhenti saat pustaka ditutup, tampilan berubah, perangkat berubah, audio ditangguhkan, halaman kehilangan fokus, atau MASTER OFF ditekan. Pembacaan yang dibatalkan tidak dapat memutar audio kemudian. Audio tetap lokal; batas file preview 64 MB dan cache satu file terdekode hingga 128 MB PCM.",
+          "Pilih PERFORMANCE untuk waveform beat bertumpuk, kontrol deck besar dan mixer ringkas. FULL RIG kembali ke tata letak perangkat tanpa menghentikan pemutaran atau mengubah routing.",
+          "ADD MUSIC menampilkan audio lokal untuk sesi ini. Cari judul atau artis, lalu LOAD 1 atau LOAD 2. LOAD LOCK tetap berlaku; gunakan PREP LIBRARY untuk persiapan tersimpan dan MY MUSIC untuk pustaka pribadi. Menambah file tidak mengunggah atau memutarnya.",
+          "Tahan CUE atau hot cue dengan mouse, sentuhan atau keyboard. SYNC, MASTER, tempo, loop, EQ, level kanal dan crossfader bekerja seperti pada rig lengkap. Mix dan level headphone ada di mixer. MASTER OFF menonaktifkan kedua tampilan hingga MASTER ON. Pada ponsel, gulir workspace untuk mencapai semua kontrol."
+        ]
+      },
+      {
         "id": "headphone-prepared",
         "heading": "Pengaturan headphone dan hot cue tersimpan",
         "body": [
@@ -501,13 +537,15 @@
         "body": [
           "Pilih ARRANGE GEAR pada menu tampilan untuk membuka ruang kerja berisi tujuh perangkat aktif. Seret bilah nama untuk memindahkan perangkat; kontrol audionya tetap dapat dipakai.",
           "Gunakan Workspace zoom, Focus gear, dan Gear size untuk memilih dan mengubah ukuran perangkat. Fokuskan bilah nama lalu gunakan tombol panah untuk memindahkannya; tahan Shift untuk langkah lebih besar.",
-          "Posisi, ukuran, dan zoom disimpan otomatis di browser ini. RESET LAYOUT mengembalikan susunan awal. CLOSE ARRANGEMENT mengembalikan semua perangkat ke tampilan rig normal. Kontrol daya master dan koneksi tetap tersedia di ruang kerja."
+          "Posisi, ukuran, dan zoom disimpan otomatis di browser ini. Susunan awal dan RESET LAYOUT menempatkan Deck 1 / Mixer / Deck 2 di baris atas, lalu EFX-1000, RMX-1000, sampler, dan IGNITE bertumpuk di tengah di bawah mixer. Susunan kustom tersimpan tetap dipertahankan sampai direset. CLOSE ARRANGEMENT mengembalikan semua perangkat ke tampilan rig normal. Kontrol daya master dan koneksi tetap tersedia di ruang kerja."
         ]
       },
       {
         "id": "full-rig",
         "heading": "Daya dan koneksi seluruh rig",
         "body": [
+          "FULL RIG menampilkan deck dan mixer besar dengan perangkat lain dalam tumpukan yang dapat digulir di bawahnya. Di ponsel, semua perangkat tersusun vertikal. Gulir dengan roda mouse, sentuhan pada latar perangkat, atau fokuskan area perangkat dan gunakan tombol navigasi. Tab perangkat tetap memfokuskan satu unit; geser menu tampilan ke samping pada layar kecil.",
+          "Bilah pemutaran tetap menyediakan PLAY/PAUSE, CUE yang ditahan, cue headphone, dan crossfader saat menggulir. DECKS ↑ kembali ke bagian atas. Kontrol ini memakai status rig yang sama, melepas CUE saat dibatalkan atau berpindah tampilan, dan tetap nonaktif setelah MASTER OFF. Performance dan Arrange Gear mempertahankan kontrolnya sendiri.",
           "Gunakan panel master di bawah setiap tampilan. MASTER ON menyalakan tampilan semua perangkat dan audio. MASTER OFF menghentikan pemutaran dan pad berulang, menangguhkan audio, serta membuat semua perangkat gelap dan tidak aktif. Trek dan pengaturan tetap tersimpan.",
           "CONNECT FULL RIG menghubungkan deck ke CH1/CH2 dan sampler ke CH3 LINE, membuka ketiga fader, memusatkan crossfader, dan mengaktifkan insert MASTER melalui EFX-1000 → RMX-1000 → IGNITE. Input RETURN dilepas untuk mencegah umpan balik.",
           "Preset mematikan bypass, mengaktifkan sumber input dan sampel, serta membagikan tempo master. DISCONNECT RIG memutus jalur sampler/efek dan sinkronisasi tempo. Tuas dan jumlah efek tetap sesuai pilihan Anda. Muat musik atau mainkan pad; koneksi tidak otomatis memutar deck.",
