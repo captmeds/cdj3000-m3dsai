@@ -3,6 +3,14 @@
  "entries": [
 {
   "date": "2026-10-22",
+  "version": "0.0.97",
+  "title": "New tempo and beat-grid analysis",
+  "changed": [
+    "Track BPM and first-beat detection use a new M3DS AI analyser: fractional BPM, fewer half/double-tempo mistakes at 150-180 BPM, and first beats within about 1 ms on clean kicks."
+  ]
+},
+{
+  "date": "2026-10-22",
   "version": "0.0.96",
   "title": "IGNITE sample browse",
   "added": [

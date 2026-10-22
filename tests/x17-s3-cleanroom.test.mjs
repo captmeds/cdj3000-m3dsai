@@ -11,7 +11,13 @@ const R = (v) => typeof v === "number" ? (Number.isFinite(v) && !Number.isIntege
 { const { script } = await import('./fixtures/s3/record-loader.mjs');
   assert.deepEqual(R(await script(await import('../public/src/audio/track-loader.js'))), R(gold('loader'))); console.log('x17 loader ok'); }
 { const { script } = await import('./fixtures/s3/record-library.mjs');
-  assert.deepEqual(R(script(await import('../public/src/audio/library.js'))), R(gold('library'))); console.log('x17 library ok'); }
+  const now = R(script(await import('../public/src/audio/library.js'))); assert.deepEqual(now, R(gold('library')));
+  // S4g replaced tempo/grid estimation: versus the pre-S4g recording only grid fields may differ.
+  const GRID = new Set(['bpm', 'offset', 'beats', 'confidence', 'onsetCount', 'gridDeviation', 'gridOffset', 'gridConfidence']), GRID_TOP = new Set([12, 13, 14, 15, 18, 19, 28, 29]);
+  const walk = (x, y, path, key) => { if (JSON.stringify(x) === JSON.stringify(y)) return; if (x && y && typeof x === 'object' && typeof y === 'object') { for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) walk(x[k], y[k], path + '.' + k, k); return; }
+    assert.ok(GRID.has(key) || (path.split('.').length === 2 && GRID_TOP.has(+key)), 'non-grid library change at ' + path); };
+  walk(now, R(gold('library-pre-s4g')), '', '');
+  console.log('x17 library ok'); }
 { // demo tracks: new synthesis (spec checks, not sample-identical to the old build)
   const D = await import('./fixtures/synth-track.js'); const Lb = await import('../public/src/audio/library.js');
   assert.deepEqual(D.demoLibrary().map((t) => [t.bpm, t.seed, t.name, t.keySemitone]), [[128, 1, 'SUN LOOP', 0], [126, 4, 'DEEP ROOM', 3]]);
