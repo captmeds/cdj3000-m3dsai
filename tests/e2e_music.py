@@ -25,6 +25,10 @@ def req(path,method='GET',body=None,user=0,origin=BASE,extra=None):
  h={'Cookie':'__Host-m3sess='+users[user][1],'Origin':origin};h.update(extra or {});conn=http.client.HTTPSConnection(parsed.hostname,parsed.port,context=local_tls,timeout=30);conn.request(method,path,body=body,headers=h);r=conn.getresponse();data=r.read();headers={k.lower():v for k,v in r.getheaders()};status=r.status;conn.close();return status,headers,data
 def obj(path='/api/music',**kw):
  status,headers,data=req(path,**kw);return status,json.loads(data)
+# Regenerate the ignored local config from wrangler.jsonc exactly as CI does, so a stale copy
+# (e.g. one made before the MUSIC R2 binding existed) cannot report storageReady=false.
+import re as _re
+_cfg=json.loads(_re.sub(r'^\s*//.*$','',(ROOT/'wrangler.jsonc').read_text(),flags=_re.M));_cfg.pop('build',None);(ROOT/'wrangler.ci.json').write_text(json.dumps(_cfg))
 server_log=open(Path(TEST_WORKSPACE)/'music-https-worker.log','w')
 owned=subprocess.Popen(['npx','-y','wrangler@4.86.0','dev','-c','wrangler.ci.json','--local','--local-protocol','https','--port',str(parsed.port),'--inspector-port','0','--persist-to',str(state)],cwd=ROOT,stdout=server_log,stderr=subprocess.STDOUT,start_new_session=True)
 try:
