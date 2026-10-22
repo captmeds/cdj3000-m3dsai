@@ -100,7 +100,10 @@ with sync_playwright() as p:
    jump_size=page.get_by_label('Deck 1 beat jump size',exact=True);jump_size.select_option('8')
    live_before=page.evaluate('__cdj.rig.decks.map(d=>d.position)');press(page.get_by_label('Deck 1 beat jump forward',exact=True),True)
    live_after=page.evaluate('__cdj.rig.decks.map(d=>d.position)')
-   assert 4<live_after[0]-live_before[0]<4.8 and live_after[1]>live_before[1] and page.evaluate('__cdj.rig.decks.every(d=>d.playing)'),(live_before,live_after)
+   # Subtract the other running deck's elapsed time: native scrolling can take
+   # longer on small screens, but must not change the four-second jump itself.
+   jump_delta=(live_after[0]-live_before[0])-(live_after[1]-live_before[1])
+   assert abs(jump_delta-4)<.03 and live_after[1]>live_before[1] and page.evaluate('__cdj.rig.decks.every(d=>d.playing)'),(live_before,live_after,jump_delta)
    press(page.get_by_label('Deck 1 beat jump backward',exact=True));assert unchanged()==before
    # Manual nudges release sync using the existing outer-jog behavior.
    setup_positions();press(page.get_by_label('Deck 2 sync',exact=True),True);assert page.evaluate('__cdj.rig.deckB.sync')
@@ -119,6 +122,7 @@ with sync_playwright() as p:
    # A recalled loop and its named pad stay in sync when the model moves the loop.
    press(page.get_by_label('Quick Deck 1 play or pause',exact=True),True);loop_pad=page.get_by_label('Deck 1 hot cue B',exact=True);press(loop_pad,True);page.wait_for_timeout(80)
    assert loop_pad.evaluate('(n)=>n.classList.contains("is-loop-active")') and 'LOOP ON' in loop_pad.inner_text()
+   assert page.locator('.perf-deck[data-deck=A] .perf-loops [data-beats][aria-pressed=true]').count()==0
    loop_pad.focus();loop_pad.press('Enter');assert loop_pad.evaluate('(n)=>getComputedStyle(n).outlineColor')=='rgb(255, 255, 255)',loop_pad.evaluate('(n)=>({focused:n===document.activeElement,visible:n.matches(":focus-visible"),outline:getComputedStyle(n).outlineColor})')
    press(page.get_by_label('Quick Deck 1 play or pause',exact=True),True);page.evaluate('__cdj.rig.deckA.seek(18)');size.select_option('8');press(forward,True)
    assert page.evaluate('Math.abs(__cdj.rig.deckA.position-22)<.001 && __cdj.rig.deckA.loops.in===20 && __cdj.rig.deckA.loops.out===28')

@@ -552,7 +552,8 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
         text(button.children[1], pad.name); text(button.children[2], pad.set ? `${pad.active ? 'LOOP ON' : pad.loop ? 'LOOP' : 'CUE'} · ${clock(pad.at)}` : 'EMPTY');
         button.title = `${String.fromCharCode(65 + i)} · ${pad.name}${pad.set ? ' · ' + clock(pad.at) : ''}`;
       }
-      for (const button of entry.loops.querySelectorAll('[data-beats]')) button.setAttribute('aria-pressed', String(deck.loops.active && Number(button.dataset.beats) === deck.autoLoopBeats));
+      const loopBeats = deck.loops.lengthSeconds / deck.grid.beatSeconds;
+      for (const button of entry.loops.querySelectorAll('[data-beats]')) button.setAttribute('aria-pressed', String(deck.loops.active && Math.abs(Number(button.dataset.beats) - loopBeats) < .001));
       paintWave(entry.canvas, deck); paintWave(entry.overview, deck, true);
     }
     for (const b of bindings) {
