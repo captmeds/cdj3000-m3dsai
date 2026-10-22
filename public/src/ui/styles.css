@@ -34,3 +34,7 @@ body.rig-scroll-active .stage [data-midi-scope=rmx]{grid-column:2;grid-row:3}
 body.rig-scroll-active .stage [data-midi-scope=djs]{grid-column:2;grid-row:4}
 body.rig-scroll-active .stage [data-midi-scope=ignite]{grid-column:2;grid-row:5}
 @media(max-width:760px){body.rig-scroll-active .stage{grid-template-columns:1090px}body.rig-scroll-active .stage [data-midi-scope]{grid-column:1}body.rig-scroll-active .stage [data-midi-scope=deckA]{grid-row:1}body.rig-scroll-active .stage [data-midi-scope=deckB]{grid-row:2}body.rig-scroll-active .stage [data-midi-scope=mixer]{grid-row:3;width:1200px;zoom:.9083333333}body.rig-scroll-active .stage [data-midi-scope=efx]{grid-row:4}body.rig-scroll-active .stage [data-midi-scope=rmx]{grid-row:5}body.rig-scroll-active .stage [data-midi-scope=djs]{grid-row:6}body.rig-scroll-active .stage [data-midi-scope=ignite]{grid-row:7}}
+/* Owner requirement: every hardware/menu action is visible without horizontal scrolling. */
+body.rig-workspace-ready:not(.performance-active) .app-header .view-switch{flex-wrap:wrap;overflow:visible;justify-content:center;scrollbar-width:none}
+body.rig-workspace-ready:not(.performance-active) .app-header .wordmark{white-space:normal;overflow:visible;min-width:0;flex-wrap:wrap}
+body.rig-workspace-ready:not(.performance-active) .app-header .wordmark .m3-user{display:inline!important;white-space:normal!important;overflow-wrap:anywhere;max-width:100%}
