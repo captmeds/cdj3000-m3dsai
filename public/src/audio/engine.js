@@ -17,7 +17,7 @@ const disconnected=node=>{try{node?.disconnect();}catch{}};
 const stereo=node=>{node.channelCount=2;node.channelCountMode='explicit';return node;};
 export class AudioEngine {
   constructor(rig) {
-    assertLive('engine');this.rig=rig;this.ctx=null;this.ready=false;this.chains=new Map();this.reports=new Map();this.outputGates=new Map();this.captureRequests=new Map();this.micGeneration=0;this.inputsPaused=false;this.audioRequested=false;this.inputIntent={return:null,bluetooth:null,mic:false};this.lastPositions=new Map();this.tracks=new Map();
+    assertLive('engine');this.rig=rig;this.ctx=null;this.ready=false;this.chains=new Map();this.reports=new Map();this.outputGates=new Map();this.topologyGates=new Map();this.captureRequests=new Map();this.micGeneration=0;this.inputsPaused=false;this.audioRequested=false;this.inputIntent={return:null,bluetooth:null,mic:false};this.lastPositions=new Map();this.tracks=new Map();
     this.meterData=new Float32Array(2048);this.settings=null;this.nextPcmId=1;this.useCount=0;this.spareBudget=SPARE_PCM_BYTES;this.spareFiles=SPARE_FILES;this.reportedBytes=0;this.relayed=[];this.residencyAt=-Infinity;
     this.testToneSource=null;this.testToneSourceKind=null;this.testNoiseBuffer=null;this.remoteDecks={};this.phonesDevice=null;this.masterDevice=null;
     this.loader=new TrackLoader({connect:()=>this.connectFeed(),relay:message=>this.relayToWorklet(message),onRestart:()=>this.loaderRestarted()});
@@ -182,7 +182,7 @@ export class AudioEngine {
   correctPosition(chain,deck,rate,now) {const report=this.reports.get(deck.id);const previous=this.lastPositions.get(deck.id);const expected=previous?previous.position+previous.rate*(now-previous.at):deck.position;const intentional=Math.abs(this.loopDistance(deck.position,expected,chain.loop))>.006;const drift=report?.seq===chain.seq&&Math.abs(this.loopDistance(deck.position,this.predictedPosition(report,now),chain.loop))>.001;if(intentional||drift){chain.node.port.postMessage({type:'position',seconds:deck.position,seq:++chain.seq,at:now,speed:rate});}this.lastPositions.set(deck.id,{position:deck.position,rate,at:now});}
   predictedPosition(report,now) {return report.seconds+(now-report.at)*report.rate;}
   loopDistance(a,b,loop) {let distance=a-b;if(loop&&loop.out>loop.in){const length=loop.out-loop.in;distance=((distance+length/2)%length+length)%length-length/2;}return Math.abs(distance);}
-  gateOutput(node,heard,target=this.ctx.destination) {if(target===this.ctx.destination&&typeof this.ctx.startRendering!=='function')heard=heard&&this.ctx.state==='running';const key=this.outputGates.get(node);if(heard&&!key){node.connect(target);this.outputGates.set(node,target);}else if(!heard&&key){try{node.disconnect(key);}catch{}this.outputGates.delete(node);}}
+  gateOutput(node,heard,target=this.ctx.destination) {if(target===this.ctx.destination&&typeof this.ctx.startRendering!=='function')heard=heard&&this.ctx.state==='running';const gates=target===this.ctx.destination?this.outputGates:this.topologyGates,key=gates.get(node);if(heard&&!key){node.connect(target);gates.set(node,target);}else if(!heard&&key){try{node.disconnect(key);}catch{}gates.delete(node);}}
   applyMixer() {
     if(!this.ready)return;const mixer=this.rig.mixer;
     // Even silent destination edges can trigger WebKit autoplay interruption.
