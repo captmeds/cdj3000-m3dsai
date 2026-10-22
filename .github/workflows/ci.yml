@@ -80,10 +80,6 @@ jobs:
           cp -R dist dist-static
       - name: Browser tests (Chromium + WebKit)
         timeout-minutes: 55
-        env:
-          # Ubuntu's libav AAC encoder is rank NONE; WebKit only discovers
-          # encoders ranked MARGINAL or higher. Enable genuine M4A recording.
-          GST_PLUGIN_FEATURE_RANK: avenc_aac:256
         run: |
           set -o pipefail
           gst-inspect-1.0 avenc_aac
@@ -127,6 +123,9 @@ jobs:
           done
           exit $fail
         env:
+          # Ubuntu's libav AAC encoder is rank NONE; WebKit only discovers
+          # encoders ranked MARGINAL or higher. Enable genuine M4A recording.
+          GST_PLUGIN_FEATURE_RANK: avenc_aac:256
           BROWSER_GROUP: ${{ matrix.browser-group }}
           BROWSER_SHARD: ${{ matrix.shard }}
           PYTHONUNBUFFERED: '1'
