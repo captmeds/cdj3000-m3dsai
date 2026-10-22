@@ -57,3 +57,16 @@ test('decode failure and normal end clean up preview state',async()=>{
 test('muting headphones or turning the mix fully to master stops preview',async()=>{
   for(const setting of ['level','mix']){const f=fixture();await f.play();f.hp[setting]=setting==='level'?0:1;f.player.tick();assert.equal(f.player.source,null);assert.equal(f.sources[0].stopped,true);}
 });
+test('scrubbing seeks only the cached CUE source and clamps track boundaries without decoding again',async()=>{
+  const f=fixture();f.decoded.duration=90;f.ctx.currentTime=10;await f.play();f.ctx.currentTime=13;
+  assert.equal(f.player.position,3);const before=structuredClone(f.app.rig.decks);
+  assert.equal(f.player.seek(45),true);assert.deepEqual(f.sources[1].started,[0,45,30]);assert.equal(f.sources[0].stopped,true);
+  assert.equal(f.ctx.decodes,1);assert.deepEqual(f.app.rig.decks,before);assert.deepEqual(f.edges.slice(-2),[['preview source','preview gain'],['preview gain','cue A']]);
+  f.player.seek(500);assert.ok(f.sources[2].started[1]<90);assert.ok(f.sources[2].started[2]<.021);
+  assert.equal(f.player.seek(NaN),false);f.player.stop();assert.equal(f.player.seek(20),false);assert.equal(f.sources.length,3);
+});
+test('a routing change during scrubbing stops CUE and cannot restart a stopped audition',async()=>{
+  const f=fixture();await f.play();f.app.samplerRack.patch.poweredOff=true;
+  assert.equal(f.player.seek(10),false);assert.equal(f.player.cache,null);assert.equal(f.player.source,null);
+  f.app.samplerRack.patch.poweredOff=false;assert.equal(f.player.seek(10),false);assert.equal(f.sources.length,1);
+});

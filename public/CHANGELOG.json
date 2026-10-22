@@ -6,11 +6,12 @@
   "version": "Unreleased",
   "title": "Performance view for desktop and mobile",
   "changed": [
+    "Set preparation is available in the dock: prepared BPM/key and saved-cue metadata, combined filters and sorting, a manual Up Next queue, CUE-only waveform scrubbing, and browser-local session recall without autoplay. Loose files require an explicit reconnect after reload.",
     "The track library now docks beneath persistent transport and crossfader controls, with a drawer on small screens.",
     "Track-row PREVIEW auditions up to 30 seconds through an explicitly applied headphone route, preserving both decks and excluding preview from the master path. Cancellation and output changes stop it.",
     "PERFORMANCE opens stacked beat waveforms, large deck controls, a compact mixer and Beat FX, plus searchable local tracks with LOAD 1 / LOAD 2.",
     "FULL RIG preserves the existing hardware layout and running playback. Phones add quick section jumps and compact performance toolbars.",
-    "Both views share cue, loop, tempo, mixer, recording and MASTER OFF state. Music added in Performance stays local to the page session."
+    "Both views share cue, loop, tempo, mixer, recording and MASTER OFF state. Session recall retains metadata and layout only; audio is not uploaded."
   ]
 },
 {

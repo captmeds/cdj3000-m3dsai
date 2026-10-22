@@ -37,7 +37,32 @@ export class LibraryPreview {
     if (clearCache) this.cache = null;
     this.change({ status: 'idle', id: null, name: '', message });
   }
-  async play({ id, name, fileFor }) {
+  get position() {
+    if (this.state.status !== 'playing') return 0;
+    return Math.min(this.cache?.buffer.duration || 0, this.offset + Math.max(0, this.app.engine.ctx.currentTime - this.startedAt));
+  }
+  get duration() { return this.state.status === 'playing' ? this.cache?.buffer.duration || 0 : 0; }
+  startBuffer(buffer, offset, id, name) {
+    const error = this.routeError();
+    if (error) { this.stop(error, true); return false; }
+    if (this.source) { this.source.onended = null; this.source.stop(); this.source.disconnect(); }
+    this.gain?.disconnect();
+    const token = ++this.generation, ctx = this.app.engine.ctx;
+    const source = ctx.createBufferSource(), gain = ctx.createGain();
+    gain.gain.value = .65; source.buffer = buffer;
+    source.connect(gain).connect(this.app.engine.cueSumA);
+    this.source = source; this.gain = gain;
+    this.offset = Math.max(0, Math.min(buffer.duration - .02, offset)); this.startedAt = ctx.currentTime || 0;
+    source.onended = () => { if (token === this.generation) this.stop('Preview finished.'); };
+    source.start(0, this.offset, Math.min(PREVIEW_SECONDS, buffer.duration - this.offset));
+    this.change({ status: 'playing', id, name, message: `CUE · ${name} · up to 30 s per audition` });
+    return true;
+  }
+  seek(seconds) {
+    if (this.state.status !== 'playing' || !Number.isFinite(seconds) || !this.cache || this.cache.ctx !== this.app.engine.ctx) return false;
+    return this.startBuffer(this.cache.buffer, seconds, this.state.id, this.state.name);
+  }
+  async play({ id, name, fileFor, offset = 0 }) {
     this.stop();
     const error = this.routeError();
     if (error) { this.change({ status: 'error', id: null, name: '', message: error }); return false; }
@@ -62,7 +87,13 @@ export class LibraryPreview {
           const decoded = await ctx.decodeAudioData(data);
           if (token !== this.generation) return null;
           if (decoded.length * decoded.numberOfChannels * 4 > PREVIEW_PCM_LIMIT) throw Error('Decoded preview is too large. Load this file on a deck instead.');
-          this.cache = { file, buffer: decoded, ctx }; return decoded;
+          // A bounded visual envelope for scrub navigation; no analysis or deck
+          // waveform mutation. Sample at most ~33k points from the first channel.
+          const pcm = decoded.getChannelData?.(0), wave = new Float32Array(256);
+          if (pcm) for (let i = 0, stride = Math.max(1, Math.floor(pcm.length / 32768)); i < pcm.length; i += stride) {
+            const bin = Math.min(255, Math.floor(i / pcm.length * 256)); wave[bin] = Math.max(wave[bin], Math.abs(pcm[i]));
+          }
+          this.cache = { file, buffer: decoded, ctx, wave }; return decoded;
         })();
         this.pending = decode;
         try { buffer = await decode; } finally { if (this.pending === decode) this.pending = null; }
@@ -70,14 +101,7 @@ export class LibraryPreview {
       if (token !== this.generation || !buffer) return false;
       const changed = this.routeError(); if (changed || ctx !== this.app.engine.ctx) throw Error(changed || 'Audio context changed. Try preview again.');
       this.app.touchPreview?.stop();
-      const source = ctx.createBufferSource(), gain = ctx.createGain();
-      gain.gain.value = .65; source.buffer = buffer;
-      source.connect(gain).connect(this.app.engine.cueSumA);
-      this.source = source; this.gain = gain;
-      source.onended = () => { if (token === this.generation) this.stop('Preview finished.'); };
-      source.start(0, 0, Math.min(PREVIEW_SECONDS, buffer.duration));
-      this.change({ status: 'playing', id, name, message: `CUE · ${name} · up to 30 s` });
-      return true;
+      return this.startBuffer(buffer, Number.isFinite(offset) ? offset : 0, id, name);
     } catch (error) {
       if (token !== this.generation) return false;
       this.stop(); this.change({ status: 'error', id: null, name: '', message: error.message || 'Could not decode this audio preview.' }); return false;

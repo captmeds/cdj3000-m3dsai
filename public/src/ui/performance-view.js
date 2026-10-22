@@ -3,6 +3,10 @@
 // transport, audio graph, analysis implementation, or copied hardware panel.
 import { BEAT_FX_TYPES, BEAT_FX_SELECTS } from '../core/fx.js';
 import { LibraryPreview } from '../audio/library-preview.js';
+import { PreparationLibrary } from '../audio/track-preparation.js';
+import { applyPerformance, performanceData } from '../core/prepared-performance.js';
+import { keyLabel } from '../core/track-analysis.js';
+import { SetSession, filterSet } from './set-session.js';
 const make = (tag, className = '', text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
 const clock = seconds => { const n = Math.max(0, Math.floor(seconds || 0)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; };
 const text = (node, value) => { if (node.textContent !== String(value)) node.textContent = value; };
@@ -19,9 +23,15 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
   document.body.append(root);
   let opened = false, lastFrame = 0, lastLibraryFrame = 0, librarySignature = '', files = [], loading = false;
   const releases = new Set(), decks = new Map(), bindings = [], fileIds = new WeakMap();
-  let nextFileId = 0;
+  let storage;
+  try { storage = localStorage; } catch { /* private browsing can refuse storage */ }
+  const session = new SetSession(storage), connectedIds = new Set();
+  const preparations = new PreparationLibrary(); let preparedReady = false, preparedRefreshing = false;
   const fileIdentity = file => {
-    if (!fileIds.has(file)) fileIds.set(file, `file:${++nextFileId}`);
+    if (!fileIds.has(file)) {
+      const recalled = session.catalog.find(row => !row.preparedId && !connectedIds.has(row.rowId) && row.name === file.name && row.bytes === file.size && row.modified === file.lastModified);
+      const id = recalled?.rowId || `file:${crypto.randomUUID()}`; fileIds.set(file, id); connectedIds.add(id);
+    }
     return fileIds.get(file);
   };
   const cold = () => !!app.samplerRack?.patch.poweredOff;
@@ -35,7 +45,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
   heading.append(title, audioState); root.append(heading);
   const waves = make('section', 'perf-waves'); waves.setAttribute('aria-label', 'Stacked beat waveforms'); root.append(waves);
   const desk = make('div', 'perf-desk'); root.append(desk);
-  const note = make('p', 'perf-note', 'Load your music to begin. Audio stays on this device.'); note.setAttribute('role', 'status');
+  const note = make('p', 'perf-note', session.warning || (session.catalog.length ? 'Set recalled. Reconnect loose files with ADD MUSIC. Prepared audio stays in this browser.' : 'BPM/key and saved cues come from PREP LIBRARY. Add music to begin.')); note.setAttribute('role', 'status');
   const say = message => { text(note, message); library.classList.remove('has-preview-status'); };
   const preview = new LibraryPreview(app, () => renderPreview());
   let previewContext = null;
@@ -204,52 +214,134 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
   const previewMessage = make('p', 'perf-preview-message'); previewMessage.setAttribute('role', 'status'); previewMessage.hidden = true;
   const stopPreview = action('STOP PREVIEW', () => preview.stop('Preview stopped.')); stopPreview.setAttribute('aria-label', 'Stop headphone preview'); stopPreview.hidden = true; libraryHeader.append(stopPreview);
   const libraryContent = make('div', 'perf-library-content'); libraryContent.id = 'perf-library-content';
-  libraryContent.append(libraryHeader, previewMessage, pick, note, list); library.append(dockHead, libraryContent);
-  let compact = matchMedia('(max-width:1000px), (max-height:600px)').matches, libraryOpen = !compact;
+  const tools = make('div', 'perf-set-tools');
+  const tracksTab = action('TRACKS', () => changeTab('tracks'));
+  const queueTab = action('UP NEXT · 0', () => changeTab('queue')); queueTab.setAttribute('aria-label', 'Show Up Next queue');
+  const filters = make('details', 'perf-set-filters'); filters.append(make('summary', '', 'FILTERS'));
+  const filterFields = make('div', 'perf-filter-fields');
+  const filterInput = (label, type = 'number') => {
+    const wrap = make('label', '', label), input = make('input'); input.type = type; input.setAttribute('aria-label', label); wrap.append(input); filterFields.append(wrap); return input;
+  };
+  const minBpm = filterInput('Minimum set BPM'), maxBpm = filterInput('Maximum set BPM');
+  for (const input of [minBpm, maxBpm]) { input.min = 20; input.max = 300; input.step = .1; input.placeholder = 'Any'; }
+  const selectFilter = (label, options) => {
+    const wrap = make('label', '', label), input = make('select'); input.setAttribute('aria-label', label);
+    for (const [name, value] of options) input.append(new Option(name, value)); wrap.append(input); filterFields.append(wrap); return input;
+  };
+  const keys = [['All keys', '']];
+  for (let pc = 0; pc < 12; pc++) for (const minor of [false, true]) { const k = keyLabel(pc, minor); keys.push([`${k.key} · ${k.keyName}`, k.key]); }
+  const keyFilter = selectFilter('Set key', keys), sortFilter = selectFilter('Sort set tracks', ['Added', 'Title', 'BPM', 'Key'].map(value => [value, value]));
+  filterFields.append(action('RESET FILTERS', () => { search.value = minBpm.value = maxBpm.value = keyFilter.value = ''; sortFilter.value = 'Added'; updateFilters(); }));
+  filterFields.append(action('DONE', () => { filters.open = false; filters.querySelector('summary').focus(); }));
+  filters.append(filterFields); tools.append(tracksTab, queueTab, filters);
+  const previewScrub = make('label', 'perf-preview-scrub'); previewScrub.hidden = true;
+  const previewTime = make('span', '', 'CUE PREVIEW'), previewCanvas = make('canvas'); previewCanvas.setAttribute('aria-hidden', 'true');
+  const scrub = make('input'); scrub.type = 'range'; scrub.min = 0; scrub.step = .1; scrub.setAttribute('aria-label', 'Headphone preview position');
+  scrub.addEventListener('input', () => preview.seek(Number(scrub.value)));
+  previewScrub.append(previewTime, previewCanvas, scrub);
+  libraryContent.append(libraryHeader, tools, previewMessage, previewScrub, pick, note, list); library.append(dockHead, libraryContent);
+  search.value = session.settings.query; minBpm.value = session.settings.min; maxBpm.value = session.settings.max;
+  keyFilter.value = session.settings.key; sortFilter.value = session.settings.sort;
+  let compact = matchMedia('(max-width:1000px), (max-height:600px)').matches;
+  const dockSetting = () => compact ? 'dockCompact' : 'dockWide';
+  let libraryOpen = session.settings[dockSetting()] ?? !compact;
+  function changeTab(tab) { session.update({ tab }); filters.open = false; librarySignature = ''; renderLibrary(); }
+  function updateFilters() {
+    session.update({ query: search.value, min: minBpm.value, max: maxBpm.value, key: keyFilter.value, sort: sortFilter.value });
+    librarySignature = ''; renderLibrary();
+  }
+  for (const input of [search, minBpm, maxBpm, keyFilter, sortFilter]) input.addEventListener('input', updateFilters);
   function setLibraryOpen(open) {
     libraryOpen = !!open; libraryContent.hidden = !libraryOpen;
     workspace.hidden = compact && libraryOpen;
     root.classList.toggle('perf-library-open', libraryOpen); root.classList.toggle('perf-compact', compact);
     document.body.classList.toggle('performance-browsing', opened && compact && libraryOpen);
     dockToggle.setAttribute('aria-expanded', String(libraryOpen)); text(dockToggle, libraryOpen ? 'COLLAPSE' : 'OPEN LIBRARY');
-    if (!libraryOpen) { sources.open = false; preview.stop(); }
+    session.update({ [dockSetting()]: libraryOpen });
+    if (!libraryOpen) { sources.open = false; filters.open = false; preview.stop(); }
   }
+  async function refreshPrepared() {
+    if (preparedRefreshing || document.querySelector('.prep-library')) return;
+    preparedRefreshing = true;
+    try { await preparations.open(); preparedReady = true; librarySignature = ''; if (opened) renderLibrary(); }
+    catch { say('Prepared tracks could not be read. Your session tracks are still available.'); }
+    finally { preparedRefreshing = false; }
+  }
+  document.addEventListener('close', event => { if (event.target.matches?.('.prep-library')) queueMicrotask(refreshPrepared); }, true);
   function renderPreview() {
     const state = preview.state, active = ['loading', 'playing'].includes(state.status);
     library.classList.toggle('has-preview-status', !!state.message);
     stopPreview.hidden = !active; previewMessage.hidden = !state.message;
     text(previewMessage, state.message); previewMessage.dataset.status = state.status;
+    previewScrub.hidden = state.status !== 'playing';
+    renderScrub();
     for (const button of list.querySelectorAll('[data-preview]')) {
       const selected = active && button.dataset.preview === state.id;
       text(button, selected ? state.status === 'loading' ? 'CANCEL' : 'STOP' : 'PREVIEW');
       button.setAttribute('aria-pressed', String(selected));
     }
   }
+  function renderScrub() {
+    if (preview.state.status !== 'playing') return;
+    const position = preview.position, duration = preview.duration;
+    scrub.max = duration; if (document.activeElement !== scrub) scrub.value = position;
+    scrub.setAttribute('aria-valuetext', `${clock(position)} of ${clock(duration)}`);
+    text(previewTime, `CUE · ${clock(position)} / ${clock(duration)}`);
+    const width = previewCanvas.width = Math.max(1, Math.round(previewCanvas.clientWidth)), height = previewCanvas.height = 24;
+    const ctx = previewCanvas.getContext('2d'), wave = preview.cache?.wave;
+    ctx.fillStyle = '#091522'; ctx.fillRect(0, 0, width, height); ctx.fillStyle = '#69d7bd';
+    for (let i = 0; i < (wave?.length || 0); i++) { const h = Math.max(1, wave[i] * 22); ctx.fillRect(i / wave.length * width, (height - h) / 2, Math.max(1, width / wave.length), h); }
+    ctx.fillStyle = '#fff'; ctx.fillRect(position / duration * width, 0, 2, height);
+  }
   async function audition(item) {
     if (preview.state.id === item.rowId && ['loading', 'playing'].includes(preview.state.status)) { preview.stop('Preview stopped.'); return; }
-    await preview.play({ id: item.rowId, name: meta(item), fileFor: () => item.file || app.touchPreview.fileFor(app.rig.deck(item.sourceDeck), item) });
+    await preview.play({ id: item.rowId, name: meta(item), fileFor: () => fileFor(item) });
   }
-  const meta = item => `${item.name || item.title || 'Untitled'}${item.artist ? ' · ' + item.artist : ''}`;
+  const meta = item => `${item.title || item.name || 'Untitled'}${item.artist ? ' · ' + item.artist : ''}`;
+  const fileFor = item => item.file || (item.record ? preparations.file(item.record) : item.sourceDeck ? app.touchPreview.fileFor(app.rig.deck(item.sourceDeck), item) : null);
+  const available = item => !!(item.file || item.record || item.sourceDeck);
   const entries = () => {
-    const out = files.map(file => ({ rowId: fileIdentity(file), name: file.name, file })), seen = new Set(out.map(row => row.rowId));
+    const out = files.map(file => {
+      const rowId = fileIdentity(file);
+      return { ...session.catalog.find(row => row.rowId === rowId), rowId, name: file.name, file, bytes: file.size, modified: file.lastModified };
+    });
+    const seen = new Set(out.map(row => row.rowId));
     for (const deck of app.rig.decks) for (const entry of deck.media.entries) {
       const file = app.fileSources.get(`${deck.id}:${entry.id}`);
-      const rowId = file ? fileIdentity(file) : `${deck.id}:${entry.id}`;
-      if (seen.has(rowId)) continue;
-      seen.add(rowId); out.push({ ...entry, rowId, sourceDeck: deck.id });
-    } return out;
+      const loaded = deck.loadedEntry?.id === entry.id ? deck.track : null;
+      if (file && loaded?.preparedTrackId) fileIds.set(file, loaded.preparedTrackId);
+      const rowId = file ? fileIdentity(file) : loaded?.preparedTrackId || `${deck.id}:${entry.id}`;
+      const tags = loaded ? { bpm: loaded.gridDetected ? loaded.bpm : null, key: loaded.key, keyName: loaded.keyName } : {};
+      if (seen.has(rowId)) { Object.assign(out.find(row => row.rowId === rowId), tags); continue; }
+      seen.add(rowId); out.push({ ...entry, ...tags, rowId, sourceDeck: deck.id, bytes: file?.size, modified: file?.lastModified });
+    }
+    const saved = preparedReady ? preparations.records : [];
+    for (const record of saved) {
+      const rowId = record.id;
+      // Prefer the prepared metadata when its audio is already listed by a deck.
+      const existing = out.find(row => row.rowId === rowId);
+      const row = { ...record, rowId, preparedId: record.id, record };
+      if (existing) Object.assign(existing, row); else { out.push(row); seen.add(rowId); }
+    }
+    for (const recalled of session.catalog) if (!seen.has(recalled.rowId)) out.push({ ...recalled });
+    return out;
   };
   async function load(item, id) {
     if (loading) return;
     const deck = app.rig.deck(id), panel = app.deckPanels.get(id);
     if (cold()) { say('Press MASTER ON before loading music.'); return; }
     if (deck.loadLockRefuses()) { say(`Deck ${id === 'A' ? 1 : 2}: LOAD LOCK while playing. Pause the deck first.`); return; }
+    if (!available(item)) { say('Reconnect audio with ADD MUSIC using the original file. Prepared tracks can be reimported through PREP LIBRARY.'); return; }
+    if (item.record?.performance) { try { performanceData(item.record.performance, item.record.duration); } catch (error) { say(error.message); return; } }
     preview.stop();
     loading = true; renderLibrary(); say(`Loading ${meta(item)}…`);
     try {
       // Owned File handles may be used on either deck. Media rows go through the
       // existing loader so rekordbox metadata, lock checks and cues are retained.
-      const sourceFile = item.file || app.fileSources.get(`${item.sourceDeck}:${item.id}`);
+      const previousTrack = deck.track;
+      const sourceFile = item.record ? await fileFor(item) : item.file || app.fileSources.get(`${item.sourceDeck}:${item.id}`);
+      // A file read may yield. Recheck power/load lock before invoking the loader.
+      if (cold() || deck.loadLockRefuses()) throw Error('Load canceled: power or deck load lock changed.');
       let result;
       if (sourceFile) result = await app.loadFile(id, sourceFile);
       else {
@@ -258,32 +350,59 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
         if (panel.loadRefused(target)) throw Error('LOAD LOCK while playing.');
         result = deck.loadFromMedia(deck.media.indexOf(target.id)) || await panel.loadEntry(target);
       }
-      if (result === false || !deck.loaded) throw Error(panel.loadLabel.textContent || 'Could not load this track.');
+      if (result === false || !deck.loaded || (!result && deck.track === previousTrack)) throw Error(panel.loadLabel.textContent || 'Could not load this track.');
+      if (sourceFile) { fileIds.set(sourceFile, item.rowId); connectedIds.add(item.rowId); }
+      deck.track.performanceEntryId = item.rowId;
+      if (item.record) {
+        const r = item.record;
+        if (r.bpm) { deck.setGridBpm(r.bpm); deck.grid.offset = r.offset; Object.assign(deck.track, { bpm: r.bpm, gridOffset: r.offset, gridConfidence: r.tempoConfidence, gridDetected: true }); }
+        Object.assign(deck.track, { key: r.key, keyName: r.keyName, keySemitone: r.keySemitone, keyDetected: !!r.key, name: r.title, artist: r.artist, preparedTrackId: r.id });
+        applyPerformance(deck, r);
+      }
+      session.remove(item.rowId);
       setFocus(id); say(`${meta(item)} loaded on Deck ${id === 'A' ? 1 : 2}.`);
     } catch (error) { say(error.message); }
     finally { loading = false; librarySignature = ''; renderLibrary(); }
   }
   function renderLibrary() {
-    const rows = entries(), query = search.value.trim().toLocaleLowerCase();
+    const rows = entries(), queued = session.settings.tab === 'queue';
+    const signature = JSON.stringify([session.settings, session.queue, loading, cold(), rows.map(row => [row.rowId, meta(row), row.bpm, row.key, available(row), row.record?.performance]), app.rig.decks.map(deck => deck.track?.performanceEntryId)]);
     text(count, `${rows.length} track${rows.length === 1 ? '' : 's'}`);
-    const signature = JSON.stringify([query, loading, cold(), rows.map(row => [row.rowId, meta(row), row.bpm])]);
+    text(queueTab, `UP NEXT · ${session.queue.length}`); tracksTab.setAttribute('aria-pressed', String(!queued)); queueTab.setAttribute('aria-pressed', String(queued));
+    filters.hidden = queued;
     if (signature === librarySignature) return; librarySignature = signature;
-    // Keep the focused load button when a clock/render refresh has no list change.
+    session.remember(rows);
+    if (session.warning) say(session.warning);
     list.replaceChildren();
-    const filtered = rows.filter(row => meta(row).toLocaleLowerCase().includes(query));
-    if (!filtered.length) list.append(make('p', 'perf-empty', rows.length ? 'No tracks match your search.' : 'Add audio files, or open PREP LIBRARY / MY MUSIC to load saved tracks.'));
-    for (const item of filtered) {
-      const row = make('article', 'perf-track-row'), label = make('div', 'perf-track-info');
-      label.append(make('strong', '', item.name || item.title || 'Untitled'), make('span', '', [item.artist || (item.file ? 'LOCAL FILE' : 'LIBRARY'), item.bpm ? `${Number(item.bpm).toFixed(1)} BPM` : '', item.key || ''].filter(Boolean).join(' · ')));
+    const filtered = queued ? session.queue.map(id => rows.find(row => row.rowId === id)).filter(Boolean) : filterSet(rows, session.settings);
+    const activeFilter = session.settings.min || session.settings.max || session.settings.key;
+    text(filters.querySelector('summary'), activeFilter ? 'FILTERS ●' : 'FILTERS');
+    if (!filtered.length) list.append(make('p', 'perf-empty', queued ? 'Your queue is empty. Add tracks with ＋ NEXT.' : rows.length ? 'No tracks match these filters. Unknown BPM/key tracks appear when the corresponding filter is cleared.' : 'Add audio files, or open PREP LIBRARY / MY MUSIC to load saved tracks.'));
+    for (const [index, item] of filtered.entries()) {
+      const row = make('article', 'perf-track-row'), label = make('div', 'perf-track-info'); row.dataset.rowId = item.rowId;
+      const loaded = app.rig.decks.filter(deck => deck.track?.performanceEntryId === item.rowId).map(deck => `DECK ${deck.id === 'A' ? 1 : 2}`);
+      const cues = item.record?.performance?.slots?.filter(Boolean) || [];
+      label.append(make('strong', '', `${queued ? index + 1 + '. ' : ''}${item.title || item.name || 'Untitled'}`), make('span', '', [item.artist || (item.record ? 'PREPARED' : 'LOCAL FILE'), item.bpm ? `${Number(item.bpm).toFixed(1)} BPM` : 'BPM —', item.key || 'KEY —', loaded.length ? 'LOADED ' + loaded.join(' / ') : '', !available(item) ? 'RECONNECT AUDIO' : '', cues.length ? `${cues.length} saved cues/loops` : ''].filter(Boolean).join(' · ')));
+      if (cues.length) label.title = cues.map(cue => `${cue.name || 'Cue'} · ${clock(cue.at)}`).join(' / ');
       row.append(label);
       const auditionButton = action('PREVIEW', () => audition(item)); auditionButton.dataset.preview = item.rowId;
-      auditionButton.setAttribute('aria-label', `Headphone preview ${meta(item)}`); auditionButton.title = 'Audition up to 30 seconds on headphone CUE only'; auditionButton.disabled = cold(); row.append(auditionButton);
-      for (const id of ['A', 'B']) { const b = action(`LOAD ${id === 'A' ? 1 : 2}`, () => load(item, id)); b.disabled = loading || cold(); b.dataset.load = id; row.append(b); }
+      auditionButton.setAttribute('aria-label', `Headphone preview ${meta(item)}`); auditionButton.title = 'Audition on headphone CUE; scrub through the waveform'; auditionButton.disabled = cold() || !available(item); row.append(auditionButton);
+      for (const id of ['A', 'B']) { const b = action(`LOAD ${id === 'A' ? 1 : 2}`, () => load(item, id)); b.disabled = loading || cold() || !available(item); b.dataset.load = id; row.append(b); }
+      if (!queued) {
+        const isQueued = session.queue.includes(item.rowId);
+        const b = action(isQueued ? '✓ NEXT' : '＋ NEXT', () => { session.enqueue(item.rowId); renderLibrary(); list.querySelector(`[data-row-id="${CSS.escape(item.rowId)}"] [data-preview]`)?.focus({ preventScroll: true }); }); b.dataset.enqueue = item.rowId; b.disabled = isQueued; b.setAttribute('aria-label', `Add ${meta(item)} to Up Next`); row.append(b);
+      } else {
+        const moves = make('div', 'perf-queue-actions');
+        for (const [title, delta, glyph] of [['Move earlier', -1, '↑'], ['Move later', 1, '↓']]) {
+          const b = action(glyph, () => { session.move(item.rowId, delta); renderLibrary(); const target = list.querySelector(`[data-row-id="${CSS.escape(item.rowId)}"]`); (target?.querySelector(`button[data-move="${delta}"]:not(:disabled)`) || target?.querySelector('[data-preview]'))?.focus({ preventScroll: true }); });
+          b.setAttribute('aria-label', `${title}: ${meta(item)}`); b.dataset.move = delta; b.disabled = delta < 0 ? index === 0 : index === filtered.length - 1; moves.append(b);
+        }
+        const remove = action('REMOVE', () => { session.remove(item.rowId); renderLibrary(); queueTab.focus(); }); remove.setAttribute('aria-label', `Remove ${meta(item)} from Up Next`); moves.append(remove); row.append(moves);
+      }
       list.append(row);
     }
     renderPreview();
   }
-  search.addEventListener('input', renderLibrary);
   pick.addEventListener('change', () => {
     for (const file of pick.files) if (!files.includes(file)) files.push(file);
     pick.value = ''; renderLibrary(); say(`${files.length} local file${files.length === 1 ? '' : 's'} available this session. Choose LOAD 1 or LOAD 2.`);
@@ -297,7 +416,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
   function resize() {
     if (!opened) return;
     const nextCompact = matchMedia('(max-width:1000px), (max-height:600px)').matches;
-    if (compact !== nextCompact) { compact = nextCompact; setLibraryOpen(!compact); }
+    if (compact !== nextCompact) { compact = nextCompact; setLibraryOpen(session.settings[dockSetting()] ?? !compact); }
     root.style.top = `${Math.ceil(document.querySelector('.app-header').getBoundingClientRect().bottom)}px`;
     const footer = document.querySelector('footer').getBoundingClientRect().height;
     const visibleBottom = globalThis.visualViewport ? visualViewport.offsetTop + visualViewport.height : innerHeight;
@@ -311,11 +430,12 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
     if (opened) return; opened = true; root.hidden = false; stage.inert = true; stage.setAttribute('aria-hidden', 'true');
     document.body.classList.add('performance-active'); markView(undefined); toggle.setAttribute('aria-pressed', 'true');
     setLibraryOpen(libraryOpen);
+    session.update({ view: 'performance' }); refreshPrepared();
     resize(); renderLibrary(); render(performance.now(), true);
   }
   function hide() {
     if (!opened) return; releaseAll(); preview.stop('', true); opened = false; root.hidden = true; stage.inert = false; stage.removeAttribute('aria-hidden');
-    sources.open = false;
+    sources.open = false; filters.open = false; session.update({ view: 'rig' });
     document.body.classList.remove('performance-browsing');
     document.body.classList.remove('performance-active'); toggle.setAttribute('aria-pressed', 'false'); fit.showView(null); markView(null);
   }
@@ -362,7 +482,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
       previewContext?.removeEventListener('statechange', stopOnSuspend);
       previewContext = app.engine.ctx; previewContext?.addEventListener('statechange', stopOnSuspend);
     }
-    preview.tick();
+    preview.tick(); renderScrub();
     const isCold = cold(), mixer = app.rig.mixer;
     text(audioState, isCold ? '● MASTER OFF' : app.engine.ctx?.state === 'running' ? '● AUDIO RUNNING' : '● AUDIO SUSPENDED — press MASTER ON');
     audioState.dataset.state = isCold ? 'off' : app.engine.ctx?.state === 'running' ? 'running' : 'suspended';
@@ -403,5 +523,6 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
     if (isCold) releaseAll();
     if (force || now - lastLibraryFrame > 500) { lastLibraryFrame = now; renderLibrary(); }
   }
-  return { show, hide, render, preview, setLibraryOpen, get libraryOpen() { return libraryOpen; }, get opened() { return opened; } };
+  if (session.settings.view === 'performance') queueMicrotask(show);
+  return { show, hide, render, preview, session, setLibraryOpen, get libraryOpen() { return libraryOpen; }, get opened() { return opened; } };
 }
