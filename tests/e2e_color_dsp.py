@@ -25,7 +25,9 @@ with sync_playwright() as p:
   for row in rows:
    assert row['finite'] and row['peak']<3,(name,row)
    if not row['enabled'] or row['value']==0:assert row['error']<1e-5,(name,'bypass',row)
-   else:assert row['error']>.0001,(name,'active effect unchanged',row)
+   else:
+    assert row['error']>.0001,(name,'active effect unchanged',row)
+    if row['type']=='FILTER':assert row['rms']<.02,(name,'filter stopband',row)
   print(name,'36 offline colour-FX signal cases passed',flush=True)
 if '--record' in sys.argv:GOLD.write_text(json.dumps(allrows,indent=2)+'\n')
 else:

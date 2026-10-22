@@ -1,4 +1,7 @@
 // Portions (c) Dinkum, MIT, see THIRD-PARTY-NOTICES.md. Other parts Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
+import { createImpulseResponse, createNoiseBuffer } from './dsp-buffers.js';
+export { createImpulseResponse, createNoiseBuffer };
+export { SoundColorFx } from './color-effects.js';
 import { clamp } from '../core/units.js';
 import {
   BEAT_FX_SPECS,
@@ -35,25 +38,9 @@ import { glide, hold } from './params.js';
  * TRIPLET FILTER, TRIPLET ROLL and HELIX all have a live path.
  */
 
-export function createImpulseResponse(ctx, { seconds = 2.4, decay = 3.2 } = {}) {
-  const length = Math.max(1, Math.floor(ctx.sampleRate * seconds));
-  const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
-  for (let channel = 0; channel < 2; channel += 1) {
-    const data = impulse.getChannelData(channel);
-    for (let i = 0; i < length; i += 1) {
-      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, decay);
-    }
-  }
-  return impulse;
-}
 
-export function createNoiseBuffer(ctx, seconds = 1) {
-  const length = Math.floor(ctx.sampleRate * seconds);
-  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < length; i += 1) data[i] = Math.random() * 2 - 1;
-  return buffer;
-}
+
+
 
 /**
  * The Sound Color FX that add to the channel rather than process it. The manual
@@ -63,7 +50,7 @@ export function createNoiseBuffer(ctx, seconds = 1) {
  * has to replace the sound to read as an effect at all. The rest cross-fade dry
  * against wet by the knob amount.
  */
-const ADDITIVE_COLOR_FX = new Set(['SPACE', 'DUB ECHO', 'NOISE']);
+
 
 /**
  * FILTER is a filter, not a blend: once the knob leaves centre the whole sound
@@ -71,7 +58,7 @@ const ADDITIVE_COLOR_FX = new Set(['SPACE', 'DUB ECHO', 'NOISE']);
  * the filtered sound would leave half the bass under a high-pass at half travel,
  * and a filter that only fully cuts at the end stop.
  */
-const FILTERING_COLOR_FX = new Set(['FILTER']);
+
 
 /**
  * Keeps only the selected branch of an effect in the rendered graph. A branch is
@@ -150,200 +137,7 @@ class BranchRouter {
 }
 
 /** One channel's SOUND COLOR FX: input -> bypass/wet mix -> output. */
-export class SoundColorFx {
-  constructor(ctx) {
-    this.ctx = ctx;
-    this.input = ctx.createGain();
-    this.output = ctx.createGain();
-    this.dry = ctx.createGain();
-    this.wet = ctx.createGain();
-    this.wet.gain.value = 0;
-    this.input.connect(this.dry).connect(this.output);
 
-    // FILTER and SWEEP both ride this one filter.
-    this.filter = ctx.createBiquadFilter();
-    this.filter.type = 'lowpass';
-    this.filter.frequency.value = 20000;
-    this.filter.Q.value = 1;
-    // X7: a second, fixed Butterworth stage makes FILTER a 4-pole (24 dB/oct) sweep
-    // like a DJ mixer's, with the resonance on the first stage; SWEEP bypasses it (allpass).
-    this.filter2 = ctx.createBiquadFilter();
-    this.filter2.type = 'lowpass';
-    this.filter2.frequency.value = 20000;
-    this.filter2.Q.value = -5.3;
-    // The filter branch has its own gain, like every other branch, so it fades out
-    // with them when the type changes instead of staying in the wet sum.
-    this.filterGain = ctx.createGain();
-    this.filterGain.gain.value = 0;
-    this.filter.connect(this.filter2).connect(this.filterGain);
-
-    this.shaper = ctx.createWaveShaper();
-    this.shaperGain = ctx.createGain();
-    this.shaperGain.gain.value = 0;
-    // CRUSH clockwise passes the crushed sound through a high-pass filter
-    // (manual p41), so the crusher sits behind one.
-    this.crushHighpass = ctx.createBiquadFilter();
-    this.crushHighpass.type = 'highpass';
-    this.crushHighpass.frequency.value = 20;
-    this.shaperGain.connect(this.shaper).connect(this.crushHighpass);
-    this.bits = null;
-
-    this.noise = ctx.createBufferSource();
-    this.noise.buffer = createNoiseBuffer(ctx, 2);
-    this.noise.loop = true;
-    this.noiseBand = ctx.createBiquadFilter();
-    this.noiseBand.type = 'bandpass';
-    this.noiseBand.frequency.value = 2000;
-    this.noiseGain = ctx.createGain();
-    this.noiseGain.gain.value = 0;
-    this.noise.connect(this.noiseBand).connect(this.noiseGain);
-    this.noise.start();
-
-    this.delay = ctx.createDelay(1.5);
-    this.delayFeedback = ctx.createGain();
-    this.delayFeedback.gain.value = 0;
-    this.delayTone = ctx.createBiquadFilter();
-    this.delayTone.type = 'lowpass';
-    this.delayTone.frequency.value = 6000;
-    this.delayGain = ctx.createGain();
-    this.delayGain.gain.value = 0;
-    this.delay.connect(this.delayTone).connect(this.delayFeedback).connect(this.delay);
-    this.delay.connect(this.delayGain);
-
-    this.reverb = ctx.createConvolver();
-    this.reverb.buffer = createImpulseResponse(ctx, { seconds: 3, decay: 2.4 });
-    // SPACE's PARAMETER is a feedback amount (manual p40), which a convolver can
-    // only have as a loop back into itself.
-    this.reverbTone = ctx.createBiquadFilter();
-    this.reverbTone.type = 'peaking';
-    this.reverbTone.frequency.value = 1200;
-    this.reverbTone.Q.value = 0.7;
-    this.reverbGain = ctx.createGain();
-    this.reverbGain.gain.value = 0;
-    this.reverbFeedback = ctx.createGain();
-    this.reverbFeedback.gain.value = 0;
-    this.reverb.connect(this.reverbTone).connect(this.reverbGain);
-    this.reverbGain.connect(this.reverbFeedback).connect(this.reverb);
-
-    this.wet.connect(this.output);
-
-    // Only the selected mode's branch is in the graph (BranchRouter). Beyond the
-    // cost — the SPACE convolver alone is a three-second stereo convolution per
-    // channel — a branch left in the wet sum is heard: the filter branch used to
-    // add a second copy of the music, +6 dB, to every additive type.
-    const filterBranch = { head: this.filter, tail: this.filterGain };
-    this.branches = {
-      lowpass: filterBranch, highpass: filterBranch, bandpass: filterBranch, notch: filterBranch,
-      bits: { head: this.shaperGain, tail: this.crushHighpass },
-      noise: { head: null, tail: this.noiseGain },
-      // The echo can hold its longest delay; the reverb rings for its impulse.
-      delay: { head: this.delay, tail: this.delayGain, ring: 1.6 },
-      reverb: { head: this.reverb, tail: this.reverbGain, ring: 3.2 },
-    };
-    this.router = new BranchRouter(this.input, this.wet, { linger: 0.1 });
-  }
-
-  /**
-   * Applied every frame from the channel's colour knob position, the mixer's
-   * shared PARAMETER knob and the selected type. Every branch the manual
-   * describes is set here; the ones the type does not use are muted so the graph
-   * never carries a stale effect. Every figure it applies comes from
-   * `soundColorParameters` in `src/core/fx.js` — the unit does no arithmetic of
-   * its own on the manual's roles.
-   */
-  setParameters(type, value, parameter = 0.5, eq = {}, enabled = true) {
-    const params = soundColorParameters(type, value, parameter, eq);
-    const { mode, amount, cutoffHz, resonanceDb, bits, feedback, seconds, wet, volume, centerHz, q, toneHz, highpassHz, noiseQ } = params;
-    // The section's own switch is part of the law, not just the knob: the manual has
-    // pressing the running effect's button again turn the section off (p39), and what
-    // is heard then is the original sound, which is the dry path at full.
-    const bypass = !enabled || amount < 1e-4;
-    const now = this.ctx.currentTime;
-    const ramp = (node, target, time = 0.01) => glide(node, target, now, time);
-
-    const additive = ADDITIVE_COLOR_FX.has(type);
-    // At the knob's centre the wet path is shut, so no branch is needed: the
-    // resting state of every channel costs no effect processing at all.
-    this.router.select(bypass ? null : this.branches[mode] ?? null);
-    // Ramped, like every other parameter here: this runs once a frame while the
-    // knob turns, and a stepped gain is heard as zipper noise.
-    const filtering = FILTERING_COLOR_FX.has(type);
-    const dry = additive ? 1 : filtering ? 0 : 1 - clamp(amount, 0, 1);
-    const wetLevel = additive || filtering ? 1 : clamp(amount, 0, 1);
-    ramp(this.dry.gain, bypass ? 1 : dry);
-    ramp(this.wet.gain, bypass ? 0 : wetLevel);
-    // Web Audio reads Q in dB for the low-pass and high-pass modes, so the
-    // FILTER's PARAMETER knob arrives as the model's 1 dB to 6 dB of resonance
-    // (manual p41 gives the knob the role and no figure) — enough to hear the
-    // peak without the sweep overshooting the master. SWEEP's q is a plain Q —
-    // the bandwidth of its notch and band-pass modes.
-    ramp(this.filter.Q, bypass ? 1 : q ?? resonanceDb ?? 1);
-    ramp(this.filter.frequency, bypass ? 20000 : centerHz ?? cutoffHz ?? 20000);
-    // Every branch that is not in use is closed, so switching effect mid-set
-    // cannot leak the previous one.
-    ramp(this.filterGain.gain, 0);
-    ramp(this.noiseGain.gain, 0);
-    ramp(this.shaperGain.gain, 0);
-    ramp(this.delayGain.gain, 0);
-    ramp(this.delayFeedback.gain, 0);
-    ramp(this.reverbGain.gain, 0);
-    ramp(this.reverbFeedback.gain, 0);
-    ramp(this.crushHighpass.frequency, 20);
-    // At the centre every branch stays closed, feedback included: an echo left
-    // circulating behind a muted wet path would come back, stale, the next time
-    // the knob leaves centre.
-    if (bypass) return { bypass, mode };
-    switch (mode) {
-      case 'lowpass':
-      case 'highpass':
-      case 'bandpass':
-      case 'notch':
-        if (this.filter.type !== mode) this.filter.type = mode;
-        {
-          const fourPole = mode === 'lowpass' || mode === 'highpass';
-          const second = fourPole ? mode : 'allpass';
-          if (this.filter2.type !== second) this.filter2.type = second;
-          ramp(this.filter2.frequency, fourPole ? (centerHz ?? cutoffHz ?? 20000) : 20000);
-          // Half the resonant peak is taken back so a full PARAMETER does not jump the master.
-          const peak = fourPole ? Math.max(0, (resonanceDb ?? 2.3) - 2.3) : 0;
-          ramp(this.filterGain.gain, Math.pow(10, -peak / 40));
-        }
-        break;
-      case 'bits':
-        // A new curve is a new allocation and a copy onto the audio thread, so it
-        // is only built when the bit depth actually changes.
-        if (this.bits !== bits) {
-          this.shaper.curve = bitsCurve(bits);
-          this.bits = bits;
-        }
-        ramp(this.shaperGain.gain, 1);
-        ramp(this.crushHighpass.frequency, highpassHz ?? 20);
-        break;
-      case 'noise':
-        // PARAMETER is the volume of the noise; COLOR moves the filter it
-        // passes through and the channel's EQ/ISO knobs are the noise's quality
-        // (manual p41). Both the corner and the band's Q come from the model.
-        ramp(this.noiseBand.frequency, cutoffHz ?? 1200);
-        ramp(this.noiseBand.Q, noiseQ ?? 1);
-        ramp(this.noiseGain.gain, (volume ?? 0.5) * 0.5);
-        break;
-      case 'delay':
-        ramp(this.delay.delayTime, seconds);
-        ramp(this.delayFeedback.gain, feedback ?? 0);
-        ramp(this.delayTone.frequency, toneHz ?? 6000);
-        ramp(this.delayGain.gain, amount);
-        break;
-      case 'reverb':
-      default:
-        ramp(this.reverbTone.frequency, toneHz ?? 1200);
-        ramp(this.reverbTone.gain, amount * 8);
-        ramp(this.reverbGain.gain, (wet ?? amount) * 0.9);
-        ramp(this.reverbFeedback.gain, (feedback ?? 0) * 0.8);
-        break;
-    }
-    return { bypass, mode };
-  }
-}
 
 function bitsCurve(bits = 8) {
   const levels = Math.pow(2, clamp(bits, 2, 16));

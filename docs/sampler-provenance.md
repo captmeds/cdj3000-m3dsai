@@ -28,3 +28,7 @@ Expanded original modules: `core/sampler-parameters.js`, `core/sampler-midi.js`,
 - `audio/mix-recorder.js`: original final-master MediaRecorder tap with incremental IndexedDB ArrayBuffer chunks, local recovery, download and deletion. The observed master-format bus follows master processing and excludes headphone cue; no extra speaker route is created. WebKit requires byte storage rather than raw recorded Blob objects.
 
 Physical MIDI and manufacturer DSP parity remain unverified. Paid cloud storage is disabled; recording and presets do not call a cloud upload API.
+
+## Sound Color FX replacement (S5e)
+
+The source-channel adapter now constructs the original `audio/color-effects.js` implementation through the existing constructor contract. See `docs/rewrite-s5e-color.md`. Earlier notes about reusing licensed SoundColorFx describe the pre-S5e implementation. Other engine/mixer/effects dependencies still require their separate replacements and attribution remains.

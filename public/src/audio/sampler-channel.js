@@ -1,6 +1,6 @@
 // Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 // Original source-channel adapter, from observed public mixer/engine node contracts.
-// Reuses the existing licensed SoundColorFx implementation without copying its source.
+// Uses the original M3DS AI SoundColorFx replacement (docs/rewrite-s5e-color.md).
 export class SamplerChannel {
  constructor(engine,source,index=2){
   this.engine=engine;this.index=index;const ctx=engine.ctx;this.nodes=[];const gain=()=>{const n=ctx.createGain();this.nodes.push(n);return n;};
