@@ -4,11 +4,10 @@ const BLOCK = 32768;
 const modulo = (value, length) => ((value % length) + length) % length;
 class DeckProcessor extends AudioWorkletProcessor {
   static get parameterDescriptors() {
-    return [
-      {name:'rate',defaultValue:0,minValue:-8,maxValue:8,automationRate:'k-rate'},
-      {name:'pitchShift',defaultValue:1,minValue:.25,maxValue:4,automationRate:'k-rate'},
-      {name:'level',defaultValue:1,minValue:0,maxValue:2,automationRate:'k-rate'},
-    ];
+    const controls = [ ['rate', 0, -8, 8], ['pitchShift', 1, .25, 4], ['level', 1, 0, 2] ];
+    return controls.map(([name, defaultValue, minValue, maxValue]) => ({
+      name, defaultValue, minValue, maxValue, automationRate: 'k-rate',
+    }));
   }
   constructor(options = {}) {
     super();this.stores=new Map();this.trackId=null;this.position=0;this.length=0;this.trackRate=sampleRate;this.channelCount=0;
