@@ -84,7 +84,9 @@ export async function exportMoment({ clip, start, end, brand, signal, onProgress
       abortListener = () => { finish(new DOMException('Export canceled', 'AbortError')); stop(); };
       hiddenListener = () => { if (document.hidden) { finish(Error('Export paused by leaving this tab. Keep it visible and try again.')); stop(); } };
       signal?.addEventListener('abort', abortListener, { once: true }); document.addEventListener('visibilitychange', hiddenListener);
-      recorder.start(250); started = ctx.currentTime + .025; source.start(started);
+      // Keep this bounded clip in one native recording. WebKit can emit an empty
+      // final chunk with timeslices, dropping the tail despite a full source run.
+      recorder.start(); started = ctx.currentTime + .025; source.start(started);
       source.onended = () => { drawMoment(canvas, clip, brand, trim.end, trim, envelope); onProgress(1); stop(); };
       timer = setInterval(() => {
         if (ctx.state !== 'running') { finish(Error('Export audio was interrupted. Try again.')); stop(); return; }
