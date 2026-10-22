@@ -2,6 +2,14 @@
  "title": "DJPRO3000 changelog",
  "entries": [
 {
+  "date": "2026-10-23",
+  "version": "Unreleased",
+  "title": "Track preparation cancellation",
+  "changed": [
+    "Cancelling preparation while local audio or metadata is being saved now removes the cancelled import and preserves previously prepared tracks."
+  ]
+},
+{
   "date": "2026-10-22",
   "version": "0.1.1",
   "title": "Rewritten mixer utility / MY SETTINGS model",

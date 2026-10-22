@@ -57,5 +57,10 @@ earliest rises bring soft, sharp and decaying-tone fixtures at 96/128/140 BPM wi
 `tests/fixtures/s3/load-golden-darwin.json` was re-recorded: long.wav offset stays 0 (now -0.0),
 and the 3 s a.flac/a.mp3 fixture changed BPM (≈92 → ≈160) and offset. That fixture is a steady
 tone with no beats (peak level flat after the first 0.1 s), so any BPM is arbitrary; the old
-values also differed between Chromium and WebKit. The Linux `load-golden.json` was not
-re-recorded (no Linux run available; CI is blocked by billing).
+values also differed between Chromium and WebKit. Linux validation became available in
+PR #50, run `39815875733`. It confirmed the same intentional estimator change: the four
+Chromium/WebKit MP3/FLAC stationary-tone records now report 161.78 BPM and 0.334 s offset.
+Only those BPM/offset fields in `load-golden.json` were updated from that run's actual
+output. Duration, key, waveform hashes/columns, error lists, M4A fallback and the 128 BPM
+70-second click-track recording remain unchanged. The synthetic ground-truth accuracy
+assertions above remain the source of tempo/grid correctness.

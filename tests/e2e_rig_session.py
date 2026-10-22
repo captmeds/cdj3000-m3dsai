@@ -48,7 +48,7 @@ with sync_playwright() as p:
     restored=g.evaluate("""async()=>{const a=__cdj,r=a.samplerRack;a.rig.pressMaster('B');if(!a.rig.deckA.sync)a.rig.pressSync('A');const saved=r.presets.capture('Deck B master');r.master.set(true);await r.presets.apply(saved);return{master:a.rig.masterDeckId,sampler:r.master.enabled,sync:a.rig.deckA.sync};}""");assert restored=={'master':'B','sampler':False,'sync':True},restored
    # Record a local test tone through the final master. A loud cue-only tone must be absent.
    g.evaluate('''()=>{__cdj.rmx.pressScene('ECHO');const e=__cdj.engine,c=e.ctx;window.mixTone=c.createOscillator();mixTone.frequency.value=440;window.mixLevel=c.createGain();mixLevel.gain.value=.05;mixTone.connect(mixLevel).connect(e.masterSum);mixTone.start();window.cueTone=c.createOscillator();cueTone.frequency.value=2000;window.cueLevel=c.createGain();cueLevel.gain.value=.3;cueTone.connect(cueLevel).connect(e.cueSumA);cueTone.start();}''')
-   press('[data-control=record-full-mix]',True);press('dialog button:has-text("START MIX RECORDING")');g.wait_for_timeout(2200);press('dialog button:has-text("STOP MIX RECORDING")',True);g.wait_for_function('__cdj.samplerRack.recorder.take.status==="complete"');g.wait_for_timeout(600)
+   press('[data-control=record-full-mix]',True);press('dialog button:has-text("START MIX RECORDING")');g.wait_for_function('__cdj.samplerRack.recorder.active');g.wait_for_timeout(2200);press('dialog button:has-text("STOP MIX RECORDING")',True);g.wait_for_function('__cdj.samplerRack.recorder.take?.status==="complete"');g.wait_for_timeout(600)
    with g.expect_download() as recording:press('dialog button:has-text("DOWNLOAD MIX")')
    path=Path(recording.value.path());assert path.stat().st_size>1000
    if w==1440:

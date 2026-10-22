@@ -20,7 +20,7 @@ with sync_playwright() as p:
     g.wait_for_timeout(150)
    def browse():
     if g.locator('.ignite-unit [data-control=phone-setup]').is_visible():press('.ignite-unit [data-control=phone-setup]',True)
-    press('.ignite-unit [data-control=browse]');g.wait_for_selector('dialog.ignite-browse')
+    press('.ignite-unit [data-control=browse]');g.get_by_label('Bank name',exact=True).wait_for(state='visible')
    press('[data-control=power-on-rig]');press('[data-view=ignite]',True);g.wait_for_timeout(650)
    browse()
    with g.expect_file_chooser() as ch:press('dialog button:has-text("LOAD AUDIO FILE")')
