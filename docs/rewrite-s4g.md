@@ -46,3 +46,16 @@ The previous estimator failed these synthetic checks:
 - It placed the 8 kHz 90 BPM first beat 41 ms early.
 
 These are software checks on synthetic audio. No listening or hardware verification was done.
+
+## Attack timing and load goldens
+
+The first-beat offset uses the earliest 10%-height rise per beat near each grid line, then a
+fixed hop-based shift (`2*hop - 0.8 ms`). Using every envelope peak let decaying low tones
+(a 60 Hz burst, where window energy ripples at 120 Hz) pull the median 10–14 ms late; per-beat
+earliest rises bring soft, sharp and decaying-tone fixtures at 96/128/140 BPM within ±0.6 ms.
+
+`tests/fixtures/s3/load-golden-darwin.json` was re-recorded: long.wav offset stays 0 (now -0.0),
+and the 3 s a.flac/a.mp3 fixture changed BPM (≈92 → ≈160) and offset. That fixture is a steady
+tone with no beats (peak level flat after the first 0.1 s), so any BPM is arbitrary; the old
+values also differed between Chromium and WebKit. The Linux `load-golden.json` was not
+re-recorded (no Linux run available; CI is blocked by billing).

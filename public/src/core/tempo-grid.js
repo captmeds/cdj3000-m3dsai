@@ -60,11 +60,11 @@ export function estimateTempo(mono, sampleRate, options = {}) {
   return { ...tempoFromEnvelope(envelope, hopSeconds), envelope };
 }
 
-/** Attack times: for each onset peak, the interpolated half-height crossing on its rising edge. */
+/** Attack times: for each onset peak, the interpolated 10% crossing on its rising edge. */
 export function onsetRises(fine, hopSeconds) {
   const out = [];
   for (const t of onsetPeaks(fine, hopSeconds)) {
-    let i = Math.round(t / hopSeconds); const half = fine[i] / 2;
+    let i = Math.round(t / hopSeconds); const half = fine[i] * RISE_FRACTION;
     while (i > 0 && fine[i - 1] > half) i--;
     const a = i > 0 ? fine[i - 1] : 0, b = fine[i];
     out.push((i - (b > a ? (b - half) / (b - a) : 0)) * hopSeconds);
@@ -93,27 +93,34 @@ export function combRefine(fine, hopSeconds, bpm) {
 export function estimateGridOffset(fine, hopSeconds, bpm) {
   const p = 60 / bpm, { phase } = comb(fine, hopSeconds, p);
   let offset = ((phase / TAU) * p % p + p) % p;
-  const peaks = onsetRises(fine, hopSeconds), r = [];
-  for (const t of peaks) { const d = ((t - offset) % p + 1.5 * p) % p - p / 2; if (Math.abs(d) < Math.min(0.05, p / 8)) r.push(d); }
-  if (r.length) { r.sort((a, b) => a - b); offset += r[r.length >> 1]; }
+  // Earliest attack per beat: decaying tones can leave several smaller envelope peaks after
+  // the attack, so only the first rise near each grid line is used.
+  const first = earliestPerBeat(onsetRises(fine, hopSeconds), offset, p, Math.min(0.06, p / 4));
+  if (first.size) { const r = [...first.values()].sort((a, b) => a - b); offset += r[r.length >> 1]; }
   // A beat a hair before the track start is reported as a tiny negative offset, not ~one period.
   const folded = ((offset + shiftFor(hopSeconds)) % p + p) % p;
   return folded > p - 0.005 ? folded - p : folded;
 }
+function earliestPerBeat(times, offset, p, tol) {
+  const first = new Map();
+  for (const t of times) { const k = Math.round((t - offset) / p), d = t - offset - k * p; if (Math.abs(d) < tol && !(first.get(k) <= d)) first.set(k, d); }
+  return first;
+}
 // Envelope samples are stamped at their window start; a window (two fine hops) registers an
 // attack before it is centred on it. Shift = window length minus a measured attack-ramp
 // allowance, calibrated between soft and sharp synthetic kicks (docs/rewrite-s4g.md).
-export const ATTACK_ALLOWANCE = 0.0027;
+export const ATTACK_ALLOWANCE = 0.0008;
+export const RISE_FRACTION = 0.1;
 const shiftFor = (hopSeconds) => 2 * hopSeconds - ATTACK_ALLOWANCE;
 
 const tidy = (bpm) => { const r = Math.round(bpm); return Math.abs(bpm - r) < 0.015 ? r : Math.round(bpm * 100) / 100; };
 
 /** Grid statistics for a BPM/offset: onset count, beats explained and mean deviation. */
 export function refineGrid(fine, hopSeconds, grid) {
-  const p = 60 / grid.bpm, peaks = onsetRises(fine, hopSeconds), tol = Math.min(0.05, p / 8);
-  let beats = 0, dev = 0;
-  for (const t of peaks) { const d = Math.abs(((t + shiftFor(hopSeconds) - grid.offset) % p + 1.5 * p) % p - p / 2); if (d < tol) { beats++; dev += d; } }
-  return { ...grid, onsetCount: peaks.length, gridDeviation: beats ? dev / beats : 0, beats };
+  const p = 60 / grid.bpm, rises = onsetRises(fine, hopSeconds), tol = Math.min(0.05, p / 8);
+  const first = earliestPerBeat(rises, grid.offset - shiftFor(hopSeconds), p, tol);
+  let dev = 0; for (const d of first.values()) dev += Math.abs(d);
+  return { ...grid, onsetCount: rises.length, gridDeviation: first.size ? dev / first.size : 0, beats: first.size };
 }
 
 /** Full grid from coarse + fine onset envelopes. */
