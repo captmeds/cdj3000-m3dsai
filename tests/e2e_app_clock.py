@@ -22,6 +22,7 @@ with sync_playwright() as p:
    after=page.evaluate("({position:__cdj.rig.deckA.position,pixels:__cdj.deckPanels.get('A').display.toDataURL()})")
    assert .65<after['position']-before['position']<1.8,(name,w,before['position'],after['position'])
    assert before['pixels']!=after['pixels'],(name,'display did not follow transport')
+   assert page.evaluate("()=>{const p=__cdj.deckPanels.get('A'),data=p.displayCtx.getImageData(20,190,920,150).data;let n=0;for(let i=0;i<data.length;i+=4)if(data[i]<150&&data[i+1]>170&&data[i+2]>150)n++;return n>500}"),(name,'decoded waveform was not rendered')
    press('[data-midi-scope=deckA] .transport-play');paused=page.evaluate('__cdj.rig.deckA.position');page.wait_for_timeout(400)
    assert abs(page.evaluate('__cdj.rig.deckA.position')-paused)<.01,(name,'paused model advanced')
    press('[data-midi-scope=deckA] .cue-pad >> nth=0');captured=page.evaluate('__cdj.rig.deckA.cues.at(0)');assert abs(captured-paused)<.03,(name,'cue capture',captured,paused)

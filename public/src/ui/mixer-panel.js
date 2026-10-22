@@ -28,8 +28,28 @@ export class MixerPanel {
  openUtility(){this.utilityOpen=true;this.utilityScreen.hidden=false;this.refreshUtility();}
  closeUtility(){this.utilityOpen=false;this.utilityScreen.hidden=true;}
  soundCheckScreenOpen(){return this.utilityOpen&&this.utilityMenuIndex===3;}
- refreshUtility(){this.utilityItems.replaceChildren();const items=this.settings.items||[];for(const item of items.filter(i=>!i.menu||i.menu===UTILITY_MENUS[this.utilityMenuIndex])){const row=el('label','mixer-select',(item.label||item.id||item.key)+' '),input=el('select');if(item.kind==='action'){const action=this.button(this.utilityItems,item.label,()=>this.runUtilityAction(item.key));action.root.title=item.note||'';continue;}const options=item.values||item.options||[];for(const v of options)input.append(new Option(String(v),String(v)));input.value=String(this.settings.get(item.id||item.key));input.addEventListener('change',()=>this.settings.set(item.id||item.key,input.value));row.append(input);this.utilityItems.append(row);}this.utilityReadout.textContent=UTILITY_MENUS[this.utilityMenuIndex];}
- runUtilityAction(key){const actions={efxLink:this.onEfxLink,phonesOutput:this.onPhonesOutput,midiMap:this.onMidiMapping,proDjLinkRemote:this.onProDjLinkRemote,settingsFile:this.onSettingsFile};if(actions[key])return actions[key]();if(key==='mySettings.save')return this.settings.saveMySettings();if(key==='mySettings.load')return this.settings.loadMySettings();}
+ refreshUtility(){
+  this.utilityItems.replaceChildren();
+  for(const item of this.settings.items||[]){
+   if(item.kind==='action'){this.button(this.utilityItems,item.label,()=>this.runUtilityAction(item.key));continue;}
+   const row=el('label','mixer-select',item.label+' ');let input;
+   if(item.kind==='range'){input=el('input');input.type='number';Object.assign(input,{min:String(item.range.min),max:String(item.range.max),step:String(item.range.step),value:String(this.settings.get(item.key))});input.addEventListener('change',()=>this.settings.set(item.key,Number(input.value)));}
+   else {input=el('select');const choices=item.options||[];for(const v of choices)input.append(new Option(String(v),String(v)));input.value=String(this.settings.get(item.key));input.addEventListener('change',()=>this.settings.set(item.key,choices.find(v=>String(v)===input.value)));}
+   input.setAttribute('aria-label',item.group+' '+item.label);if(item.emulable===false){input.disabled=true;row.title=item.reason||item.note||'Browser adaptation';}row.append(input);this.utilityItems.append(row);
+  }
+  if(this.utilityMenuIndex===3)this.button(this.utilityItems,this.settings.soundCheck.running?'STOP SOUND CHECK':'START SOUND CHECK',()=>{this.settings.toggleSoundCheck();this.refreshUtility();});
+  this.utilityReadout.textContent=UTILITY_MENUS[this.utilityMenuIndex];
+ }
+
+ runUtilityAction(key){
+  const actions={efxLink:this.onEfxLink,phonesOutput:this.onPhonesOutput,midiMapping:this.onMidiMapping,proDjLinkRemote:this.onProDjLinkRemote,'my.saveFile':this.onSettingsFile,'my.loadFile':this.onSettingsFile};
+  if(actions[key])return actions[key]();
+  if(key==='owner.save')return this.settings.saveOwnerSetting();if(key==='owner.load')return this.settings.loadOwnerSetting();
+  if(key==='my.save')return this.settings.saveMySettings();if(key==='my.load')return this.settings.loadMySettings();
+  if(key==='my.loadBeatFxSetting')return this.mixer.beatFx.loadSetting();if(key==='my.storeBeatFxSetting')return this.mixer.beatFx.storeSetting();
+  this.utilityReadout.textContent='This hardware operation is unavailable in a browser.';
+ }
+
  stepUtility(n){this.utilityChoice+=n;this.settings.stepSelection(n);this.refreshUtility();}
  confirmUtility(){if(this.utilityLevel===0){this.utilityLevel=1;this.settings.selectMenu(UTILITY_MENUS[this.utilityMenuIndex]);}this.refreshUtility();}
  utilityInput(n){this.stepUtility(n);}
