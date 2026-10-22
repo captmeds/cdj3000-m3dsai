@@ -4,8 +4,7 @@
  * Original M3DS work for DJPRO3000. Behaviour matches the prior public API
  * as recorded by tests/fixtures/s5/record-settings.mjs (golden + digests).
  *
- * Copyright (c) 2026 M3DS AI
- * SPDX-License-Identifier: MIT
+ * Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
  */
 import { clamp, dbToGain } from './units.js';
 import { memoryStore } from './media.js';

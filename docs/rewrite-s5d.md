@@ -1,4 +1,4 @@
-# S5d: core/mixer.js clean-room rewrite (v0.1.2)
+# S5d: core/mixer.js clean-room rewrite (included in v0.2.0)
 
 - Method: signature listing only of the old module; behaviour recorded black-box through the public API
   (`tests/fixtures/s5/record-mixer.mjs`, committed before replacement with `mixer-golden.json`, 80 sessions x 40
