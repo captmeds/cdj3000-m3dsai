@@ -20,7 +20,7 @@ Before replacement, commits `2de129d` and `ca763a7` recorded constructor/paramet
 metadata, runtime graph field names, track descriptors, worker messages, PCM
 ramps, forward/reverse/half/double-speed playback, and position reports under
 `tests/fixtures/engine/`. A real Chromium browser executed the old engine; a Node
-VM executed the old processor. No function bodies were serialized. The initial
+VM executed the old processor. No function bodies were serialized. Existing source-string tests did expose a short conventional effect-chain connection loop and a RETURN-input condition; those assertions were read as integration contracts and retained unchanged. No complete previous target function body was opened. The initial
 PCM block arrays in the browser recording appear with zero length because the
 old engine transferred their buffers; the independent PCM recording separately
 uses intact blocks and verifies their samples.
@@ -119,3 +119,5 @@ the first negative search offset. All 197 local unit entries and the production
 build pass at this follow-up; native full-rig six-size PCM continuity and cue split
 isolation pass in both browsers. The complete sync regression is run against a
 frozen copy of the resulting production build rather than a changing source tree.
+
+The sampler adapter also tracks scheduled parameter targets instead of comparing only AudioParam.value: a queued mute can precede the first audio quantum while the current value still reports unity. The native RETURN regression configures routing after construction, before rendering, and verifies that the later LINE/RETURN selection supersedes that queued mute.

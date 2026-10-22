@@ -15,8 +15,10 @@ with sync_playwright() as playwright:
           const linked=(from,to)=>!!graph.get(from)?.has(to),rows=[];
           for(const selected of ['LINE','RETURN']){
             const rig=new Rig({}),engine=new AudioEngine(rig),context=new OfflineAudioContext(2,44100,44100);engine.context=()=>context;await engine.init();
-            const channel=rig.mixer.channels[2];rig.mixer.insert.sendChannel='CH3';rig.mixer.insert.engaged=false;channel.setInputSource(selected);
-            const source=context.createGain(),sampler=new SamplerChannel(engine,source,2),deck=engine.chains.get('A');engine.applyMixer();sampler.update();
+            const source=context.createGain(),sampler=new SamplerChannel(engine,source,2),channel=rig.mixer.channels[2],deck=engine.chains.get('A');
+            // Change routing before the first audio quantum: a queued mute must
+            // be superseded even when AudioParam.value still reports unity.
+            rig.mixer.insert.sendChannel='CH3';rig.mixer.insert.engaged=false;channel.setInputSource(selected);engine.applyMixer();sampler.update();
             if(linked(deck.returnIn,deck.trim))throw Error('DIGITAL deck retains RETURN edge');
             if(linked(sampler.returnInput,sampler.trim)!==(selected==='RETURN'))throw Error('Sampler RETURN topology mismatch');
             if(linked(sampler.insertSend,engine.insertSendSum)!==(selected==='LINE'))throw Error('RETURN feedback guard or INSERT OFF send failed');

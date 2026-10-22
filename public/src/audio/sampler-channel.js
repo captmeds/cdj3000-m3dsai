@@ -3,7 +3,7 @@
 // Uses the original M3DS AI SoundColorFx replacement (docs/rewrite-s5e-color.md).
 export class SamplerChannel {
  constructor(engine,source,index=2){
-  this.engine=engine;this.index=index;const ctx=engine.ctx;this.nodes=[];const gain=()=>{const n=ctx.createGain();this.nodes.push(n);return n;};
+  this.engine=engine;this.index=index;this.targets=new WeakMap();const ctx=engine.ctx;this.nodes=[];const gain=()=>{const n=ctx.createGain();this.nodes.push(n);return n;};
   this.input=gain();this.returnInput=gain();this.trim=gain();this.source=source;source.connect(this.input);this.input.connect(this.trim);engine.efxReturnBus.connect(this.returnInput);
   let last=this.trim;this.eq={};for(const [name,type,hz]of[['low','lowshelf',320],['mid','peaking',1000],['high','highshelf',3200]]){const n=ctx.createBiquadFilter();n.type=type;n.frequency.value=hz;n.Q.value=0.7;last.connect(n);last=n;this.eq[name]=n;this.nodes.push(n);}
   const existing=[...engine.chains.values()][0]?.colorFx;
@@ -15,7 +15,7 @@ export class SamplerChannel {
   this.meter.connect(this.cueA);this.cueA.connect(engine.cueSumA);this.meter.connect(this.cueB);this.cueB.connect(engine.cueSumB);this.update();
  }
  update(){const m=this.engine.rig.mixer,c=m.channels[this.index],ctx=this.engine.ctx,t=ctx.currentTime;const value=(k,...a)=>typeof m[k]==='function'?m[k](...a):m[k];
-  const set=(p,v)=>{const next=Number.isFinite(v)?v:0;if(p.value!==next)p.setTargetAtTime(next,t,0.005);};
+  const set=(p,v)=>{const next=Number.isFinite(v)?v:0;if(this.targets.get(p)!==next){this.targets.set(p,next);p.setTargetAtTime(next,t,0.005);}};
   set(this.input.gain,c.inputSource==='LINE'?1:0);set(this.returnInput.gain,c.inputSource==='RETURN'?1:0);this.engine.gateOutput(this.returnInput,c.inputSource==='RETURN',this.trim);set(this.trim.gain,c.trimGain);set(this.fader.gain,c.faderGain);set(this.cross.gain,m.gainForChannel(this.index));
   for(const band of ['low','mid','high'])set(this.eq[band].gain,20*Math.log10(Math.max(0.00001,c.eqGains[band])));
   if(this.color){const params=m.colorFxParameters(this.index);this.color.setParameters(m.colorFxType,c.colorFx,m.colorFxParameter,params||{},m.colorFxEnabled);}
