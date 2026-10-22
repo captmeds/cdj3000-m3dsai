@@ -2,11 +2,12 @@
 // One bounded, volatile master-only ring. Never resumes or creates rig audio.
 import { MomentRing } from './moment-ring.js';
 export class MomentCapture {
-  constructor(app) { this.app = app; this.seconds = 0; this.history = []; this.pending = null; this.serial = 0; this.generation = 0; this.error = ''; this.epoch = 0; }
-  get ready() { return !!this.node && this.ctx?.state === 'running' && !this.app.samplerRack?.patch.poweredOff; }
+  constructor(app) { this.app = app; this.seconds = 0; this.history = []; this.pending = null; this.serial = 0; this.generation = 0; this.error = ''; this.epoch = 0; app.samplerRack?.patch.watchPower?.(() => { if (app.samplerRack.patch.poweredOff) { this.disconnect(); this.attempted = false; } }); }
+  get enabled() { return !!this.app.engine.ready && !!this.app.engine.audioRequested && !this.app.samplerRack?.patch.poweredOff; }
+  get ready() { return this.enabled && !!this.node && this.ctx?.state === 'running'; }
   tick() {
     const ctx = this.app.engine.ctx;
-    if (!ctx || ctx.state !== 'running' || this.app.samplerRack?.patch.poweredOff) { if (this.node && (this.seconds || this.history.length || this.pending)) this.clear(); return; }
+    if (!this.enabled || !ctx || ctx.state !== 'running') { if (this.node || this.starting && this.generation === this.startGeneration) { this.disconnect(); this.attempted = false; } return; }
     if (this.ctx !== ctx) { this.disconnect(); this.ctx = ctx; this.attempted = false; this.error = ''; this.epoch = 0; }
     if (!this.node && !this.starting && !this.attempted) this.start();
     if (this.node && ctx.currentTime - (this.lastHistory ?? -1) >= .1) {
@@ -18,12 +19,12 @@ export class MomentCapture {
     }
   }
   async start() {
-    this.starting = true; this.attempted = true; const ctx = this.ctx, generation = this.generation;
+    this.starting = true; this.attempted = true; const ctx = this.ctx, generation = this.generation; this.startGeneration = generation;
     try {
       if (!ctx.audioWorklet || typeof AudioWorkletNode !== 'function') throw Error('Rolling capture is unavailable in this browser.');
       if (ctx.sampleRate > 96000) throw Error('Mix Moments needs an audio rate of 96 kHz or lower.');
       await ctx.audioWorklet.addModule(new URL('./worklet/moment-capture.js', import.meta.url));
-      if (generation !== this.generation || ctx.state !== 'running' || this.app.samplerRack?.patch.poweredOff) { this.attempted = false; return; }
+      if (generation !== this.generation || !this.enabled || ctx.state !== 'running') { this.attempted = false; return; }
       this.ring = new MomentRing(ctx.sampleRate);
       const node = new AudioWorkletNode(ctx, 'mix-moment-capture', { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: 'explicit', processorOptions: { epoch: this.epoch } });
       this.node = node; this.mute = ctx.createGain(); this.mute.gain.value = 0;

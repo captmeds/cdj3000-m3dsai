@@ -17,16 +17,18 @@ const disconnected=node=>{try{node?.disconnect();}catch{}};
 const stereo=node=>{node.channelCount=2;node.channelCountMode='explicit';return node;};
 export class AudioEngine {
   constructor(rig) {
-    assertLive('engine');this.rig=rig;this.ctx=null;this.ready=false;this.chains=new Map();this.reports=new Map();this.outputGates=new Map();this.captureRequests=new Map();this.micGeneration=0;this.inputsPaused=false;this.inputIntent={return:null,bluetooth:null,mic:false};this.lastPositions=new Map();this.tracks=new Map();
+    assertLive('engine');this.rig=rig;this.ctx=null;this.ready=false;this.chains=new Map();this.reports=new Map();this.outputGates=new Map();this.captureRequests=new Map();this.micGeneration=0;this.inputsPaused=false;this.audioRequested=false;this.inputIntent={return:null,bluetooth:null,mic:false};this.lastPositions=new Map();this.tracks=new Map();
     this.meterData=new Float32Array(2048);this.settings=null;this.nextPcmId=1;this.useCount=0;this.spareBudget=SPARE_PCM_BYTES;this.spareFiles=SPARE_FILES;this.reportedBytes=0;this.relayed=[];this.residencyAt=-Infinity;
     this.testToneSource=null;this.testToneSourceKind=null;this.testNoiseBuffer=null;this.remoteDecks={};this.phonesDevice=null;this.masterDevice=null;
     this.loader=new TrackLoader({connect:()=>this.connectFeed(),relay:message=>this.relayToWorklet(message),onRestart:()=>this.loaderRestarted()});
   }
-  // Stop autoplay-enabled contexts before building; an already suspended WebKit
-  // context needs no extra suspend request (that promise can await its first start).
-  context() {if(!this.ctx){const Context=globalThis.AudioContext||globalThis.webkitAudioContext;this.ctx=new Context({latencyHint:'interactive'});this.rawCtx=this.ctx;this.initialSuspend=this.ctx.state==='running'?this.ctx.suspend():Promise.resolve();this.watchContext(this.ctx);}return this.ctx;}
+  // Request a real user suspension even for policy-suspended contexts: a later
+  // unrelated gesture must not auto-start audio. Only await an already-running
+  // context; WebKit can defer the other suspension promise until explicit ON.
+  context() {if(!this.ctx){const Context=globalThis.AudioContext||globalThis.webkitAudioContext;this.ctx=new Context({latencyHint:'interactive'});this.rawCtx=this.ctx;const wasRunning=this.ctx.state==='running',suspended=this.ctx.suspend();suspended.catch(error=>{this.initialSuspendError=error.message;});this.initialSuspend=wasRunning?suspended:Promise.resolve();this.watchContext(this.ctx);}return this.ctx;}
   watchContext(ctx) {ctx.addEventListener?.('statechange',()=>{if(ctx.state==='closed')this.ready=false;else if(this.ready)this.applyMixer();});}
-  unlock() {const ctx=this.context();return ctx.state==='suspended'?ctx.resume():Promise.resolve();}
+  requestAudio() {this.audioRequested=true;}
+  unlock() {this.requestAudio();const ctx=this.context();return ctx.state==='suspended'?ctx.resume():Promise.resolve();}
   init() {if(this.ready)return Promise.resolve(this);if(!this.initPromise)this.initPromise=this.build().catch(error=>{this.initPromise=null;throw error;});return this.initPromise;}
   async build() {
     const ctx=this.context();this.ctx=ctx;this.rawCtx=ctx;
@@ -36,7 +38,7 @@ export class AudioEngine {
     await this.initialSuspend;
     this.ready=true;this.loader.useRelay();this.handFeed();this.applyMixer();return this;
   }
-  async resume() {await this.init();await this.ctx.resume();return this;}
+  async resume() {this.requestAudio();await this.init();await this.ctx.resume();return this;}
   gain(value=1) {const node=stereo(this.ctx.createGain());node.gain.value=value;return node;}
   filter(type,hz) {const node=this.ctx.createBiquadFilter();node.type=type;node.frequency.value=hz;node.Q.value=.7;return node;}
   set(param,value,tau=.005) {if(!param||!Number.isFinite(value))return;param.setTargetAtTime(value,this.ctx.currentTime,tau);}
@@ -210,7 +212,7 @@ export class AudioEngine {
   }
   closeMic() {this.inputIntent.mic=false;this.stopMicCapture();}
   stopMicCapture() {this.micGeneration++;this.micCapture=this.stopCapture(this.micCapture);this.micStatus={state:'idle',reason:''};this.rig.mixer.mic.setCapture('idle','');}
-  pauseInputs() {this.inputsPaused=true;this.inputRestoration=null;this.routeCapture('return','',false,()=>[]);this.routeCapture('bluetooth','',false,()=>[]);this.stopMicCapture();}
+  pauseInputs() {this.audioRequested=false;this.inputsPaused=true;this.inputRestoration=null;this.routeCapture('return','',false,()=>[]);this.routeCapture('bluetooth','',false,()=>[]);this.stopMicCapture();}
   resumeInputs() {
     if(!this.inputsPaused)return this.inputRestoration;this.inputsPaused=false;const desired={...this.inputIntent};
     const restoration=Promise.all([desired.return!==null?this.setReturnInput(desired.return):null,desired.bluetooth!==null?this.setBluetoothInput(desired.bluetooth):null,desired.mic?this.openMic():null]);this.inputRestoration=restoration;
