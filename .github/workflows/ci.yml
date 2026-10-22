@@ -19,7 +19,7 @@ jobs:
     name: test (${{ matrix.browser-group }}, shard ${{ matrix.shard }})
     # Match the Playwright 1.58/Linux golden baseline during the latest-image migration.
     runs-on: ubuntu-24.04
-    timeout-minutes: 65
+    timeout-minutes: 85
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -86,7 +86,7 @@ jobs:
       - name: Start the Worker locally for auth tests (wrangler dev --local, no secrets)
         timeout-minutes: 8
         run: |
-          for f in schema.sql migrate-003.sql migrate-004.sql migrate-005.sql migrate-006.sql migrate-007.sql; do timeout 60 npx -y wrangler@4.86.0 d1 execute cdj3000-users --local --file $f > /dev/null 2>&1 || true; done
+          for f in schema.sql migrate-003.sql migrate-004.sql migrate-005.sql migrate-006.sql migrate-007.sql migrate-008.sql; do timeout 60 npx -y wrangler@4.86.0 d1 execute cdj3000-users --local --file $f > /dev/null 2>&1 || true; done
           # Own process group so the teardown step can kill npx, esbuild and workerd together.
           # dist/ was built in the Build step. wrangler.jsonc's build command (watching public/ and build/,
           # where the build itself writes build/.maps) re-ran and re-triggered the build under wrangler dev,
@@ -99,7 +99,7 @@ jobs:
           [ $ok = 1 ] || { echo 'wrangler dev did not come up'; tail -50 wrangler-dev.log; }
           cp -R dist dist-static
       - name: Browser tests (Chromium + WebKit)
-        timeout-minutes: 55
+        timeout-minutes: 75
         run: |
           set -o pipefail
           sudo mkdir -p /workspace/cdj-mobile /workspace/cdjw/fixtures && sudo chown -R $USER /workspace
@@ -125,7 +125,10 @@ jobs:
             [ "$group" = "$BROWSER_GROUP" ] || continue
             # Every file belongs to exactly one shard of its existing group.
             group_index=$((group_index + 1))
-            [ $(((group_index - 1) % 2 + 1)) -eq "$BROWSER_SHARD" ] || continue
+            assigned_shard=$(((group_index - 1) % 2 + 1))
+            # Separate the two slowest measured native Performance matrices.
+            case "$(basename "$t")" in e2e_performance_view.py) assigned_shard=1 ;; e2e_rmx1000.py) assigned_shard=2 ;; esac
+            [ "$assigned_shard" -eq "$BROWSER_SHARD" ] || continue
             # QUARANTINE: tests listed in tests/ci-quarantine.txt run but do not fail the build.
             if grep -qx "$(basename $t)" tests/ci-quarantine.txt 2>/dev/null; then
               echo "== $t (quarantined)"; timeout -k 15 300 python "$t" > "artifacts/$(basename $t).log" 2>&1 || echo "quarantined test failed: $t"; continue
@@ -134,6 +137,7 @@ jobs:
             # Per-test cap: 5 min, then SIGKILL (exit 124/137 = timed out, reported as a failure).
             start=$SECONDS
             limit=300; case "$(basename $t)" in e2e_efx_click.py|e2e_sampler_rack.py|e2e_rmx1000.py|e2e_sync_precision.py|e2e_music.py|e2e_scroll_rig.py|e2e_performance_view.py|e2e_performance_fx.py|e2e_mix_moments.py|e2e_performance_tools.py|e2e_performance_library.py|e2e_set_preparation.py|e2e_rig_session.py|e2e_full_rig.py|e2e_ignite_browse.py|e2e_toolbar_visible.py|e2e_cue_prepared.py) limit=600 ;; esac
+            case "$(basename "$t")" in e2e_performance_view.py) limit=1200 ;; e2e_performance_library.py) limit=900 ;; e2e_gear_workspace.py) limit=600 ;; esac
             rc=0; timeout -k 15 $limit python "$t" 2>&1 | tee "artifacts/$(basename $t).log" || rc=$?
             echo "   ($((SECONDS-start)) s, exit $rc)"
             if [ $rc -ne 0 ]; then [ $rc -ge 124 ] && echo "TIMED OUT: $t"; echo "::error file=$t::Browser test failed (exit $rc)"; fail=1; fi

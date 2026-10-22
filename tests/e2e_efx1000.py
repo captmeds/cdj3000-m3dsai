@@ -1,5 +1,5 @@
 from browser_support import CHROME, TEST_WORKSPACE, APP_URL
-# EFX-1000 in the rig: layout at the 6 sizes (no overlap with the decks/mixer, every
+# EFX-1000 in the rig: layout at the 6 sizes (below the mixer with no deck overlap, every
 # control inside the unit), the audio patch (MULTI I/O send -> unit -> insert return and
 # a channel on RETURN), panel controls, the FX tab on phones, MIDI MAP scope and the
 # settings that survive a reload. Chromium + WebKit. Screenshots: /workspace/cdj-mobile/.
@@ -16,7 +16,7 @@ LAYOUT = """(()=>{
   const r=(e)=>e.getBoundingClientRect(); const F=r(fx), M=r(mx);
   const overlap=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;
   const out=[...fx.querySelectorAll('button,.knob,.rotary,.efx-jogpad')].filter(n=>{const b=r(n);return b.left<F.left-1||b.right>F.right+1||b.top<F.top-1||b.bottom>F.bottom+1}).map(n=>n.textContent.slice(0,10));
-  return {above: F.bottom<=M.top+1, inCentre: fx.parentElement.classList.contains('rig-centre'), deckOverlap: decks.some(d=>overlap(r(d),F)), outside: out,
+  return {belowMixer: M.bottom<=F.top+1, inCentre: fx.parentElement.classList.contains('rig-centre'), deckOverlap: decks.some(d=>overlap(r(d),F)), outside: out,
           buttons: fx.querySelectorAll('button').length, w: F.width, h: F.height};
 })()"""
 
@@ -28,7 +28,7 @@ with sync_playwright() as p:
       pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
       pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig && window.__cdj.efxPanel'); pg.evaluate('document.fonts.ready'); pg.wait_for_timeout(300)
       lay = pg.evaluate(LAYOUT)
-      check(lay['above'] and lay['inCentre'] and not lay['deckOverlap'] and not lay['outside'] and lay['buttons'] >= 40, f'{name} {tag} layout {lay}')
+      check(lay['belowMixer'] and lay['inCentre'] and not lay['deckOverlap'] and not lay['outside'] and lay['buttons'] >= 40, f'{name} {tag} layout {lay}')
       # Phone portrait: the FX tab is tappable above the footer and frames the unit.
       portrait = pg.evaluate("document.body.classList.contains('phone-portrait')")
       if portrait:
@@ -74,7 +74,13 @@ with sync_playwright() as p:
         check(n >= 40, f'{name} {tag} midi map controls {n}')
         # MY SETTINGS persistence (browser store; the cloud copy rides the same snapshot).
         pg.evaluate(f"{U}.setKnob('jogMix', 0.9); {U}.setFootSw('BOTH')"); pg.wait_for_timeout(400)
+        try:pg.wait_for_function("(()=>{const s=JSON.parse(localStorage.getItem('cdj:efx1000:settings')||'null');return s?.jogMix===.9&&s?.footSw==='BOTH'&&s?.beatEffect==='FILTER'})()",timeout=5000)
+        except Exception:
+          print(name,tag,'EFX settings not persisted',pg.evaluate("localStorage.getItem('cdj:efx1000:settings')"),flush=True);raise
         pg.reload(); pg.wait_for_function('window.__cdj && window.__cdj.efx'); pg.wait_for_timeout(600)
+        try:pg.wait_for_function("__cdj.efx.jogMix===.9&&__cdj.efx.footSw==='BOTH'&&__cdj.efx.beatEffect==='FILTER'",timeout=5000)
+        except Exception:
+          print(name,tag,'EFX settings not restored',pg.evaluate("({saved:localStorage.getItem('cdj:efx1000:settings'),state:[__cdj.efx.jogMix,__cdj.efx.footSw,__cdj.efx.beatEffect]})"),flush=True);raise
         kept = pg.evaluate(f"[{U}.jogMix, {U}.footSw, {U}.beatEffect]")
         check(abs(kept[0] - 0.9) < 1e-6 and kept[1] == 'BOTH' and kept[2] == 'FILTER', f'{name} {tag} settings kept {kept}')
         pg.evaluate("localStorage.removeItem('cdj:efx1000:settings')")

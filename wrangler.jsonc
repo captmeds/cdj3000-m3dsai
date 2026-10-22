@@ -4,7 +4,7 @@
   "compatibility_date": "2026-05-01",
   "build": { "command": "node build/build.mjs", "watch_dir": ["public", "build"] },
   "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": true },
-  "routes": [{ "pattern": "cdj3000.m3dsai.com", "custom_domain": true }],
+  "routes": [{ "pattern": "cdj3000.m3dsai.com", "custom_domain": true }, { "pattern": "prodj3000.m3dsai.com", "custom_domain": true }],
   "d1_databases": [{ "binding": "DB", "database_name": "cdj3000-users", "database_id": "3d4c0464-bc3e-41e5-9453-8d5592ad74e2" }],
   "r2_buckets": [{ "binding": "MUSIC", "bucket_name": "djpro3000-user-music" }],
   "vars": { "CRM_BASE": "https://wa.m3dsai.com", "CRM_BUSINESS_ID": "d4a8b55a-9c5d-4a61-baf4-d914610a806f" },
