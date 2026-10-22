@@ -26,3 +26,9 @@ The replacements express these contracts anew; no renamed-source or cosmetic-onl
 - Existing Chromium and WebKit S2 controls, S3 codec decode and S3 file-load goldens passed.
 - New `e2e_residual_controls.py`: both browsers at six sizes, native mouse held for 120 ms on each side of a drag, native touch tap, meter DOM contract. Both passed. A temporary differential runner also compared full slider DOM/events against the frozen runtime.
 - Production build passed. Final integrated browser regression and source-overlap review remain the integration owner's responsibility; no deployment, physical-device claim, or notice removal occurs here.
+
+### Cross-platform numeric comparison correction
+
+Linux CI run `39834156325` reached the residual recording and reported differences below `8e-18` in plain fractional FFT chroma weights. The array hashes and discrete contracts in the displayed diff were unchanged. The residual test now permits at most `Number.EPSILON * max(1, |actual|, |expected|)` for finite, noninteger chroma coefficients within decoded analysis parts only: one binary64 epsilon on the unit signal scale. It does not round fixtures, regenerate recordings, normalize every numeric field, or relax integer chroma values. Structures, array lengths, hashes, strings, metadata, counts and all other numeric fields retain exact deep equality. Comparison guards exercise accepted roundoff and rejected material coefficient, integer, hash and structural changes. Product source and frozen fixtures are unchanged by this correction; a fresh Linux CI result is still required.
+
+Local correction validation: the complete 198-entry suite passes with both Node `v26.11.1` and cached Node `v24.21.0`, with zero skips. No browser contexts were opened for this test-only change.
