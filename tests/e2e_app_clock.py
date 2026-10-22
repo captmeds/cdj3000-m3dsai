@@ -17,9 +17,9 @@ with sync_playwright() as p:
     node=page.locator(selector);node.scroll_into_view_if_needed();r=node.bounding_box();x,y=r['x']+r['width']/2,r['y']+r['height']/2
     page.mouse.move(x,y);page.mouse.down();page.wait_for_timeout(120);page.mouse.up();page.wait_for_timeout(90)
    press('[data-view=A]');page.wait_for_timeout(200)
-   before=page.evaluate("({position:__cdj.rig.deckA.position,time:__cdj.engine.ctx.currentTime,rate:__cdj.rig.deckA.rate,pixels:__cdj.deckPanels.get('A').display.toDataURL()})")
-   press('[data-midi-scope=deckA] .transport-play');before=page.evaluate("({position:__cdj.rig.deckA.position,time:__cdj.engine.ctx.currentTime,rate:__cdj.rig.deckA.rate,pixels:__cdj.deckPanels.get('A').display.toDataURL()})");page.wait_for_timeout(900)
-   after=page.evaluate("({position:__cdj.rig.deckA.position,time:__cdj.engine.ctx.currentTime,rate:__cdj.rig.deckA.rate,pixels:__cdj.deckPanels.get('A').display.toDataURL()})")
+   before=page.evaluate("async()=>new Promise(resolve=>requestAnimationFrame(()=>resolve({position:__cdj.rig.deckA.position,time:__cdj.engine.ctx.currentTime,rate:__cdj.rig.deckA.rate,pixels:__cdj.deckPanels.get('A').display.toDataURL()})))")
+   press('[data-midi-scope=deckA] .transport-play');before=page.evaluate("async()=>new Promise(resolve=>requestAnimationFrame(()=>resolve({position:__cdj.rig.deckA.position,time:__cdj.engine.ctx.currentTime,rate:__cdj.rig.deckA.rate,pixels:__cdj.deckPanels.get('A').display.toDataURL()})))");page.wait_for_timeout(900)
+   after=page.evaluate("async()=>new Promise(resolve=>requestAnimationFrame(()=>resolve({position:__cdj.rig.deckA.position,time:__cdj.engine.ctx.currentTime,rate:__cdj.rig.deckA.rate,pixels:__cdj.deckPanels.get('A').display.toDataURL()})))")
    assert .65<after['position']-before['position']<1.8,(name,w,before['position'],after['position'])
    assert abs((after['position']-before['position'])-(after['time']-before['time'])*after['rate'])<.08,(name,w,'audio/model elapsed mismatch',before['position'],after['position'],before['time'],after['time'],after['rate'])
    assert before['pixels']!=after['pixels'],(name,'display did not follow transport')
