@@ -331,10 +331,16 @@ export function mixerHeldControls() {
   return MIXER_HELD_CONTROLS.map((h) => ({ ...h }));
 }
 
-function unit(v, fallback = 0) {
+function unit(v) {
+  return clamp(Number(v), 0, 1);
+}
+
+function nearest(list, v, current, finiteOnly = false) {
   const n = Number(v);
-  if (!Number.isFinite(n)) return fallback;
-  return clamp(n, 0, 1);
+  if (Number.isNaN(n) || (finiteOnly && !Number.isFinite(n))) return current;
+  let best = list[0];
+  for (const o of list) if (Math.abs(o - n) < Math.abs(best - n)) best = o;
+  return best;
 }
 
 function pickList(list, value, fallback) {
@@ -351,27 +357,19 @@ function eqGain(db) {
   return dbToGain(db);
 }
 
+// The three crossfader curves of the manual; past the cut point on steep the far side falls linearly.
 const STEEP_CUT = 0.7;
 
 function crossfaderGainsFor(pos, curve) {
-  const x = clamp(Number(pos) || 0, -1, 1);
-  if (curve === 'gradual') {
-    return { a: 0.5 * (1 - x), b: 0.5 * (1 + x) };
-  }
-  if (curve === 'intermediate') {
+  if (curve === 'steep') {
     return {
-      a: x < 0 ? 1 : 1 - x,
-      b: x > 0 ? 1 : 1 + x,
+      a: pos <= STEEP_CUT ? 1 : (1 - pos) / (1 - STEEP_CUT),
+      b: pos >= -STEEP_CUT ? 1 : (1 + pos) / (1 - STEEP_CUT),
     };
   }
-  // steep: full both near centre; cut the leaving side past ±0.7
-  let a = 1;
-  let b = 1;
-  if (x > STEEP_CUT) a = clamp(1 - (x - STEEP_CUT) / (1 - STEEP_CUT), 0, 1);
-  if (x < -STEEP_CUT) b = clamp(1 - (-STEEP_CUT - x) / (1 - STEEP_CUT), 0, 1);
-  if (x >= 1) a = 0;
-  if (x <= -1) b = 0;
-  return { a, b };
+  const t = (pos + 1) / 2;
+  if (curve === 'gradual') return { a: 1 - t, b: t };
+  return { a: t <= 0.5 ? 1 : 2 * (1 - t), b: t >= 0.5 ? 1 : 2 * t };
 }
 
 export class LinkCue {
@@ -379,29 +377,28 @@ export class LinkCue {
     this.held = false;
     this.deckId = null;
     this.monitoring = null;
-    this._armed = null;
   }
   arm(deckId) {
-    this._armed = deckId ?? null;
+    this.deckId = deckId;
     return deckId;
   }
   armedFor(deckId) {
     return this.held && this.deckId === deckId;
   }
   press(deckId) {
+    if (deckId != null) this.deckId = deckId;
     this.held = true;
-    this.deckId = deckId ?? null;
-    return this.toJSON();
+    return true;
   }
   release() {
     this.held = false;
-    return this.toJSON();
+    return false;
   }
-  touchCueAt(_pos, _deckId) {
-    return this.toJSON();
+  touchCueAt() {
+    return null;
   }
-  releaseTouchCue(_deckId) {
-    return this.toJSON();
+  releaseTouchCue() {
+    return null;
   }
   toJSON() {
     return { held: this.held, deckId: this.deckId, monitoring: this.monitoring };
@@ -420,23 +417,22 @@ export class MixerChannel {
     return 1 - (1 - t) ** 3;
   }
 
-  constructor(index, mixer) {
+  constructor(index) {
     this.index = index;
     this.name = `CH${index + 1}`;
-    this.mixer = mixer;
     this.trimDb = 0;
-    this.trimGain = 1;
     this.eq = { high: 0, mid: 0, low: 0 };
-    this.eqGains = { high: 1, mid: 1, low: 1 };
     this.fader = 1;
     this.faderCurve = 'gradual';
-    this.faderGain = 1;
     this.cueA = false;
     this.cueB = false;
     this.crossfaderAssign = 'THRU';
     this.colorFx = 0;
     this.source = this.name;
     this.inputSource = RIG_INPUT_SOURCE;
+    this.trimGain = 1;
+    this.eqGains = { high: 1, mid: 1, low: 1 };
+    this.faderGain = 1;
   }
 
   get cue() {
@@ -444,7 +440,7 @@ export class MixerChannel {
   }
 
   get inputSourceGain() {
-    return 1;
+    return this.inputSource === RIG_INPUT_SOURCE ? 1 : 0;
   }
 
   get gainChain() {
@@ -465,31 +461,26 @@ export class MixerChannel {
 
   recompute() {
     this.trimGain = dbToGain(this.trimDb);
-    this.eqGains = {
-      high: eqGain(this.eq.high),
-      mid: eqGain(this.eq.mid),
-      low: eqGain(this.eq.low),
-    };
+    this.eqGains = { high: dbToGain(this.eq.high), mid: dbToGain(this.eq.mid), low: dbToGain(this.eq.low) };
     this.faderGain = MixerChannel.faderGainFor(this.fader, this.faderCurve);
-    if (!Number.isFinite(this.faderGain)) this.faderGain = 0;
-    return this.gainChain;
+    return this;
   }
 
   setTrimDb(db) {
-    this.trimDb = snapDb(db, TRIM_MIN_DB, TRIM_MAX_DB, this.trimDb);
+    this.trimDb = clamp(Number(db), TRIM_MIN_DB, TRIM_MAX_DB);
     this.recompute();
     return this.trimDb;
   }
 
   setEq(band, db) {
-    if (!['high', 'mid', 'low'].includes(band)) return this.eq;
-    this.eq[band] = snapDb(db, EQ_MIN_DB, EQ_MAX_DB, this.eq[band]);
+    if (band !== 'high' && band !== 'mid' && band !== 'low') return null;
+    this.eq[band] = clamp(Number(db), EQ_MIN_DB, EQ_MAX_DB);
     this.recompute();
-    return this.eq;
+    return this.eq[band];
   }
 
   setFader(v) {
-    this.fader = unit(v, this.fader);
+    this.fader = unit(v);
     this.recompute();
     return this.fader;
   }
@@ -517,7 +508,7 @@ export class MixerChannel {
   }
 
   setColorFx(v) {
-    this.colorFx = unit(v, this.colorFx);
+    this.colorFx = clamp(Number(v), -1, 1);
     return this.colorFx;
   }
 
@@ -525,31 +516,10 @@ export class MixerChannel {
     this.inputSource = pickList(INPUT_SOURCES, src, this.inputSource);
     return this.inputSource;
   }
-
-  toJSON() {
-    return {
-      index: this.index,
-      name: this.name,
-      trimDb: this.trimDb,
-      eq: { ...this.eq },
-      fader: this.fader,
-      faderCurve: this.faderCurve,
-      cueA: this.cueA,
-      cueB: this.cueB,
-      crossfaderAssign: this.crossfaderAssign,
-      colorFx: this.colorFx,
-      source: this.source,
-      inputSource: this.inputSource,
-      trimGain: this.trimGain,
-      eqGains: { ...this.eqGains },
-      faderGain: this.faderGain,
-    };
-  }
 }
 
 export class MicSection {
-  constructor(mixer) {
-    this.mixer = mixer;
+  constructor() {
     this.micOn = false;
     this.pushToTalk = false;
     this.levels = { mic1: 0.7, mic2: 0.7 };
@@ -566,36 +536,30 @@ export class MicSection {
     this.echoBeats = 1;
     this.phantom = false;
     this.phantomLock = 'LOCKED';
-    this.capture = 'idle';
-    this.captureState = false;
+    this.capture = false;
+    this.captureState = 'idle';
     this.captureReason = '';
     this.signal = 0;
   }
 
   get on() {
-    return this.micOn;
-  }
-  set on(v) {
-    this.micOn = Boolean(v);
+    return this.micOn || this.pushToTalk;
   }
 
   get ducking() {
-    return Boolean(this.micOn && this.talkover);
+    return Boolean(this.on && this.talkover);
   }
 
   get duckDb() {
-    if (!this.ducking) return 0;
-    if (this.talkoverLevelDb == null || !Number.isFinite(this.talkoverLevelDb)) return null;
-    return this.talkoverLevelDb;
+    return this.ducking ? this.talkoverLevelDb : 0;
   }
 
   get duckGain() {
-    const db = this.duckDb;
-    if (db == null) return this.ducking ? 0 : 1;
-    return dbToGain(db);
+    return dbToGain(this.duckDb);
   }
 
   inputGains() {
+    if (!this.on) return { mic1: 0, mic2: 0 };
     return { ...this.levels };
   }
 
@@ -610,21 +574,20 @@ export class MicSection {
   }
 
   setLevel(input, level) {
-    if (!MIC_INPUTS.includes(input)) return this.levels;
-    this.levels[input] = unit(level, this.levels[input]);
-    return this.levels;
+    if (!MIC_INPUTS.includes(input)) return null;
+    this.levels[input] = unit(level);
+    return this.levels[input];
   }
 
   setEq(band, db) {
-    if (!['high', 'low'].includes(band)) return this.eq;
-    this.eq[band] = snapDb(db, MIC_EQ_MIN_DB, MIC_EQ_MAX_DB, this.eq[band]);
+    if (band !== 'high' && band !== 'low') return null;
+    this.eq[band] = clamp(Number(db), MIC_EQ_MIN_DB, MIC_EQ_MAX_DB);
     this.eqGains[band] = dbToGain(this.eq[band]);
-    return this.eq;
+    return this.eq[band];
   }
 
   setLowCut(v) {
-    if (v === true || v === 'ON') this.lowCut = true;
-    else if (v === false || v === 'OFF') this.lowCut = false;
+    this.lowCut = Boolean(v);
     return this.lowCut;
   }
 
@@ -639,39 +602,18 @@ export class MicSection {
   }
 
   setTalkoverLevelDb(db) {
-    if (db === -Infinity || db === '-INF' || db === null) {
-      this.talkoverLevelDb = null;
-      return this.talkoverLevelDb;
-    }
-    const n = Number(db);
-    if (!Number.isFinite(n)) return this.talkoverLevelDb;
-    // snap to allowed list if close
-    let best = TALKOVER_DEFAULT_DB;
-    let bestD = Infinity;
-    for (const opt of TALKOVER_LEVELS_DB) {
-      if (opt == null || !Number.isFinite(opt)) continue;
-      const d = Math.abs(opt - n);
-      if (d < bestD) {
-        bestD = d;
-        best = opt;
-      }
-    }
-    if (n < -30) {
-      this.talkoverLevelDb = null;
-      return this.talkoverLevelDb;
-    }
-    this.talkoverLevelDb = best;
+    this.talkoverLevelDb = nearest(TALKOVER_LEVELS_DB, db, this.talkoverLevelDb);
     return this.talkoverLevelDb;
   }
 
   setPhantom(on) {
-    if (this.phantomLock === 'LOCKED') return false;
-    this.phantom = Boolean(on);
+    this.phantom = this.phantomLock === 'LOCKED' ? false : Boolean(on);
     return this.phantom;
   }
 
   setPhantomLock(lock) {
     this.phantomLock = pickList(PHANTOM_LOCKS, lock, this.phantomLock);
+    if (this.phantomLock === 'LOCKED') this.phantom = false;
     return this.phantomLock;
   }
 
@@ -681,16 +623,13 @@ export class MicSection {
   }
 
   setFx(type) {
-    if (type == null || type === 'OFF') {
-      this.fx = null;
-      return this.fx;
-    }
-    this.fx = pickList(MIC_FX_TYPES, type, this.fx);
+    if (type == null || type === 'OFF') this.fx = null;
+    else if (MIC_FX_TYPES.includes(type)) this.fx = type;
     return this.fx;
   }
 
   setFxParameter(v) {
-    this.fxParameter = unit(v, this.fxParameter);
+    this.fxParameter = unit(v);
     return this.fxParameter;
   }
 
@@ -700,61 +639,38 @@ export class MicSection {
   }
 
   setReverbParameter(v) {
-    this.reverbParameter = unit(v, this.reverbParameter);
+    this.reverbParameter = unit(v);
     return this.reverbParameter;
   }
 
   setEchoBeats(beats) {
-    const n = Number(beats);
-    if (!Number.isFinite(n)) return this.echoBeats;
-    let best = this.echoBeats;
-    let bestD = Infinity;
-    for (const opt of MIC_ECHO_BEATS) {
-      const d = Math.abs(opt - n);
-      if (d < bestD) {
-        bestD = d;
-        best = opt;
-      }
-    }
-    this.echoBeats = best;
+    if (MIC_ECHO_BEATS.includes(beats)) this.echoBeats = beats;
     return this.echoBeats;
   }
 
   cycleEchoBeats(dir = 1) {
-    const d = Math.trunc(Number(dir) || 1);
-    const i = MIC_ECHO_BEATS.indexOf(this.echoBeats);
-    const idx = ((i < 0 ? 0 : i) + d + MIC_ECHO_BEATS.length * 8) % MIC_ECHO_BEATS.length;
-    this.echoBeats = MIC_ECHO_BEATS[idx];
+    const n = MIC_ECHO_BEATS.length;
+    const i = MIC_ECHO_BEATS.indexOf(this.echoBeats) + Number(dir);
+    this.echoBeats = MIC_ECHO_BEATS[((i % n) + n) % n];
     return this.echoBeats;
   }
 
   setSignal(v) {
-    this.signal = unit(v, 0);
+    this.signal = unit(v);
     return this.signal;
   }
 
-  setCapture(v) {
-    if (v === true || v === 'true') {
-      this.capture = 'idle';
-      this.captureState = true;
-      this.captureReason = '';
-      return true;
-    }
-    if (v === 'denied') {
-      this.capture = 'denied';
-      this.captureState = false;
-      this.captureReason = 'denied';
-      return 'denied';
-    }
-    this.capture = 'idle';
-    this.captureState = false;
-    this.captureReason = '';
-    return this.capture;
+  setCapture(state, reason = '') {
+    this.captureState = state;
+    this.capture = state === 'live';
+    this.captureReason = reason;
+    if (!this.capture) this.signal = 0;
+    return state;
   }
 
   toJSON() {
     return {
-      on: this.micOn,
+      on: this.on,
       micOn: this.micOn,
       pushToTalk: this.pushToTalk,
       levels: { ...this.levels },
@@ -771,7 +687,7 @@ export class MicSection {
       echoBeats: this.echoBeats,
       phantom: this.phantom,
       phantomLock: this.phantomLock,
-      capture: this.capture,
+      capture: this.captureState,
       captureReason: this.captureReason,
       signal: this.signal,
     };
@@ -779,19 +695,17 @@ export class MicSection {
 }
 
 export class Mixer {
-  constructor(opts = {}) {
-    assertLive?.();
+  constructor(channelCount = 4) {
+    assertLive('mixer');
     this.crossfader = 0;
     this.crossfaderCurve = 'gradual';
     this.eqCurve = 'ISOLATOR';
     this.masterLevel = 0.8;
     this.masterMono = false;
     this.masterAttenuationDb = 0;
-    this.masterFormat = 'STEREO';
     this.boothLevel = 0.8;
     this.boothMono = false;
     this.boothAttenuationDb = 0;
-    this.boothFormat = 'STEREO';
     this.boothMuteWhenMicOn = false;
     this.boothEq = { high: 0, low: 0 };
     this.boothEqGains = { high: 1, low: 1 };
@@ -801,8 +715,8 @@ export class Mixer {
     this.centerLock = false;
     this.faderStart = false;
     this.crossfaderStart = false;
-    this.peakHold = Boolean(opts.peakHold);
-    this.channelMeters = [0, 0, 0, 0];
+    this.peakHold = false;
+    
     this.masterMeter = { left: 0, right: 0 };
     this.insert = {
       engaged: false,
@@ -814,10 +728,11 @@ export class Mixer {
       A: { mix: 0, level: 0.7, monoSplit: false, cueMaster: false },
       B: { mix: 0, level: 0.7, monoSplit: false, cueMaster: false },
     };
-    this.channels = [0, 1, 2, 3].map((i) => new MixerChannel(i, this));
-    this.mic = new MicSection(this);
+    this.channels = Array.from({ length: channelCount }, (_, i) => new MixerChannel(i));
+    this.channelMeters = this.channels.map(() => 0);
+    this.mic = new MicSection();
     this.linkCue = new LinkCue();
-    this.beatFx = new BeatFx(opts.bpm != null ? { bpm: opts.bpm } : { bpm: 120 });
+    this.beatFx = new BeatFx({ bpm: 120 });
     for (const ch of this.channels) ch.recompute();
   }
 
@@ -834,10 +749,10 @@ export class Mixer {
     return this.boothLevel;
   }
   get boothOutputGain() {
-    return this.boothLevel * this.boothAttenuationGain;
+    return this.boothMuted ? 0 : this.boothLevel * this.boothAttenuationGain;
   }
   get boothMuted() {
-    return Boolean(this.boothMuteWhenMicOn && this.mic?.micOn);
+    return Boolean(this.boothMuteWhenMicOn && this.mic.on);
   }
   get channelFadersUp() {
     return this.channels.reduce((n, ch) => n + (ch.fader > 0 ? 1 : 0), 0);
@@ -846,37 +761,34 @@ export class Mixer {
     return HEADPHONE_SECTIONS.some((s) => this.headphones[s].monoSplit);
   }
   get insertOn() {
-    return Boolean(this.insert.engaged);
+    return Boolean(this.insert.engaged) && !this.insertAutoOff;
   }
+  // The insert drops out when a routed channel is itself fed from the return input (feedback guard).
   get insertAutoOff() {
-    return Boolean(this.insert.autoOff);
+    return this.channels.some((ch, i) => ch.inputSource === 'RETURN' && this.#insertRoutes(i));
   }
   get insertReturnGain() {
     return this.insert.engaged ? 1 : 0;
   }
   get beatFxSendMaster() {
-    const r = beatFxRouting(this.beatFx?.channel);
-    return r?.channel === 'MASTER' ? 1 : 0;
+    return this.beatFx.channel === 'MASTER' ? 1 : 0;
   }
   get beatFxSendMic() {
-    const r = beatFxRouting(this.beatFx?.channel);
-    return r?.channel === 'MIC' ? 1 : 0;
+    return this.beatFx.channel === 'MIC' ? 1 : 0;
   }
   get beatFxBalance() {
-    return this.beatFx?.active ? beatFxBalanceGains?.(0.5)?.wet ?? Math.SQRT1_2 : 1;
+    const fx = this.beatFx;
+    if (!fx.active || !BEAT_FX_BALANCE_TYPES.includes(fx.type)) return 1;
+    return beatFxBalanceGains(fx.level).dry;
   }
   get beatFxReturnGain() {
-    return this.beatFx?.active ? 1 : 0;
+    return 1;
   }
   get beatFxMasterDryGain() {
-    return this.beatFx?.active && beatFxRouting(this.beatFx.channel)?.channel === 'MASTER'
-      ? Math.SQRT1_2
-      : 1;
+    return this.beatFxSendMaster ? this.beatFxBalance : 1;
   }
   get beatFxMicDryGain() {
-    return this.beatFx?.active && beatFxRouting(this.beatFx.channel)?.channel === 'MIC'
-      ? Math.SQRT1_2
-      : 1;
+    return this.beatFxSendMic ? this.beatFxBalance : 1;
   }
   get micEchoSeconds() {
     const bpm = Number(this.beatFx?.bpm) || 120;
@@ -884,8 +796,7 @@ export class Mixer {
   }
 
   setCrossfader(v) {
-    const n = Number(v);
-    this.crossfader = Number.isFinite(n) ? clamp(n, -1, 1) : this.crossfader;
+    this.crossfader = clamp(Number(v), -1, 1);
     return this.crossfader;
   }
   setCrossfaderCurve(c) {
@@ -899,12 +810,12 @@ export class Mixer {
   }
   setFaderCurve(c) {
     const curve = pickList(FADER_CURVES, c, null);
-    if (!curve) return this.channels[0]?.faderCurve;
+    if (!curve) return this.channels[0]?.faderCurve ?? null;
     for (const ch of this.channels) ch.setFaderCurve(curve);
     return curve;
   }
   setMasterLevel(v) {
-    this.masterLevel = unit(v, this.masterLevel);
+    this.masterLevel = unit(v);
     return this.masterLevel;
   }
   setMasterMono(v) {
@@ -912,31 +823,15 @@ export class Mixer {
     return this.masterMono;
   }
   setMasterFormat(f) {
-    this.masterFormat = pickList(OUTPUT_FORMATS, f, this.masterFormat);
-    this.masterMono = this.masterFormat === 'MONO';
-    return this.masterFormat;
+    if (OUTPUT_FORMATS.includes(f)) this.masterMono = f === 'MONO';
+    return this.masterMono ? 'MONO' : 'STEREO';
   }
   setMasterAttenuationDb(db) {
-    this.masterAttenuationDb = pickList(OUTPUT_ATTENUATION_DB, Number(db), this.masterAttenuationDb);
-    if (!OUTPUT_ATTENUATION_DB.includes(this.masterAttenuationDb)) {
-      const n = Number(db);
-      if (Number.isFinite(n)) {
-        let best = 0;
-        let bestD = Infinity;
-        for (const opt of OUTPUT_ATTENUATION_DB) {
-          const d = Math.abs(opt - n);
-          if (d < bestD) {
-            bestD = d;
-            best = opt;
-          }
-        }
-        this.masterAttenuationDb = best;
-      }
-    }
+    this.masterAttenuationDb = nearest(OUTPUT_ATTENUATION_DB, db, this.masterAttenuationDb, true);
     return this.masterAttenuationDb;
   }
   setBoothLevel(v) {
-    this.boothLevel = unit(v, this.boothLevel);
+    this.boothLevel = unit(v);
     return this.boothLevel;
   }
   setBoothMono(v) {
@@ -944,82 +839,72 @@ export class Mixer {
     return this.boothMono;
   }
   setBoothFormat(f) {
-    this.boothFormat = pickList(OUTPUT_FORMATS, f, this.boothFormat);
-    this.boothMono = this.boothFormat === 'MONO';
-    return this.boothFormat;
+    if (OUTPUT_FORMATS.includes(f)) this.boothMono = f === 'MONO';
+    return this.boothMono ? 'MONO' : 'STEREO';
   }
   setBoothAttenuationDb(db) {
-    const n = Number(db);
-    if (!Number.isFinite(n)) return this.boothAttenuationDb;
-    let best = this.boothAttenuationDb;
-    let bestD = Infinity;
-    for (const opt of OUTPUT_ATTENUATION_DB) {
-      const d = Math.abs(opt - n);
-      if (d < bestD) {
-        bestD = d;
-        best = opt;
-      }
-    }
-    this.boothAttenuationDb = best;
+    this.boothAttenuationDb = nearest(OUTPUT_ATTENUATION_DB, db, this.boothAttenuationDb, true);
     return this.boothAttenuationDb;
   }
   setBoothMuteWhenMicOn(v) {
-    if (v === true || v === 'ON') this.boothMuteWhenMicOn = true;
-    else if (v === false || v === 'OFF') this.boothMuteWhenMicOn = false;
-    return this.boothMuteWhenMicOn ? 'ON' : 'OFF';
+    this.boothMuteWhenMicOn = Boolean(v);
+    return this.boothMuteWhenMicOn;
   }
   setBoothEq(band, db) {
-    if (!['high', 'low'].includes(band)) return this.boothEq;
-    this.boothEq[band] = snapDb(db, BOOTH_EQ_MIN_DB, BOOTH_EQ_MAX_DB, this.boothEq[band]);
+    if (band !== 'high' && band !== 'low') return null;
+    this.boothEq[band] = clamp(Number(db), BOOTH_EQ_MIN_DB, BOOTH_EQ_MAX_DB);
     this.boothEqGains[band] = dbToGain(this.boothEq[band]);
-    return this.boothEq;
+    return this.boothEq[band];
   }
   setColorFxType(type) {
-    this.colorFxType = pickList(SOUND_COLOR_FX, type, this.colorFxType);
+    if (SOUND_COLOR_FX.includes(type)) this.colorFxType = type;
     return this.colorFxType;
   }
   setColorFxParameter(v) {
-    this.colorFxParameter = unit(v, this.colorFxParameter);
+    this.colorFxParameter = unit(v);
     return this.colorFxParameter;
   }
   cycleColorFxType(dir = 1) {
-    const d = Math.trunc(Number(dir) || 1);
-    const i = SOUND_COLOR_FX.indexOf(this.colorFxType);
-    const idx = ((i < 0 ? 0 : i) + d + SOUND_COLOR_FX.length * 8) % SOUND_COLOR_FX.length;
-    this.colorFxType = SOUND_COLOR_FX[idx];
+    const n = SOUND_COLOR_FX.length;
+    const i = SOUND_COLOR_FX.indexOf(this.colorFxType) + Number(dir);
+    this.colorFxType = SOUND_COLOR_FX[((i % n) + n) % n];
     return this.colorFxType;
   }
-  toggleColorFxType() {
-    return this.cycleColorFxType(1);
+  toggleColorFxType(type) {
+    if (!SOUND_COLOR_FX.includes(type)) return this.colorFxType;
+    if (this.colorFxEnabled && this.colorFxType === type) {
+      this.colorFxEnabled = false;
+      return null;
+    }
+    this.colorFxType = type;
+    this.colorFxEnabled = true;
+    return type;
   }
   setCenterLock(on) {
     this.centerLock = Boolean(on);
     return this.centerLock;
   }
   setMonoSplit(section, on) {
-    if (section === true || section === false || section === 0 || section === 1) {
-      // legacy: apply to A
-      this.headphones.A.monoSplit = Boolean(section);
-      return this.headphones.A.monoSplit;
-    }
     if (!HEADPHONE_SECTIONS.includes(section)) return null;
     this.headphones[section].monoSplit = Boolean(on);
     return this.headphones[section].monoSplit;
   }
   setHeadphoneLevel(section, level) {
-    const s = HEADPHONE_SECTIONS.includes(section) ? section : 'A';
-    this.headphones[s].level = unit(level, this.headphones[s].level);
-    return this.headphones[s].level;
+    const s = this.headphones[section];
+    if (!HEADPHONE_SECTIONS.includes(section)) return null;
+    s.level = unit(level);
+    return s.level;
   }
   setHeadphoneMix(section, mix) {
-    const s = HEADPHONE_SECTIONS.includes(section) ? section : 'A';
-    this.headphones[s].mix = unit(mix, this.headphones[s].mix);
-    return this.headphones[s].mix;
+    const s = this.headphones[section];
+    if (!HEADPHONE_SECTIONS.includes(section)) return null;
+    s.mix = unit(mix);
+    return s.mix;
   }
   setCueMaster(section, on) {
-    const s = HEADPHONE_SECTIONS.includes(section) ? section : 'A';
-    this.headphones[s].cueMaster = Boolean(on);
-    return this.headphones[s].cueMaster;
+    if (!HEADPHONE_SECTIONS.includes(section)) return null;
+    this.headphones[section].cueMaster = Boolean(on);
+    return this.headphones[section].cueMaster;
   }
   setInsert(on) {
     this.insert.engaged = Boolean(on);
@@ -1038,16 +923,17 @@ export class Mixer {
     return this.insert.sendChannel;
   }
   setInsertSendLevel(v) {
-    this.insert.sendLevel = unit(v, this.insert.sendLevel);
+    this.insert.sendLevel = unit(v);
     return this.insert.sendLevel;
   }
   setBpm(bpm) {
-    return this.beatFx?.setMeasuredBpm?.(bpm) ?? this.beatFx?.bpm;
+    this.beatFx.setMeasuredBpm(bpm);
+    return this.beatFx.bpm;
   }
   setLinkCue(held, deckId) {
     if (held) this.linkCue.press(deckId);
     else this.linkCue.release();
-    return this.linkCue.toJSON();
+    return Boolean(held);
   }
   touchCueAt(pos, deckId) {
     return this.linkCue.touchCueAt(pos, deckId);
@@ -1062,116 +948,111 @@ export class Mixer {
 
   channelLevel(i) {
     const ch = this.channels[i];
-    if (!ch) return 0;
-    return this.masterLevel * ch.faderGain * ch.trimGain;
+    if (!ch || this.insertReplacesChannel(i)) return 0;
+    const g = ch.eqGains;
+    const eq = (g.high + g.mid + g.low) / 3;
+    return this.masterLevel * ch.trimGain * eq * ch.faderGain * this.gainForChannel(i) * ch.inputSourceGain;
   }
 
   gainForChannel(i) {
-    if (typeof i === 'number' && this.channels[i]) {
-      const ch = this.channels[i];
-      const xf = this.crossfaderGains();
-      let xg = 1;
-      if (ch.crossfaderAssign === 'A') xg = xf.a;
-      else if (ch.crossfaderAssign === 'B') xg = xf.b;
-      return ch.faderGain * ch.trimGain * xg;
-    }
-    return 0;
+    const ch = this.channels[i];
+    if (!ch) return 0;
+    const xf = this.crossfaderGains();
+    if (ch.crossfaderAssign === 'A') return xf.a;
+    if (ch.crossfaderAssign === 'B') return xf.b;
+    return 1;
   }
 
-  headphoneGains() {
-    const s = this.headphones.A;
-    const mix = s.mix;
-    const lvl = s.level;
-    const cue = Math.sqrt(1 - mix) * lvl;
-    const master = Math.sqrt(mix) * lvl;
-    return { cue, master };
+  headphoneGains(section = 'A') {
+    const s = this.headphones[section] ?? this.headphones.A;
+    const angle = (s.mix * Math.PI) / 2;
+    return { cue: Math.cos(angle) * s.level, master: Math.sin(angle) * s.level };
   }
 
   monitorGains() {
-    const hg = this.headphoneGains();
-    // cue path sums channel cue contributions + headphone cue
-    let cueExtra = 0;
-    for (const ch of this.channels) {
-      if (ch.cueA || ch.cueB) cueExtra += 0.25;
-    }
-    return { cue: hg.cue + (this.channels.some((c) => c.cueA) ? 0.7 : 0), master: hg.master };
+    const a = this.headphoneGains('A');
+    const b = this.headphoneGains('B');
+    return { cue: a.cue + b.cue, master: a.master + b.master };
   }
 
   monoSplitGains() {
     const active = this.monoSplitActive;
+    const { A, B } = this.headphones;
     return {
       active,
-      left: { cueA: this.headphones.A.level, cueB: 0 },
-      right: {
-        cueA: 0,
-        cueB: this.headphones.B.level,
-        master: this.headphones.A.monoSplit || this.headphones.B.monoSplit ? this.headphones.A.level : 0,
-      },
+      left: { cueA: active ? A.level : 0, cueB: 0 },
+      right: { cueA: 0, cueB: active ? B.level : 0, master: active ? A.level : 0 },
     };
   }
 
   cueMasterSend(section) {
-    const s = HEADPHONE_SECTIONS.includes(section) ? section : 'A';
-    return this.headphones[s].cueMaster ? 1 : 0;
+    return this.headphones[section]?.cueMaster ? 1 : 0;
   }
 
-  cueSend(section) {
-    // Position of cue/master blend is the mix value when any channel is cued on that side; else 0.
-    const s = HEADPHONE_SECTIONS.includes(section) ? section : null;
-    if (!s) return 0;
-    const cued = this.channels.some((ch) => (s === 'A' ? ch.cueA : ch.cueB));
-    return cued ? this.headphones[s].mix : 0;
+  cueSend(channelIndex) {
+    return this.channels[channelIndex]?.cueA ? 1 : 0;
   }
 
   colorFxParameters(channelIndex) {
-    if (channelIndex == null || channelIndex === true) return null;
     const ch = this.channels[channelIndex];
     if (!ch) return null;
+    if (!this.colorFxEnabled) return { mode: 'bypass', amount: 0 };
     return soundColorParameters(this.colorFxType, ch.colorFx, this.colorFxParameter);
   }
 
   beatFxSendGain(channelIndex) {
-    const r = beatFxRouting(this.beatFx?.channel);
-    if (!r) return 0;
-    if (typeof channelIndex === 'number') {
-      if (r.channelIndex === channelIndex) return 1;
-      if (r.side === 'A' || r.side === 'B') {
-        return this.channels[channelIndex]?.crossfaderAssign === r.side ? 1 : 0;
-      }
-      return 0;
+    const sel = this.beatFx.channel;
+    if (typeof channelIndex !== 'number') return 0;
+    if (sel === `CH${channelIndex + 1}`) return 1;
+    if (sel === 'CF.A' || sel === 'CF.B') {
+      return this.channels[channelIndex]?.crossfaderAssign === sel.slice(3) ? 1 : 0;
     }
     return 0;
   }
 
   beatFxDryGain(channelIndex) {
-    if (!this.beatFx?.active) return 1;
-    if (this.beatFxSendGain(channelIndex) > 0) return Math.SQRT1_2;
-    return 1;
+    return this.beatFxSendGain(channelIndex) ? this.beatFxBalance : 1;
   }
 
   beatFxChannelIndicator(channelIndex) {
-    return this.beatFxSendGain(channelIndex) > 0 ? 'on' : 'off';
+    if (!this.beatFxSendGain(channelIndex)) return 'off';
+    return this.beatFx.active ? 'blink' : 'on';
   }
 
   beatFxTapsChannel(channelIndex) {
     return this.beatFxSendGain(channelIndex) > 0;
   }
 
-  insertSendGain(channelIndex) {
-    if (!this.insert.engaged) {
-      // still reports configured level for matching channel when checking?
-    }
-    if (typeof channelIndex !== 'number') return this.insert.sendLevel;
+  #insertFeeds(channelIndex) {
+    const ch = this.channels[channelIndex];
+    if (typeof channelIndex !== 'number' || !ch) return 0;
     const want = this.insert.sendChannel;
-    const name = `CH${channelIndex + 1}`;
-    if (want === name) return this.insert.sendLevel;
+    if (want === ch.name) return 1;
+    if (want === 'MASTER') return this.gainForChannel(channelIndex);
+    if (want === 'CF.A' || want === 'CF.B') {
+      return ch.crossfaderAssign === want.slice(3) ? this.gainForChannel(channelIndex) : 0;
+    }
     return 0;
   }
 
+  insertSendGain(channelIndex) {
+    const f = this.#insertFeeds(channelIndex);
+    return f ? this.insert.sendLevel * f : 0;
+  }
+
+  // Whether a channel sits on the insert send route at all, independent of its gain.
+  #insertRoutes(i) {
+    const ch = this.channels[i];
+    if (!ch) return false;
+    const send = this.insert.sendChannel;
+    if (send === 'MASTER') return true;
+    if (send === 'CF.A') return ch.crossfaderAssign === 'A';
+    if (send === 'CF.B') return ch.crossfaderAssign === 'B';
+    return send === ch.name;
+  }
+
   insertReplacesChannel(channelIndex) {
-    if (!this.insert.engaged) return false;
-    const want = this.insert.sendChannel;
-    return want === `CH${channelIndex + 1}`;
+    return Boolean(this.insert.engaged) && this.#insertRoutes(channelIndex);
   }
 
   linkCueArmedFor(deckId) {
@@ -1184,12 +1065,12 @@ export class Mixer {
       crossfaderCurve: this.crossfaderCurve,
       eqCurve: this.eqCurve,
       masterLevel: this.masterLevel,
-      masterOutput: { attenuationDb: this.masterAttenuationDb, format: this.masterFormat },
+      masterOutput: { attenuationDb: this.masterAttenuationDb, format: this.masterMono ? 'MONO' : 'STEREO' },
       boothLevel: this.boothLevel,
       boothEq: { ...this.boothEq },
       boothOutput: {
         attenuationDb: this.boothAttenuationDb,
-        format: this.boothFormat,
+        format: this.boothMono ? 'MONO' : 'STEREO',
         muteWhenMicOn: this.boothMuteWhenMicOn,
         muted: this.boothMuted,
       },
