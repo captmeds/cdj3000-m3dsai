@@ -60,7 +60,7 @@ with sync_playwright() as p:
    def setup_positions():
     page.evaluate('''()=>{const r=__cdj.rig;r.decks.forEach(d=>{d.setGridBpm(120);d.grid.offset=0;d.track.gridDetected=true;d.setSync(false);d.setQuantize(false);d.tempo.setSlider(0);});r.setMaster('A');r.deckA.seek(20.25);r.deckB.seek(20.125);}''');page.wait_for_timeout(100)
    def unchanged():return page.evaluate('({pcm:__cdj.rig.decks.map(d=>d.track.pcmId),tempo:__cdj.rig.decks.map(d=>d.tempo.slider),cues:__cdj.rig.decks.map(d=>JSON.stringify(d.cues.values)),faders:__cdj.rig.mixer.channels.map(c=>c.fader)})')
-   page.goto(APP_URL);page.wait_for_function('__cdj?.performanceView && __cdj?.samplerRack')
+   page.goto(APP_URL);page.wait_for_function('window.__cdj?.performanceView && window.__cdj?.samplerRack')
    press(page.locator('#performance-toggle'),True);assert phase(2).get_attribute('aria-disabled')=='true'
    library(True);page.get_by_label('Add performance tracks',exact=True).set_input_files([str(FIX/'Phase A.wav'),str(FIX/'Phase B.wav')])
    page.wait_for_timeout(200)

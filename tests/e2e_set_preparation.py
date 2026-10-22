@@ -120,7 +120,7 @@ with sync_playwright() as p:
    saved_queue=page.evaluate('[...__cdj.performanceView.session.queue]');assert len(saved_queue)==2
    press(page.locator('[data-view=all]'),True);assert page.evaluate('__cdj.rig.decks.every(d=>d.playing)')
    press(page.locator('#performance-toggle'),True);assert page.evaluate('__cdj.performanceView.libraryOpen')
-   page.reload();page.wait_for_function('__cdj?.performanceView?.opened && document.querySelectorAll(".perf-track-row").length===2')
+   page.reload();page.wait_for_function('window.__cdj?.performanceView?.opened && document.querySelectorAll(".perf-track-row").length===2')
    assert page.evaluate('__cdj.performanceView.session.queue')==saved_queue
    assert page.get_by_label('Minimum set BPM',exact=True).input_value()=='123' and page.get_by_label('Set key',exact=True).input_value()=='8A'
    assert page.evaluate('__cdj.rig.decks.every(d=>!d.playing && !d.loaded) && !__cdj.engine.ready && deviceReads===0 && __cdj.performanceView.preview.source===null')
