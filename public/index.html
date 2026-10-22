@@ -1,205 +1,98 @@
 <!doctype html>
-<!-- DJPRO3000. Copyright (c) 2026 M3DS AI. All rights reserved. See /LICENSE. Portions (c) Dinkum, MIT, see /THIRD-PARTY-NOTICES.md. -->
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-    <!-- The page's own version, mirrored from version.json: the INFO screen's VERSION No.
-         row shows what a page can truthfully know about itself (manual p.77). -->
-    <meta name="app-version" content="0.1.1" />
-    <title>DJPRO3000 — two decks and a mixer in your browser</title>
-    <meta name="description" content="DJPRO3000: two CDJ-style decks and a mixer, emulated in your browser. Load your own tracks and mix with beat sync, hot cues, loops, slip, vinyl scratch, master tempo, Beat FX and Sound Color FX. Nothing to install." />
-    <link rel="canonical" href="https://cdj3000.m3dsai.com/" />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
-    <meta name="theme-color" content="#14121c" />
-    <meta name="color-scheme" content="dark" />
-    <meta name="application-name" content="DJPRO3000" />
-    <meta name="apple-mobile-web-app-title" content="DJPRO3000" />
-    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="./favicon-32.png" type="image/png" sizes="32x32" />
-    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-    <link rel="manifest" href="./site.webmanifest" />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="DJPRO3000" />
-    <meta property="og:title" content="DJPRO3000 — two decks and a mixer in your browser in a tab" />
-    <meta property="og:description" content="Two decks and a mixer, with your own tracks, beat sync, hot cues, loops and effects. Runs in the browser." />
-    <meta property="og:url" content="https://cdj3000.m3dsai.com/" />
-    <meta property="og:image" content="https://cdj3000.m3dsai.com/og-image.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="DJPRO3000: two decks either side of a mixer" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="DJPRO3000" />
-    <meta name="twitter:description" content="Two decks and a mixer, emulated in your browser." />
-    <meta name="twitter:image" content="https://cdj3000.m3dsai.com/og-image.png" />
-    <!-- Structured data for search engines: the page is a web application. -->
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "DJPRO3000",
-        "url": "https://cdj3000.m3dsai.com/",
-        "description": "Two CDJ-3000 decks and a DJM-A9 mixer emulated in a browser tab: transport and cue, vinyl scratch and pitch bend, tempo ranges, master tempo and key shift, hot cues, loops, beat jump, slip, reverse, beat sync, and the mixer's channel strip, crossfader, Beat FX and Sound Color FX.",
-        "applicationCategory": "MultimediaApplication",
-        "applicationSubCategory": "DJ software",
-        "operatingSystem": "Any (web browser)",
-        "browserRequirements": "Requires JavaScript and the Web Audio API",
-        "isAccessibleForFree": true,
-        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-        "image": "https://cdj3000.m3dsai.com/og-image.png",
-        "screenshot": "https://cdj3000.m3dsai.com/og-image.png",
-        "license": "https://opensource.org/licenses/MIT",
-        "featureList": [
-          "Two CDJ-3000 decks and a DJM-A9 mixer",
-          "Load your own MP3, AAC, WAV, AIFF, FLAC and ALAC files",
-          "Beat sync, master tempo and key shift",
-          "Hot cues, memory cues, loops and beat jump",
-          "Vinyl and CDJ jog modes with slip and reverse",
-          "Beat FX and Sound Color FX",
-          "Keyboard, touch and MIDI control"
-        ]
-      }
-    </script>
-    <link rel="stylesheet" href="./src/ui/styles.css" />
-    <!-- Every module app.js imports, directly or not, asked for at once. Without these
-         the browser discovers the graph one level at a time — app.js, then what it
-         imports, then what those import — seven round trips deep, each one a
-         revalidation (_headers), before the rig can run. tests/preload.test.js keeps
-         this list equal to the import graph. -->
-    <link rel="modulepreload" href="./src/ui/app.js" />
-    <link rel="modulepreload" href="./src/audio/blocks.js" />
-    <link rel="modulepreload" href="./src/audio/effects.js" />
-    <link rel="modulepreload" href="./src/audio/engine.js" />
-    <link rel="modulepreload" href="./src/audio/library.js" />
-    <link rel="modulepreload" href="./src/audio/mic.js" />
-    <link rel="modulepreload" href="./src/audio/params.js" />
-    <link rel="modulepreload" href="./src/audio/track-loader.js" />
-    <link rel="modulepreload" href="./src/core/beatgrid.js" />
-    <link rel="modulepreload" href="./src/core/beatjump.js" />
-    <link rel="modulepreload" href="./src/core/deck.js" />
-    <link rel="modulepreload" href="./src/core/diagnostics.js" />
-    <link rel="modulepreload" href="./src/core/guard.js" />
-    <link rel="modulepreload" href="./src/core/cloud.js" />
-    <link rel="modulepreload" href="./src/core/watermark.js" />
-    <link rel="modulepreload" href="./src/core/fx.js" />
-    <link rel="modulepreload" href="./src/core/hotcues.js" />
-    <link rel="modulepreload" href="./src/core/loop.js" />
-    <link rel="modulepreload" href="./src/core/media.js" />
-    <link rel="modulepreload" href="./src/core/midi.js" />
-    <link rel="modulepreload" href="./src/core/mixer.js" />
-    <link rel="modulepreload" href="./src/core/rig.js" />
-    <link rel="modulepreload" href="./src/core/settings.js" />
-    <link rel="modulepreload" href="./src/core/tempo.js" />
-    <link rel="modulepreload" href="./src/core/transport.js" />
-    <link rel="modulepreload" href="./src/core/units.js" />
-    <link rel="modulepreload" href="./src/core/waveform.js" />
-    <link rel="modulepreload" href="./src/ui/controls.js" />
-    <link rel="modulepreload" href="./src/ui/deck-panel.js" />
-    <link rel="modulepreload" href="./src/ui/diagnostics-hud.js" />
-    <link rel="modulepreload" href="./src/ui/fit.js" />
-    <link rel="modulepreload" href="./src/ui/mixer-panel.js" />
-    <link rel="modulepreload" href="./src/ui/efx-panel.js" />
-    <link rel="modulepreload" href="./src/core/efx1000.js" />
-    <link rel="modulepreload" href="./src/ui/rmx-panel.js" />
-    <link rel="modulepreload" href="./src/core/rmx1000.js" />
-    <link rel="modulepreload" href="./src/ui/orient.js" />
-    <link rel="modulepreload" href="./src/ui/quality.js" />
-    <link rel="modulepreload" href="./src/ui/redraw.js" />
-    <script>try{var d=document.documentElement,w=localStorage.getItem("cdj:wallpaper")||"m3dsai",m=Number(localStorage.getItem("cdj:wallpaperDim"));if(w==="none"||w==="off")d.classList.add("wallpaper-off");else if(w==="m3dsai"){d.classList.add("wallpaper-m3dsai");d.style.setProperty("--wall-img","none")}else if(w==="decksociety"){d.classList.add("wallpaper-ds");d.style.setProperty("--wall-img","none")}else if(w==="astro"||w==="crowd"){var p=innerWidth*(devicePixelRatio||1),b="/brand/wallpaper/wall-"+w+"-"+(w==="decksociety"?(innerHeight>innerWidth?"portrait":p>1920?3840:1920):(p>1400?2560:1280));d.style.setProperty("--wall-img",'image-set(url("'+b+'.webp") type("image/webp"), url("'+b+'.jpg") type("image/jpeg"))')}if(m>=0.3&&m<=0.9)d.style.setProperty("--wall-dim",m)}catch(e){}</script>
-  <link rel="stylesheet" href="/src/ui/sampler-styles.css" />
-  <link rel="stylesheet" href="/src/ui/gear-workspace.css" />
-  <link rel="stylesheet" href="/src/ui/cloud-music.css" />
-  <link rel="stylesheet" href="/src/ui/toolbar.css" />
-  </head>
-  <body>
-    <header class="app-header">
-      <h1 class="wordmark"><img src="./brand/m3dsai-dj-logo-hdr-36.png" srcset="./brand/m3dsai-dj-logo-hdr-36.png 1x, ./brand/m3dsai-dj-logo-hdr-72.png 2x" alt="DJPRO3000" width="23" height="18" style="vertical-align:-4px" title="DJPRO3000"><span class="wordmark-text" style="margin-left:6px;font-size:12px;font-weight:700;letter-spacing:.06em;vertical-align:-1px">DJPRO3000</span></h1>
-      <!-- Which part of the rig the screen frames (src/ui/fit.js showView). Choosing a
-           deck also points the keyboard at it (data-deck). -->
-      <nav id="view-switch" class="view-switch" aria-label="View">
-        <span class="view-thumb" aria-hidden="true"></span>
-        <button type="button" data-view="all" aria-pressed="true">ALL</button>
-        <button type="button" data-view="A" data-deck="A" aria-pressed="false">DECK 1</button>
-        <button type="button" data-view="mixer" aria-pressed="false">MIXER</button>
-        <button type="button" data-view="efx" aria-pressed="false" title="EFX-1000 effects unit">FX</button>
-        <button type="button" data-view="rmx" aria-pressed="false" title="RMX-1000 remix station">RMX</button>
-        <button type="button" data-view="B" data-deck="B" aria-pressed="false">DECK 2</button>
-      </nav>
-      <div class="header-meta">
-        <span id="status" class="status-line" role="status">click or press a key to start</span>
-        <button id="tracks-toggle" class="meta-btn" type="button" aria-expanded="false" aria-controls="tracks-sheet">TRACKS</button>
-        <button id="rbx-toggle" class="meta-btn" type="button" aria-controls="rbx">REKORDBOX</button>
-        <button id="audio-toggle" class="meta-btn" type="button" aria-expanded="false" title="Audio outputs: master, headphones (CUE), test tones">AUDIO</button>
-        <button id="mp-toggle" class="meta-btn" type="button" title="Multiplayer (B2B): play back-to-back with another DJ">MULTIPLAYER</button>
-        <button id="midimap-toggle" class="meta-btn" type="button" aria-pressed="false" title="MIDI MAP: click a control, move a knob on your MIDI controller (Esc to leave)">MIDI MAP</button>
-        <button id="rec-toggle" class="meta-btn rec-btn" type="button" aria-pressed="false" title="Record the master output to a file (browser extra)">● REC</button>
-        <div class="help-menu">
-          <button id="help-menu-btn" class="meta-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="help-menu-list">HELP ▾</button>
-          <div id="help-menu-list" class="help-menu-list" role="menu" aria-labelledby="help-menu-btn" hidden>
-            <button id="keys-toggle" type="button" role="menuitem" aria-expanded="false" aria-controls="help">Help</button>
-            <a class="manual-link" role="menuitem" href="https://support.alphatheta.com/en-us/articles/4404617347865" target="_blank" rel="noopener noreferrer" title="Official Pioneer DJ CDJ-3000 manual downloads (AlphaTheta, opens in a new tab)">CDJ-3000 Manual ↗</a>
-            <a class="manual-link" role="menuitem" href="https://support.alphatheta.com/en-us/articles/15916598774553" target="_blank" rel="noopener noreferrer" title="Official Pioneer DJ DJM-A9 manual downloads (AlphaTheta, opens in a new tab)">DJM-A9 Manual ↗</a>
-            <button id="changelog-btn" type="button" role="menuitem">Changelog</button>
-            <button id="wallpaper-btn" type="button" role="menuitem">Wallpaper</button>
-            <button id="about-btn" type="button" role="menuitem">About</button>
-          </div>
-        </div>
-      </div>
-    </header>
-
-    <main id="stage" class="stage"></main>
-    <section id="tracks-sheet" class="tracks-sheet" hidden aria-label="Tracks">
-      <div class="tracks-head"><strong>TRACKS</strong><span class="tracks-status" role="status"></span><button type="button" class="tracks-close" aria-label="Close">✕</button></div>
-      <ul class="tracks-list"></ul>
-    </section>
-
-    <div id="help" class="help" role="dialog" aria-modal="true" aria-labelledby="help-title">
-      <div class="help-panel">
-        <div class="help-head">
-          <div id="help-title" class="help-title">HOW TO PLAY</div>
-          <div class="help-lang" role="group" aria-label="Language"><button type="button" class="meta-btn" data-lang="en" aria-pressed="false">EN</button><button type="button" class="meta-btn" data-lang="id" aria-pressed="false">Bahasa Indonesia</button></div>
-          <button id="keys-close" class="meta-btn" type="button">CLOSE ✕</button>
-        </div>
-        <div id="help-body" class="help-body"></div>
-      </div>
-    </div>
-
-    <div id="rbx" class="help" role="dialog" aria-modal="true" aria-labelledby="rbx-title">
-      <div class="help-panel">
-        <div class="help-head">
-          <div id="rbx-title" class="help-title">REKORDBOX LIBRARY</div>
-          <button id="rbx-close" class="meta-btn" type="button" style="margin-left:auto">CLOSE ✕</button>
-        </div>
-        <div class="help-body">
-          <p id="rbx-status" class="help-intro"></p>
-          <p><label class="meta-btn" style="display:inline-block;cursor:pointer">1. CHOOSE REKORDBOX XML<input id="rbx-xml-input" type="file" accept=".xml,text/xml,application/xml" hidden></label></p>
-          <p><button id="rbx-folder" class="meta-btn" type="button">2. CHOOSE MUSIC FOLDER</button> <button id="rbx-reconnect" class="meta-btn" type="button" hidden>RECONNECT FOLDER</button>
-             <input id="rbx-folder-input" type="file" webkitdirectory directory multiple hidden></p>
-          <p><button id="rbx-usb" class="meta-btn" type="button">OR: CHOOSE A REKORDBOX USB/SD (PIONEER folder)</button>
-             <input id="rbx-usb-input" type="file" webkitdirectory directory multiple hidden>
-             <span class="help-intro">Reads PIONEER/rekordbox/export.pdb and the analysis files (grids, Hot Cues, memory cues) straight from the stick, in your browser.</span></p>
-          <p><button id="rbx-export" class="meta-btn" type="button">3. EXPORT CUES AS REKORDBOX XML</button> <span class="help-intro">Hot Cues (names, colours, loops) and memory cues edited here, for rekordbox: File › Import › rekordbox xml.</span></p>
-          <p class="help-note">Your music never leaves this computer: the files are read here, nothing is uploaded. Tracks, playlists, BPM, key, beatgrids, Hot Cues A–H, memory cues and loops come from the XML.</p>
-        </div>
-      </div>
-    </div>
-
-    <div id="manual" class="help manual" role="dialog" aria-modal="true" aria-labelledby="manual-title">
-      <div class="help-panel manual-panel">
-        <div class="help-head">
-          <div id="manual-title" class="help-title">MANUAL</div>
-          <a id="manual-newtab" class="meta-btn" href="#" target="_blank" rel="noopener" style="margin-left:auto;margin-right:8px">OPEN IN NEW TAB</a>
-          <button id="manual-close" class="meta-btn" type="button">CLOSE ✕</button>
-        </div>
-        <iframe id="manual-frame" class="manual-frame" title="Manual" src="about:blank"></iframe>
-      </div>
-    </div>
-
-    <!-- data-cfasync="false": Cloudflare's Rocket Loader rewrites and defers scripts it
-         does not recognise; the rig's module must load as a plain ES module. -->
-    <script>try{if(/^(localhost|127\.0\.0\.1)$/.test(location.hostname))window.__DJ_SKIP_BOOT=1}catch(e){}</script>
-    <script type="module" data-cfasync="false" src="./src/ui/app.js"></script><footer class="m3-credit" style="position:fixed;left:0;right:0;bottom:0;z-index:50;padding:3px 10px;font:11px/1.4 system-ui,sans-serif;color:#9ca3af;background:rgba(20,18,28,.85);text-align:center;pointer-events:auto">Support: <a href="mailto:meds@m3dsai.com" style="color:#e8845a">meds@m3dsai.com</a> · <a href="/auth/logout" style="color:#9ca3af">Sign out</a> · <span class="m3-disclaimer" style="font-size:10px;color:#9ca3af">CDJ, DJM and rekordbox are trademarks of AlphaTheta Corporation (Pioneer DJ). DJPRO3000 is an independent M3DS AI product and is not affiliated with, endorsed or sponsored by them.</span> · <a href="https://m3dsai.com/privacy-policy" target="_blank" rel="noopener" style="color:#9ca3af">Privacy Policy</a> · <a href="https://m3dsai.com/terms-of-service" target="_blank" rel="noopener" style="color:#9ca3af">Terms</a></footer><script type="module" src="/src/ui/sampler-rack.js"></script><script type="module" src="/src/ui/cloud-music.js"></script>
-  <script type="module" src="/src/ui/preparation-library.js"></script>
-  <script type="module" src="/src/ui/cue-setup.js"></script>
-  </body>
-</html>
+<!-- Copyright (c) 2026 M3DS AI. Independently authored application document. -->
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="app-version" content="0.1.1"><title>DJPRO3000 · M3DS AI</title>
+<meta name="description" content="Mix your own music in a browser: two players, a four channel mixer, cue monitoring, effects and a performance sampler.">
+<link rel="canonical" href="https://cdj3000.m3dsai.com/"><meta name="theme-color" content="#142934"><meta name="color-scheme" content="dark">
+<meta property="og:title" content="DJPRO3000 · M3DS AI"><meta property="og:description" content="Your music. Your performance. A complete browser DJ workspace."><meta property="og:type" content="website"><meta property="og:url" content="https://cdj3000.m3dsai.com/"><meta property="og:image" content="https://cdj3000.m3dsai.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="DJPRO3000"><meta name="twitter:image" content="https://cdj3000.m3dsai.com/og-image.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="./src/ui/styles.css"><link rel="stylesheet" href="./src/ui/efx-styles.css"><link rel="stylesheet" href="./src/ui/rmx-styles.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"DJPRO3000","applicationCategory":"MultimediaApplication","operatingSystem":"Web browser","url":"https://cdj3000.m3dsai.com/","isAccessibleForFree":true,"license":"https://cdj3000.m3dsai.com/LICENSE","creator":{"@type":"Organization","name":"M3DS AI"}}</script>
+<link rel="modulepreload" href="./src/audio/beat-effects.js">
+<link rel="modulepreload" href="./src/audio/blocks.js">
+<link rel="modulepreload" href="./src/audio/color-effects.js">
+<link rel="modulepreload" href="./src/audio/dsp-buffers.js">
+<link rel="modulepreload" href="./src/audio/effects.js">
+<link rel="modulepreload" href="./src/audio/engine.js">
+<link rel="modulepreload" href="./src/audio/library.js">
+<link rel="modulepreload" href="./src/audio/mic.js">
+<link rel="modulepreload" href="./src/audio/microphone-channel.js">
+<link rel="modulepreload" href="./src/audio/params.js">
+<link rel="modulepreload" href="./src/audio/probe-signal.js">
+<link rel="modulepreload" href="./src/audio/stream-recorder.js">
+<link rel="modulepreload" href="./src/audio/track-loader.js">
+<link rel="modulepreload" href="./src/core/anlz.js">
+<link rel="modulepreload" href="./src/core/beatgrid.js">
+<link rel="modulepreload" href="./src/core/beatjump.js">
+<link rel="modulepreload" href="./src/core/cloud.js">
+<link rel="modulepreload" href="./src/core/deck.js">
+<link rel="modulepreload" href="./src/core/diagnostics.js">
+<link rel="modulepreload" href="./src/core/efx1000.js">
+<link rel="modulepreload" href="./src/core/fx.js">
+<link rel="modulepreload" href="./src/core/grid-timing.js">
+<link rel="modulepreload" href="./src/core/guard.js">
+<link rel="modulepreload" href="./src/core/hotcues.js">
+<link rel="modulepreload" href="./src/core/keydetect.js">
+<link rel="modulepreload" href="./src/core/loop.js">
+<link rel="modulepreload" href="./src/core/media.js">
+<link rel="modulepreload" href="./src/core/midi-clock.js">
+<link rel="modulepreload" href="./src/core/midi-learn.js">
+<link rel="modulepreload" href="./src/core/midi-map.js">
+<link rel="modulepreload" href="./src/core/midi.js">
+<link rel="modulepreload" href="./src/core/mixer.js">
+<link rel="modulepreload" href="./src/core/mp.js">
+<link rel="modulepreload" href="./src/core/onset-envelope.js">
+<link rel="modulepreload" href="./src/core/pdb.js">
+<link rel="modulepreload" href="./src/core/prolink.js">
+<link rel="modulepreload" href="./src/core/rekordbox.js">
+<link rel="modulepreload" href="./src/core/rig.js">
+<link rel="modulepreload" href="./src/core/rmx1000.js">
+<link rel="modulepreload" href="./src/core/settings-file.js">
+<link rel="modulepreload" href="./src/core/settings.js">
+<link rel="modulepreload" href="./src/core/tempo-grid.js">
+<link rel="modulepreload" href="./src/core/tempo.js">
+<link rel="modulepreload" href="./src/core/transport.js">
+<link rel="modulepreload" href="./src/core/units.js">
+<link rel="modulepreload" href="./src/core/usb-export.js">
+<link rel="modulepreload" href="./src/core/watermark.js">
+<link rel="modulepreload" href="./src/core/waveform.js">
+<link rel="modulepreload" href="./src/ui/about.js">
+<link rel="modulepreload" href="./src/ui/app.js">
+<link rel="modulepreload" href="./src/ui/audio-panel.js">
+<link rel="modulepreload" href="./src/ui/controls.js">
+<link rel="modulepreload" href="./src/ui/deck-panel.js">
+<link rel="modulepreload" href="./src/ui/diagnostics-hud.js">
+<link rel="modulepreload" href="./src/ui/djm-io.js">
+<link rel="modulepreload" href="./src/ui/efx-panel.js">
+<link rel="modulepreload" href="./src/ui/fit.js">
+<link rel="modulepreload" href="./src/ui/help-menu.js">
+<link rel="modulepreload" href="./src/ui/midi-map-mode.js">
+<link rel="modulepreload" href="./src/ui/mixer-panel.js">
+<link rel="modulepreload" href="./src/ui/mobile.js">
+<link rel="modulepreload" href="./src/ui/mp-panel.js">
+<link rel="modulepreload" href="./src/ui/orient.js">
+<link rel="modulepreload" href="./src/ui/phone-prompt.js">
+<link rel="modulepreload" href="./src/ui/quality.js">
+<link rel="modulepreload" href="./src/ui/rec-dialog.js">
+<link rel="modulepreload" href="./src/ui/redraw.js">
+<link rel="modulepreload" href="./src/ui/rekordbox-import.js">
+<link rel="modulepreload" href="./src/ui/rmx-panel.js">
+<link rel="modulepreload" href="./src/ui/wallpaper.js">
+</head><body>
+<header class="app-header"><h1 class="wordmark"><img src="/brand/m3dsai-dj-logo-hdr-72.png" width="72" height="36" alt="M3DS AI"> DJPRO3000</h1><nav class="view-switch" aria-label="Workspace views">
+<button type="button" data-view="all" aria-pressed="true">ALL</button><button type="button" data-view="A" data-deck="A" aria-pressed="false">DECK 1</button><button type="button" data-view="mixer" aria-pressed="false">MIXER</button><button type="button" data-view="efx" aria-pressed="false">FX</button><button type="button" data-view="rmx" aria-pressed="false">RMX</button><button type="button" data-view="B" data-deck="B" aria-pressed="false">DECK 2</button>
+</nav><div class="header-meta"><span id="status" class="status-line" role="status">Load your music to begin</span>
+<button id="tracks-toggle" class="meta-btn" type="button" aria-expanded="false" aria-controls="tracks-sheet">TRACKS</button><button id="rbx-toggle" class="meta-btn" type="button">REKORDBOX</button><button id="audio-toggle" class="meta-btn" type="button" aria-expanded="false">AUDIO</button><button id="mp-toggle" class="meta-btn" type="button">MULTIPLAYER</button><button id="midimap-toggle" class="meta-btn" type="button" aria-pressed="false">MIDI MAP</button><button id="rec-toggle" class="meta-btn rec-btn" type="button" aria-pressed="false">● REC</button>
+<div class="help-menu"><button id="help-menu-btn" class="meta-btn" type="button" aria-haspopup="menu" aria-controls="help-menu-list" aria-expanded="false">HELP ▾</button><div id="help-menu-list" class="help-menu-list" role="menu" aria-labelledby="help-menu-btn" hidden>
+<button id="keys-toggle" type="button" role="menuitem">Help</button><a class="manual-link" role="menuitem" href="https://support.alphatheta.com/en-us/articles/4404617347865" target="_blank" rel="noopener noreferrer">CDJ-3000 Manual ↗</a><a class="manual-link" role="menuitem" href="https://support.alphatheta.com/en-us/articles/15916598774553" target="_blank" rel="noopener noreferrer">DJM-A9 Manual ↗</a><button id="changelog-btn" type="button" role="menuitem">Changelog</button><button id="wallpaper-btn" type="button" role="menuitem">Wallpaper</button><button id="about-btn" type="button" role="menuitem">About</button>
+</div></div></div></header>
+<main id="stage" class="stage" aria-label="DJ workspace"></main>
+<section id="tracks-sheet" class="tracks-sheet" aria-label="Tracks" hidden><header class="tracks-head"><strong>TRACKS</strong><span class="tracks-status" role="status"></span><button class="tracks-close" type="button" aria-label="Close">✕</button></header><ul class="tracks-list"></ul></section>
+<section id="help" class="help" role="dialog" aria-modal="true" aria-labelledby="help-title"><div class="help-panel"><header class="help-head"><h2 id="help-title" class="help-title">HOW TO PLAY</h2><div class="help-lang"><button type="button" class="meta-btn" data-lang="en">EN</button><button type="button" class="meta-btn" data-lang="id">Bahasa Indonesia</button></div><button id="keys-close" type="button">CLOSE ✕</button></header><div id="help-body" class="help-body"></div></div></section>
+<section id="rbx" class="help" role="dialog" aria-modal="true" aria-labelledby="rbx-title"><div class="help-panel"><header class="help-head"><h2 id="rbx-title" class="help-title">REKORDBOX LIBRARY</h2><button id="rbx-close" type="button">CLOSE ✕</button></header><div class="help-body"><p id="rbx-status" role="status"></p><label class="load-label">CHOOSE XML<input id="rbx-xml-input" type="file" accept=".xml" hidden></label><p><button id="rbx-folder" type="button">CHOOSE MUSIC FOLDER</button><button id="rbx-reconnect" type="button" hidden>RECONNECT FOLDER</button><input id="rbx-folder-input" type="file" webkitdirectory multiple hidden></p><p><button id="rbx-usb" type="button">CHOOSE REKORDBOX USB/SD</button><input id="rbx-usb-input" type="file" webkitdirectory multiple hidden></p><button id="rbx-export" type="button">EXPORT CUES AS XML</button><p>Music stays on your device. Reconnect a folder after reloading if your browser needs permission.</p></div></div></section>
+<section id="manual" class="help manual" role="dialog" aria-modal="true" aria-labelledby="manual-title"><div class="help-panel manual-panel"><header class="help-head"><h2 id="manual-title">MANUAL</h2><a id="manual-newtab" target="_blank" rel="noopener">OPEN IN NEW TAB</a><button id="manual-close" type="button">CLOSE ✕</button></header><iframe id="manual-frame" class="manual-frame" title="Manual" src="about:blank"></iframe></div></section>
+<footer class="m3-credit" style="position:fixed;bottom:0;left:0;right:0;z-index:50;padding:5px 12px;background:#102330ef;font:11px/1.5 system-ui;text-align:center">A Meds product. © 2026 m3dsai.com. <a href="mailto:meds@m3dsai.com">Support</a> · <a href="/auth/logout">Sign out</a> · <a href="/auth/account">Account</a> · <a href="https://m3dsai.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="https://m3dsai.com/terms-of-service" target="_blank" rel="noopener">Terms</a><span class="m3-disclaimer"> · CDJ, DJM and rekordbox are trademarks of AlphaTheta Corporation (Pioneer DJ). DJPRO3000 is an independent M3DS AI product and is not affiliated with, endorsed or sponsored by them.</span></footer>
+<script type="module" data-cfasync="false" src="./src/ui/app.js"></script><script type="module" src="/src/ui/sampler-rack.js"></script><script type="module" src="/src/ui/cloud-music.js"></script><script type="module" src="/src/ui/preparation-library.js"></script><script type="module" src="/src/ui/cue-setup.js"></script>
+</body></html>

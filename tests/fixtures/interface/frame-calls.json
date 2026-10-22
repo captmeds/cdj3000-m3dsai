@@ -1,0 +1,321 @@
+{
+  "attachSettings": {
+    "count": 1,
+    "args": [
+      [
+        "store",
+        "mixer",
+        "midi",
+        "values",
+        "menu",
+        "selected",
+        "standby",
+        "soundCheck",
+        "ownerSaved",
+        "mySettingsSaved"
+      ]
+    ]
+  },
+  "init": {
+    "count": 2,
+    "args": []
+  },
+  "build": {
+    "count": 1,
+    "args": []
+  },
+  "context": {
+    "count": 5,
+    "args": []
+  },
+  "unlock": {
+    "count": 4,
+    "args": []
+  },
+  "setFxLoop": {
+    "count": 1,
+    "args": [
+      "EFX>RMX"
+    ]
+  },
+  "patchFxLoop": {
+    "count": 3,
+    "args": []
+  },
+  "buildMaster": {
+    "count": 1,
+    "args": []
+  },
+  "connectFeed": {
+    "count": 1,
+    "args": []
+  },
+  "handFeed": {
+    "count": 2,
+    "args": []
+  },
+  "buildDeckChain": {
+    "count": 2,
+    "args": [
+      [
+        "id",
+        "playhead",
+        "tempo",
+        "loops",
+        "cues",
+        "beatJumpState",
+        "tapTempo",
+        "grid",
+        "track",
+        "media",
+        "mediaLoader",
+        "loadedEntryId",
+        "browseLevel",
+        "quantize",
+        "quantizeBeats",
+        "timeMode",
+        "autoCue",
+        "autoCueLevel",
+        "playMode",
+        "jogMode",
+        "jogTouching",
+        "jogOuter",
+        "jogTension",
+        "directionLever",
+        "sync",
+        "master",
+        "cueSampler",
+        "pauseSlipped",
+        "cuePoint",
+        "autoLoopBeats",
+        "slipEnabled",
+        "slipBeatLoop",
+        "bendFrame",
+        "mixerChannel",
+        "frame",
+        "emergencyLoop",
+        "pendingActiveLoop",
+        "touchCue",
+        "searchQuery",
+        "searchResults",
+        "trackSearchTurns",
+        "loadLock",
+        "hotCueAutoLoad",
+        "hotCueStore",
+        "playerNumber",
+        "duplication",
+        "midiChannel",
+        "autoStandby",
+        "deviceColor",
+        "calledMemory",
+        "idleSeconds",
+        "unitInfo",
+        "settingsStore",
+        "ingest",
+        "playedSeconds",
+        "filter",
+        "filterOn",
+        "alphabetJump"
+      ]
+    ]
+  },
+  "watchContext": {
+    "count": 1,
+    "args": [
+      []
+    ]
+  },
+  "resume": {
+    "count": 2,
+    "args": []
+  },
+  "gridState": {
+    "count": 74,
+    "args": []
+  },
+  "update": {
+    "count": 42,
+    "args": [
+      0.016600000000000135
+    ]
+  },
+  "bindTrack": {
+    "count": 84,
+    "args": [
+      [
+        "deck",
+        "node",
+        "deckGate",
+        "extIn",
+        "returnIn",
+        "trim",
+        "low",
+        "mid",
+        "high",
+        "colorFx",
+        "meter",
+        "fader",
+        "beatFxDry",
+        "beatFxSend",
+        "crossfader",
+        "insertSend",
+        "cueSendA",
+        "cueSendB",
+        "touchCue",
+        "monitor",
+        "loop",
+        "seq",
+        "pcmId",
+        "underruns",
+        "underrunLogged"
+      ],
+      [
+        "id",
+        "playhead",
+        "tempo",
+        "loops",
+        "cues",
+        "beatJumpState",
+        "tapTempo",
+        "grid",
+        "track",
+        "media",
+        "mediaLoader",
+        "loadedEntryId",
+        "browseLevel",
+        "quantize",
+        "quantizeBeats",
+        "timeMode",
+        "autoCue",
+        "autoCueLevel",
+        "playMode",
+        "jogMode",
+        "jogTouching",
+        "jogOuter",
+        "jogTension",
+        "directionLever",
+        "sync",
+        "master",
+        "cueSampler",
+        "pauseSlipped",
+        "cuePoint",
+        "autoLoopBeats",
+        "slipEnabled",
+        "slipBeatLoop",
+        "bendFrame",
+        "mixerChannel",
+        "frame",
+        "emergencyLoop",
+        "pendingActiveLoop",
+        "touchCue",
+        "searchQuery",
+        "searchResults",
+        "trackSearchTurns",
+        "loadLock",
+        "hotCueAutoLoad",
+        "hotCueStore",
+        "playerNumber",
+        "duplication",
+        "midiChannel",
+        "autoStandby",
+        "deviceColor",
+        "calledMemory",
+        "idleSeconds",
+        "unitInfo",
+        "settingsStore",
+        "ingest",
+        "playedSeconds",
+        "filter",
+        "filterOn",
+        "alphabetJump"
+      ],
+      0.168
+    ]
+  },
+  "loopDistance": {
+    "count": 84,
+    "args": [
+      0,
+      0,
+      null
+    ]
+  },
+  "updateResidency": {
+    "count": 42,
+    "args": [
+      1505
+    ]
+  },
+  "applyMixer": {
+    "count": 42,
+    "args": []
+  },
+  "gateOutput": {
+    "count": 252,
+    "args": [
+      [],
+      false
+    ]
+  },
+  "applyMic": {
+    "count": 42,
+    "args": [
+      0.168
+    ]
+  },
+  "applySettings": {
+    "count": 42,
+    "args": []
+  },
+  "applyBeatFx": {
+    "count": 42,
+    "args": []
+  },
+  "readMeters": {
+    "count": 42,
+    "args": []
+  },
+  "attachEfx1000": {
+    "count": 1,
+    "args": []
+  },
+  "attachRmx1000": {
+    "count": 1,
+    "args": []
+  },
+  "updateEfx1000": {
+    "count": 40,
+    "args": [
+      [
+        "bypass",
+        "inGain",
+        "outGain",
+        "flow",
+        "beat",
+        "jog"
+      ],
+      null
+    ]
+  },
+  "updateRmx1000": {
+    "count": 40,
+    "args": [
+      [
+        "inGain",
+        "outGain",
+        "fxInput",
+        "fxXpad",
+        "quantize",
+        "bpm",
+        "nudgeMs",
+        "user",
+        "scene",
+        "iso",
+        "xpad",
+        "release"
+      ],
+      [],
+      null
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+# Independent interface replacement
+
+This branch replaces `public/src/ui/app.js`, `deck-panel.js`, `mixer-panel.js`, and `styles.css` in full. It also independently authors the application document and replaces the inherited social preview image. It does not deploy, change billing, or remove the global third-party notices.
+
+## Separation and inputs
+
+The four original implementation bodies and old stylesheet were not opened, printed, or used in diffs. Acorn was used only to list imports, exported declarations, method names, and parameter signatures. Existing original M3DS control, fitting, orientation, sampler, effects-panel, preparation, cue-setup, recording, MIDI mapping, cloud, and settings modules were inspected and reused through their public interfaces. The functional controls and permissible settings come from those public model tables, the operating descriptions already recorded in the repository documentation, the existing tests, and black-box executions.
+
+`tests/fixtures/interface/contract.json` was recorded from the running reference and committed as `d26b009` before changing the four targets. It contains API names, functional control identifiers/labels, utility value lists, and dimensions, not DOM/SVG artwork or implementation source. The reference was later executed from a temporary `git archive d26b009 public` snapshot to record the engine-call shapes in `engine-calls.json` and `frame-calls.json`. These later recordings resolved orchestration questions; they were obtained after the first replacement draft, and are not represented as pre-replacement recordings. Neither runtime function bodies nor canvas pixels were copied into the new implementation.
+
+Before `index.html` was added to this lane's rewrite scope, its head/tail were read to discover script/style entry points and required element IDs. Consequently, the new document is independently authored but the old document was **not unread**. No equivalent exposure occurred for the four originally assigned implementation targets. The unchanged original EFX/RMX panel source was read; those are independently authored M3DS modules, not the Dinkum-derived target implementations.
+
+## Visual work and retained original components
+
+The player and mixer markup, styling, waveform/jog canvas drawing, toolbar document, dialogs, and arrangement rules were independently authored. Named views isolate their actual panel; ALL arranges all seven real devices; the original move/resize workspace still moves those same nodes.
+
+Original M3DS EFX/RMX styles had lived inside the old combined stylesheet. To preserve these already-original components, only newly added lines were extracted from verified creation commits `3b0ac61` (EFX) and `605ed1a` (RMX), without printing or retaining removed/context lines. The unrelated leading EFX diff fragments were excluded. The extracted styles are now separate `efx-styles.css` and `rmx-styles.css`, with a small independently authored adaptation to the current original M3DS control kit. This is reuse of M3DS work, not a claim that those components were rewritten in this lane. Their hardware-shaped artwork remains the independently authored artwork from those original commits.
+
+## Asset audit
+
+`tests/fixtures/interface/asset-history.json` records every raster/SVG asset under `public/` and its last commit metadata. The upstream-derived `public/og-image.png` was still from `bf9979e`; it is replaced with a fresh raster render of the new, authored geometric `public/brand/djpro3000-share.svg`. No old preview pixels were read or reused.
+
+The app icons were replaced by the owner-logo change `c7e9825` and are retained. Later supplied M3DS and Deck Society logos/wallpapers are retained with their original paths; their independent provenance is history-based, not a claim that this agent created the supplied images. The default supplied M3DS tile, wallpaper picker, custom-upload persistence, and explicit Deck Society selection remain available. Vendor assets and third-party notices are unchanged.
+
+## Verification checkpoint
+
+The initial production build succeeds. Existing unit tests are retained in full. Verified native checks on the independently authored interface include:
+
+- Eight hot-cue writes, recall/play, and loop recall: six sizes in Chromium and WebKit, 12/12.
+- All top toolbar entries visible/hittable and named views/headphone setup: nine sizes in both engines, 18/18.
+- Headphone setup menu, compact dialog, and persistent close: seven sizes in both engines, 14/14.
+- Gear move/keyboard/persistence/reset, live power, and restore: Chromium six sizes and WebKit runs in progress at this checkpoint.
+- Full-rig Chromium six sizes passes, including measured CH3→EFX→RMX→IGNITE→master continuity around 0.0354 RMS at every stage. An earlier WebKit cold-power run timed out; an independent native WebKit cold-power probe passed, so the full rerun remains required.
+- An independent QA agent reports prepared cue workflows 12/12 and sampler project/PCM/CH3/cue/send/IGNITE in both engines passing after restoring `settingsFile.loadText`.
+- Native EFX link/fader, wallpaper, utility and final unit reruns are in progress at this checkpoint; final integration must record their actual outcomes.
+
+The snapshot's method-name inventory includes old drawing/internal helpers that have no one-to-one implementation in the new composition. Passing selected regressions is not a claim of exhaustive app-wide behavioral equivalence. The root integration still needs the full browser matrix, final provenance audit, and combined deck/engine checks. No physical MIDI, hardware listening, authenticated production UI, deployment or CI success is asserted here.
