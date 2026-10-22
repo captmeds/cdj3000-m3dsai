@@ -11,6 +11,7 @@ for (const n of ['public/THIRD-PARTY-NOTICES.md', 'THIRD-PARTY-NOTICES.md']) {
 const W = rd('worker/index.js'); assert.ok(W.includes("p === '/terms'") && W.includes('paid, written commercial licence'));
 assert.ok(rd('public/src/ui/about.js').includes('href="/terms"'));
 assert.ok(rd('public/src/core/units.js').startsWith('// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.'));
-assert.ok(rd('public/src/core/deck.js').startsWith('// Portions (c) Dinkum, MIT, see THIRD-PARTY-NOTICES.md.'));
+assert.ok(rd('public/src/core/deck.js').startsWith('// Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.'));
+assert.ok(rd('docs/rewrite-deck.md').includes('independent'));
 assert.ok(!rd('public/vendor/mediabunny-1.56.2/mediabunny.min.mjs').includes('M3DS'), 'vendor untouched');
 console.log('x16 licence ok');
