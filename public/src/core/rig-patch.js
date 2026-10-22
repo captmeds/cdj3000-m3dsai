@@ -17,7 +17,11 @@ export class RigPatch {
   audio?.setConnected(true);this.tick();return this.describe();
  }
  disconnect(audio){this.app.samplerRack?.master?.set(false);this.disconnected=true;const m=this.app.rig.mixer;m.setInsert(false);m.setInsertSendLevel(0);m.channels[2].setInputSource('DIGITAL');this.djs.syncOn=false;this.ignite.bpmMode='TAP';this.app.efx.bpmMode='TAP';this.app.rmx.bpmMode='TAP';audio?.setConnected(false);return this.describe();}
- async powerOn(audio){this.poweredOff=false;await audio.ensure();await this.app.engine.ctx.resume();}
+ async powerOn(audio){this.poweredOff=false;const ready=audio.ready;await audio.ensure();
+  // A resumed worklet graph must not synchronously re-enter the native input
+  // dispatch that woke it. Initial setup still runs in the first user gesture.
+  if(ready&&this.app.engine.ctx.state==='suspended')await new Promise(resolve=>setTimeout(resolve,0));
+  await this.app.engine.ctx.resume();}
  async powerOff(audio){
   await this.app.samplerRack?.recorder?.stop();this.poweredOff=true;
   const {rig,rmx,engine}=this.app;rig.stopAll();this.djs.heldPads.clear();this.djs.repeatCursors.clear();this.djs.stop();audio.midi?.stop();audio.stopCapture?.();

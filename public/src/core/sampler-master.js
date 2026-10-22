@@ -15,7 +15,9 @@ export class SamplerMaster {
  blocker(d){if(!d?.loaded)return 'LOAD A TRACK';if(!this.target(d))return 'OUT OF TEMPO RANGE';return null;}
  apply(d){if(!d?.sync)return false;const t=this.target(d);if(!t){d.releaseSync();this.status('Deck '+d.id+': '+this.blocker(d));return false;}d.master=false;d.syncFactor=t.factor;d.tempo.rate=t.rate;d.tempo.outOfRange=false;return true;}
  sync(d){if(d.sync){d.releaseSync();return{on:false,message:null};}const message=this.blocker(d);if(message)return{on:false,message};d.setSync(true);this.apply(d);this.align(d);return{on:true,message:null};}
- position(d){const e=this.app.engine,report=e.reports?.get(d.id);if(report&&this.now-report.at<.25){const p=e.predictedPosition(report,this.now);if(Number.isFinite(p))return p;}return d.position;}
+ // A stationary report may predate an in-flight play/seek command. Chasing it
+ // repeatedly seeks the deck before the DSP can acknowledge moving playback.
+ position(d){const e=this.app.engine,report=e.reports?.get(d.id);if(report&&this.now-report.at<.25&&!(d.playing&&report.rate===0)){const p=e.predictedPosition(report,this.now);if(Number.isFinite(p))return p;}return d.position;}
  error(d){if(!d?.loaded)return 0;const delta=d.grid.positionToBeat(this.position(d))-this.beat*(d.syncFactor||1);return(delta-Math.round(delta))*d.beatSeconds;}
  align(d){if(!d?.loaded||!this.unit.playing)return 0;const targetPhase=wrap(this.beat*(d.syncFactor||1)),beat=d.grid.positionToBeat(d.position);let target=Math.round(beat-targetPhase)+targetPhase;while(d.grid.beatToPosition(target)<0)target++;const before=d.position;d.seek(d.grid.beatToPosition(target));return d.position-before;}
  lock(d){if(!d?.sync||!d.playing||!this.unit.playing||d.playhead.scratching||d.playhead.bend||d.direction<0){if(d?.playhead)d.playhead.syncTrim=1;return;}const error=this.error(d);if(Math.abs(error)>.02){this.align(d);d.playhead.syncTrim=1;}else d.playhead.syncTrim=clamp(1-error*2,.98,1.02);}

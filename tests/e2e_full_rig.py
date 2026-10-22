@@ -16,10 +16,10 @@ with sync_playwright() as p:
    g=c.new_page();errors=[];g.on('pageerror',lambda e:errors.append(str(e)));print("page ready",name,w,h,flush=True);g.goto(APP_URL);print("navigation ready",name,w,h,flush=True);g.wait_for_function('window.__cdj?.samplerRack')
    def press(control,touch=False):
     print("press begin",name,w,h,control,flush=True)
-    loc=g.locator(control if control.startswith('[') else '[data-control="'+control+'"]');scroll_control_into_view(g,loc);box=loc.bounding_box();x,y=box['x']+box['width']/2,box['y']+box['height']/2
+    loc=g.locator(control if control.startswith('[') else '[data-control="'+control+'"]');scroll_control_into_view(g,loc);print('press target visible',name,w,h,control,flush=True);box=loc.bounding_box();x,y=box['x']+box['width']/2,box['y']+box['height']/2
     assert 0<=x<=w and 0<=y<=h,(name,w,h,control,box)
     assert loc.evaluate('(n,[x,y])=>n.contains(document.elementFromPoint(x,y))',[x,y]),(name,w,h,'covered',control)
-    if touch:g.touchscreen.tap(x,y)
+    if touch:print('native tap begin',name,w,h,control,flush=True);g.touchscreen.tap(x,y);print('native tap complete',name,w,h,control,flush=True)
     else:g.mouse.move(x,y);g.mouse.down();g.wait_for_timeout(110);g.mouse.up()
     g.wait_for_timeout(150);print("press complete",name,w,h,control,flush=True)
    press('[data-view=djs]');g.wait_for_timeout(700)
