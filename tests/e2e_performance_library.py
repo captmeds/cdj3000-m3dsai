@@ -69,6 +69,8 @@ with sync_playwright() as p:
    find('Deck B.wav');press(page.locator('.perf-track-row [data-load=B]'),True);page.wait_for_function('__cdj.rig.deck("B").loaded && !document.querySelector(".perf-track-row button[data-load]").disabled',timeout=60000)
    press(page.get_by_label('Quick Deck 1 play or pause',exact=True),True);press(page.get_by_label('Quick Deck 2 play or pause',exact=True))
    assert page.evaluate('__cdj.rig.decks.every(d=>d.playing)')
+   # PLAY sets model state synchronously; require the real audio clock to move both decks.
+   page.wait_for_function('__cdj.engine.ctx.state==="running" && __cdj.rig.decks.every(d=>d.playing && d.position>0)',timeout=5000)
    # Native disclosure keyboard behavior must not trigger deck shortcuts.
    summary=page.locator('.perf-library-sources>summary');summary.focus();summary.press('Space')
    assert page.locator('.perf-library-sources').evaluate('(n)=>n.open')
@@ -84,6 +86,8 @@ with sync_playwright() as p:
    before=snapshot()
    page.evaluate('''()=>{const e=__cdj.engine;window.libraryMeters={};for(const[key,node]of [['master',e.masterFormat],['cue',e.cueSumA]]){const a=e.ctx.createAnalyser();a.fftSize=4096;node.connect(a);libraryMeters[key]=a;}const split=e.ctx.createChannelSplitter(2);e.splitMerger.connect(split);for(const[i,key]of ['left','right'].entries()){const a=e.ctx.createAnalyser();a.fftSize=4096;split.connect(a,i);libraryMeters[key]=a;}}''')
    preview();wait_playing();page.wait_for_timeout(250)
+   # A fixed settling interval alone cannot establish uninterrupted deck playback.
+   page.wait_for_function('positions=>__cdj.engine.ctx.state==="running" && __cdj.rig.decks.every((d,i)=>d.playing && d.position>positions[i])',arg=before['positions'],timeout=5000)
    assert page.locator('.perf-track-list').bounding_box()['height']>=44,(browser_name,w,h,'list too short')
    after=snapshot();assert after['tracks']==before['tracks'] and after['faders']==before['faders'] and after['tempo']==before['tempo'] and after['cues']==before['cues']
    assert all(after['positions'][i]>before['positions'][i] for i in range(2)),(before,after)
