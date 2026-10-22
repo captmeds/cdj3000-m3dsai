@@ -38,7 +38,13 @@ with sync_playwright() as p:
     assert bb is not None
     x,y=bb['x']+bb['width']/2,bb['y']+bb['height']/2
     assert 0<=x<w and 0<=y<h,(browser_name,w,h,'outside',bb)
-    assert loc.evaluate('(n,p)=>n.contains(document.elementFromPoint(...p))',[x,y]),(browser_name,w,h,'covered',loc,bb)
+    hit=loc.evaluate('(n,p)=>n.contains(document.elementFromPoint(...p))',[x,y])
+    if not hit:
+     screenshot=ART/f'{browser_name}-{w}x{h}-covered-control.png'
+     page.screenshot(path=str(screenshot))
+     geometry=page.evaluate('''(point)=>({cover:document.elementFromPoint(...point)?.outerHTML,regions:[...document.querySelectorAll('.performance-view,.perf-workspace-scroll,.perf-quick-controls,.perf-library,.perf-library-content,.perf-track-list,.app-header,footer')].map(n=>({className:n.className,rect:n.getBoundingClientRect().toJSON(),scrollTop:n.scrollTop,scrollHeight:n.scrollHeight,overflow:getComputedStyle(n).overflow,position:getComputedStyle(n).position})),viewport:{width:innerWidth,height:innerHeight,scrollX,scrollY}})''',[x,y])
+     print(json.dumps({'browser':browser_name,'viewport':[w,h],'covered_control':str(loc),'target':bb,'screenshot':str(screenshot),'geometry':geometry}),flush=True)
+    assert hit,(browser_name,w,h,'covered',loc,bb)
     if touch:page.touchscreen.tap(x,y)
     else:page.mouse.move(x,y);page.mouse.down();page.wait_for_timeout(120);page.mouse.up()
     page.wait_for_timeout(80)
