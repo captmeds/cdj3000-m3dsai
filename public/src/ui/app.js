@@ -34,6 +34,7 @@ import { createMidiMapMode } from '../ui/midi-map-mode.js';
 import { createDjmIo } from './djm-io.js';
 import { createMpPanel } from './mp-panel.js';
 import { buildSettingsFile, parseSettingsFile, applySettingsFile, describeLoad, settingsFileName } from '../core/settings-file.js';
+import { createPerformanceView } from './performance-view.js';
 
 const AUDIO_ACCEPT = 'audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.oga,.opus,.webm,.aif,.aiff';
 
@@ -61,6 +62,7 @@ const fileKey = (deckId, entryId) => `${deckId}:${entryId}`;
 await requireBootToken();
 assertLive('app');
 const rig = new Rig({ tempoRange: 10 });
+let performanceView = null;
 const engine = new AudioEngine(rig);
 // `?decoder=wasm` decodes MP3 and FLAC with the vendored WebAssembly decoders even where
 // the browser has WebCodecs: the path a Safari without WebCodecs takes, exercised anywhere.
@@ -856,6 +858,7 @@ function frame(now) {
   timed('efx', runEfx);
   timed('rmx', runRmx);
   blinkClock(now);
+  performanceView?.render(now);
   if (drawCount() !== drawsSeen) {
     drawsSeen = drawCount();
     lastDrawFrame = frameIndex;
@@ -2062,6 +2065,8 @@ const touchPreview = {
   },
 };
 window.__cdj.touchPreview = touchPreview;
+performanceView = createPerformanceView(window.__cdj, { setFocus, fit, markView });
+window.__cdj.performanceView = performanceView;
 setTimeout(() => maybePromptPhone(), 1500);
 
 // HELP › About: disclaimer, ownership and third-party notices.

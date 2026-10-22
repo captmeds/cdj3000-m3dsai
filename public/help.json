@@ -4,6 +4,15 @@
     "intro": "Welcome! Here's everything you need to start mixing in a minute or two.",
     "sections": [
       {
+        "id": "performance-view",
+        "heading": "Performance view",
+        "body": [
+          "Choose PERFORMANCE for stacked beat waveforms, large deck controls and a compact mixer. FULL RIG returns to your hardware layout without stopping playback or changing routing.",
+          "ADD MUSIC lists local audio for this session. Search title or artist, then LOAD 1 or LOAD 2. Existing LOAD LOCK is respected; use PREP LIBRARY for saved preparation and MY MUSIC for your private library. Adding files does not upload or start them.",
+          "Hold CUE or a hot cue with mouse, touch or keyboard. Use SYNC, MASTER, tempo, loops, EQ, channel levels and the crossfader as on the full rig. Headphone mix and level are in the mixer. MASTER OFF keeps both views inactive until MASTER ON. On phones, scroll the workspace to reach every control."
+        ]
+      },
+      {
         "id": "headphone-prepared",
         "heading": "Headphone cue setup and saved hot cues",
         "body": [
@@ -467,6 +476,15 @@
     "title": "Cara pakai M3DS CDJ3000 kamu",
     "intro": "Selamat datang! Ini semua yang kamu perlukan untuk mulai nge-mix dalam satu-dua menit.",
     "sections": [
+      {
+        "id": "performance-view",
+        "heading": "Tampilan Performance",
+        "body": [
+          "Pilih PERFORMANCE untuk waveform beat bertumpuk, kontrol deck besar dan mixer ringkas. FULL RIG kembali ke tata letak perangkat tanpa menghentikan pemutaran atau mengubah routing.",
+          "ADD MUSIC menampilkan audio lokal untuk sesi ini. Cari judul atau artis, lalu LOAD 1 atau LOAD 2. LOAD LOCK tetap berlaku; gunakan PREP LIBRARY untuk persiapan tersimpan dan MY MUSIC untuk pustaka pribadi. Menambah file tidak mengunggah atau memutarnya.",
+          "Tahan CUE atau hot cue dengan mouse, sentuhan atau keyboard. SYNC, MASTER, tempo, loop, EQ, level kanal dan crossfader bekerja seperti pada rig lengkap. Mix dan level headphone ada di mixer. MASTER OFF menonaktifkan kedua tampilan hingga MASTER ON. Pada ponsel, gulir workspace untuk mencapai semua kontrol."
+        ]
+      },
       {
         "id": "headphone-prepared",
         "heading": "Pengaturan headphone dan hot cue tersimpan",

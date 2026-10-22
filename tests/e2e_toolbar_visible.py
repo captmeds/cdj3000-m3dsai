@@ -26,7 +26,7 @@ with sync_playwright() as p:
    def check():
     state=g.evaluate(JS);assert not state['errors'],(name,w,h,state)
     assert not state['navScroll'],(name,w,h,state)
-    for label in ['ALL','DECK 1','MIXER','FX','RMX','DECK 2','MY MUSIC','PREP LIBRARY','HEADPHONE SETUP','ARRANGE GEAR','PADS','IGNITE','TRACKS','REKORDBOX','AUDIO','MULTIPLAYER','MIDI MAP','● REC','HELP ▾']:assert label in state['labels'],(label,state)
+    for label in ['PERFORMANCE','FULL RIG','DECK 1','MIXER','FX','RMX','DECK 2','MY MUSIC','PREP LIBRARY','HEADPHONE SETUP','ARRANGE GEAR','PADS','IGNITE','TRACKS','REKORDBOX','AUDIO','MULTIPLAYER','MIDI MAP','● REC','HELP ▾']:assert label in state['labels'],(label,state)
    def press(loc):
     r=loc.bounding_box();x,y=r['x']+r['width']/2,r['y']+r['height']/2
     assert loc.evaluate('(n,p)=>n.contains(document.elementFromPoint(...p))',[x,y])

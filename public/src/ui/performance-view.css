@@ -1,0 +1,136 @@
+/* Copyright (c) 2026 M3DS AI. All rights reserved. */
+.performance-view[hidden]{display:none!important}
+body.performance-active #stage{visibility:hidden;pointer-events:none}
+.performance-view{position:fixed;inset:130px 0 100px;z-index:10;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:20px max(16px,env(safe-area-inset-right)) 28px max(16px,env(safe-area-inset-left));background:radial-gradient(ellipse at 50% 0,#192a3d66,transparent 65%),#090e17;color:#eaf2ff;font:14px/1.4 system-ui,sans-serif;scrollbar-color:#344662 #0c1420}
+.performance-view *{box-sizing:border-box}
+.performance-view h2,.performance-view h3,.performance-view h4,.performance-view p{margin:0}
+.performance-view button,.performance-view input,.performance-view summary{font:inherit}
+.performance-view button{min-height:44px;padding:9px 12px;border:1px solid #34445b;border-radius:7px;background:#182335;color:#eaf2ff;font-size:12px;font-weight:700;cursor:pointer;touch-action:manipulation;line-height:1.25}
+.performance-view button:hover{background:#24354d}
+.performance-view button:disabled{opacity:.45;cursor:default}
+.performance-view button[aria-pressed=true]{border-color:#57dbb9;background:#173e37;color:#8bf4d6}
+.performance-view :focus-visible{outline:3px solid #fff;outline-offset:3px}
+.perf-heading,.perf-waves,.perf-desk,.perf-library,.perf-effects{max-width:1600px;margin-left:auto;margin-right:auto}
+.perf-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.perf-heading h2{font-size:27px;letter-spacing:-.04em;font-weight:650}
+.perf-eyebrow{display:block;color:#8e9fb7;font-size:10px;font-weight:700;letter-spacing:.16em;margin-bottom:3px}
+.perf-audio-state{color:#adc0d7;font-size:11px;font-weight:600;text-align:right}
+.perf-audio-state[data-state=running]{color:#72e7c1}
+.perf-audio-state[data-state=off]{color:#ffbd83}
+.perf-waves{border:1px solid #2b3a50;border-radius:10px;overflow:hidden;margin-bottom:16px;background:#0a111b}
+.perf-wave-row{display:grid;grid-template-columns:150px minmax(0,1fr);min-width:0}
+.perf-wave-row+.perf-wave-row{border-top:1px solid #29364a}
+.perf-wave-label{padding:15px 14px;color:#54c7ff;font-size:11px;font-weight:750;border-right:1px solid #263347}
+.perf-wave-label span{display:block;color:#aebbd0;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:6px;max-width:120px;font-weight:400}
+.perf-wave-row[data-deck=B] .perf-wave-label{color:#ffb568}
+.perf-wave-row canvas{display:block;width:100%;height:88px;min-width:0}
+.perf-desk{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.72fr) minmax(0,1fr);gap:14px;align-items:start;margin-bottom:18px}
+.perf-deck,.perf-mixer,.perf-library{min-width:0;border:1px solid #2a384d;border-radius:10px;background:linear-gradient(150deg,#152031,#0e1623);padding:16px}
+.perf-deck{border-top:3px solid #54c7ff}
+.perf-deck[data-deck=B]{border-top-color:#ffb568}
+.perf-deck-top{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:12px}
+.performance-view .perf-deck-focus{color:#54c7ff;padding:4px 10px;font-size:12px;letter-spacing:.06em;background:#101c2b}
+.perf-deck[data-deck=B] .perf-deck-focus{color:#ffb568}
+.perf-deck-badge{font-size:10px;font-weight:700;letter-spacing:.12em;color:#9eafc8}
+.perf-track-name{font-size:18px;font-weight:650;line-height:1.3;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.perf-artist{color:#9caec7;margin-top:4px!important;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;min-height:20px}
+.perf-readouts{display:grid;grid-template-columns:1.2fr .65fr 1fr;gap:8px;margin:19px 0 12px}
+.perf-readouts span{display:block;color:#9aacc4;font-size:9px;letter-spacing:.13em;font-weight:700;margin-bottom:3px}
+.perf-readouts strong{font-size:23px;line-height:1.25;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.perf-readouts .perf-bpm{font-size:31px;color:#54c7ff}
+.perf-deck[data-deck=B] .perf-bpm{color:#ffb568}
+.perf-overview{display:block;width:100%;height:38px;border:1px solid #29374a;border-radius:4px;margin-bottom:16px}
+.perf-transport{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.performance-view .perf-transport button{padding:10px 4px;font-size:11px}
+.performance-view .perf-play{color:#8bf4d6;border-color:#307c68;background:#17392f}
+.performance-view .perf-cue{color:#ffd780;border-color:#74613d;background:#352b1d;touch-action:none;user-select:none;-webkit-user-select:none}
+.perf-range{display:block;min-width:0;margin:8px 0}
+.perf-range-label{display:flex;justify-content:space-between;gap:4px;color:#a8bad2;font-size:10px;font-weight:650;line-height:1.3}
+.perf-range output{color:#dce9fa;font-variant-numeric:tabular-nums}
+.perf-range input{display:block;width:100%;min-width:0;height:36px;margin:0;accent-color:#70dfc5;cursor:pointer;touch-action:pan-y}
+.perf-hotcues{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin:12px 0}
+.performance-view .perf-hotcues button{padding:6px 2px;touch-action:none;user-select:none;-webkit-user-select:none}
+.performance-view .perf-hotcues .is-set{color:#9ae5ff;background:#174660;border-color:#54c7ff}
+.perf-deck[data-deck=B] .perf-hotcues .is-set{background:#52351d;color:#ffd6a8;border-color:#ffb568}
+.perf-loops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.performance-view .perf-loops button{padding:8px 3px;font-size:10px}
+.perf-mixer h3{font-size:11px;letter-spacing:.13em;color:#b4c3d9}
+.perf-master-readout{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0}
+.perf-peak{color:#7fe6c2;font-size:10px;font-weight:700}
+.perf-peak.is-peak{color:#ffb17b}
+.perf-stereo-meter{display:grid;gap:3px;flex:1;max-width:160px}
+.perf-stereo-meter meter{height:10px;width:100%}
+.perf-strips{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.perf-strip h4{font-size:10px;color:#54c7ff;letter-spacing:.06em}
+.perf-strip:nth-child(2) h4{color:#ffb568}
+.perf-strip button{width:100%;font-size:9px;padding:6px 3px}
+.perf-phones{border-top:1px solid #29384e;margin-top:8px;padding-top:8px;color:#a9bbd3}
+.perf-phones summary{min-height:44px;display:flex;align-items:center;font-size:11px;cursor:pointer}
+.perf-library-header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:10px}
+.perf-library h3{font-size:11px;letter-spacing:.12em;flex:1 1 120px}
+.perf-search{min-height:44px;min-width:0;flex:1 1 240px;padding:8px 12px;border:1px solid #3d4d65;border-radius:6px;background:#0a1320;color:#eaf2ff}
+.perf-search::placeholder{color:#9cacc4}
+.perf-library-shortcuts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.performance-view .perf-library-shortcuts button{font-size:10px;background:transparent;color:#b7c8e0}
+.perf-note{color:#a9bad1;font-size:12px;margin-bottom:12px!important;min-height:17px}
+.perf-track-list{display:grid;gap:5px}
+.perf-track-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 10px;background:#0d1725;border:1px solid #263449;border-radius:6px}
+.perf-track-info{min-width:0}
+.perf-track-info strong,.perf-track-info span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.perf-track-info strong{font-weight:600;font-size:13px}
+.perf-track-info span{font-size:10px;color:#94a8c4;margin-top:4px}
+.perf-empty{font-size:13px;color:#9bacbf;padding:20px 0}
+.perf-effects{margin-bottom:14px;padding:0 14px;border:1px solid #2a384d;border-radius:8px;background:#111c2b}
+.perf-effects summary{min-height:44px;display:flex;align-items:center;font-size:11px;font-weight:700;letter-spacing:.08em;cursor:pointer}
+.perf-effects summary::after{content:'＋';margin-left:auto;font-size:18px}
+.perf-effects[open] summary::after{content:'−'}
+.perf-effects-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(100px,1.5fr) auto;gap:12px;align-items:center;padding-bottom:14px}
+.perf-fx-select{font-size:10px;color:#a8bad2}
+.perf-fx-select select{display:block;width:100%;min-width:0;min-height:44px;margin-top:5px;background:#0a1320;color:#eaf2ff;border:1px solid #3d4d65;border-radius:5px;padding:6px}
+body.performance-active .app-header .view-switch [data-view]:not([data-view=all]){display:none!important}
+body.performance-active .m3-credit{font-size:10px!important}
+body.performance-active .master-rig-controls{padding:4px;gap:5px}
+body.performance-active .master-rig-controls button{min-height:38px;padding:6px 10px;font-size:10px}
+body.performance-active .master-rig-state{font-size:10px}
+@media(min-width:1100px){.perf-desk{grid-template-columns:minmax(0,1fr) 300px minmax(0,1fr)}}
+@media(min-width:1001px){
+ .perf-wave-row canvas{height:64px}
+ .perf-mixer .perf-range{margin:4px 0}
+ .perf-mixer .perf-range input{height:28px}
+ .perf-mixer .perf-phones summary{min-height:36px}
+ .perf-master-readout{margin:10px 0}
+}
+@media(max-width:1000px){
+ .perf-desk{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .perf-mixer{grid-column:1 / -1;grid-row:2}
+ .perf-mixer-controls{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px 20px}
+ .perf-strips{grid-row:1 / 4}
+ .perf-phones{grid-column:2}
+ .perf-mixer .perf-range{margin:2px 0}
+}
+@media(max-width:600px){
+ .performance-view{padding:14px 10px 24px}
+ .perf-heading{margin-bottom:12px}
+ .perf-heading h2{font-size:22px}
+ .perf-eyebrow{font-size:8px;letter-spacing:.1em}
+ .perf-audio-state{max-width:135px;font-size:9px}
+ .perf-wave-row{grid-template-columns:64px minmax(0,1fr)}
+ .perf-wave-row canvas{height:62px}
+ .perf-wave-label{padding:12px 6px;font-size:9px}
+ .perf-wave-label span{font-size:8px;max-width:52px}
+ .perf-desk{display:flex;flex-direction:column;gap:12px}
+ .perf-deck,.perf-mixer{width:100%;padding:14px}
+ .perf-mixer-controls{display:block}
+ .perf-mixer .perf-range{margin:7px 0}
+ .perf-range input{height:44px}
+ .perf-hotcues{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .perf-library{padding:13px}
+ .perf-effects-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .perf-library-header{gap:8px}
+ .perf-search{flex-basis:100%;order:2}
+ .perf-library-header>button{flex:0 0 auto}
+ .perf-track-row{padding:8px;gap:6px}
+ .perf-track-row button{padding:8px;font-size:10px}
+ body.performance-active .master-rig-controls button{min-height:38px;min-width:0;padding:6px 8px;font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){.performance-view *{scroll-behavior:auto!important}}
