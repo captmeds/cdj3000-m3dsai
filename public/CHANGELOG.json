@@ -6,7 +6,8 @@
   "version": "Unreleased",
   "title": "Track preparation cancellation",
   "changed": [
-    "Cancelling preparation while local audio or metadata is being saved now removes the cancelled import and preserves previously prepared tracks."
+    "Cancelling preparation while local audio or metadata is being saved now removes the cancelled import and preserves previously prepared tracks.",
+    "Recording startup errors remain visible until the next attempt."
   ]
 },
 {

@@ -82,9 +82,10 @@ jobs:
           sleep 2
           fail=0
           group_index=0
-          browser_tests=(tests/e2e_optin.py tests/e2e_phone.py)
+          # Run the recently failing native workflows early for fast diagnostics.
+          browser_tests=(tests/e2e_optin.py tests/e2e_phone.py tests/e2e_rig_session.py tests/e2e_full_rig.py tests/e2e_track_preparation.py tests/e2e_ignite_browse.py)
           for t in tests/e2e_*.py; do
-            case "$t" in tests/e2e_optin.py|tests/e2e_phone.py) continue ;; esac
+            case "$t" in tests/e2e_optin.py|tests/e2e_phone.py|tests/e2e_rig_session.py|tests/e2e_full_rig.py|tests/e2e_track_preparation.py|tests/e2e_ignite_browse.py) continue ;; esac
             browser_tests+=("$t")
           done
           for t in "${browser_tests[@]}"; do

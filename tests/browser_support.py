@@ -13,3 +13,20 @@ Path(TEST_WORKSPACE, 'cdj-mobile').mkdir(parents=True, exist_ok=True)
 Path(TEST_WORKSPACE, 'cdjw', 'fixtures').mkdir(parents=True, exist_ok=True)
 shutil.copyfile(Path(__file__).parent / 'fixtures' / 'own-wall.png', Path(TEST_WORKSPACE, 'cdjw', 'fixtures', 'own-wall.png'))
 APP_URL = os.environ.get('APP_URL', 'http://localhost:8766/index.html')
+
+def close_audio_context(page):
+    """Request audio shutdown without hanging a completed case on WebKit's close promise.
+
+    The caller still closes its isolated browser context immediately afterwards.
+    Audio assertions and power-off/suspend checks belong before this cleanup.
+    """
+    settled = page.evaluate("""async () => {
+      const ctx = window.__cdj?.engine?.ctx;
+      if (!ctx) return true;
+      return await Promise.race([
+        ctx.close().then(() => true, () => true),
+        new Promise(resolve => setTimeout(() => resolve(false), 1000))
+      ]);
+    }""")
+    if not settled:
+        print('AudioContext.close is still pending after 1 s; closing the isolated browser context.', flush=True)

@@ -1,5 +1,5 @@
 """Native full-rig power/patch controls plus signal continuity in both engines."""
-from browser_support import CHROME,APP_URL
+from browser_support import CHROME,APP_URL,close_audio_context
 from playwright.sync_api import sync_playwright
 SIZES=[(390,844),(430,932),(844,390),(820,1180),(1180,820),(1440,900)]
 with sync_playwright() as p:
@@ -35,5 +35,5 @@ with sync_playwright() as p:
     assert all(.001<v<1 for v in result.values()),(name,result)
     print(name,'signal through CH3, EFX, RMX, IGNITE, master',result,flush=True)
    assert not errors,errors;print(name,w,h,'power/connect native mouse + touch PASS',flush=True)
-   g.evaluate('__cdj.engine.ctx.close()');c.close()
+   close_audio_context(g);c.close()
   b.close()

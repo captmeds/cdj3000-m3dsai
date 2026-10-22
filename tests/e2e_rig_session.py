@@ -1,5 +1,5 @@
 """Native sampler-master, rig preset and final-master recording flows."""
-from browser_support import CHROME,APP_URL,TEST_WORKSPACE
+from browser_support import CHROME,APP_URL,TEST_WORKSPACE,close_audio_context
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import fixture_tracks,json,os,subprocess,struct,math
@@ -48,7 +48,11 @@ with sync_playwright() as p:
     restored=g.evaluate("""async()=>{const a=__cdj,r=a.samplerRack;a.rig.pressMaster('B');if(!a.rig.deckA.sync)a.rig.pressSync('A');const saved=r.presets.capture('Deck B master');r.master.set(true);await r.presets.apply(saved);return{master:a.rig.masterDeckId,sampler:r.master.enabled,sync:a.rig.deckA.sync};}""");assert restored=={'master':'B','sampler':False,'sync':True},restored
    # Record a local test tone through the final master. A loud cue-only tone must be absent.
    g.evaluate('''()=>{__cdj.rmx.pressScene('ECHO');const e=__cdj.engine,c=e.ctx;window.mixTone=c.createOscillator();mixTone.frequency.value=440;window.mixLevel=c.createGain();mixLevel.gain.value=.05;mixTone.connect(mixLevel).connect(e.masterSum);mixTone.start();window.cueTone=c.createOscillator();cueTone.frequency.value=2000;window.cueLevel=c.createGain();cueLevel.gain.value=.3;cueTone.connect(cueLevel).connect(e.cueSumA);cueTone.start();}''')
-   press('[data-control=record-full-mix]',True);press('dialog button:has-text("START MIX RECORDING")');g.wait_for_function('__cdj.samplerRack.recorder.active');g.wait_for_timeout(2200);press('dialog button:has-text("STOP MIX RECORDING")',True);g.wait_for_function('__cdj.samplerRack.recorder.take?.status==="complete"');g.wait_for_timeout(600)
+   press('[data-control=record-full-mix]',True);press('dialog button:has-text("START MIX RECORDING")')
+   g.wait_for_function('__cdj.samplerRack.recorder.active || __cdj.samplerRack.recorder.error')
+   recording_state=g.evaluate("""()=>({active:__cdj.samplerRack.recorder.active,error:__cdj.samplerRack.recorder.error,audio:__cdj.engine.ctx?.state,ready:__cdj.samplerRack.audio.ready,poweredOff:__cdj.samplerRack.patch.poweredOff,take:__cdj.samplerRack.recorder.take,codecs:Object.fromEntries(['audio/webm;codecs=opus','audio/mp4','audio/webm','audio/ogg;codecs=opus'].map(t=>[t,!!globalThis.MediaRecorder?.isTypeSupported(t)]))})""")
+   assert recording_state['active'],(name,w,h,'recording startup failed',recording_state)
+   g.wait_for_timeout(2200);press('dialog button:has-text("STOP MIX RECORDING")',True);g.wait_for_function('__cdj.samplerRack.recorder.take?.status==="complete"');g.wait_for_timeout(600)
    with g.expect_download() as recording:press('dialog button:has-text("DOWNLOAD MIX")')
    path=Path(recording.value.path());assert path.stat().st_size>1000
    if w==1440:
@@ -71,6 +75,6 @@ with sync_playwright() as p:
     assert len(decode(Path(recovered.value.path())))>4000;press('dialog button:has-text("DELETE TAKE")');press('dialog button:has-text("CLOSE")')
    press('[data-control=arrange-gear]',True);press('[data-control=rig-presets]');assert g.get_by_role('dialog',name='Rig presets',exact=True).is_visible();press('dialog[aria-label="Rig presets"] button:has-text("CLOSE")');press('[data-control=record-full-mix]',True);assert g.get_by_role('dialog',name='Full mix recording',exact=True).is_visible();press('dialog[aria-label="Full mix recording"] button:has-text("CLOSE")');press('.gear-workspace button:has-text("CLOSE ARRANGEMENT")')
    assert not errors,(name,w,h,errors);print(name,w,h,'master/preset/recording/reload PASS',flush=True)
-   if g.evaluate('!!__cdj.engine.ctx'):g.evaluate('__cdj.engine.ctx.close()')
+   close_audio_context(g)
    c.close()
   b.close()
