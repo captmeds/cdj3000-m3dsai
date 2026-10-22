@@ -24,7 +24,7 @@ export class DeckPanel {
  openSearchScreen(){this.openScreen('SEARCH');this.focusSearch();}
  closeScreens(){this.screenStack=['WAVE'];this.historyMenu=false;this.render();}
  topLevel(){this.closeScreens();}
- back(){if(this.screen==='UTILITY'&&this.utilityLevel>0)this.utilityLevel--;else if(this.historyMenu)this.historyMenu=false;else if(this.screenStack.length>1)this.screenStack.pop();this.render();}
+ back(){if(this.screen==='PLAYLIST'&&this.playlistLevel){this.playlistLevel=0;this.cursor=0;}else if(this.screen==='UTILITY'&&this.utilityLevel>0)this.utilityLevel--;else if(this.historyMenu)this.historyMenu=false;else if(this.screenStack.length>1)this.screenStack.pop();this.render();}
  build(){
   const d=this.deck,head=el('header','player-heading');head.append(el('strong','','DJPRO3000'),el('span','','PLAYER '+d.id));this.root.append(head);
   const top=el('div','player-top');this.root.append(top);
@@ -32,7 +32,7 @@ export class DeckPanel {
   this.browseButton=this.button(top,'BROWSE',()=>this.openScreen('BROWSE'),'screen-key');
   this.libraryButtons={};for(const name of ['PLAYLIST','TAG LIST','INFO','SHORTCUT'])this.libraryButtons[name]=this.button(top,name,()=>this.openScreen(name),'screen-key');
   this.utilityButton=this.hold(top,'MENU',()=>this.menuShortPress(),()=>this.menuHold(),'screen-key');
-  this.backButton=this.button(top,'BACK',()=>this.back(),'screen-key');
+  this.backButton=this.button(top,'BACK',()=>this.back(),'screen-key');this.button(top,'PERFORMANCE',()=>this.openPerformance(),'screen-key');
   const screenArea=el('div','player-screen-area');this.display=el('canvas','deck-display display-canvas');this.display.width=960;this.display.height=540;this.display.setAttribute('aria-label','Deck display');screenArea.append(this.display);this.displayCtx=this.display.getContext('2d');this.root.append(screenArea);
   this.display.addEventListener('pointerdown',e=>{const b=this.display.getBoundingClientRect(),x=(e.clientX-b.left)*960/b.width,y=(e.clientY-b.top)*540/b.height;const r=this.regions.findLast(r=>x>=r.x&&y>=r.y&&x<=r.x+r.w&&y<=r.y+r.h);if(r){e.preventDefault();this.activateRegion(r);}});
   this.searchInput=el('input','deck-search');this.searchInput.placeholder='Search music';this.searchInput.setAttribute('aria-label','Search tracks');this.searchInput.addEventListener('input',()=>this.runSearch(this.searchInput.value));screenArea.append(this.searchInput);
@@ -81,7 +81,7 @@ export class DeckPanel {
  historyEntries(){return this.deck.historyEntries;}
  isPlayed(e){return this.deck.isPlayed(e);}
  isTagged(e){return this.deck.taggedEntries.some(x=>x.id===e.id);}
- activeList(){if(this.screen==='HISTORY')return this.historyEntries();if(this.screen==='TAG LIST')return this.taggedEntries();if(this.screen==='TRACK FILTER')return this.deck.filteredEntries();if(this.screen==='PLAYLIST')return this.deck.playlistEntries();return this.browseEntries();}
+ activeList(){if(this.screen==='HISTORY')return this.historyEntries();if(this.screen==='TAG LIST')return this.taggedEntries();if(this.screen==='TRACK FILTER')return this.deck.filteredEntries();if(this.screen==='PLAYLIST')return this.playlistLevel?this.deck.playlistEntries():this.playlists();return this.browseEntries();}
  highlightedEntry(){return this.activeList()[this.cursor];}
  mediaHighlightedEntry(){return this.highlightedEntry();}
  loadLockOn(){return !!this.deck.loadLock;}
@@ -89,11 +89,11 @@ export class DeckPanel {
  loadRefused(){if(this.deck.loadLockRefuses()){this.note('LOAD LOCK: pause the deck before loading');return true;}return false;}
  async loadEntry(entry){if(!entry||this.loadRefused(entry))return false;if(this.onFileEntry){const result=await this.onFileEntry(entry);if(result!==false){this.closeScreens();this.onTrackInstalled?.();return result;}}const out=await this.deck.loadEntry(entry);this.closeScreens();return out;}
  loadListEntry(entry){return this.loadEntry(entry);}
- confirmBrowse(){return this.loadEntry(this.highlightedEntry());}
+ confirmBrowse(){if(this.screen==='PLAYLIST'&&!this.playlistLevel){const entry=this.highlightedEntry();if(entry){this.deck.selectPlaylist(entry.id);this.playlistLevel=1;this.cursor=0;this.render();}return;}return this.loadEntry(this.highlightedEntry());}
  confirmListRow(){return this.confirmBrowse();}
- turnSelector(n){if(this.screen==='UTILITY')this.turnUtility(n);else if(this.screen==='SHORTCUT')this.turnShortcut(n);else if(this.screen==='WAVE')this.setZoom(this.zoom+n);else this.setBrowseCursor(this.cursor+n);this.render();}
+ turnSelector(n){if(this.historyMenu){this.historyMenuCursor=Math.max(0,Math.min(1,this.historyMenuCursor+n));}else if(this.screen==='UTILITY')this.turnUtility(n);else if(this.screen==='SHORTCUT')this.turnShortcut(n);else if(this.screen==='WAVE')this.setZoom(this.zoom+n);else this.setBrowseCursor(this.cursor+n);this.render();}
  moveCursor(n){this.turnSelector(n);}
- selectorPress(){if(this.screen==='UTILITY')this.activateUtility();else if(this.screen==='SHORTCUT')this.activateShortcut();else if(this.screen==='WAVE')this.toggleSelectorMode();else this.confirmBrowse();this.render();}
+ selectorPress(){if(this.historyMenu){if(this.historyMenuCursor===0)this.deleteSelectedHistory();else this.deleteAllHistory();this.historyMenu=false;}else if(this.screen==='UTILITY')this.activateUtility();else if(this.screen==='SHORTCUT')this.activateShortcut();else if(this.screen==='WAVE')this.toggleSelectorMode();else this.confirmBrowse();this.render();}
  setZoom(v){this.zoom=clamp(v,1,16);}
  toggleSelectorMode(){this.selectorMode=this.selectorMode==='ZOOM'?'BEAT JUMP':'ZOOM';}
  hotCuePadDown(i){if(this.callDeleteHeld)this.deck.clearHotCue(i);else this.deck.hotCueDown(i);this.render();}
@@ -143,4 +143,51 @@ export class DeckPanel {
   const list=this.activeList();if(!list.length)c.fillText(this.screen==='SOURCE'?'LOCAL FILES · load audio from your device':'No entries available',24,100);for(let i=0;i<Math.min(list.length,9);i++){const y=88+i*34;if(i===this.cursor){c.fillStyle='#245d73';c.fillRect(12,y-24,936,32);}c.fillStyle='#eef6fa';c.fillText(String(list[i].name||list[i].title||'Untitled').slice(0,66),26,y);this.region('row',12,y-24,936,32,{list:this.screen,index:i});}if(this.historyMenu){c.fillStyle='#163a4b';c.fillRect(450,100,490,180);c.fillStyle='white';c.fillText('DELETE SELECTED HISTORY',470,145);c.fillText('DELETE ALL HISTORY',470,190);}
  }
  drawJog(){const c=this.jogCtx;if(!c)return;const d=this.deck;c.clearRect(0,0,360,360);c.fillStyle='#142d38';c.beginPath();c.arc(180,180,156,0,Math.PI*2);c.fill();c.strokeStyle='#66c9d1';c.lineWidth=4;c.beginPath();c.arc(180,180,140,-Math.PI/2,-Math.PI/2+Math.PI*2*(d.position%1));c.stroke();c.fillStyle='#f4f6fb';c.textAlign='center';c.font='bold 24px system-ui';c.fillText(d.playing?'PLAY':'READY',180,178);c.font='17px monospace';c.fillText(formatClock(d.position),180,210);c.textAlign='left';}
+ deleteSelectedHistory(){const entry=this.highlightedEntry();if(entry)this.deck.media.deleteHistory(entry.id);this.cursor=0;this.render();}
+ deleteAllHistory(){this.deck.clearHistory();this.cursor=0;this.render();}
+ tagHighlightedTrack(){const e=this.highlightedEntry();if(e)this.deck.tagTrack(e.id);this.render();}
+ removeHighlightedTag(){const e=this.highlightedEntry();if(e)this.deck.untagTrack(e.id);this.render();}
+ removeAllTagged(){this.deck.clearTagList();this.render();}
+ createPlaylistFromTagList(){return this.deck.createPlaylistFromTags();}
+ createPlaylistFromPanel(){return this.deck.createPlaylistFromList(this.activeList());}
+ setPlayerNumber(v){return this.deck.setPlayerNumber(v);}
+ setDuplication(v){return this.deck.setDuplication(v);}
+ setMidiChannel(v){return this.deck.setMidiChannel(v);}
+ setAutoStandby(v){return this.deck.setAutoStandby(v);}
+ playerNumber(){return this.deck.playerNumber;}
+ duplication(){return this.deck.duplication;}
+ midiChannel(){return this.deck.midiChannel;}
+ autoStandby(){return this.deck.autoStandby;}
+ hotCueAutoLoad(){return this.deck.hotCueAutoLoad;}
+ setHotCueAutoLoad(v){return this.deck.setHotCueAutoLoad(v);}
+ cycleLoadLock(){this.deck.setLoadLock(!this.deck.loadLock);}
+ cycleHotCueAutoLoad(){this.deck.setHotCueAutoLoad(cycle(HOT_CUE_AUTO_LOAD_SETTINGS,this.deck.hotCueAutoLoad));}
+ callMemory(n=1){return this.deck.callMemoryCue(n);}
+ deleteMemory(){return this.deck.deleteMemoryCue();}
+ beatJumpDown(n){return this.deck.beatJump(n);}
+ beatLoopDown(n){return this.deck.slipBeatLoopDown(n);}
+ releaseRegion(){this.deck.slipBeatLoopUp();this.deck.releaseTouchCue();}
+ setAlphabet(on){this.alphabetMode=!!on;this.deck.setAlphabetJump(on);}
+ jumpToLetter(letter){this.deck.alphabetJumpTo(letter);this.cursor=this.deck.media.cursorIn(this.activeList());this.render();}
+ filterConditions(){return this.deck.filterConditions;}
+ filterOn(){return this.deck.filterOn;}
+ filterEntries(){return this.deck.filteredEntries();}
+ setFilterConditions(v){return this.deck.setFilter(v);}
+ resetFilterConditions(){this.deck.resetFilter();this.render();}
+ nudgeFilterBpm(n){this.deck.nudgeFilterBpm(n);this.render();}
+ setFilterRange(n){this.deck.setFilterRange(n);this.render();}
+ filterFromMaster(){this.deck.filterFromMaster(this.masterTrack());this.render();}
+ openFilterEditor(){this.openPerformance('BROWSE');}
+ openPerformance(selected='GRID'){
+  const d=this.deck,box=el('dialog','sampler-dialog player-performance-dialog');box.setAttribute('aria-label','Deck '+d.id+' performance settings');const head=el('header','player-dialog-head');head.append(el('h2','','DECK '+d.id+' · PERFORMANCE'));const close=el('button','','DONE');close.type='button';close.onclick=()=>box.close();head.append(close);box.append(head);const nav=el('nav','player-dialog-tabs'),body=el('div','player-dialog-body');box.append(nav,body);box.addEventListener('close',()=>box.remove());for(const name of ['GRID','KEY','LOOP / CUE','BROWSE','DISPLAY','INFO']){const b=el('button','',name);b.type='button';b.onclick=()=>paint(name);nav.append(b);}
+  const paint=name=>{body.replaceChildren();for(const button of nav.children)button.setAttribute('aria-pressed',String(button.textContent===name));const actions=el('div','player-dialog-actions');body.append(actions);const action=(label,run)=>{const b=el('button','',label);b.type='button';b.onclick=()=>{try{run();invalidate();this.render();}catch(e){this.note(e.message);}};actions.append(b);return b;};const number=(label,value,min,max,step,run)=>{const row=el('label','',label+' '),input=el('input');input.type='number';Object.assign(input,{value:String(value??0),min:String(min),max:String(max),step:String(step)});input.setAttribute('aria-label',label);input.onchange=()=>{const v=Number(input.value);if(Number.isFinite(v)&&v>=min&&v<=max){run(v);invalidate();this.render();}};row.append(input);body.append(row);return input;};const choose=(label,values,value,run)=>{const row=el('label','',label+' '),input=el('select');input.setAttribute('aria-label',label);for(const v of values)input.append(new Option(String(v),String(v)));input.value=String(value);input.onchange=()=>{run(input.value);invalidate();this.render();};row.append(input);body.append(row);return input;};
+   if(name==='GRID'){number('Grid BPM',d.grid.bpm,30,400,.01,v=>d.setGridBpm(v));number('Grid offset (seconds)',d.grid.offset,-30,30,.001,v=>d.grid.offset=v);for(const [label,fn]of [['HALF BPM',()=>d.setGridBpm(d.grid.bpm/2)],['DOUBLE BPM',()=>d.setGridBpm(d.grid.bpm*2)],['GRID −1 BEAT',()=>d.shiftGridBeats(-1)],['GRID +1 BEAT',()=>d.shiftGridBeats(1)],['GRID −1 BAR',()=>d.shiftGridBars(-1)],['GRID +1 BAR',()=>d.shiftGridBars(1)],['GRID TO CUE',()=>d.snapGridToCue()],['RESET GRID',()=>d.resetGrid()],['TAP TEMPO',()=>d.tapTempo(performance.now()/1000)]])action(label,fn);}
+   else if(name==='KEY'){number('Key shift (semitones)',d.tempo.keyShift,-12,12,1,v=>d.setKeyShift(v));action('RESET KEY',()=>d.setKeyShift(0));action('KEY SYNC TO MASTER',()=>this.onKeySync?.());choose('Master tempo',['OFF','ON'],d.tempo.masterTempo?'ON':'OFF',v=>d.setMasterTempo(v==='ON'));}
+   else if(name==='LOOP / CUE'){number('Position (seconds)',d.position,0,d.trackSeconds||99999,.01,v=>d.seek(v));number('Beat jump size',d.beatJumpState.beats,.5,64,.5,v=>d.setBeatJumpSize(v));choose('Auto loop (beats)',[.125,.25,.5,1,2,4,8,16,32,64],d.autoLoopBeats,v=>d.startAutoLoop(Number(v)));for(const [label,fn]of [['LOOP IN',()=>d.loopIn()],['LOOP OUT',()=>d.loopOut()],['RELOOP',()=>d.reloop()],['EXIT LOOP',()=>d.exitLoop()],['MEMORY CUE',()=>d.saveMemoryCue()],['PREVIOUS MEMORY',()=>d.callMemoryCue(-1)],['NEXT MEMORY',()=>d.callMemoryCue(1)],['DELETE MEMORY',()=>d.deleteMemoryCue()]])action(label,fn);for(let i=0;i<8;i++){const row=el('div','player-cue-editor'),label=String.fromCharCode(65+i),at=el('input');at.type='number';at.min='0';at.step='.01';at.value=d.cues.at(i)??'';at.setAttribute('aria-label','Hot cue '+label+' seconds');at.onchange=()=>{const t=Number(at.value);if(Number.isFinite(t)&&t>=0&&t<=(d.trackSeconds||0))d.cues.set(i,t);};const clear=el('button','','CLEAR '+label);clear.type='button';clear.onclick=()=>{d.clearHotCue(i);at.value='';};row.append(el('label','',label),at,clear);body.append(row);}}
+   else if(name==='BROWSE'){for(const screen of ['SOURCE','BROWSE','PLAYLIST','TAG LIST','HISTORY','TRACK FILTER'])action(screen,()=>{box.close();this.openScreen(screen);});action('TAG SELECTED',()=>this.tagHighlightedTrack());action('REMOVE SELECTED TAG',()=>this.removeHighlightedTag());action('CLEAR TAG LIST',()=>this.removeAllTagged());action('PLAYLIST FROM TAGS',()=>this.createPlaylistFromTagList());action('PLAYLIST FROM LIST',()=>this.createPlaylistFromPanel());action('DELETE HISTORY',()=>this.deleteAllHistory());action('FILTER FROM MASTER',()=>this.filterFromMaster());action('RESET FILTER',()=>this.resetFilterConditions());number('Filter BPM',d.filter.bpm||120,30,400,.1,v=>d.setFilter({bpm:v}));number('Filter BPM range (%)',d.filter.range||6,0,100,1,v=>d.setFilterRange(v));const key=el('input');key.placeholder='Key, e.g. 8A';key.setAttribute('aria-label','Filter key');key.value=d.filter.key||'';key.onchange=()=>d.setFilter({key:key.value||null});body.append(key);choose('Minimum rating',[0,1,2,3,4,5],d.filter.rating||0,v=>d.setFilter({rating:Number(v)||null}));action('APPLY FILTER',()=>{d.applyFilter();box.close();this.openScreen('TRACK FILTER');});}
+   else if(name==='DISPLAY'){choose('Waveform color',['RGB','BLUE'],this.waveColor,v=>this.waveColor=v);choose('Waveform position',['CENTER','LEFT'],this.wavePosition,v=>this.wavePosition=v);choose('Jog mode',['VINYL','CDJ'],d.jogMode,v=>d.setJogMode(v));choose('Direction lever',['REV','FWD','SLIP REV'],d.directionLever,v=>d.setDirectionLever(v));choose('Quantize beat',[.125,.25,.5,1],d.quantizeBeats,v=>d.setQuantizeBeats(Number(v)));action('SAVE MY SETTINGS',()=>this.saveMySettings());action('LOAD MY SETTINGS',()=>this.loadMySettings());action('INSTANT DOUBLES',()=>this.onDuplicate?.());}
+   else {for(const row of d.unitInfoRows()){body.append(el('h3','',row.label),el('p','',row.value),el('p','',row.note));}}
+  };paint(selected);document.body.append(box);box.showModal();close.focus();return box;
+ }
+
 }

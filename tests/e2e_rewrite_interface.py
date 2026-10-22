@@ -8,7 +8,7 @@ with sync_playwright() as p:
   for w,h in SIZES:
    page=browser.new_page(viewport={'width':w,'height':h},has_touch=True)
    errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-   page.goto(APP_URL);page.wait_for_function('__cdj?.samplerRack')
+   page.goto(APP_URL);page.wait_for_function('window.__cdj?.samplerRack')
    for view,scope in [('A','deckA'),('mixer','mixer'),('efx','efx'),('rmx','rmx'),('B','deckB'),('djs','djs'),('ignite','ignite')]:
     button=page.locator(f'.view-switch [data-view="{view}"]');r=button.bounding_box();x,y=r['x']+r['width']/2,r['y']+r['height']/2
     page.mouse.move(x,y);page.mouse.down();page.wait_for_timeout(110);page.mouse.up()

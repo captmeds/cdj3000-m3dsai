@@ -35,3 +35,9 @@ The initial production build succeeds. Existing unit tests are retained in full.
 - Native EFX link/fader, wallpaper, utility and final unit reruns are in progress at this checkpoint; final integration must record their actual outcomes.
 
 The snapshot's method-name inventory includes old drawing/internal helpers that have no one-to-one implementation in the new composition. Passing selected regressions is not a claim of exhaustive app-wide behavioral equivalence. The root integration still needs the full browser matrix, final provenance audit, and combined deck/engine checks. No physical MIDI, hardware listening, authenticated production UI, deployment or CI success is asserted here.
+
+## Follow-up verification
+
+The full 176-entry unit suite passes. Native gear-workspace, EFX MIDI/fader extras, and supplied-wallpaper runs pass all six sizes in both engines (12/12 each). The native utility run passes in both engines, including all five PRO DJ LINK items. An actual-application frame regression exposed that `engine.update` does not advance the rig. The coordinator now advances the rig from the running AudioContext delta before updating DSP; cold/suspended frames reset that baseline. Native PLAY/display/PAUSE/cue-capture/suspended-clock checks pass on phone and desktop in both Chromium and WebKit. No audio resume was added to MASTER OFF to mask the separately observed WebKit interrupted-state contention.
+
+An independently authored PERFORMANCE dialog makes grid/BPM/offset editing, key shift, loop/cue/memory operations, filter/tag/playlist actions and display settings available without importing any old panel implementations. The original model APIs perform these operations. The new composition does not reproduce the old internal canvas drawing helper method inventory.
