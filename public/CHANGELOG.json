@@ -6,6 +6,8 @@
   "version": "Unreleased",
   "title": "Performance view for desktop and mobile",
   "changed": [
+    "The track library now docks beneath persistent transport and crossfader controls, with a drawer on small screens.",
+    "Track-row PREVIEW auditions up to 30 seconds through an explicitly applied headphone route, preserving both decks and excluding preview from the master path. Cancellation and output changes stop it.",
     "PERFORMANCE opens stacked beat waveforms, large deck controls, a compact mixer and Beat FX, plus searchable local tracks with LOAD 1 / LOAD 2.",
     "FULL RIG preserves the existing hardware layout and running playback. Phones add quick section jumps and compact performance toolbars.",
     "Both views share cue, loop, tempo, mixer, recording and MASTER OFF state. Music added in Performance stays local to the page session."

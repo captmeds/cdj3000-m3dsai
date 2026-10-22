@@ -37,8 +37,16 @@ with sync_playwright() as p:
                 else:
                     page.mouse.move(x,y);page.mouse.down();page.wait_for_timeout(120);page.mouse.up()
                 page.wait_for_timeout(100)
+            def open_library():
+                button=page.get_by_label('Toggle performance library',exact=True)
+                if button.get_attribute('aria-expanded')!='true': press(button,True)
+            def close_library():
+                if page.locator('.perf-workspace-scroll').evaluate('(n)=>n.hidden'):
+                    press(page.get_by_label('Toggle performance library',exact=True),True)
+            def find(query):
+                open_library();page.get_by_label('Search performance tracks',exact=True).fill(query)
             def slider(label, key, steps=1):
-                loc=page.get_by_label(label,exact=True);loc.scroll_into_view_if_needed();loc.focus()
+                close_library();loc=page.get_by_label(label,exact=True);loc.scroll_into_view_if_needed();loc.focus()
                 for _ in range(steps): loc.press(key)
                 page.wait_for_timeout(100)
             page.goto(APP_URL);page.wait_for_function('window.__cdj?.performanceView && window.__cdj?.samplerRack?.recorder')
@@ -48,7 +56,7 @@ with sync_playwright() as p:
             if w<=600:
                 press(page.get_by_role('button',name='Jump to TRACKS',exact=True),True)
                 assert page.locator('.perf-library-header').bounding_box()['y']<h
-                press(page.get_by_role('button',name='Jump to DECK 1',exact=True),True)
+                close_library();press(page.get_by_role('button',name='Jump to DECK 1',exact=True),True)
             assert page.evaluate('document.querySelector(".performance-view").scrollWidth<=innerWidth')
             assert 'NaN' not in page.locator('.performance-view').inner_text()
             # Adding audio is an explicit listing action: neither deck starts.
@@ -60,20 +68,21 @@ with sync_playwright() as p:
             assert page.locator('.perf-track-row').count()==5
             assert page.evaluate('__cdj.rig.decks.every(d=>!d.loaded&&!d.playing)')
             search=page.get_by_label('Search performance tracks',exact=True)
-            search.fill('missing');assert page.locator('.perf-track-row').count()==0
-            search.fill('sunrise');assert page.locator('.perf-track-row').count()==1
+            find('missing');assert page.locator('.perf-track-row').count()==0
+            find('sunrise');assert page.locator('.perf-track-row').count()==1
             press(page.locator('.perf-track-row [data-load=A]'),True)
             page.wait_for_function('__cdj.rig.deck("A").loaded && !document.querySelector(".perf-track-row [data-load=A]").disabled',timeout=60000)
-            search.fill('midnight');press(page.locator('.perf-track-row [data-load=B]'))
+            find('midnight');press(page.locator('.perf-track-row [data-load=B]'))
             page.wait_for_function('__cdj.rig.deck("B").loaded && !document.querySelector(".perf-track-row [data-load=B]").disabled',timeout=60000)
             page.evaluate('__cdj.rig.stopAll()')
             assert page.evaluate('__cdj.rig.deck("A").track.name.includes("Sunrise") && __cdj.rig.deck("B").track.name.includes("Midnight")')
             # A bad decode leaves the existing track usable and reports the failure.
             previous=page.evaluate('__cdj.rig.deck("A").track.pcmId')
-            search.fill('broken');press(page.locator('.perf-track-row [data-load=A]'))
+            find('broken');press(page.locator('.perf-track-row [data-load=A]'))
             page.wait_for_function('!document.querySelector(".perf-track-row [data-load=A]").disabled',timeout=60000)
             assert page.evaluate('__cdj.rig.deck("A").track.pcmId')==previous
-            search.fill('')
+            find('')
+            close_library()
             # Native keyboard ranges change just their own shared mixer parameter.
             slider('Deck 1 HI','Home');assert page.evaluate('__cdj.rig.mixer.channels[0].eq.high')==-26
             slider('Deck 1 HI','End');assert page.evaluate('__cdj.rig.mixer.channels[0].eq.high')==6
@@ -116,10 +125,10 @@ with sync_playwright() as p:
             press(page.get_by_label('Deck 1 play or pause',exact=True),True);page.wait_for_function('__cdj.rig.deck("A").playing')
             # LOAD LOCK must refuse file loads as well as existing library rows.
             page.evaluate('__cdj.rig.deck("A").loadLock="LOCK"')
-            search.fill('midnight');press(page.locator('.perf-track-row [data-load=A]'),True)
+            find('midnight');press(page.locator('.perf-track-row [data-load=A]'),True)
             assert page.evaluate('__cdj.rig.deck("A").track.pcmId')==previous
             assert 'LOAD LOCK' in page.locator('.perf-note').inner_text()
-            page.evaluate('__cdj.rig.deck("A").loadLock="UNLOCK"');search.fill('')
+            page.evaluate('__cdj.rig.deck("A").loadLock="UNLOCK"');find('')
             # Changing views retains the real track, running transport and mixer.
             before=page.evaluate('({pos:__cdj.rig.deck("A").position,pcm:__cdj.rig.deck("A").track.pcmId,xf:__cdj.rig.mixer.crossfader,ctx:__cdj.engine.ctx.currentTime})')
             press(page.locator('[data-view=all]'),True)
@@ -130,6 +139,7 @@ with sync_playwright() as p:
             assert page.evaluate('__cdj.rig.deck("A").position')>before['pos']
             assert page.evaluate('!document.querySelector("#stage").inert && document.querySelectorAll("#stage>.deck").length===2')
             press(page.locator('#performance-toggle'));assert page.evaluate('__cdj.rig.mixer.crossfader')==before['xf']
+            close_library()
             # SYNC/MASTER and compact Beat FX use their existing shared models.
             if page.evaluate('__cdj.rig.deck("A").master'):
                 press(page.get_by_label('Deck 2 tempo master',exact=True))
@@ -166,7 +176,7 @@ with sync_playwright() as p:
             assert not page.evaluate('__cdj.performanceView.opened')
             assert page.locator('.gear-card').count()==7
             press(page.get_by_role('button',name='CLOSE ARRANGEMENT',exact=True));press(page.locator('#performance-toggle'))
-            page.locator('.performance-view').evaluate('(n)=>n.scrollTop=0');page.wait_for_timeout(160)
+            page.locator('.perf-workspace-scroll').evaluate('(n)=>n.scrollTop=0');page.wait_for_timeout(160)
             page.screenshot(path=str(ART/f'{browser_name}-{w}x{h}.png'))
             if w==390:
                 page.locator('.perf-mixer').scroll_into_view_if_needed();page.screenshot(path=str(ART/f'{browser_name}-mobile-mixer.png'))

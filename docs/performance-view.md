@@ -19,3 +19,13 @@ Run `node --test tests/*.test.mjs` and `npm run build`. Serve `public` or `dist`
 Browser automation is local desktop/mobile viewport validation, not a physical phone, audio interface, MIDI controller or authenticated production verification. Release evidence is recorded in HANDOFF.md.
 
 Validated on 2026-10-22: all 172 unit entries; production build; all 14 built Performance cases; 18 built toolbar cases; and all 12 cases each in full-rig power/patch, movable workspace and rig-session presets/recording/reload. The recording regression measures master inclusion and headphone cue exclusion in decoded audio. Production deployment remains unchanged.
+
+## Docked library and headphone preview
+
+The workspace and the library list scroll independently. A persistent transport strip keeps both PLAY/PAUSE, held CUE, channel headphone CUE and the crossfader reachable while searching or scrolling. Desktop docks the browser below that strip. Screens up to 1000 px wide or 600 px tall use OPEN LIBRARY / COLLAPSE: opening the drawer replaces the scrolling gear workspace while preserving the transport strip and master bar. Sources are in a native disclosure menu. Keyboard operation of that menu does not trigger deck shortcuts.
+
+PREVIEW uses a separate cancellable local decoder and source into the existing CUE A bus. It never calls the deck loader, seeks a deck, changes its fader/cues/tempo, or connects to the master bus. Apply HEADPHONE SETUP first: a valid separate stereo output route or split mono (CUE left / master right, with a breakout cable), nonzero level and a mix toward CUE are required. Preview follows the existing headphone mix/level; it does not silently change them. The application cannot verify physical cable destinations.
+
+Audition starts at the beginning and lasts up to 30 seconds. The row toggles PREVIEW / STOP (or CANCEL while reading); the global STOP PREVIEW remains outside the scrolling list. File reads/decodes are serialized and generation checked, so canceled or superseded work cannot play later. One decoded file is cached; file size is limited to 64 MiB and retained PCM to 128 MiB. Larger files can still use normal deck loading. No audition audio is uploaded or persisted.
+
+Closing the library, leaving Performance, loading a track, route/device changes, suspension, losing page focus/visibility, and MASTER OFF stop audition. The full rig remains available. Automated checks exercise real local WAV files and native mouse/touch/keyboard, cancellation after a delayed real decode, running-deck continuity and measured preview-tone isolation at CUE, split left/right and the final master/recording tap. Device-change injection and output-selection fixtures are not physical hardware verification.

@@ -7,6 +7,9 @@
         "id": "performance-view",
         "heading": "Performance view",
         "body": [
+          "The library docks below a persistent PLAY/CUE/headphone strip and crossfader. On small screens OPEN LIBRARY expands a drawer; COLLAPSE returns to the gear controls. SOURCES opens PREP LIBRARY, MY MUSIC and HEADPHONE SETUP. Scrolling tracks does not move playback controls.",
+          "Apply HEADPHONE SETUP first, then press a track row's PREVIEW to audition up to 30 seconds on headphone CUE without loading or seeking either deck. STOP PREVIEW or the same row stops it. Preview requires a separate output or split mono with a breakout cable, a nonzero headphone level and a mix toward CUE. Output selection cannot verify your physical cables.",
+          "Preview stops when the library closes, the view changes, devices change, audio suspends, the page loses focus, or MASTER OFF is pressed. Canceled reads cannot start later. Audio stays local; preview accepts up to 64 MB per file and retains at most one decoded file, up to 128 MB of PCM.",
           "Choose PERFORMANCE for stacked beat waveforms, large deck controls and a compact mixer. FULL RIG returns to your hardware layout without stopping playback or changing routing.",
           "ADD MUSIC lists local audio for this session. Search title or artist, then LOAD 1 or LOAD 2. Existing LOAD LOCK is respected; use PREP LIBRARY for saved preparation and MY MUSIC for your private library. Adding files does not upload or start them.",
           "Hold CUE or a hot cue with mouse, touch or keyboard. Use SYNC, MASTER, tempo, loops, EQ, channel levels and the crossfader as on the full rig. Headphone mix and level are in the mixer. MASTER OFF keeps both views inactive until MASTER ON. On phones, scroll the workspace to reach every control."
@@ -480,6 +483,9 @@
         "id": "performance-view",
         "heading": "Tampilan Performance",
         "body": [
+          "Pustaka berada di bawah strip PLAY/CUE/headphone dan crossfader yang selalu terlihat. Pada layar kecil OPEN LIBRARY membuka laci pustaka; COLLAPSE kembali ke kontrol perangkat. SOURCES membuka PREP LIBRARY, MY MUSIC dan HEADPHONE SETUP. Menggulir lagu tidak memindahkan kontrol pemutaran.",
+          "Terapkan HEADPHONE SETUP dahulu, lalu tekan PREVIEW pada baris lagu untuk mendengarkan hingga 30 detik melalui CUE tanpa memuat atau memindahkan posisi kedua deck. STOP PREVIEW atau baris yang sama menghentikannya. Gunakan output terpisah atau split mono dengan kabel breakout, level headphone di atas nol dan mix ke arah CUE. Pemilihan output tidak memverifikasi kabel fisik.",
+          "Preview berhenti saat pustaka ditutup, tampilan berubah, perangkat berubah, audio ditangguhkan, halaman kehilangan fokus, atau MASTER OFF ditekan. Pembacaan yang dibatalkan tidak dapat memutar audio kemudian. Audio tetap lokal; batas file preview 64 MB dan cache satu file terdekode hingga 128 MB PCM.",
           "Pilih PERFORMANCE untuk waveform beat bertumpuk, kontrol deck besar dan mixer ringkas. FULL RIG kembali ke tata letak perangkat tanpa menghentikan pemutaran atau mengubah routing.",
           "ADD MUSIC menampilkan audio lokal untuk sesi ini. Cari judul atau artis, lalu LOAD 1 atau LOAD 2. LOAD LOCK tetap berlaku; gunakan PREP LIBRARY untuk persiapan tersimpan dan MY MUSIC untuk pustaka pribadi. Menambah file tidak mengunggah atau memutarnya.",
           "Tahan CUE atau hot cue dengan mouse, sentuhan atau keyboard. SYNC, MASTER, tempo, loop, EQ, level kanal dan crossfader bekerja seperti pada rig lengkap. Mix dan level headphone ada di mixer. MASTER OFF menonaktifkan kedua tampilan hingga MASTER ON. Pada ponsel, gulir workspace untuk mencapai semua kontrol."
