@@ -3,6 +3,15 @@
  "entries": [
 {
   "date": "2026-10-22",
+  "version": "0.0.95",
+  "title": "TRACKS list no longer hidden; About text",
+  "changed": [
+    "The TRACKS list now opens above the bottom toolbar and support footer, so its header, close button, tracks and load buttons are visible and clickable.",
+    "HELP > About reads: A Meds product. © 2026 m3dsai.com. All rights reserved."
+  ]
+},
+{
+  "date": "2026-10-22",
   "version": "0.0.94",
   "title": "Original onset preprocessing",
   "changed": [

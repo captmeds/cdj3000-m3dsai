@@ -1532,7 +1532,7 @@ body.phone-portrait .app-header .status-line { display: none; }
 body.phone-portrait .app-header .meta-btn { min-height: 36px; padding: 0 10px; }
 body.phone-portrait .stage { padding-bottom: calc(64px + var(--foot-h, 0px)); }
 .tracks-sheet {
-  position: fixed; inset: auto 0 0 0; max-height: 75vh; z-index: 30; display: flex; flex-direction: column;
+  position: fixed; inset: auto 0 0 0; max-height: 75vh; z-index: 95; /* above the fixed support footer (50) and master rig toolbar (70) */ display: flex; flex-direction: column;
   background: #0d1119; color: #dfe6f5; border-top: 1px solid var(--line); border-radius: 14px 14px 0 0;
   box-shadow: 0 -10px 30px rgba(0,0,0,.6); font: 14px/1.3 system-ui, sans-serif;
 }
