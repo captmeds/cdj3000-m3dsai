@@ -1,6 +1,7 @@
 // Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 // Original patch controller using observed public mixer and audio-bus contracts.
 import {awaitPowerStep} from './power-step.js';
+import {effectClock} from './effect-clock.js';
 export class RigPatch {
  constructor(app,djs,ignite){this.app=app;this.djs=djs;this.ignite=ignite;this.poweredOff=false;this.disconnected=false;this.powerListeners=new Set();}
  connect(audio){
@@ -39,8 +40,7 @@ export class RigPatch {
   if(this.poweredOff){if(rig.deckA?.playing||rig.deckB?.playing)rig.stopAll();if(this.djs.playing)this.djs.stop();return;}
   if(this.disconnected)return;
   // A standalone sampler can supply tempo while both decks are stopped.
-  const sampler=this.app.samplerRack?.master?.enabled||(this.djs.playing&&!master?.playing);
-  const bpm=sampler?this.djs.bpm:master?.bpm;
+  const {sampler,bpm}=effectClock(rig,this.app.samplerRack||{djs:this.djs});
   if(!(bpm>0))return;
   const now=engine.ctx?.currentTime||0,grid=engine.ready?engine.gridState():{};
   const phase=sampler?((this.djs.clock.beatAt(now)%1)+1)%1:master?.playing&&grid.available?grid.beatPhase:undefined;
