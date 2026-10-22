@@ -15,13 +15,13 @@ with sync_playwright() as p:
     else:page.mouse.move(x,y);page.mouse.down();page.wait_for_timeout(110);page.mouse.up()
    for view,scope in [('A','deckA'),('mixer','mixer'),('efx','efx'),('rmx','rmx'),('B','deckB'),('djs','djs'),('ignite','ignite')]:
     press(page.locator(f'.view-switch [data-view="{view}"]'))
-    page.wait_for_function('(scope)=>{const roots=[...document.querySelectorAll(".stage>[data-midi-scope]")].filter(n=>getComputedStyle(n).display!=="none");return roots.length===1&&roots[0].dataset.midiScope===scope}',arg=scope)
+    page.wait_for_function('(scope)=>{const roots=[...document.querySelectorAll(".stage [data-midi-scope]")].filter(n=>getComputedStyle(n).display!=="none");return roots.length===1&&roots[0].dataset.midiScope===scope}',arg=scope)
     page.wait_for_timeout(100)
-    result=page.locator(f'.stage>[data-midi-scope="{scope}"]').evaluate('(n)=>{const r=n.getBoundingClientRect();return {width:r.width,height:r.height,left:r.left,right:r.right,top:r.top,bottom:r.bottom}}')
+    result=page.locator(f'.stage [data-midi-scope="{scope}"]').evaluate('(n)=>{const r=n.getBoundingClientRect();return {width:r.width,height:r.height,left:r.left,right:r.right,top:r.top,bottom:r.bottom}}')
     assert result['width']>70 and result['height']>70,(name,w,h,view,result)
     assert result['left']>=-1 and result['right']<=w+1,(name,w,h,view,result)
    press(page.locator('[data-view=all]'));page.wait_for_function('!document.querySelector(".stage").classList.contains("single-view")')
-   assert page.evaluate('[...document.querySelectorAll(".stage>[data-midi-scope]")].filter(n=>getComputedStyle(n).display!=="none").length')==7
+   assert page.evaluate('[...document.querySelectorAll(".stage [data-midi-scope]")].filter(n=>getComputedStyle(n).display!=="none").length')==7
    assert not errors,(name,w,h,errors)
    page.evaluate('__cdj.engine.ctx?.close()');page.close();print(name,w,h,'isolated named views / all seven devices PASS',flush=True)
   browser.close()
