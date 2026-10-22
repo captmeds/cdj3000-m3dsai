@@ -1,10 +1,12 @@
 // Black-box recorder for core/rig.js: drives the public Rig/syncTarget API with real Deck and
 // Mixer instances and records returned values plus observable deck/mixer state.
-// Usage: node record-rig.mjs <rig module url-or-path> > rig-golden.json
+// Usage: node record-rig.mjs <rig module path> > rig-golden.json
+//        node record-rig.mjs <rig module path> <seed> <cases> <steps>   (per-case SHA-256 digests only)
 import { pathToFileURL } from 'node:url';
 const M = await import(pathToFileURL(process.argv[2]).href);
 const { Rig, syncTarget } = M;
-let seed = 12345; const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+const [SEED, CASES, STEPS] = process.argv.slice(3).map(Number);
+let seed = SEED || 12345; const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
 const pick = a => a[Math.floor(rnd() * a.length)];
 const r6 = x => (typeof x === 'number' && Number.isFinite(x) ? Math.round(x * 1e9) / 1e9 : x);
 const out = v => typeof v === 'symbol' ? 'SYMBOL:' + v.description : v && typeof v === 'object' ? (typeof v.id === 'string' && v.playhead ? { deck: v.id } : JSON.parse(JSON.stringify(v, (k, x) => r6(x)))) : r6(v);
@@ -60,15 +62,43 @@ function op(r) {
 }
 const cases = [];
 const configs = [undefined, {}, { deckCount: 4 }, { deckCount: 4, channels: 4 }, { deckCount: 2, channels: 2 }, { tempoRange: 16 }, { tempoRange: 6, vinylSpeedAdjust: 0.3 }, { deckCount: 3 }];
-for (let s = 0; s < 360; s++) {
+for (let s = 0; s < (CASES || 360); s++) {
   const cfg = configs[s % configs.length]; const r = new Rig(cfg); const steps = [];
   steps.push(['init', snap(r)]);
-  for (let i = 0; i < 18; i++) { let o; try { o = op(r); } catch (e) { o = ['ERR', String(e.message)]; } steps.push([o, snap(r)]); }
+  for (let i = 0; i < (STEPS || 18); i++) { let o; try { o = op(r); } catch (e) { o = ['ERR', String(e.message)]; } steps.push([o, snap(r)]); }
   cases.push({ cfg, steps });
 }
 const st = [];
 for (const m of [0, 60, 100, 120, 128, 140, 200]) for (const g of [0, 50, 63, 64, 65, 100, 118, 120, 126, 128, 130, 138, 141, 160, 250, 256, 270]) for (const range of [6, 10, 16, 100]) for (const p of [undefined, 1, 2, 0.5, 3]) {
   let res; try { res = syncTarget({ bpm: g, grid: { bpm: g }, tempo: { rangePercent: range }, loaded: true }, { bpm: m, loaded: true, grid: { bpm: m } }, p); } catch (e) { res = 'ERR'; } st.push([m, g, range, p ?? null, out(res)]);
 }
+// Targeted edges: output-latency offsets, exact half-beat ties, both start modes and load lock.
+const edges = [];
+{
+  const r = new Rig(); const [A, B] = r.decks; A.loadTrack(track(120, 0)); B.loadTrack(track(120, 0)); A.seek(1.1); B.seek(1);
+  for (const ao of [undefined, null, NaN, 'x', 0.01, 0.029, 0.03, 0.031, 0.2, -0.01, -0.2, Infinity]) for (const who of ['A', 'B']) {
+    A.audioOffset = undefined; B.audioOffset = undefined; (who === 'A' ? A : B).audioOffset = ao; edges.push(['ao', who, String(ao), r6(r.phaseError(B, A, 1))]); }
+  A.audioOffset = B.audioOffset = undefined;
+  for (const [pa, pb] of [[1, 1.25], [1, 0.75], [1.25, 1], [0.75, 1], [1, 1.5], [1, 1.75]]) { A.seek(pa); B.seek(pb); edges.push(['tie', pa, pb, r6(r.phaseError(B, A, 1)), r6(r.alignPhase(B)), r6(B.position)]); }
+  A.play(); B.play();
+  for (const pb of [1.015, 0.985, 1.0150001, 0.9849999]) { A.seek(1); B.seek(pb); r.lockPhase(B, A, 1); edges.push(['snap', pb, r6(B.position), r6(B.playhead.syncTrim)]); }
+  for (const pb of [0.01, 239.99]) { A.seek(1.2); B.seek(pb); edges.push(['alignClamp', pb, r6(r.alignPhase(B)), r6(B.position)]); }
+}
+for (const [fs, xs] of [[true, true], [true, false], [false, true]]) for (const lock of [false, true]) {
+  const r = new Rig(); const [A] = r.decks; A.loadTrack(track(128, 0)); A.seek(5); A.setCuePoint?.(); if (lock) A.setLoadLock?.('LOCK');
+  r.mixer.faderStart = fs; r.mixer.crossfaderStart = xs; const m = r.mixer; const seq = [];
+  for (const [f, x] of [[0, 0], [1, 0], [1, 1], [0, 1], [0, -1], [1, -1], [1, 1], [0.5, 0], [0, 0]]) { m.channels[0].fader = f; m.setCrossfader(x); r.updateFaderStart(); seq.push([f, x, A.playing, r6(A.position), A.locked]); A.seek(A.playing ? 7 : A.position); }
+  edges.push(['start', fs, xs, lock, seq]);
+}
+{
+  const r = new Rig({ deckCount: 4 }); r.decks.forEach((d, i) => d.loadTrack(track(120 + i, 0)));
+  for (const order of [[0, 1, 2, 3], [2, 0], [3], [1, 3]]) { r.decks.forEach(d => d.pause()); order.forEach(i => r.decks[i].play());
+    for (const m of ['A', 'B', 'C', 'D']) { r.setMaster(m); edges.push(['succ', order, m, out(r.masterSuccessor()), out(r.masterSuccessor({ playingOnly: true }))]); } }
+  r.setMaster('B'); r.decks[1].play(); r.updateMaster(); r.decks[1].pause(); edges.push(['autoHand', out(r.updateMaster()), r.masterDeckId]);
+  r.decks.forEach(d => d.pause()); r.setMaster('A'); r.decks[0].play(); r.updateMaster(); r.decks[0].pause(); edges.push(['autoHandNone', out(r.updateMaster()), r.masterDeckId]);
+  r.decks[2].play(); r.setMaster('C'); r.decks[2].eject(); edges.push(['ejectMaster', out(r.updateMaster()), r.masterDeckId]);
+  r.decks[3].play(); r.decks[3].loadTrack(track(99, 0)); r.setMaster('D'); r.decks[3].loadTrack(track(98, 0)); edges.push(['reloadMaster', out(r.updateMaster()), r.masterDeckId]);
+}
 const consts = Object.fromEntries(Object.keys(M).filter(k => k !== 'Rig' && k !== 'syncTarget').map(k => [k, M[k] === undefined ? '__undefined__' : M[k]]));
-process.stdout.write(JSON.stringify({ exports: Object.keys(M).sort(), consts, syncTarget: st, cases }));
+if (SEED) { const { createHash } = await import('node:crypto'); process.stdout.write(JSON.stringify(cases.map(c => createHash('sha256').update(JSON.stringify(c)).digest('hex').slice(0, 16)))); process.exit(0); }
+process.stdout.write(JSON.stringify({ exports: Object.keys(M).sort(), consts, syncTarget: st, edges, cases }));
