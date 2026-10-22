@@ -26,8 +26,8 @@ async function stripe(env, path, { method = 'GET', params, idempotency } = {}) {
   const r = await fetch('https://api.stripe.com/v1' + path, { method, headers, body: params ? new URLSearchParams(params) : undefined, signal: AbortSignal.timeout(15000) });
   const data = await r.json(); if (!r.ok) throw new Error('Billing provider unavailable'); return data;
 }
-export function validMembershipPrice(price) {
-  return price?.active === true && price.livemode === true && price.currency === 'usd' && price.unit_amount === 300 && price.type === 'recurring' &&
+export function validMembershipPrice(price, requireActive = true) {
+  return price && (!requireActive || price.active === true) && price.livemode === true && price.currency === 'usd' && price.unit_amount === 300 && price.type === 'recurring' &&
     price.recurring?.interval === 'month' && price.recurring.interval_count === 1 && price.recurring.usage_type === 'licensed' && price.billing_scheme === 'per_unit';
 }
 const providerId = x => typeof x === 'string' ? x : x?.id;
@@ -43,9 +43,10 @@ export async function subscriptionRoutes(req, env, user, url) {
   try {
     await env.DB.prepare('INSERT INTO app_subscriptions(user_id) VALUES (?) ON CONFLICT(user_id) DO NOTHING').bind(user.id).run();
     let a = await env.DB.prepare('SELECT * FROM app_subscriptions WHERE user_id = ?').bind(user.id).first();
+    if (env.APP_BILLING_ENABLED === '1' && !url.pathname.endsWith('/portal') && await env.DB.prepare('SELECT user_id FROM app_free_accounts WHERE user_id=?').bind(user.id).first()) return json({ grandfathered: true, url: url.origin + '/' });
     if (url.pathname.endsWith('/portal')) {
       if (!a.stripe_customer) return json({ error: 'No billing account to manage.' }, 409);
-      const s = await stripe(env, '/billing_portal/sessions', { method: 'POST', params: { customer: a.stripe_customer, return_url: url.origin + '/auth/subscription' } });
+      const s = await stripe(env, '/billing_portal/sessions', { method: 'POST', params: { customer: a.stripe_customer, return_url: url.origin + '/auth/subscription', ...(env.PRODJ_STRIPE_PORTAL_CONFIG_ID ? {configuration:env.PRODJ_STRIPE_PORTAL_CONFIG_ID} : {}) } });
       return json({ url: providerUrl(s.url, 'billing.stripe.com') });
     }
     if (a.stripe_subscription) {
@@ -54,11 +55,14 @@ export async function subscriptionRoutes(req, env, user, url) {
     }
     if (a.checkout_session) {
       const old = await stripe(env, '/checkout/sessions/' + encodeURIComponent(a.checkout_session));
-      if (old.status === 'open' && old.url) return json({ url: providerUrl(old.url, 'checkout.stripe.com') });
+      if (old.status === 'open' && old.url) {
+        if (old.currency === 'usd' && old.amount_subtotal === 300 && old.adaptive_pricing?.enabled === false && old.automatic_tax?.enabled === true) return json({ url: providerUrl(old.url, 'checkout.stripe.com') });
+        await stripe(env, '/checkout/sessions/' + encodeURIComponent(a.checkout_session) + '/expire', {method:'POST'});
+      }
       if (old.status === 'complete' && !a.stripe_subscription) return json({ error: 'Your previous payment is processing. Please refresh shortly.' }, 409);
     }
     const price = await stripe(env, '/prices/' + encodeURIComponent(env.PRODJ_STRIPE_PRICE_ID));
-    if (!validMembershipPrice(price)) throw new Error('Membership must be USD 3 monthly');
+    if (price.id !== env.PRODJ_STRIPE_PRICE_ID || !validMembershipPrice(price)) throw new Error('Membership must be USD 3 monthly');
     if (!a.stripe_customer) {
       const customer = await stripe(env, '/customers', { method: 'POST', idempotency: 'prodj3000-member:' + user.id, params: { email: user.email, 'metadata[m3ds_user_id]': user.id, 'metadata[app]': 'PRODJ3000' } });
       await env.DB.prepare('UPDATE app_subscriptions SET stripe_customer = ? WHERE user_id = ? AND stripe_customer IS NULL').bind(customer.id, user.id).run();
@@ -67,6 +71,7 @@ export async function subscriptionRoutes(req, env, user, url) {
     const session = await stripe(env, '/checkout/sessions', { method: 'POST', idempotency: `prodj3000-checkout:${user.id}:${a.checkout_session || 'initial'}`, params: {
       mode: 'subscription', customer: a.stripe_customer, 'line_items[0][price]': env.PRODJ_STRIPE_PRICE_ID, 'line_items[0][quantity]': '1',
       client_reference_id: user.id, 'subscription_data[metadata][m3ds_user_id]': user.id, 'subscription_data[metadata][app]': 'PRODJ3000',
+      'adaptive_pricing[enabled]': 'false', 'automatic_tax[enabled]': 'true', 'customer_update[address]': 'auto',
       success_url: url.origin + '/auth/subscription?payment=processing', cancel_url: url.origin + '/auth/subscription?payment=cancelled',
     } });
     await env.DB.prepare('UPDATE app_subscriptions SET checkout_session = ? WHERE user_id = ?').bind(session.id, user.id).run();
@@ -94,7 +99,8 @@ export async function subscriptionWebhook(req, env, ctx) {
     const changes = []; let uid;
     if (subId) {
       const sub = await stripe(env, '/subscriptions/' + encodeURIComponent(subId));
-      const item = sub.items?.data?.find(v => v.price?.id === env.PRODJ_STRIPE_PRICE_ID);
+      const items = sub.items?.data || [];
+      const item = items.length === 1 && items[0].quantity === 1 && items[0].price?.id === env.PRODJ_STRIPE_PRICE_ID && validMembershipPrice(items[0].price, false) ? items[0] : null;
       uid = sub.metadata?.app === 'PRODJ3000' && item && sub.livemode === true ? sub.metadata?.m3ds_user_id : null;
       if (uid && /^[A-Za-z0-9_-]{1,100}$/.test(uid)) {
         const customer = providerId(sub.customer);
@@ -104,8 +110,8 @@ export async function subscriptionWebhook(req, env, ctx) {
           const latestId = providerId(sub.latest_invoice);
           const latest = latestId ? await stripe(env, '/invoices/' + encodeURIComponent(latestId)) : null;
           let paidUntil = Number(a.paid_until) || 0;
-          if (latest?.status === 'paid' && latest.livemode === true && providerId(latest.customer) === customer && providerId(latest.subscription || latest.parent?.subscription_details?.subscription) === sub.id) {
-            const periods = (latest.lines?.data || []).filter(v => providerId(v.pricing?.price_details?.price || v.price) === env.PRODJ_STRIPE_PRICE_ID && v.amount >= 0).map(v => v.period?.end).filter(Number.isSafeInteger);
+          if (latest?.status === 'paid' && latest.livemode === true && latest.currency === 'usd' && latest.amount_paid >= 300 && providerId(latest.customer) === customer && providerId(latest.subscription || latest.parent?.subscription_details?.subscription) === sub.id) {
+            const periods = (latest.lines?.data || []).filter(v => providerId(v.pricing?.price_details?.price || v.price) === env.PRODJ_STRIPE_PRICE_ID && v.amount >= 300).map(v => v.period?.end).filter(Number.isSafeInteger);
             if (periods.length) paidUntil = Math.max(paidUntil, ...periods);
           }
           if (sub.status === 'canceled') paidUntil = Math.min(paidUntil, now());

@@ -1,5 +1,26 @@
 # HANDOFF: DJPRO3000 / cdj3000.m3dsai.com (to Codex)
 
+## PR #50 self-hosted Linux CI — 2026-10-23
+
+- The owner authorized self-hosted Linux on this Mac while the Actions USD10/month Stop usage budget remains exhausted and unchanged. PR50 alone routes to dedicated `cdj-pr50-linux-x64` ephemeral runners; other branches retain their existing hosted route. No deployment or payment changes.
+- Lima2.2.1 VZ Ubuntu24.04.5 ARM VM, eight CPUs/16GiB/40GiB thin disk, runs four isolated x86 Ubuntu24.04 containers using the Mac's already installed Rosetta. Each runner gets two CPUs,3500MiB and1GiB shared memory. No Mac home mounts, guest-home mounts, Docker socket or published app ports are exposed to jobs. Only Apple's read-only Rosetta code share is mounted in the VM. Rosetta mount/binfmt/Docker survive an actual VM restart.
+- Native ARM preflight failed10 exact PCM/AAC/Vorbis hash comparisons; it was rejected without changing any expected hashes. The x86 image with Chrome155.0.8059.39, Playwright1.58 and ffmpeg6.1.1 passes BOTH unchanged Linux S3 decode and load goldens (zero differences). Preflight is environment evidence, not full CI. Image recipe: `.github/self-hosted/Dockerfile`; official Node24.22.1 and runner2.338.1 archives are checksum verified.
+- Main PR53/f1348f5 is reconciled, preserving livev0.1.5 subscription/domain and rollback metadata. migrate009 is included in local CI setup. All66 merged Node files/build pass locally; all52 browser files must still pass exactly once across all four latest-head CI jobs before merge. Prior local/partial/cancelled/billing-blocked runs are not green.
+- Operational state and logs are in projectless `work/`: `runner-lima`, `linux-x86-image-build.log`, `linux-x86-golden.log`, `linux-rosetta-reboot.log`, `linux-runner-registration.log`, `register-pr50-runners.py`. Ephemeral registrations expire after one job; provision fresh isolated containers for a new full attempt. Remove old stopped runner containers after collecting logs. Keep port8877 and concurrent work untouched. No deployment.
+
+## Live Stripe subscriptions — 2026-10-23
+
+- **Live v0.1.5**, Cloudflare **4c740d34-ad16-4d20-aa71-dd5528253d2a** at 100%; runtime **bc0aa99d**. Both domains retained. Rollback **87cea43a-de57-4d21-a3cd-6d9c9bd698a1** is v0.1.5 with enforcement off and the same secrets/billing routes. Use this rollback to preserve subscriber management; do not restore old unconfigured billing code after payments begin.
+- **APP_BILLING_ENABLED=1**. migrate-009.sql applied once after recovery export; **8 existing accounts grandfathered**, one launch marker, zero paid members. Registration discloses USD3/month; existing signed-in user shows Free existing-user access and opens decks. Provider Checkout visibly shows $3.00/month USD, automatic tax enabled, adaptive pricing disabled; dedicated portal opens and returns. No payment submitted. Generic public payment link is deactivated; registration creates account-bound Checkout links.
+- **228 unit tests, 12 native billing/signup cases, 14 transport/scroll layout cases**, production build and dry run passed. Both domains: registration/login/health and unsigned webhook rejection checked. GitHub CI is not green; billing/spending restrictions prevent jobs from running. Real/sandbox paid renewal and end-to-end cancellation remain unperformed; local provider fixtures cover those states. Physical audio untested.
+
+## Stripe activation release prepared — 2026-10-23
+
+- User approved USD3/month for new registrations, existing users free, and restricted key creation/storage in this Worker. Dedicated live product/price, webhook and app-specific portal are configured. Secret values are only in Cloudflare; transient credential transfer files removed.
+- v0.1.5 reconciles PR53 with canonical app_subscriptions / CRM from PR52/54, preserves PRODJ3000 domain, and adds one-time migrate-009.sql free-account snapshot plus APP_BILLING_ENABLED gate. Do not rerun a fresh launch marker or use the generic public payment link as account entitlement.
+- Validation: 228 local Node tests, 12 native Chromium/WebKit registration/access checks passed. Live account-bound Checkout opened without payment. Adaptive pricing was detected and explicitly disabled in the new Checkout parameters. Provider renewal/payment lifecycle remains fixture-tested; no real charge or test-mode renewal completed.
+- D1 prelaunch recovery export saved privately outside Git. Native billing actions passed at all 12 sizes and playback/scroll rig at all 14 sizes. Live USD Checkout and app-specific portal opened and returned without submitting payment. Final gate activation follows this checkpoint.
+
 ## Live PRODJ3000 launch checkpoint — 2026-10-23
 
 This checkpoint supersedes the older public-address and live-version entries below; the independent audio rewrite remains separate.

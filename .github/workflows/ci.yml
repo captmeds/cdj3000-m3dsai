@@ -17,8 +17,9 @@ jobs:
         browser-group: [core, performance]
         shard: [1, 2]
     name: test (${{ matrix.browser-group }}, shard ${{ matrix.shard }})
-    # Match the Playwright 1.58/Linux golden baseline during the latest-image migration.
-    runs-on: ubuntu-24.04
+    # PR 50 uses isolated Linux x64 runners on the owner's Mac while the
+    # unchanged USD10 hosted Actions budget is exhausted.
+    runs-on: ${{ github.event.pull_request.number == 50 && 'cdj-pr50-linux-x64' || 'ubuntu-24.04' }}
     timeout-minutes: 85
     steps:
       - uses: actions/checkout@v4
@@ -44,24 +45,32 @@ jobs:
         timeout-minutes: 8
         run: |
           pip install playwright==1.58.0
-          # Apply to Playwright's later --with-deps install as well. Keep apt
-          # output visible so a stalled mirror is diagnosable before the job cap.
-          printf '%s\n' 'Acquire::Retries "2";' 'Acquire::http::Timeout "30";' 'Acquire::https::Timeout "30";' | sudo tee /etc/apt/apt.conf.d/80-ci-network
-          # The Azure mirror can trickle bytes indefinitely despite socket timeouts.
-          # Hosted runners also use mirror+file:/etc/apt/apt-mirrors.txt.
-          for source in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources /etc/apt/*mirrors*.txt; do
-            if [ -f "$source" ]; then
-              sudo sed -E -i 's|https?://azure.archive.ubuntu.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' "$source"
-            fi
-          done
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ffmpeg
+          if [ "$RUNNER_ENVIRONMENT" = self-hosted ]; then
+            # Dependencies are baked into the isolated runner image and verified
+            # by actual Chromium/WebKit Linux golden checks before registration.
+            ffmpeg -version
+          else
+            # Apply to Playwright's later --with-deps install as well. Keep apt
+            # output visible so a stalled mirror is diagnosable before the job cap.
+            printf '%s\n' 'Acquire::Retries "2";' 'Acquire::http::Timeout "30";' 'Acquire::https::Timeout "30";' | sudo tee /etc/apt/apt.conf.d/80-ci-network
+            # The Azure mirror can trickle bytes indefinitely despite socket timeouts.
+            # Hosted runners also use mirror+file:/etc/apt/apt-mirrors.txt.
+            for source in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources /etc/apt/*mirrors*.txt; do
+              if [ -f "$source" ]; then
+                sudo sed -E -i 's|https?://azure.archive.ubuntu.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' "$source"
+              fi
+            done
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
       - name: Cache Playwright browsers
+        if: runner.environment != 'self-hosted'
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
           key: pw-${{ runner.os }}-1.58.0
       - name: Cache baseline Chrome
+        if: runner.environment != 'self-hosted'
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/ci-chrome
@@ -71,6 +80,11 @@ jobs:
         run: |
           # Match the last passing Linux decoder baseline. Hosted image updates
           # upgraded Chrome 155 to 156 alongside native Vorbis hash failures.
+          if [ -n "${CDJ_BASELINE_CHROME:-}" ]; then
+            "$CDJ_BASELINE_CHROME" --version | grep -F '155.0.8059.39'
+            echo "CHROME=$CDJ_BASELINE_CHROME" >> "$GITHUB_ENV"
+            exit 0
+          fi
           chrome_dir="$RUNNER_TEMP/ci-chrome"
           if [ ! -x "$chrome_dir/chrome-linux64/chrome" ]; then
             curl --fail --location --retry 2 --connect-timeout 15 --max-time 180 \
@@ -82,11 +96,16 @@ jobs:
           "$chrome_dir/chrome-linux64/chrome" --version | grep -F '155.0.8059.39'
           echo "CHROME=$chrome_dir/chrome-linux64/chrome" >> "$GITHUB_ENV"
       - name: Install WebKit (Chromium uses pinned baseline Chrome)
-        run: python -m playwright install --with-deps webkit
+        run: |
+          if [ "$RUNNER_ENVIRONMENT" = self-hosted ]; then
+            python -m playwright install webkit
+          else
+            python -m playwright install --with-deps webkit
+          fi
       - name: Start the Worker locally for auth tests (wrangler dev --local, no secrets)
         timeout-minutes: 8
         run: |
-          for f in schema.sql migrate-003.sql migrate-004.sql migrate-005.sql migrate-006.sql migrate-007.sql migrate-008.sql; do timeout 60 npx -y wrangler@4.86.0 d1 execute cdj3000-users --local --file $f > /dev/null 2>&1 || true; done
+          for f in schema.sql migrate-003.sql migrate-004.sql migrate-005.sql migrate-006.sql migrate-007.sql migrate-008.sql migrate-009.sql; do timeout 60 npx -y wrangler@4.86.0 d1 execute cdj3000-users --local --file $f > /dev/null 2>&1 || true; done
           # Own process group so the teardown step can kill npx, esbuild and workerd together.
           # dist/ was built in the Build step. wrangler.jsonc's build command (watching public/ and build/,
           # where the build itself writes build/.maps) re-ran and re-triggered the build under wrangler dev,
