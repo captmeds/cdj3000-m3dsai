@@ -240,7 +240,11 @@ export function attachFit(stage, { onView = () => {} } = {}) {
   };
   addEventListener('resize', onResize);
   addEventListener('orientationchange', onResize);
-  if (typeof ResizeObserver === 'function') new ResizeObserver(schedule).observe(stage);
+  if (typeof ResizeObserver === 'function') {
+    const observer = new ResizeObserver(schedule); observer.observe(stage);
+    // Async toolbar entries can wrap onto another row without resizing the window.
+    const header = document.querySelector('.app-header'); if (header) observer.observe(header);
+  }
   schedule();
   stage.addEventListener('transitionend', () => stage.classList.remove('gliding'));
 
