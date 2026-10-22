@@ -1,5 +1,5 @@
 // Black-box recorder for core/settings.js (public API only). Usage: node record-settings.mjs <settings module path> [seed] [sessions]
-// Free-text notes (`note`, `reason`) are recorded as presence only: the rewrite words its own notes.
+// Free-text notes (`note`, `reason`, WIRELESS_LAN_REASON) are recorded as presence only: the rewrite words its own notes.
 import { pathToFileURL } from 'node:url';
 const M = await import(pathToFileURL(process.argv[2]).href);
 const here = (p) => pathToFileURL(new URL(p, import.meta.url).pathname).href;
@@ -9,7 +9,7 @@ const r9 = x => (typeof x === 'number' && Number.isFinite(x) ? Math.round(x * 1e
 const norm = v => JSON.parse(JSON.stringify(v === undefined ? '<undef>' : v, (k, x) => (k === 'note' || k === 'reason') && typeof x === 'string' ? x.length > 0 : typeof x === 'number' && !Number.isFinite(x) ? String(x) : x === undefined ? '<undef>' : r9(x)));
 function safe(f) { try { return norm(f()); } catch (e) { return 'ERR ' + (e?.constructor?.name ?? 'x'); } }
 const out = { exports: Object.keys(M).sort(), consts: {}, fns: {}, sessions: [] };
-for (const [k, v] of Object.entries(M)) if (typeof v !== 'function') out.consts[k] = norm(v);
+for (const [k, v] of Object.entries(M)) if (typeof v !== 'function') out.consts[k] = k === 'WIRELESS_LAN_REASON' ? typeof v === 'string' && v.length > 0 : norm(v);
 const items = M.SETTINGS_ITEMS ?? [];
 const keys = [...items.map(i => i.key), 'bogus', undefined];
 out.fns.settingsItem = keys.map(k => [String(k), safe(() => M.settingsItem(k))]);
