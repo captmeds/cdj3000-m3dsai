@@ -17,6 +17,7 @@ import { MidiSettings, MidiOut, PlayerMidi } from '../core/midi.js';
 import { el } from './controls.js';
 import { attachOrientation } from './orient.js';
 import { attachFit, isGesturing } from './fit.js';
+import { createRigPlayback } from './rig-playback.js';
 import { attachMobile } from './mobile.js';
 import { attachInvalidation, invalidate, drawCount } from './redraw.js';
 import { QualityGovernor, useGovernor } from './quality.js';
@@ -34,6 +35,7 @@ import { createMidiMapMode } from '../ui/midi-map-mode.js';
 import { createDjmIo } from './djm-io.js';
 import { createMpPanel } from './mp-panel.js';
 import { buildSettingsFile, parseSettingsFile, applySettingsFile, describeLoad, settingsFileName } from '../core/settings-file.js';
+import { createPerformanceView } from './performance-view.js';
 
 const AUDIO_ACCEPT = 'audio/*,.mp3,.wav,.flac,.m4a,.aac,.ogg,.oga,.opus,.webm,.aif,.aiff';
 
@@ -61,6 +63,8 @@ const fileKey = (deckId, entryId) => `${deckId}:${entryId}`;
 await requireBootToken();
 assertLive('app');
 const rig = new Rig({ tempoRange: 10 });
+let performanceView = null;
+let rigPlayback = null;
 const engine = new AudioEngine(rig);
 // `?decoder=wasm` decodes MP3 and FLAC with the vendored WebAssembly decoders even where
 // the browser has WebCodecs: the path a Safari without WebCodecs takes, exercised anywhere.
@@ -320,11 +324,10 @@ function build() {
   mixerPanel.onPhonesOutput = () => { phonesOutput.open(); return null; };
   mixerPanel.onEfxLink = () => { efxLink.open(); return null; };
   mixerPanel.onSettingsFile = (key) => settingsFile[key === 'my.saveFile' ? 'save' : 'pick']();
-  // The rig's arrangement in DOM order as well as on the desk: a deck, the
-  // mixer between the players, the other deck. The grid lays them out in that
-  // one row, and the narrow fallback stacks them in the same order.
+  // Decks flank the mixer at the top of the rig. The remaining hardware shares
+  // the centre column below the mixer, in DOM order as well as on the desk.
   const [leftDeck, rightDeck] = [...deckPanels.values()];
-  // The EFX-1000 sits above the DJM-A9 in the centre column, on the mixer's SEND/RETURN.
+  // The EFX-1000 sits below the DJM-A9, on the mixer's SEND/RETURN.
   efxPanel = new EfxPanel(efxUnit, { getMeter: () => engine.efxMeter || null });
   const centre = document.createElement('div');
   centre.className = 'rig-centre';
@@ -338,7 +341,7 @@ function build() {
     onFxLoop: (v) => { rmxUnit.setFxLoop(v); engine.setFxLoop(rmxUnit.fxLoop); },
   });
   for (const type of ['pointerdown','click']) rmxPanel.root.addEventListener(type, () => powerOn(), true);
-  centre.append(efxPanel.root, mixerPanel.root, rmxPanel.root);
+  centre.append(mixerPanel.root, efxPanel.root, rmxPanel.root);
   stage.append(leftDeck.root, centre, rightDeck.root);
   // MIDI MAP mode scopes (browser extra): binding ids are relative to these.
   for (const [id, panel] of deckPanels) panel.root.dataset.midiScope = `deck${id}`;
@@ -842,6 +845,7 @@ function frame(now) {
     visible: document.visibilityState === 'visible',
   });
   const dt = frameSeconds(now);
+  performanceView?.updateHeld();
   timed('model', advanceRig, dt);
   if (powered) timed('audio', updateAudio, dt);
   // The players' MIDI output (manual p.76): each deck's chart rows are sent on its
@@ -856,6 +860,8 @@ function frame(now) {
   timed('efx', runEfx);
   timed('rmx', runRmx);
   blinkClock(now);
+  performanceView?.render(now);
+  rigPlayback?.render();
   if (drawCount() !== drawsSeen) {
     drawsSeen = drawCount();
     lastDrawFrame = frameIndex;
@@ -1399,8 +1405,8 @@ buildHelp();
 setFocus(focused);
 // Any input anywhere may change what a canvas shows (src/ui/redraw.js).
 attachInvalidation(window);
-// A phone held upright turns the rig instead of stacking it: the whole page is
-// drawn rotated a quarter turn (body.sideways), and the reader turns the phone.
+// Keep viewport dimensions available to panels; Full Rig scrolls at screen width,
+// while the hardware tabs frame an individual unit.
 attachOrientation(document.body);
 const fit = attachFit(document.getElementById('stage'), { onView: markView });
 attachViewSwitch(fit);
@@ -2062,6 +2068,10 @@ const touchPreview = {
   },
 };
 window.__cdj.touchPreview = touchPreview;
+performanceView = createPerformanceView(window.__cdj, { setFocus, fit, markView });
+window.__cdj.performanceView = performanceView;
+rigPlayback = createRigPlayback(window.__cdj, { setFocus, fit });
+window.__cdj.rigPlayback = rigPlayback;
 setTimeout(() => maybePromptPhone(), 1500);
 
 // HELP › About: disclaimer, ownership and third-party notices.
