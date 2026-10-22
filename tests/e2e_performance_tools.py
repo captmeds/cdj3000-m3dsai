@@ -20,6 +20,10 @@ with sync_playwright() as p:
   browser=p.chromium.launch(executable_path=CHROME,args=['--autoplay-policy=no-user-gesture-required','--mute-audio']) if browser_name=='chromium' else p.webkit.launch()
   for w,h in SIZES:
    context=browser.new_context(viewport={'width':w,'height':h},has_touch=True);context.route('**/auth/me',lambda route:route.fulfill(status=401,json={'signedIn':False}))
+   def signed_in_header(route):
+    response=route.fetch();badge='<span class="m3-user" style="margin-left:12px;font-size:11px;white-space:nowrap">performer.with.long.address@example.test · Account · Sign out</span>'
+    route.fulfill(response=response,body=response.text().replace('</h1>',badge+'</h1>',1))
+   context.route('**/index.html',signed_in_header)
    page=context.new_page();errors=[];writes=[];page.on('pageerror',lambda e:errors.append(str(e)));page.on('request',lambda r:writes.append(r.url) if r.method in ['POST','PUT','DELETE'] else None)
    def press(loc,touch=False):
     # Native geometry helpers need the same detached-node retry as Locator.click;
@@ -79,7 +83,10 @@ with sync_playwright() as p:
    assert unchanged()==before and page.evaluate('__cdj.rig.decks.every(d=>d.playing)')
    # Real held mouse keeps bending even outside the target, then releases capture.
    slower=nudge(-1);slower.scroll_into_view_if_needed();bb=slower.bounding_box();page.mouse.move(bb['x']+bb['width']/2,bb['y']+bb['height']/2);page.mouse.down();page.wait_for_timeout(300)
-   assert page.evaluate('__cdj.rig.deckA.playhead.bend')==-.25;page.mouse.move(2,2);page.mouse.up();page.wait_for_timeout(80);assert page.evaluate('__cdj.rig.deckA.playhead.bend')==0
+   bend=page.evaluate('__cdj.rig.deckA.playhead.bend')
+   if bend!=-.25:page.screenshot(path=str(ART/f'{browser_name}-{w}x{h}-negative-failed.png'))
+   assert bend==-.25,(browser_name,w,h,bb,page.evaluate('(p)=>({workspace:document.querySelector(".perf-workspace-scroll").getBoundingClientRect().toJSON(),header:document.querySelector(".app-header").getBoundingClientRect().toJSON(),point:document.elementFromPoint(...p)?.outerHTML})',[bb['x']+bb['width']/2,bb['y']+bb['height']/2]))
+   page.mouse.move(2,2);page.mouse.up();page.wait_for_timeout(80);assert page.evaluate('__cdj.rig.deckA.playhead.bend')==0
    # Blur and pauses cancel holds; they cannot restart on a later frame.
    faster.focus();page.keyboard.down('Enter');page.wait_for_timeout(120);slower.focus();page.keyboard.up('Enter');assert page.evaluate('__cdj.rig.deckA.playhead.bend')==0
    faster.focus();page.keyboard.down('Space');page.wait_for_timeout(120);page.evaluate('__cdj.rig.deckA.pause()');page.wait_for_timeout(100);assert page.evaluate('__cdj.rig.deckA.playhead.bend')==0;page.keyboard.up('Space')
@@ -89,6 +96,12 @@ with sync_playwright() as p:
     faster.scroll_into_view_if_needed();bb=faster.bounding_box();x,y=bb['x']+bb['width']/2,bb['y']+bb['height']/2;cdp=context.new_cdp_session(page)
     cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':x,'y':y,'id':1}]});page.wait_for_timeout(250);assert page.evaluate('__cdj.rig.deckA.playhead.bend')==.25
     cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':x+8,'y':y-16,'id':1}]});cdp.send('Input.dispatchTouchEvent',{'type':'touchCancel','touchPoints':[]});page.wait_for_timeout(80);assert page.evaluate('__cdj.rig.deckA.playhead.bend')==0
+   # A live jump advances by source beats without stopping either deck.
+   jump_size=page.get_by_label('Deck 1 beat jump size',exact=True);jump_size.select_option('8')
+   live_before=page.evaluate('__cdj.rig.decks.map(d=>d.position)');press(page.get_by_label('Deck 1 beat jump forward',exact=True),True)
+   live_after=page.evaluate('__cdj.rig.decks.map(d=>d.position)')
+   assert 4<live_after[0]-live_before[0]<4.8 and live_after[1]>live_before[1] and page.evaluate('__cdj.rig.decks.every(d=>d.playing)'),(live_before,live_after)
+   press(page.get_by_label('Deck 1 beat jump backward',exact=True));assert unchanged()==before
    # Manual nudges release sync using the existing outer-jog behavior.
    setup_positions();press(page.get_by_label('Deck 2 sync',exact=True),True);assert page.evaluate('__cdj.rig.deckB.sync')
    b_nudge=page.get_by_label('Deck 2 nudge faster',exact=True);b_nudge.scroll_into_view_if_needed();b_nudge.focus();page.keyboard.down('Space');page.wait_for_timeout(120)
@@ -106,7 +119,7 @@ with sync_playwright() as p:
    # A recalled loop and its named pad stay in sync when the model moves the loop.
    press(page.get_by_label('Quick Deck 1 play or pause',exact=True),True);loop_pad=page.get_by_label('Deck 1 hot cue B',exact=True);press(loop_pad,True);page.wait_for_timeout(80)
    assert loop_pad.evaluate('(n)=>n.classList.contains("is-loop-active")') and 'LOOP ON' in loop_pad.inner_text()
-   loop_pad.focus();page.keyboard.press('Tab');page.keyboard.press('Shift+Tab');assert loop_pad.evaluate('(n)=>getComputedStyle(n).outlineColor')=='rgb(255, 255, 255)'
+   loop_pad.focus();loop_pad.press('Enter');assert loop_pad.evaluate('(n)=>getComputedStyle(n).outlineColor')=='rgb(255, 255, 255)',loop_pad.evaluate('(n)=>({focused:n===document.activeElement,visible:n.matches(":focus-visible"),outline:getComputedStyle(n).outlineColor})')
    press(page.get_by_label('Quick Deck 1 play or pause',exact=True),True);page.evaluate('__cdj.rig.deckA.seek(18)');size.select_option('8');press(forward,True)
    assert page.evaluate('Math.abs(__cdj.rig.deckA.position-22)<.001 && __cdj.rig.deckA.loops.in===20 && __cdj.rig.deckA.loops.out===28')
    assert not loop_pad.evaluate('(n)=>n.classList.contains("is-loop-active")');press(back);assert page.evaluate('__cdj.rig.deckA.loops.in===16 && __cdj.rig.deckA.loops.out===24')
