@@ -35,7 +35,14 @@ class DeckProcessor extends AudioWorkletProcessor {
     }
   }
   jump(message) {
-    this.seq=message.seq??this.seq;this.position=((message.seconds||0)+Math.max(0,currentTime-(message.at??currentTime))*(message.speed||0))*this.trackRate;
+    // Port callbacks may run between render quanta. Anchor a command when its
+    // first samples are rendered, using that quantum's clock, not the callback's.
+    this.pendingJump=message;
+  }
+  applyJump() {
+    const message=this.pendingJump;if(!message)return;
+    this.pendingJump=null;this.seq=message.seq??this.seq;
+    this.position=((message.seconds||0)+(currentTime-(message.at??currentTime))*(message.speed||0))*this.trackRate;
     this.grains=[];this.grainClock=0;
   }
   wrap(position) {
@@ -65,6 +72,7 @@ class DeckProcessor extends AudioWorkletProcessor {
     this.grains.push({start,step:readStep,age:0,duration});
   }
   process(inputs,outputs,parameters) {
+    this.applyJump();
     const playback=outputs[0],monitor=outputs[1];if(!playback?.[0])return true;
     const count=playback[0].length,rate=parameters.rate?.[0]||0,pitch=parameters.pitchShift?.[0]||1,level=parameters.level?.[0]??1;
     this.rate=rate;this.missing=false;const step=rate*this.trackRate/sampleRate;
