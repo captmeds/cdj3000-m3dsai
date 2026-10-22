@@ -1,6 +1,6 @@
 """Native sampler-master, rig preset and final-master recording flows."""
 from browser_support import close_audio_context,CHROME,APP_URL,TEST_WORKSPACE,scroll_control_into_view
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright,expect
 from pathlib import Path
 import fixture_tracks,json,os,subprocess,struct,math,faulthandler
 if os.environ.get('CI'):faulthandler.dump_traceback_later(90,repeat=True)
@@ -20,6 +20,7 @@ with sync_playwright() as p:
    trace()
    def press(sel,touch=False):
     n=g.locator(sel).first
+    expect(n).to_be_enabled(timeout=8000)
     try:scroll_control_into_view(g,n)
     except Exception:
      g.screenshot(path=str(Path(TEST_WORKSPACE)/'cdj-mobile'/('rig-session-missing-'+name+'.png')));print('missing control',sel,'errors',errors,'dialogs',g.locator('dialog').all_text_contents(),'trace',g.evaluate('window.inputTrace'),'note',g.locator('.sampler-view-note').text_content(),flush=True);raise
@@ -74,6 +75,7 @@ with sync_playwright() as p:
     press('[data-control=power-off-rig]',True)
     press('[data-control=rig-presets]');press('dialog button:has-text("LOAD RIG PRESET")');g.wait_for_function('document.querySelector("dialog [role=status]").textContent.includes("Playback is stopped")');assert g.evaluate('__cdj.samplerRack.patch.poweredOff&&__cdj.engine.ctx.state!=="running"');press('dialog button:has-text("CLOSE")')
     press('[data-control=power-on-rig]');press('[data-control=record-full-mix]');press('dialog button:has-text("START MIX RECORDING")');g.wait_for_timeout(1300);press('dialog button:has-text("CLOSE")');press('[data-control=power-off-rig]');g.wait_for_function('__cdj.engine.ctx.state==="suspended"&&__cdj.samplerRack.recorder.take.status==="complete"');assert g.evaluate('__cdj.samplerRack.recorder.take.chunks>0');press('[data-control=record-full-mix]')
+    expect(g.get_by_role('button',name='DOWNLOAD MIX',exact=True)).to_be_enabled(timeout=8000)
     g.get_by_role('button',name='DOWNLOAD MIX',exact=True).focus()
     with g.expect_download() as cold_download:g.keyboard.press('Enter')
     assert len(decode(Path(cold_download.value.path())))>48000*4;press('dialog button:has-text("DELETE TAKE")');press('dialog button:has-text("CLOSE")')

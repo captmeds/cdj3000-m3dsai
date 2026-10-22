@@ -18,7 +18,7 @@ def scroll_control_into_view(page, locator):
     """Do not wait for WebKit's scroll stability when the click point is already visible.
 
     Callers still obtain a fresh box, verify the hit target and send native input.
-    Off-screen controls use Playwright's normal scrolling path.
+    Off-screen or clipped controls use Playwright's normal scrolling path.
     """
     locator.wait_for(state='visible', timeout=8000)
     box = locator.bounding_box()
@@ -26,7 +26,9 @@ def scroll_control_into_view(page, locator):
     if box and viewport:
         x = box['x'] + box['width'] / 2
         y = box['y'] + box['height'] / 2
-        if 0 <= x < viewport['width'] and 0 <= y < viewport['height']:
+        if 0 <= x < viewport['width'] and 0 <= y < viewport['height'] and locator.evaluate(
+            '(node,[x,y])=>node.contains(document.elementFromPoint(x,y))', [x,y]
+        ):
             return
     locator.scroll_into_view_if_needed(timeout=8000)
 

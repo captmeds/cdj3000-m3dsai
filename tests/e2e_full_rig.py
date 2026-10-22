@@ -31,10 +31,10 @@ with sync_playwright() as p:
    assert g.locator('[data-control=connect-full-rig]').get_attribute('aria-pressed')=='true'
    assert state['loop']=='EFX>RMX' and state['efx']=='AUTO' and not state['ignite'],state
    g.evaluate("()=>{const r=__cdj.samplerRack;r.ignite.hold=true;r.ignite.slots[0].playing=true;r.ignite.heldRolls.set('test',{slot:0});__cdj.rmx.hold=true;__cdj.rmx.heldPos=.5;r.djs.heldPads.set(0,{track:0});}")
-   press('power-off-rig');g.wait_for_function('__cdj.engine.ctx.state==="suspended"');assert not g.evaluate('__cdj.samplerRack.djs.playing');assert g.evaluate('document.body.classList.contains("rig-powered-off")&&document.querySelector(".djs-unit").inert')
+   press('power-off-rig');g.wait_for_function('__cdj.engine.ctx.state==="suspended"&&document.body.classList.contains("rig-powered-off")&&document.querySelector(".djs-unit").inert');assert not g.evaluate('__cdj.samplerRack.djs.playing');assert g.evaluate('document.body.classList.contains("rig-powered-off")&&document.querySelector(".djs-unit").inert')
    g.keyboard.press('Space');g.wait_for_timeout(250);assert g.evaluate('__cdj.engine.ctx.state==="suspended"&&!__cdj.rig.deckA.playing&&!__cdj.rig.deckB.playing')
    assert g.evaluate('!__cdj.rmx.padActive&&!__cdj.samplerRack.ignite.slots.some(s=>s.playing)&&!__cdj.samplerRack.ignite.heldRolls.size&&!__cdj.samplerRack.djs.heldPads.size')
-   press('power-on-rig',True);g.wait_for_function('__cdj.engine.ctx.state==="running"')
+   press('power-on-rig',True);g.wait_for_function('__cdj.engine.ctx.state==="running"&&!document.body.classList.contains("rig-powered-off")')
    assert g.evaluate('!document.body.classList.contains("rig-powered-off")')
    press('disconnect-full-rig',True);assert g.evaluate('__cdj.samplerRack.patch.disconnected&&!__cdj.samplerRack.audio.connected');press('connect-full-rig');assert g.evaluate('!__cdj.samplerRack.patch.disconnected&&__cdj.samplerRack.audio.connected')
    if w==1440:
