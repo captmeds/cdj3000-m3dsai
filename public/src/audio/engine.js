@@ -205,8 +205,12 @@ export class AudioEngine {
   }
   closeMic() {this.inputIntent.mic=false;this.stopMicCapture();}
   stopMicCapture() {this.micGeneration++;this.micCapture=this.stopCapture(this.micCapture);this.micStatus={state:'idle',reason:''};this.rig.mixer.mic.setCapture('idle','');}
-  pauseInputs() {this.inputsPaused=true;this.routeCapture('return','',false,()=>[]);this.routeCapture('bluetooth','',false,()=>[]);this.stopMicCapture();}
-  async resumeInputs() {this.inputsPaused=false;const desired={...this.inputIntent};await Promise.all([desired.return!==null?this.setReturnInput(desired.return):null,desired.bluetooth!==null?this.setBluetoothInput(desired.bluetooth):null,desired.mic?this.openMic():null]);}
+  pauseInputs() {this.inputsPaused=true;this.inputRestoration=null;this.routeCapture('return','',false,()=>[]);this.routeCapture('bluetooth','',false,()=>[]);this.stopMicCapture();}
+  resumeInputs() {
+    if(!this.inputsPaused)return this.inputRestoration;this.inputsPaused=false;const desired={...this.inputIntent};
+    const restoration=Promise.all([desired.return!==null?this.setReturnInput(desired.return):null,desired.bluetooth!==null?this.setBluetoothInput(desired.bluetooth):null,desired.mic?this.openMic():null]);this.inputRestoration=restoration;
+    const settled=()=>{if(this.inputRestoration===restoration)this.inputRestoration=null;};restoration.then(settled,settled);return restoration;
+  }
   async renderProbe({seconds=1,rate=1,pitchRatio=1,bpm=128,signal='beats',toneHz=220}={}) {const sampleRate=44100,context=new OfflineAudioContext(2,Math.ceil(seconds*sampleRate),sampleRate);await context.audioWorklet.addModule(new URL('./worklet/deck-processor.js',import.meta.url));const track=signal==='tone'?renderToneTrack({seconds:seconds*Math.max(1,Math.abs(rate))+1,frequency:toneHz,sampleRate}):renderBeatProbe({sampleRate,bpm,bars:Math.ceil(seconds*bpm/240)+2});const blocks=toBlocks(track.channels);const node=new AudioWorkletNode(context,'deck-processor',{numberOfInputs:0,numberOfOutputs:2,outputChannelCount:[2,2],processorOptions:{messages:[{type:'blocks',id:1,first:0,list:blocks},{type:'select',id:1,frames:track.channels[0].length,rate:sampleRate,channels:2,seconds:0,seq:1}]}});node.parameters.get('rate').value=rate;node.parameters.get('pitchShift').value=rate?pitchRatio/Math.abs(rate):1;node.connect(context.destination);const buffer=await context.startRendering();const data=buffer.getChannelData(0);let sum=0,peak=0,crossings=0;for(let i=0;i<data.length;i++){sum+=data[i]*data[i];peak=Math.max(peak,Math.abs(data[i]));if(i&&((data[i-1]<=0&&data[i]>0)||(data[i-1]>=0&&data[i]<0)))crossings++;}const pitch=analysePitch(data,sampleRate,{min:60,max:1000});return {rate,pitchRatio,signal,rms:Math.sqrt(sum/data.length),peak,zeroCrossingRate:crossings/seconds,measuredHz:pitch.frequency,peaks:pitch.peaks,seconds};}
 }
 export function analysePitch(data,sampleRate,{min=80,max=800,step=1,window=16384,top=5}={}) {
