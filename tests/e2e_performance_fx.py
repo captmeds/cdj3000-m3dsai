@@ -13,7 +13,7 @@ results=[]
 with sync_playwright() as p:
  for engine in os.environ.get('BROWSERS','chromium webkit').split():
   browser=p.chromium.launch(executable_path=CHROME,args=['--autoplay-policy=no-user-gesture-required']) if engine=='chromium' else p.webkit.launch()
-  for w,h in [(320,568),(390,844),(430,932),(844,390),(820,1180),(1180,820),(1440,900)]:
+  for w,h in json.loads(os.environ.get('FX_SIZES','[[320,568],[390,844],[430,932],[844,390],[820,1180],[1180,820],[1440,900]]')):
    ctx=browser.new_context(viewport={'width':w,'height':h},has_touch=True)
    ctx.route('**/auth/me',lambda r:r.fulfill(status=401,json={'signedIn':False}))
    page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
@@ -28,8 +28,11 @@ with sync_playwright() as p:
    toggle=page.get_by_label('Toggle performance library',exact=True)
    if toggle.get_attribute('aria-expanded')!='true':press(toggle,True)
    page.get_by_label('Add performance tracks',exact=True).set_input_files(str(FIX))
-   press(page.locator('.perf-track-row [data-load="A"]'))
-   page.wait_for_function('__cdj.rig.deck("A").loaded',timeout=60000)
+   page.wait_for_timeout(400)
+   press(page.locator('.perf-track-row [data-load="A"]'),True)
+   try:page.wait_for_function('__cdj.rig.deck("A").loaded',timeout=60000)
+   except Exception:
+    page.screenshot(path=str(ART/'load-failure.png'));print(page.locator('.perf-note').inner_text(),errors,flush=True);raise
    if page.locator('.perf-workspace-scroll').evaluate('(n)=>n.hidden'):press(toggle,True)
    press(page.get_by_label('Quick Deck 1 play or pause',exact=True),True)
    page.wait_for_function('__cdj.rig.deck("A").playing')
@@ -56,9 +59,11 @@ with sync_playwright() as p:
    page.get_by_label('FX pad 1 mode',exact=True).select_option('latch')
    page.get_by_label('FX pad 1 effect',exact=True).select_option('ROLL')
    page.get_by_label('FX pad 1 beat / size',exact=True).select_option('0.5')
+   amount=page.get_by_label('FX pad 1 amount',exact=True);amount.focus();amount.press('End');amount.press('ArrowLeft')
    page.evaluate('__cdj.rig.patchDeck("B",3)')
-   press(editor.locator('summary'));press(pad,True);page.screenshot(path=str(ART/f'{engine}-{w}x{h}-active.png'));assert page.evaluate('__cdj.rig.mixer.beatFx.active && __cdj.rig.mixer.beatFx.channel==="CH"+(__cdj.rig.deck("B").mixerChannel+1) && __cdj.rig.mixer.beatFx.fraction===.5')
+   press(editor.locator('summary'));press(pad,True);page.get_by_role('button',name='RESET FX',exact=True).scroll_into_view_if_needed();page.screenshot(path=str(ART/f'{engine}-{w}x{h}-active.png'));assert page.evaluate('__cdj.rig.mixer.beatFx.active && __cdj.rig.mixer.beatFx.channel==="CH"+(__cdj.rig.deck("B").mixerChannel+1) && __cdj.rig.mixer.beatFx.fraction===.5')
    assert pad.get_attribute('aria-pressed')=='true'
+   assert page.evaluate('__cdj.rig.mixer.beatFx.level===.99 && __cdj.rig.mixer.beatFx.depth===.99')
    assert page.locator('.perf-quick-controls').count() or page.locator('.perf-quick').count()
    quick=page.get_by_label('Quick Deck 1 headphone cue',exact=True);press(quick,True)
    page.evaluate('__cdj.rig.patchDeck("B",2)');page.wait_for_timeout(120)
@@ -71,6 +76,7 @@ with sync_playwright() as p:
    press(pad);press(page.locator('[data-view="all"]'));assert page.evaluate('!__cdj.rig.mixer.beatFx.active')
    press(page.locator('#performance-toggle'));page.reload();page.wait_for_function('__cdj?.performanceView?.opened')
    assert page.locator('[data-fx-pad="0"]').inner_text()=='My Echo'
+   assert page.evaluate('JSON.stringify(__cdj.performanceView.session.settings.fxPads[0])')==json.dumps({'name':'My Echo','type':'ROLL','beat':.5,'amount':.99,'target':'B','mode':'latch'},separators=(',',':'))
    assert page.evaluate('!__cdj.rig.mixer.beatFx.engaged && __cdj.rig.decks.every(d=>!d.playing)')
    if page.locator('.perf-workspace-scroll').evaluate('(n)=>n.hidden'):press(page.get_by_label('Toggle performance library',exact=True),True)
    press(page.locator('[data-fx-pad="0"]'));press(page.locator('[data-control="power-off-rig"]'))
