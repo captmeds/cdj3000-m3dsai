@@ -56,8 +56,31 @@ with sync_playwright() as p:
    cloud.get_by_label('Search MP3 library').fill('night');assert cloud.locator('li:visible').count()==1
    assert cloud.get_by_role('button',name='1 GB — USD $5/month',exact=True).is_disabled();assert cloud.evaluate('(d)=>d.scrollWidth<=d.clientWidth+2'),'cloud dialog overflow'
    page.route('**/api/music/two',lambda route:route.fulfill(path=mp3,content_type='audio/mpeg'));press(cloud.get_by_role('button',name='PREPARE TRACK',exact=True),True);page.wait_for_function('window.__cdj.preparationLibrary.library.records.length===2 && !window.__cdj.preparationLibrary.library.busy',timeout=60000);search=dialog.get_by_label('Search tracks',exact=True);search.fill('night');assert dialog.locator('article').count()==1;assert abs(page.evaluate("window.__cdj.preparationLibrary.library.records.find(r=>r.name==='Night Mix.mp3').bpm")-126.43)<.15;press(dialog.get_by_role('button',name='REMOVE LOCAL TRACK',exact=True),True);page.wait_for_function('window.__cdj.preparationLibrary.library.records.length===1');search.fill('')
-   # Native cancellation and recovery, with no incomplete record left behind.
-   dialog.locator('input[type=file]').set_input_files(mp3);press(dialog.get_by_role('button',name='CANCEL ANALYSIS',exact=True),True);page.wait_for_function('!window.__cdj.preparationLibrary.library.busy');assert page.evaluate('window.__cdj.preparationLibrary.library.records.length')==1
+   # Hold the real worker's completed analysis at its delivery boundary. A short
+   # fixture can finish before Playwright resolves a button; this gate guarantees
+   # actual in-flight work without delaying the product or replacing the decoder.
+   # Exercise both held native mouse and real touch, plus an immediate retry.
+   for touch in [False,True]:
+    page.evaluate("""()=>{const Native=Worker;window.__prepNativeWorker=Native;window.__prepCancelGate=null;
+      globalThis.Worker=class extends Native{constructor(url,options){super(url,options);
+        if(String(url).includes('track-preparation-worker.js')){const gate=window.__prepCancelGate={worker:this,result:null,progress:false};
+          this.addEventListener('message',event=>{if(event.data.progress>0)gate.progress=true;
+            if(event.data.result){event.stopImmediatePropagation();gate.result=event.data;}});}}};} """)
+    dialog.locator('input[type=file]').set_input_files(mp3)
+    page.wait_for_function('window.__prepCancelGate?.result && window.__cdj.preparationLibrary.library.busy',timeout=60000)
+    assert page.evaluate('window.__prepCancelGate.progress && Math.abs(window.__prepCancelGate.result.result.bpm-126.43)<.15')
+    press(dialog.get_by_role('button',name='CANCEL ANALYSIS',exact=True),touch)
+    page.wait_for_function('!window.__cdj.preparationLibrary.library.busy')
+    # Deliver an already-queued completion after cancellation: it must stay inert.
+    page.evaluate("""async()=>{globalThis.Worker=window.__prepNativeWorker;const gate=window.__prepCancelGate;
+      gate.worker.onmessage?.({data:gate.result});await Promise.resolve();
+      const library=__cdj.preparationLibrary.library,saved=await library.store.get('prep:index');
+      if(library.records.length!==1||saved.records.length!==1||(await library.store.list('prep:')).length!==2)throw Error('Cancelled preparation retained partial data');}""")
+    dialog.locator('input[type=file]').set_input_files(mp3)
+    page.wait_for_function('window.__cdj.preparationLibrary.library.records.length===2 && !window.__cdj.preparationLibrary.library.busy',timeout=60000)
+    search.fill('compressed');press(dialog.get_by_role('button',name='REMOVE LOCAL TRACK',exact=True),touch)
+    page.wait_for_function('window.__cdj.preparationLibrary.library.records.length===1');search.fill('')
+
    assert not errors,errors
    assert not any('/api/music-billing/' in url or (method=='POST' and '/api/music' in url) for method,url in requests),requests
    results.append({'engine':engine,'size':[width,height],'records':records,'metadata':metadata});print(engine,width,height,'PASS',flush=True);context.close()
