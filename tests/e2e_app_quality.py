@@ -13,7 +13,7 @@ with sync_playwright() as p:
   errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
   page.goto(APP_URL);page.wait_for_function('window.__cdj?.samplerRack')
   page.evaluate('''()=>{window.qualitySamples=[];window.qualityPaints=[];window.qualityRaf=[];const q=__cdj.quality,p=__cdj.deckPanels.get('A'),observe=q.observe.bind(q),render=p.render.bind(p);q.observe=(now,interval,inputs)=>{qualitySamples.push({now,interval,...inputs});if(qualitySamples.length>600)qualitySamples.shift();return observe(now,interval,inputs);};p.render=(...args)=>{qualityPaints.push(performance.now());return render(...args);};const record=now=>{qualityRaf.push(now);if(qualityRaf.length>600)qualityRaf.shift();requestAnimationFrame(record);};requestAnimationFrame(record);}''')
-  page.wait_for_timeout(250)
+  page.wait_for_function('qualitySamples.some(s=>!s.loaded)',timeout=5000)
   assert page.evaluate('qualitySamples.some(s=>!s.loaded)'),(name,'empty rig was reported loaded')
   page.evaluate('''async text=>{const bytes=Uint8Array.from(atob(text),x=>x.charCodeAt(0));await __cdj.loadFile('A',new File([bytes],'quality-tone.wav',{type:'audio/wav'}));}''',encoded)
   # A deliberately long chosen budget makes cadence observable even on a slow renderer.
