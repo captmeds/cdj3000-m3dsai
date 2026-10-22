@@ -21,6 +21,15 @@
         ]
       },
       {
+        "id": "mix-moments",
+        "heading": "Mix Moments",
+        "body": [
+          "SAVE 30s keeps the most recent master audio in this tab (up to 30 seconds). The rolling buffer fills while master audio runs and clears on MASTER OFF. Headphone cue audio is excluded. Saved audio is not uploaded or recalled after reload.",
+          "Use trim start/end, DJ name, moment title and accent color to personalize a vertical clip. PREVIEW CLIP is muted unless headphone audio is selected and HEADPHONE SETUP is applied. The fixed playback controls remain available.",
+          "EXPORT VERTICAL VIDEO creates a local 720 × 1280 MP4 or WebM and takes about the selected clip length. Keep the tab visible; canceling preserves your moment. DOWNLOAD VIDEO saves the file. SHARE VIDEO opens supported file sharing, otherwise downloads it for you. Nothing is posted automatically."
+        ]
+      },
+      {
         "id": "headphone-prepared",
         "heading": "Headphone cue setup and saved hot cues",
         "body": [
@@ -501,6 +510,15 @@
           "Pilih PERFORMANCE untuk waveform beat bertumpuk, kontrol deck besar dan mixer ringkas. FULL RIG kembali ke tata letak perangkat tanpa menghentikan pemutaran atau mengubah routing.",
           "ADD MUSIC menampilkan audio lokal untuk sesi ini. Cari judul atau artis, lalu LOAD 1 atau LOAD 2. LOAD LOCK tetap berlaku; gunakan PREP LIBRARY untuk persiapan tersimpan dan MY MUSIC untuk pustaka pribadi. Menambah file tidak mengunggah atau memutarnya.",
           "Tahan CUE atau hot cue dengan mouse, sentuhan atau keyboard. SYNC, MASTER, tempo, loop, EQ, level kanal dan crossfader bekerja seperti pada rig lengkap. Mix dan level headphone ada di mixer. MASTER OFF menonaktifkan kedua tampilan hingga MASTER ON. Pada ponsel, gulir workspace untuk mencapai semua kontrol."
+        ]
+      },
+      {
+        "id": "mix-moments",
+        "heading": "Mix Moments",
+        "body": [
+          "SAVE 30s menyimpan audio master terbaru di tab ini, hingga 30 detik. Buffer terisi saat audio master berjalan dan dikosongkan oleh MASTER OFF. Audio CUE headphone tidak ikut direkam. Audio tersimpan tidak diunggah dan tidak dipulihkan setelah muat ulang.",
+          "Atur awal/akhir potongan, nama DJ, judul dan warna untuk video vertikal. PREVIEW CLIP dibisukan kecuali audio headphone dipilih dan HEADPHONE SETUP sudah diterapkan. Kontrol pemutaran tetap tersedia.",
+          "EXPORT VERTICAL VIDEO membuat MP4 atau WebM lokal 720 × 1280, dengan waktu proses sekitar durasi klip. Biarkan tab terlihat; membatalkan ekspor tetap menyimpan momen. DOWNLOAD VIDEO menyimpan berkas. SHARE VIDEO membuka fitur berbagi berkas jika didukung, atau mengunduhnya. Tidak ada unggahan otomatis."
         ]
       },
       {

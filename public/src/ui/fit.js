@@ -42,7 +42,16 @@ export function attachFit(stage, { onView = () => {} } = {}) {
   viewport.className = 'rig-scroll'; viewport.setAttribute('aria-label', 'Full rig hardware'); viewport.tabIndex = 0;
   space.className = 'rig-scroll-space'; stage.before(viewport); viewport.append(space); space.append(stage);
   document.body.classList.add('rig-workspace-ready', 'rig-scroll-active');
-  viewport.addEventListener('keydown', event => { if (event.target === viewport) event.stopPropagation(); });
+  viewport.addEventListener('keydown', event => {
+    if (event.target !== viewport) return;
+    event.stopPropagation();
+    // WebKit ports differ in native Home/End scrolling of a focused section.
+    // Keep the real region keyboard-accessible without affecting child controls.
+    if (!event.altKey && !event.ctrlKey && !event.metaKey && document.body.classList.contains('rig-scroll-active') && ['Home','End'].includes(event.key)) {
+      event.preventDefault();
+      viewport.scrollTo({top:event.key === 'Home' ? 0 : viewport.scrollHeight,behavior:'instant'});
+    }
+  });
   const st = {
     base: 1, z: 1, px: 0, py: 0, part: null, told: null, pending: false,
     vw: { x: 0, y: 0, w: innerWidth, h: innerHeight }, dims: { w: 1, h: 1 },

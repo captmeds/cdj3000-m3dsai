@@ -1,13 +1,13 @@
 """Every toolbar action remains reachable through native container scrolling."""
-from browser_support import CHROME, APP_URL, TEST_WORKSPACE, scroll_control_into_view
+from browser_support import CHROME, APP_URL, TEST_WORKSPACE, scroll_control_into_view, close_audio_context
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 SIZES=[(320,568),(390,844),(430,932),(844,390),(820,1180),(1180,820),(1280,600),(1440,900),(1920,1080)]
 JS="""() => ({labels:[...document.querySelectorAll('.view-switch button,.header-meta>button,.help-menu>button')].map(n=>n.textContent.trim())})"""
 with sync_playwright() as p:
  for name in ['chromium','webkit']:
-  b=p.chromium.launch(executable_path=CHROME) if name=='chromium' else p.webkit.launch()
   for w,h in SIZES:
+   b=p.chromium.launch(executable_path=CHROME) if name=='chromium' else p.webkit.launch()
    print('starting toolbar case',name,w,h,flush=True)
    c=b.new_context(viewport={'width':w,'height':h},has_touch=w<1200);g=c.new_page();errors=[];g.on('pageerror',lambda e:errors.append(str(e)))
    def signed_in_header(route):
@@ -32,5 +32,5 @@ with sync_playwright() as p:
    for view in ['A','efx','djs','ignite']:
     press(g.locator(f'.view-switch [data-view={view}]'));g.wait_for_timeout(350);check()
    press(g.locator('[data-control=cue-setup]'));g.get_by_role('dialog',name='Headphone cue setup').wait_for(state='visible');press(g.get_by_role('button',name='Close headphone setup',exact=True));check()
-   assert not errors,errors;print(name,w,h,'all toolbar actions reachable / views / setup PASS',flush=True);c.close()
-  b.close()
+   assert not errors,errors;print(name,w,h,'all toolbar actions reachable / views / setup PASS',flush=True);close_audio_context(g);print('closing toolbar context',name,w,h,flush=True);c.close();print('closed toolbar context',name,w,h,flush=True)
+   print('closing toolbar browser',name,w,h,flush=True);b.close();print('closed toolbar browser',name,w,h,flush=True)
