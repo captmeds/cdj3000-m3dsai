@@ -1,10 +1,10 @@
 // Black-box recorder for core/midi.js (public API only). Usage: node record-midi.mjs <midi module path>
-// Free-text notes (`unsourced`) are recorded as presence only: the rewrite words its own notes.
+// Free-text notes (`unsourced`, `note`) are recorded as presence only: the rewrite words its own notes.
 import { pathToFileURL } from 'node:url';
 const M = await import(pathToFileURL(process.argv[2]).href);
 const { Deck } = await import(pathToFileURL(new URL('../../../public/src/core/deck.js', import.meta.url).pathname).href);
 const r9 = x => (typeof x === 'number' && Number.isFinite(x) ? Math.round(x * 1e9) / 1e9 : x);
-const norm = v => JSON.parse(JSON.stringify(v ?? null, (k, x) => (k === 'unsourced' ? (Array.isArray(x) && x.length > 0) : k === 'MIDI_UNSOURCED' ? undefined : r9(x))));
+const norm = v => JSON.parse(JSON.stringify(v ?? null, (k, x) => ((k === 'unsourced' || k === 'note') ? (Array.isArray(x) ? x.length > 0 : typeof x === 'string' ? x.length > 0 : x) : k === 'MIDI_UNSOURCED' ? undefined : r9(x))));
 const out = { exports: Object.keys(M).sort(), consts: {}, fns: [], settings: [], out: [], player: [] };
 for (const [k, v] of Object.entries(M)) if (typeof v !== 'function') out.consts[k] = k === 'MIDI_UNSOURCED' ? { count: v.length } : norm(v);
 const odd = [undefined, null, NaN, Infinity, -1, 0, 0.5, 1, 2, 3, 4, 8, 16, 32, 64, 0.25, 0.125, 1 / 16, 1 / 32, '4', 'x', true];
