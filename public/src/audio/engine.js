@@ -144,7 +144,13 @@ export class AudioEngine {
   holds(track) {return !!track&&this.tracks.has(track.pcmId)&&this.tracks.get(track.pcmId).open;}
   get residentBytes() {return [...this.tracks.values()].reduce((sum,entry)=>sum+(entry.bytes||0),0);}
   bindTrack(chain,deck,now) {const id=deck.track?.pcmId??null;if(id===chain.pcmId)return;chain.pcmId=id;chain.loop=null;chain.lastCommandPosition=deck.position;chain.lastCommandTime=now;const entry=this.tracks.get(id);chain.node.port.postMessage({type:'select',id,seconds:deck.position||0,seq:++chain.seq,frames:entry?.meta.frames||0,rate:entry?.meta.rate||this.ctx.sampleRate,channels:entry?.meta.channels||0,at:now,speed:deck.playhead.effectiveRate||0});if(entry)entry.used=++this.useCount;}
-  deckView(deck) {const points=[deck.cuePoint,...(deck.cues?.values||[]).map(point=>typeof point==='number'?point:point?.position),deck.loops?.in,deck.loops?.out,deck.touchCue].filter(Number.isFinite);return {position:deck.position||0,reverse:deck.rate<0,points};}
+  deckView(deck) {
+    const span=loop=>loop?[loop.in,loop.out]:[],hot=(deck.cues?.values||[]).flatMap(point=>typeof point==='number'?[point]:span(point));
+    const memory=(deck.cues?.memory||[]).flatMap(point=>[point.at,...span(point.loop)]);
+    const points=[deck.cuePoint,...span(deck.loops),deck.touchCue,...hot,...memory].filter(Number.isFinite);
+    const speed=deck.playhead?.effectiveRate||deck.rate*(deck.direction??1);
+    return {position:deck.position||0,reverse:speed<0,points};
+  }
   updateResidency(now) {if(now-this.residencyAt<.15)return;this.residencyAt=now;for(const entry of this.tracks.values()){if(entry.kind==='whole')continue;const views=this.rig.decks.filter(deck=>deck.track?.pcmId===entry.id).map(deck=>this.deckView(deck));if(!views.length)continue;const blocks=wantedBlocks(entry.meta,views),key=blocks.join(',');if(key!==entry.wantKey){entry.wantKey=key;this.loader.want(entry.id,blocks);}}}
   trimResident() {const active=new Set(this.rig.decks.map(deck=>deck.track?.pcmId));const spare=[...this.tracks.values()].filter(entry=>!active.has(entry.id)).sort((a,b)=>b.used-a.used);let bytes=0;spare.forEach((entry,index)=>{bytes+=entry.bytes||0;if(index>=this.spareFiles||bytes>this.spareBudget)this.release(entry);});}
   release(entry) {this.tracks.delete(entry.id);entry.open=false;entry.blocks=null;this.loader.close(entry.id);this.relayToWorklet({type:'forget',id:entry.id});}
