@@ -7,6 +7,7 @@ import { PreparationLibrary } from '../audio/track-preparation.js';
 import { applyPerformance, performanceData } from '../core/prepared-performance.js';
 import { keyLabel } from '../core/track-analysis.js';
 import { SetSession, filterSet } from './set-session.js';
+import { NudgeHold, phaseReading, cuePadState } from './performance-tools.js';
 const make = (tag, className = '', text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
 const clock = seconds => { const n = Math.max(0, Math.floor(seconds || 0)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; };
 const text = (node, value) => { if (node.textContent !== String(value)) node.textContent = value; };
@@ -22,7 +23,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
   const all = document.querySelector('[data-view="all"]'); all.textContent = 'FULL RIG';
   document.body.append(root);
   let opened = false, lastFrame = 0, lastLibraryFrame = 0, librarySignature = '', files = [], loading = false;
-  const releases = new Set(), decks = new Map(), bindings = [], fileIds = new WeakMap();
+  const releases = new Set(), decks = new Map(), bindings = [], fileIds = new WeakMap(), nudges = new Map();
   let storage;
   try { storage = localStorage; } catch { /* private browsing can refuse storage */ }
   const session = new SetSession(storage), connectedIds = new Set();
@@ -82,11 +83,12 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
     button.addEventListener('keyup', event => { if (event.key === key) { event.preventDefault(); end(); } });
     button.addEventListener('blur', end); return button;
   };
-  const releaseAll = () => { for (const release of [...releases]) release(); };
+  const releaseAll = () => { for (const release of [...releases]) release(); for (const nudge of nudges.values()) nudge.stop(); };
   addEventListener('blur', () => { releaseAll(); preview.stop('', true); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { releaseAll(); preview.stop('', true); } });
   navigator.mediaDevices?.addEventListener('devicechange', () => preview.stop('Audio devices changed. Check HEADPHONE SETUP.', true));
   for (const type of ['pointerdown', 'click']) document.addEventListener(type, event => {
+    if (event.target.closest?.('[data-control=power-off-rig]')) releaseAll();
     if (event.target.closest?.('[data-control=power-off-rig],[data-control=cue-setup],#audio-toggle,#cue-setup-menu')) preview.stop('', true);
   }, true);
 
@@ -116,15 +118,39 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
     transport.append(cue, play, sync, master); controls.append(transport);
     const tempo = range(controls, `Deck ${number} tempo`, -1, 1, .001, () => deck.tempo.slider, v => deck.tempo.moveFader(v));
     bindings.at(-1).format = () => `${deck.tempo.tempoPercent.toFixed(2)}%`;
+    const match = make('section', 'perf-match'); match.setAttribute('aria-label', `Deck ${number} beat matching`);
+    const phaseTitle = make('span', 'perf-phase-title', 'GRID PHASE'), phaseValue = make('span', 'perf-phase-value');
+    const phase = make('div', 'perf-phase'); phase.setAttribute('role', 'meter'); phase.setAttribute('aria-label', `Deck ${number} phase against tempo master`);
+    phase.setAttribute('aria-valuemin', '-0.5'); phase.setAttribute('aria-valuemax', '0.5');
+    const phaseMarker = make('span', 'perf-phase-marker'); phaseMarker.setAttribute('aria-hidden', 'true'); phase.append(phaseMarker);
+    const phaseHint = make('span', 'perf-phase-hint'); match.append(phaseTitle, phaseValue, phase, phaseHint);
+    const nudge = new NudgeHold(deck, () => opened && !workspace.hidden && !cold() && !document.hidden && app.engine.ctx?.state === 'running'); nudges.set(id, nudge);
+    const nudgeButtons = make('div', 'perf-nudges');
+    for (const [direction, label] of [[-1, 'NUDGE −'], [1, 'NUDGE +']]) {
+      const b = held(label, () => nudge.begin(direction), () => nudge.end(direction), 'perf-nudge');
+      b.setAttribute('aria-label', `Deck ${number} nudge ${direction < 0 ? 'slower' : 'faster'}`); b.title = 'Hold for a temporary jog bend; releases Beat Sync. Release to return to the tempo fader rate.'; b.dataset.nudge = direction; nudgeButtons.append(b);
+    }
+    const jump = make('div', 'perf-beat-jump'), jumpLabel = make('label', '', 'BEAT JUMP'), jumpSize = make('select');
+    jumpSize.setAttribute('aria-label', `Deck ${number} beat jump size`);
+    for (const size of [.5, 1, 2, 4, 8, 16, 32, 64]) jumpSize.append(new Option(`${size} beats`, size));
+    jumpSize.addEventListener('change', () => { if (!cold()) deck.setBeatJumpSize(Number(jumpSize.value)); }); jumpLabel.append(jumpSize); jump.append(jumpLabel);
+    for (const [direction, label] of [[-1, '◀ JUMP'], [1, 'JUMP ▶']]) {
+      const b = action(label, () => { if (!cold()) { nudge.stop(); deck.beatJump(direction); } });
+      b.setAttribute('aria-label', `Deck ${number} beat jump ${direction < 0 ? 'backward' : 'forward'}`); b.dataset.jump = direction; jump.append(b);
+    }
+    match.append(nudgeButtons, jump); controls.append(match);
     const pads = make('div', 'perf-hotcues'); pads.setAttribute('role', 'group'); pads.setAttribute('aria-label', `Deck ${number} hot cues`);
     const hotcues = Array.from({ length: 8 }, (_, i) => {
       const button = held(String.fromCharCode(65 + i), () => deck.hotCueDown(i), () => deck.hotCueUp());
+      button.replaceChildren(make('span', 'perf-pad-letter', String.fromCharCode(65 + i)), make('span', 'perf-pad-name', 'Set cue'), make('span', 'perf-pad-type', 'EMPTY'));
+      button.children[1].id = `perf-${id}-cue-${i}-name`; button.children[2].id = `perf-${id}-cue-${i}-type`;
+      button.setAttribute('aria-describedby', `${button.children[1].id} ${button.children[2].id}`);
       button.setAttribute('aria-label', `Deck ${number} hot cue ${String.fromCharCode(65 + i)}`); pads.append(button); return button;
     }); controls.append(pads);
     const loops = make('div', 'perf-loops');
     for (const beats of [4, 8]) { const button = action(`${beats} BEAT LOOP`, () => { if (!cold()) deck.startAutoLoop(beats); }); button.dataset.beats = beats; loops.append(button); }
     const exit = action('EXIT LOOP', () => { if (!cold()) deck.reloop(); }); loops.append(exit); controls.append(loops);
-    desk.append(card); decks.set(id, { deck, card, canvas, overview, waveName, name, artist, bpm, key, remaining, badge, play, sync, master, focus, tempo, hotcues, controls, exit, loops });
+    desk.append(card); decks.set(id, { deck, card, canvas, overview, waveName, name, artist, bpm, key, remaining, badge, play, sync, master, focus, tempo, hotcues, controls, exit, loops, phase, phaseValue, phaseMarker, phaseHint, nudgeButtons, jump, jumpSize });
   }
 
   const mixer = make('section', 'perf-mixer'); mixer.setAttribute('aria-label', 'Performance mixer');
@@ -254,6 +280,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
   function setLibraryOpen(open) {
     libraryOpen = !!open; libraryContent.hidden = !libraryOpen;
     workspace.hidden = compact && libraryOpen;
+    if (workspace.hidden) releaseAll();
     root.classList.toggle('perf-library-open', libraryOpen); root.classList.toggle('perf-compact', compact);
     document.body.classList.toggle('performance-browsing', opened && compact && libraryOpen);
     dockToggle.setAttribute('aria-expanded', String(libraryOpen)); text(dockToggle, libraryOpen ? 'COLLAPSE' : 'OPEN LIBRARY');
@@ -263,7 +290,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
   async function refreshPrepared() {
     if (preparedRefreshing || document.querySelector('.prep-library')) return;
     preparedRefreshing = true;
-    try { await preparations.open(); preparedReady = true; librarySignature = ''; if (opened) renderLibrary(); }
+    try { await preparations.open(); preparedReady = true; if (opened) renderLibrary(); }
     catch { say('Prepared tracks could not be read. Your session tracks are still available.'); }
     finally { preparedRefreshing = false; }
   }
@@ -473,7 +500,9 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
     }
     for (const [i, cue] of deck.cues.values.entries()) if (cue !== null) {
       const at = deck.cues.at(i), x = xAt(at); if (x < 0 || x > width) continue;
-      ctx.fillStyle = '#eaf1ff'; ctx.fillRect(x, 0, 1, height / 3); ctx.font = '10px system-ui'; ctx.fillText(String.fromCharCode(65 + i), x + 3, 12);
+      const pad = cuePadState(deck, i);
+      ctx.fillStyle = pad.color; ctx.fillRect(x, 0, 2, height / 3); ctx.font = '10px system-ui';
+      if (x < width - 12) ctx.fillText(`${String.fromCharCode(65 + i)} ${deck.cues.nameFor(i) || (pad.loop ? 'LOOP' : '')}`, x + 3, 12, Math.min(140, width - x - 6));
     }
     const head = xAt(deck.position); ctx.fillStyle = '#ffffff'; ctx.fillRect(head, 0, 2, height);
   }
@@ -510,7 +539,19 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
       text(entry.play, deck.playing ? 'PAUSE' : 'PLAY'); entry.play.setAttribute('aria-pressed', String(deck.playing)); entry.play.disabled = !deck.loaded;
       for (const [button, on] of [[entry.sync, deck.sync], [entry.master, deck.master], [entry.exit, deck.loops.active]]) button.setAttribute('aria-pressed', String(!!on));
       const focused = app.deckPanels.get(deck.id).root.classList.contains('focused'); entry.card.classList.toggle('is-focused', focused); entry.focus.setAttribute('aria-pressed', String(focused));
-      for (const [i, button] of entry.hotcues.entries()) { button.classList.toggle('is-set', deck.cues.values[i] !== null); button.disabled = !deck.loaded; }
+      renderPhase(entry, isCold);
+      entry.nudgeButtons.querySelectorAll('button').forEach(button => {
+        button.disabled = !deck.loaded || !deck.playing || deck.locked;
+        button.setAttribute('aria-pressed', String(nudges.get(deck.id).direction === Number(button.dataset.nudge)));
+      });
+      entry.jump.inert = !deck.loaded || deck.locked;
+      if (document.activeElement !== entry.jumpSize) entry.jumpSize.value = deck.beatJumpState.beats;
+      for (const [i, button] of entry.hotcues.entries()) {
+        const pad = cuePadState(deck, i); button.classList.toggle('is-set', pad.set); button.classList.toggle('is-loop-active', pad.active); button.disabled = !deck.loaded;
+        button.style.setProperty('--cue-color', pad.color);
+        text(button.children[1], pad.name); text(button.children[2], pad.set ? `${pad.active ? 'LOOP ON' : pad.loop ? 'LOOP' : 'CUE'} · ${clock(pad.at)}` : 'EMPTY');
+        button.title = `${String.fromCharCode(65 + i)} · ${pad.name}${pad.set ? ' · ' + clock(pad.at) : ''}`;
+      }
       for (const button of entry.loops.querySelectorAll('[data-beats]')) button.setAttribute('aria-pressed', String(deck.loops.active && Number(button.dataset.beats) === deck.autoLoopBeats));
       paintWave(entry.canvas, deck); paintWave(entry.overview, deck, true);
     }
@@ -524,6 +565,20 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
     if (isCold) releaseAll();
     if (force || now - lastLibraryFrame > 500) { lastLibraryFrame = now; renderLibrary(); }
   }
+  function renderPhase(entry, isCold) {
+    const reading = phaseReading(app.rig, entry.deck, app.samplerRack?.master), { state, beats, estimated, ms } = reading;
+    const ref = reading.reference === 'DJS' ? 'SAMPLER' : `DECK ${reading.reference === 'B' ? 2 : 1}`;
+    let label = isCold ? 'MASTER OFF' : state === 'unavailable' ? 'LOAD BOTH DECKS' : state === 'reference' ? `REFERENCE · ${ref}` : state === 'paused' ? `PAUSED · vs ${ref}` : state === 'aligned' ? `GRID ALIGNED · ${ref}` : `${Math.abs(beats).toFixed(2)} BEAT ${state.toUpperCase()} · ${ref}`;
+    if (!isCold && estimated && state !== 'unavailable') label = `${label} · ESTIMATED`;
+    text(entry.phaseValue, label); entry.phase.dataset.state = isCold ? 'unavailable' : state; entry.phase.dataset.estimated = String(estimated);
+    const unavailable = isCold || beats === null;
+    entry.phase.setAttribute('aria-disabled', String(unavailable)); entry.phase.setAttribute('aria-valuenow', String(unavailable ? 0 : beats)); entry.phase.setAttribute('aria-valuetext', label);
+    entry.phaseMarker.hidden = unavailable; entry.phaseMarker.style.left = `${(beats ?? 0) * 100 + 50}%`;
+    text(entry.phaseHint, unavailable ? 'Load a beatgrid and a tempo reference.' : `${state === 'reference' ? 'Tempo reference' : `${Math.abs(ms).toFixed(0)} ms grid offset`} · ${estimated ? 'Check beatgrids by ear' : 'Compare the beats, then nudge'} · Nudge releases SYNC`);
+  }
+  function updateHeld() {
+    for (const nudge of nudges.values()) nudge.tick();
+  }
   if (session.settings.view === 'performance') queueMicrotask(show);
-  return { show, hide, render, preview, session, setLibraryOpen, get libraryOpen() { return libraryOpen; }, get opened() { return opened; } };
+  return { show, hide, render, updateHeld, preview, session, setLibraryOpen, get libraryOpen() { return libraryOpen; }, get opened() { return opened; } };
 }

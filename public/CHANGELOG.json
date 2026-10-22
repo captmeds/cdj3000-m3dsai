@@ -6,6 +6,7 @@
   "version": "Unreleased",
   "title": "Performance view for desktop and mobile",
   "changed": [
+    "Performance decks add a master-relative grid phase meter, held jog nudges, selectable beat jumps and named/color cue pads with visible loop state. The fixed playback strip stays accessible. The controls use the existing rig timing and transport APIs.",
     "Set preparation is available in the dock: prepared BPM/key and saved-cue metadata, combined filters and sorting, a manual Up Next queue, CUE-only waveform scrubbing, and browser-local session recall without autoplay. Loose files require an explicit reconnect after reload.",
     "The track library now docks beneath persistent transport and crossfader controls, with a drawer on small screens.",
     "Track-row PREVIEW auditions up to 30 seconds through an explicitly applied headphone route, preserving both decks and excluding preview from the master path. Cancellation and output changes stop it.",

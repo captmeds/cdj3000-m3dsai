@@ -844,6 +844,7 @@ function frame(now) {
     visible: document.visibilityState === 'visible',
   });
   const dt = frameSeconds(now);
+  performanceView?.updateHeld();
   timed('model', advanceRig, dt);
   if (powered) timed('audio', updateAudio, dt);
   // The players' MIDI output (manual p.76): each deck's chart rows are sent on its
