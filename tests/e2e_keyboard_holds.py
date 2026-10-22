@@ -19,16 +19,18 @@ with sync_playwright() as p:
   ready_a();page.keyboard.down('c');page.wait_for_function('__cdj.rig.deckA.cueSampler')
   if name=='chromium':
    # Playwright pins focus by default: disable that fixture before testing real window focus.
-   session=context.new_cdp_session(page);session.send('Emulation.setFocusEmulationEnabled',{'enabled':False});page.bring_to_front()
+   session=context.new_cdp_session(page);session.send('Emulation.setFocusEmulationEnabled',{'enabled':False});page.bring_to_front();page.keyboard.up('c');ready_a();page.keyboard.down('c');page.wait_for_function('__cdj.rig.deckA.cueSampler');assert page.evaluate('document.hasFocus()'),(name,'native focused precondition missing')
    other=context.new_page();other.goto('about:blank');other.bring_to_front();page.wait_for_function('!document.hasFocus()')
    assert page.evaluate('!__cdj.rig.deckA.cueSampler && !__cdj.rig.deckA.playing'),(name,'actual native focus loss left cue held')
-   other.close();page.bring_to_front();page.keyboard.up('c')
+   print(name,'actual focus true→false released held cue PASS',flush=True);other.close();page.bring_to_front();page.keyboard.up('c')
   else:
    # WebKit's runner forces active/focused; native navigation can still test a real hide lifecycle.
    snapshots=[];page.expose_binding('heldNavigationSnapshot',lambda source,value:snapshots.append(value))
    page.evaluate("document.addEventListener('visibilitychange',()=>{if(document.hidden)heldNavigationSnapshot({cue:__cdj.rig.deckA.cueSampler,playing:__cdj.rig.deckA.playing})})")
    page.goto('about:blank')
-   if snapshots:assert all(not state['cue'] and not state['playing'] for state in snapshots),(name,'real navigation hide left cue held')
+   if snapshots:
+    assert all(not state['cue'] and not state['playing'] for state in snapshots),(name,'real navigation hide left cue held')
+    print(name,'actual navigation visibility snapshot released held cue PASS',flush=True)
    else:print(name,'headless window blur/navigation hidden callback unavailable; no native blur claim',flush=True)
    page.goto(APP_URL);page.wait_for_function('window.__cdj?.samplerRack');fixture_tracks.load(page);page.keyboard.up('c')
   ready_a();page.keyboard.down('c');page.wait_for_function('__cdj.rig.deckA.cueSampler');press('[data-control=power-off-rig]');page.wait_for_function('__cdj.samplerRack.patch.poweredOff && !__cdj.rig.deckA.cueSampler');page.keyboard.up('c');page.wait_for_timeout(250)
