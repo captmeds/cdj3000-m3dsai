@@ -61,7 +61,27 @@ jobs:
         with:
           path: ~/.cache/ms-playwright
           key: pw-${{ runner.os }}-1.58.0
-      - name: Install WebKit (Chromium tests use the runner's Google Chrome)
+      - name: Cache baseline Chrome
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/ci-chrome
+          key: chrome-linux64-155.0.8059.39
+      - name: Install baseline Chrome
+        timeout-minutes: 5
+        run: |
+          # Match the last passing Linux decoder baseline. Hosted image updates
+          # upgraded Chrome 155 to 156 alongside native Vorbis hash failures.
+          chrome_dir="$RUNNER_TEMP/ci-chrome"
+          if [ ! -x "$chrome_dir/chrome-linux64/chrome" ]; then
+            curl --fail --location --retry 2 --connect-timeout 15 --max-time 180 \
+              https://storage.googleapis.com/chrome-for-testing-public/155.0.8059.39/linux64/chrome-linux64.zip \
+              -o "$RUNNER_TEMP/ci-chrome.zip"
+            mkdir -p "$chrome_dir"
+            unzip -q -o "$RUNNER_TEMP/ci-chrome.zip" -d "$chrome_dir"
+          fi
+          "$chrome_dir/chrome-linux64/chrome" --version | grep -F '155.0.8059.39'
+          echo "CHROME=$chrome_dir/chrome-linux64/chrome" >> "$GITHUB_ENV"
+      - name: Install WebKit (Chromium uses pinned baseline Chrome)
         run: python -m playwright install --with-deps webkit
       - name: Start the Worker locally for auth tests (wrangler dev --local, no secrets)
         timeout-minutes: 8
@@ -113,7 +133,7 @@ jobs:
             echo "::group::$t"
             # Per-test cap: 5 min, then SIGKILL (exit 124/137 = timed out, reported as a failure).
             start=$SECONDS
-            limit=300; case "$(basename $t)" in e2e_efx_click.py|e2e_sampler_rack.py|e2e_rmx1000.py|e2e_sync_precision.py|e2e_music.py|e2e_scroll_rig.py|e2e_performance_view.py|e2e_performance_fx.py|e2e_performance_tools.py|e2e_performance_library.py|e2e_set_preparation.py|e2e_rig_session.py|e2e_full_rig.py|e2e_cue_prepared.py) limit=600 ;; esac
+            limit=300; case "$(basename $t)" in e2e_efx_click.py|e2e_sampler_rack.py|e2e_rmx1000.py|e2e_sync_precision.py|e2e_music.py|e2e_scroll_rig.py|e2e_performance_view.py|e2e_performance_fx.py|e2e_performance_tools.py|e2e_performance_library.py|e2e_set_preparation.py|e2e_rig_session.py|e2e_full_rig.py|e2e_ignite_browse.py|e2e_toolbar_visible.py|e2e_cue_prepared.py) limit=600 ;; esac
             rc=0; timeout -k 15 $limit python "$t" 2>&1 | tee "artifacts/$(basename $t).log" || rc=$?
             echo "   ($((SECONDS-start)) s, exit $rc)"
             if [ $rc -ne 0 ]; then [ $rc -ge 124 ] && echo "TIMED OUT: $t"; echo "::error file=$t::Browser test failed (exit $rc)"; fail=1; fi

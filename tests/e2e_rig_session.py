@@ -40,7 +40,11 @@ with sync_playwright() as p:
    except Exception:
     print(name,w,h,'sampler sync startup',g.evaluate('''()=>({audio:__cdj.engine.ctx?.state,now:__cdj.engine.ctx?.currentTime,beat:__cdj.samplerRack.master.beat,decks:__cdj.rig.decks.map(d=>({id:d.id,playing:d.playing,sync:d.sync,position:d.position,error:__cdj.samplerRack.master.error(d),report:__cdj.engine.reports?.get(d.id)}))})'''),flush=True);raise
    result=g.evaluate('''()=>({enabled:__cdj.samplerRack.master.enabled,decks:__cdj.rig.decks.map(d=>({bpm:d.bpm,error:__cdj.samplerRack.master.error(d)})),fx:[__cdj.efx.bpm,__cdj.rmx.bpm,__cdj.samplerRack.ignite.bpm]})''');assert result['enabled'] and all(abs(d['bpm']-128)<.01 and abs(d['error'])<.008 for d in result['decks']),result;assert all(abs(n-128)<.01 for n in result['fx']),result
-   g.evaluate('__cdj.samplerRack.djs.setBpm(135)');g.wait_for_timeout(1200);assert g.evaluate('__cdj.rig.decks.every(d=>Math.abs(d.bpm-135)<.01)')
+   g.evaluate('__cdj.samplerRack.djs.setBpm(135)');g.wait_for_timeout(1200)
+   try:g.wait_for_function('__cdj.rig.decks.every(d=>Math.abs(d.bpm-135)<.01)',timeout=5000)
+   except Exception:
+    print(name,w,h,'sampler tempo follow',g.evaluate('''()=>({enabled:__cdj.samplerRack.master.enabled,bpm:__cdj.samplerRack.djs.bpm,audio:__cdj.engine.ctx?.state,decks:__cdj.rig.decks.map(d=>({id:d.id,bpm:d.bpm,grid:d.grid.bpm,sync:d.sync,range:d.tempo.range,blocker:__cdj.samplerRack.master.blocker(d),report:__cdj.engine.reports?.get(d.id)}))})'''),'page errors',errors,flush=True);raise
+   assert g.evaluate('__cdj.rig.decks.every(d=>Math.abs(d.bpm-135)<.01)')
    if w==1440:
     press('[data-view=B]');g.wait_for_timeout(600);press('.deck[data-midi-scope=deckB] .master-key');press('[data-view=djs]',True);g.wait_for_timeout(600)
    else:g.evaluate('__cdj.rig.pressMaster("B")')

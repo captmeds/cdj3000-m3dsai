@@ -9,7 +9,8 @@
     "Cancelling preparation while local audio or metadata is being saved now removes the cancelled import and preserves previously prepared tracks.",
     "Recording startup errors remain visible until the next attempt, and downloads are prepared before enabling the native download button.",
     "Sampler tempo master ignores stale stopped reports while playback starts, and warm MASTER ON resumes after native input dispatch returns.",
-    "Full mix recording saves a local stereo WAV when no compressed recording codec is available, preserving incremental recovery and the 250 MB take cap."
+    "Full mix recording saves a local stereo WAV when no compressed recording codec is available, preserving incremental recovery and the 250 MB take cap.",
+    "Linux runtime validation pins its Chrome decoder baseline and checks animated native controls with complete failure diagnostics."
   ]
 },
 {

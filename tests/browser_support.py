@@ -18,7 +18,8 @@ def scroll_control_into_view(page, locator):
     """Do not wait for WebKit's scroll stability when the click point is already visible.
 
     Callers still obtain a fresh box, verify the hit target and send native input.
-    Off-screen or clipped controls use Playwright's normal scrolling path.
+    Off-screen or clipped controls scroll immediately without requiring stable
+    animation geometry; callers still verify the final native hit target.
     """
     locator.wait_for(state='visible', timeout=8000)
     box = locator.bounding_box()
@@ -30,7 +31,11 @@ def scroll_control_into_view(page, locator):
             '(node,[x,y])=>node.contains(document.elementFromPoint(x,y))', [x,y]
         ):
             return
-    locator.scroll_into_view_if_needed(timeout=8000)
+    locator.evaluate("node=>node.scrollIntoView({block:'center',inline:'center',behavior:'instant'})")
+    page.wait_for_function("""node=>{
+      const r=node.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+      return x>=0&&x<innerWidth&&y>=0&&y<innerHeight&&node.contains(document.elementFromPoint(x,y));
+    }""", arg=locator.element_handle(), timeout=8000)
 
 def close_audio_context(page):
     """Request audio shutdown without hanging a completed case on WebKit's close promise.
