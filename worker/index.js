@@ -1,8 +1,10 @@
+import { nextParam } from './auth-redirect.js';
+import { subscriptionRoutes, subscriptionWebhook, readSubscription, subscriptionReady } from './subscription.js';
 import { musicRoutes } from './music.js';
 import { billingRoutes, stripeWebhook } from './music-billing.js';
 import { pushToCrm, syncConsent, retryCrmSync } from './crm.js';
 // Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
-// DJPRO3000. Portions derived from "CDJ-3000 In Browser" by Dinkum (MIT); that notice is in THIRD-PARTY-NOTICES.md.
+// PRODJ3000. Portions derived from "CDJ-3000 In Browser" by Dinkum (MIT); that notice is in THIRD-PARTY-NOTICES.md.
 export { LinkRoom, LinkBudget } from './link-room.js';
 export { MpRoom } from './mp-room.js';
 import { LINK_LIMIT_TEXT, utcDay } from './link-room.js';
@@ -34,7 +36,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const SEC = { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'same-origin', 'content-security-policy': CSP, 'permissions-policy': 'camera=(), geolocation=(), payment=()' };
 
 function page(title, body, status = 200, extra = {}) {
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · DJPRO3000</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#14121c"><meta name="robots" content="noindex">
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · PRODJ3000</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#14121c"><meta name="robots" content="noindex">
 <style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;isolation:isolate;background:#0b0b0d;color:#eaf2ff;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;padding:24px}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(/brand/wallpaper/tile-m3dsai.svg) 0 0 / 360px 280px repeat;opacity:.34}
 .logo{display:block;text-align:center;margin:0 auto 18px}.logo img{display:inline-block;max-width:100%;height:auto;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))}.card{width:100%;max-width:400px;background:#1c1926;border:1px solid #2e2939;border-radius:14px;padding:28px}
@@ -44,11 +46,11 @@ input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #3a3448;ba
 button{margin-top:18px;width:100%;padding:11px;border:0;border-radius:8px;background:#e8845a;color:#14121c;font-weight:700;font-size:15px;cursor:pointer}button:hover{background:#c96442}
 .err{background:#3b1d22;border:1px solid #7a2e3a;color:#ffb4bf;padding:9px 12px;border-radius:8px;font-size:14px;margin-bottom:6px}
 .alt{margin-top:16px;font-size:14px;color:#b9b3c7}a{color:#e8845a}.foot{margin-top:22px;padding-top:14px;border-top:1px solid #2e2939;font-size:12px;color:#8f889e}</style></head>
-<body><main class="card"><picture class="logo"><source type="image/webp" srcset="/brand/m3dsai-dj-logo-160.webp 1x, /brand/m3dsai-dj-logo-320.webp 2x"><img src="/brand/m3dsai-dj-logo-160.png" srcset="/brand/m3dsai-dj-logo-160.png 1x, /brand/m3dsai-dj-logo-320.png 2x" width="204" height="160" alt="DJPRO3000"></picture><div class="brand"><img src="/favicon.svg" width="32" height="32" alt=""></div>${body}
-<div class="foot">Need help? Contact <a href="mailto:meds@m3dsai.com">meds@m3dsai.com</a></div><div class="foot m3-disclaimer" style="font-size:10px;opacity:.8;margin-top:4px">CDJ, DJM and rekordbox are trademarks of AlphaTheta Corporation (Pioneer DJ). DJPRO3000 is an independent M3DS AI product and is not affiliated with, endorsed or sponsored by them.<br><a href="https://m3dsai.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="https://m3dsai.com/terms-of-service" target="_blank" rel="noopener">Terms</a></div></main></body></html>`;
+<body><main class="card"><picture class="logo"><source type="image/webp" srcset="/brand/m3dsai-dj-logo-160.webp 1x, /brand/m3dsai-dj-logo-320.webp 2x"><img src="/brand/m3dsai-dj-logo-160.png" srcset="/brand/m3dsai-dj-logo-160.png 1x, /brand/m3dsai-dj-logo-320.png 2x" width="204" height="160" alt="PRODJ3000"></picture><div class="brand"><img src="/favicon.svg" width="32" height="32" alt=""></div>${body}
+<div class="foot">Need help? Contact <a href="mailto:meds@m3dsai.com">meds@m3dsai.com</a></div><div class="foot m3-disclaimer" style="font-size:10px;opacity:.8;margin-top:4px">CDJ, DJM and rekordbox are trademarks of AlphaTheta Corporation (Pioneer DJ). PRODJ3000 is an independent M3DS AI product and is not affiliated with, endorsed or sponsored by them.<br><a href="https://m3dsai.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="https://m3dsai.com/terms-of-service" target="_blank" rel="noopener">Terms</a></div></main></body></html>`;
   return new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8', ...SEC, ...extra } });
 }
-const nextParam = (n) => (typeof n === 'string' && n.startsWith('/') && !n.startsWith('//') && !n.startsWith('/auth/') ? n : '/');
+
 function loginForm(err = '', email = '', next = '/', resetOn = false) {
   return page('Sign in', `<h1>Sign in</h1>${err ? `<div class="err">${esc(err)}</div>` : ''}<form method="post" action="/auth/login"><input type="hidden" name="next" value="${esc(next)}">
 <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="254" value="${esc(email)}">
@@ -61,7 +63,7 @@ function registerForm(err = '', v = {}) {
 <label for="email">Email *</label><input id="email" name="email" type="email" required maxlength="254" autocomplete="email" value="${esc(v.email)}">
 ${phoneFields(v, /WhatsApp/.test(err))}
 <label for="password">Password * (min 10 characters)</label><input id="password" name="password" type="password" required minlength="10" maxlength="200" autocomplete="new-password">
-<label class="optin" style="display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#b9b3c7;margin-top:14px"><input type="checkbox" id="marketing_opt_in" name="marketing_opt_in" value="1" style="width:auto;margin-top:3px"${v.marketing_opt_in ? ' checked' : ''}> <span>Send me DJPRO3000 product updates and news (unsubscribe anytime)</span></label>
+<label class="optin" style="display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#b9b3c7;margin-top:14px"><input type="checkbox" id="marketing_opt_in" name="marketing_opt_in" value="1" style="width:auto;margin-top:3px"${v.marketing_opt_in ? ' checked' : ''}> <span>Send me PRODJ3000 product updates and news (unsubscribe anytime)</span></label>
 <p class="alt" style="font-size:12px">By signing up you agree to the <a href="https://m3dsai.com/terms-of-service" target="_blank" rel="noopener">Terms</a> and <a href="https://m3dsai.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>.</p><button type="submit">Create account</button></form><div class="alt">Already registered? <a href="/auth/login">Sign in</a></div>`, err ? 400 : 200);
 }
 
@@ -80,9 +82,10 @@ function cookieOf(req) {
   const m = (req.headers.get('cookie') || '').match(new RegExp(`(?:^|;\\s*)${COOKIE}=([A-Za-z0-9_-]{20,})`));
   return m ? m[1] : null;
 }
-const TERMS_HTML = `<h1>DJPRO3000 terms of use</h1>
+const TERMS_HTML = `<h1>PRODJ3000 terms of use</h1>
 <p style="font-size:13px">Copyright (c) 2026 M3DS AI (m3dsai.com). All rights reserved.</p>
-<p style="font-size:13px">DJPRO3000, including its source code, design, graphics and documentation (the "Software"), is the property of M3DS AI.</p>
+<p style="font-size:13px">PRODJ3000, including its source code, design, graphics and documentation (the "Software"), is the property of M3DS AI.</p>
+<p style="font-size:13px"><b>Optional membership:</b> PRODJ3000 membership is US$3 per month, billed monthly and renewed until canceled. Any applicable tax is shown before payment. Manage renewal and payment details from <a href="/auth/subscription">Subscription</a>. Cancel before the next renewal to stop future charges; access continues for the paid period shown in your account. Music storage upgrades are separate. Your applicable statutory rights are unaffected.</p>
 <ol style="font-size:13px;padding-left:18px">
 <li>You may use the Software only as an end user through the service M3DS AI provides, under these terms.</li>
 <li>You may not copy, modify, adapt, translate, reverse engineer (except where the law expressly allows it), distribute, publish, sublicense, sell, rent or make any commercial use of the Software or any part of it, unless you hold a paid, written commercial licence signed by M3DS AI.</li>
@@ -92,7 +95,7 @@ const TERMS_HTML = `<h1>DJPRO3000 terms of use</h1>
 <p style="font-size:12px"><b>No warranty.</b> The Software is provided "as is" and "as available", without warranty of any kind, express or implied, including merchantability, fitness for a particular purpose, title and non-infringement.</p>
 <p style="font-size:12px"><b>Limitation of liability.</b> To the maximum extent permitted by law, M3DS AI and its owners, employees and contractors are not liable for any indirect, incidental, special, consequential or punitive damages, or any loss of data, profits, revenue or goodwill, arising from or in connection with the Software or its use, whether in contract, tort or otherwise, even if advised of the possibility. Where liability cannot be excluded, it is limited to the amount you paid M3DS AI for the Software in the 12 months before the claim.</p>
 <p style="font-size:12px">See also the <a href="https://m3dsai.com/terms-of-service" target="_blank" rel="noopener">M3DS AI Terms of Service</a> and <a href="https://m3dsai.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>. Full licence text: <a href="/LICENSE.txt">/LICENSE.txt</a>.</p>
-<div class="alt"><a href="/">Open DJPRO3000</a></div>`;
+<div class="alt"><a href="/">Open PRODJ3000</a></div>`;
 const termsPage = () => page('Terms of use', TERMS_HTML);
 async function currentUser(req, env) {
   const tok = cookieOf(req); if (!tok) return null;
@@ -140,10 +143,10 @@ async function sendVerification(env, origin, user) {
   const link = `${origin}/auth/verify?token=${tok}`;
   const name = esc(user.full_name || '');
   return sendMail(env, user.id, 'verify', {
-    from: 'DJPRO3000 <noreply@m3dsai.com>', reply_to: 'meds@m3dsai.com', to: [user.email],
-    subject: 'Verify your email for DJPRO3000',
-    text: `Hi ${user.full_name || ''},\n\nPlease confirm your email to start using DJPRO3000:\n${link}\n\nThis link works once and expires in 24 hours. If you didn't sign up, ignore this email.\n\nNeed help? Reply to this email or write to meds@m3dsai.com\n\n- DJPRO3000, cdj3000.m3dsai.com`,
-    html: `<p>Hi ${name},</p><p>Please confirm your email to start using DJPRO3000:</p><p><a href="${link}" style="background:#e8845a;color:#14121c;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold">Verify my email</a></p><p style="color:#666;font-size:13px">Or paste this link: ${link}<br>It works once and expires in 24 hours. If you didn't sign up, ignore this email.</p><p style="color:#666;font-size:13px">Need help? Reply to this email or write to meds@m3dsai.com</p>`,
+    from: 'PRODJ3000 <noreply@m3dsai.com>', reply_to: 'meds@m3dsai.com', to: [user.email],
+    subject: 'Verify your email for PRODJ3000',
+    text: `Hi ${user.full_name || ''},\n\nPlease confirm your email to start using PRODJ3000:\n${link}\n\nThis link works once and expires in 24 hours. If you didn't sign up, ignore this email.\n\nNeed help? Reply to this email or write to meds@m3dsai.com\n\n- PRODJ3000, prodj3000.m3dsai.com`,
+    html: `<p>Hi ${name},</p><p>Please confirm your email to start using PRODJ3000:</p><p><a href="${link}" style="background:#e8845a;color:#14121c;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold">Verify my email</a></p><p style="color:#666;font-size:13px">Or paste this link: ${link}<br>It works once and expires in 24 hours. If you didn't sign up, ignore this email.</p><p style="color:#666;font-size:13px">Need help? Reply to this email or write to meds@m3dsai.com</p>`,
   });
 }
 function checkEmailPage(email, note = '', status = 200) {
@@ -174,17 +177,17 @@ async function sendReset(env, origin, user) {
   await env.DB.prepare('INSERT INTO reset_tokens (token_hash, user_id, expires_at) VALUES (?, ?, ?)').bind(await sha(tok), user.id, now + RESET_TTL).run();
   const link = `${origin}/auth/reset?token=${tok}`;
   return sendMail(env, user.id, 'reset', {
-    from: 'DJPRO3000 <noreply@m3dsai.com>', reply_to: 'meds@m3dsai.com', to: [user.email],
-    subject: 'Reset your DJPRO3000 password',
-    text: `Hi ${user.full_name || ''},\n\nSomeone asked to reset the password for your DJPRO3000 account. To choose a new one, open:\n${link}\n\nThis link works once and expires in 30 minutes. If it wasn't you, ignore this email; your password stays the same.\n\nNeed help? Reply to this email or write to meds@m3dsai.com\n\n- DJPRO3000, cdj3000.m3dsai.com`,
-    html: `<p>Hi ${esc(user.full_name || '')},</p><p>Someone asked to reset the password for your DJPRO3000 account.</p><p><a href="${link}" style="background:#e8845a;color:#14121c;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold">Choose a new password</a></p><p style="color:#666;font-size:13px">Or paste this link: ${link}<br>It works once and expires in 30 minutes. If it wasn't you, ignore this email.</p><p style="color:#666;font-size:13px">Need help? Reply to this email or write to meds@m3dsai.com</p>`,
+    from: 'PRODJ3000 <noreply@m3dsai.com>', reply_to: 'meds@m3dsai.com', to: [user.email],
+    subject: 'Reset your PRODJ3000 password',
+    text: `Hi ${user.full_name || ''},\n\nSomeone asked to reset the password for your PRODJ3000 account. To choose a new one, open:\n${link}\n\nThis link works once and expires in 30 minutes. If it wasn't you, ignore this email; your password stays the same.\n\nNeed help? Reply to this email or write to meds@m3dsai.com\n\n- PRODJ3000, prodj3000.m3dsai.com`,
+    html: `<p>Hi ${esc(user.full_name || '')},</p><p>Someone asked to reset the password for your PRODJ3000 account.</p><p><a href="${link}" style="background:#e8845a;color:#14121c;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold">Choose a new password</a></p><p style="color:#666;font-size:13px">Or paste this link: ${link}<br>It works once and expires in 30 minutes. If it wasn't you, ignore this email.</p><p style="color:#666;font-size:13px">Need help? Reply to this email or write to meds@m3dsai.com</p>`,
   });
 }
 
 function accountPage(me, msg = '') {
   const on = !!me.marketing_opt_in;
   const since = on ? me.opt_in_at : me.opt_out_at;
-  return page('Account', `<h1>Your account</h1>${msg ? `<div class="ok" style="background:#1d3b2a;border:1px solid #2e7a4f;color:#b4ffd0;padding:9px 12px;border-radius:8px;font-size:14px">${esc(msg)}</div>` : ''}<p style="font-size:14px;color:#b9b3c7">${esc(me.full_name || '')}<br>${esc(me.email)}</p><form method="post" action="/auth/account"><label class="optin" style="display:flex;gap:8px;align-items:flex-start;font-size:14px;color:#eaf2ff"><input type="checkbox" id="marketing_opt_in" name="marketing_opt_in" value="1" style="width:auto;margin-top:3px"${on ? ' checked' : ''}> <span>Send me DJPRO3000 product updates and news (unsubscribe anytime)</span></label>${since ? `<p class="alt" style="font-size:12px">${on ? 'Subscribed' : 'Unsubscribed'} on ${esc(String(since).slice(0, 10))}.</p>` : ''}<button type="submit">Save</button></form><div class="alt"><a href="/">Back to DJPRO3000</a> · <a href="/auth/logout">Sign out</a></div>`);
+  return page('Account', `<h1>Your account</h1>${msg ? `<div class="ok" style="background:#1d3b2a;border:1px solid #2e7a4f;color:#b4ffd0;padding:9px 12px;border-radius:8px;font-size:14px">${esc(msg)}</div>` : ''}<p style="font-size:14px;color:#b9b3c7">${esc(me.full_name || '')}<br>${esc(me.email)}</p><form method="post" action="/auth/account"><label class="optin" style="display:flex;gap:8px;align-items:flex-start;font-size:14px;color:#eaf2ff"><input type="checkbox" id="marketing_opt_in" name="marketing_opt_in" value="1" style="width:auto;margin-top:3px"${on ? ' checked' : ''}> <span>Send me PRODJ3000 product updates and news (unsubscribe anytime)</span></label>${since ? `<p class="alt" style="font-size:12px">${on ? 'Subscribed' : 'Unsubscribed'} on ${esc(String(since).slice(0, 10))}.</p>` : ''}<button type="submit">Save</button></form><div class="alt"><a href="/auth/subscription">Subscription &amp; renewal</a> · <a href="/">Back to PRODJ3000</a> · <a href="/auth/logout">Sign out</a></div>`);
 }
 
 
@@ -195,6 +198,7 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const p = url.pathname;
+    if(p==='/api/subscription/webhook')return subscriptionWebhook(req,env,ctx);
     if(p==='/api/music-billing/webhook')return stripeWebhook(req,env);
     const ip = req.headers.get('cf-connecting-ip') || 'unknown';
     if (PUBLIC.has(p)) return env.ASSETS.fetch(req);
@@ -259,7 +263,7 @@ export default {
       const upd = await env.DB.prepare('UPDATE verify_tokens SET used_at = ? WHERE token_hash = ? AND used_at IS NULL').bind(now, await sha(tok)).run();
       if (!upd.meta || upd.meta.changes !== 1) return bad();
       await env.DB.prepare("UPDATE users SET email_verified_at = COALESCE(email_verified_at, CURRENT_TIMESTAMP) WHERE id = ?").bind(row.user_id).run();
-      return page('Email verified', '<h1>Email verified</h1><p>Your account is active. You can now use DJPRO3000.</p><form method="get" action="/"><button type="submit">Open DJPRO3000</button></form><div class="alt">Not signed in on this device? <a href="/auth/login">Sign in</a></div>');
+      return page('Email verified', '<h1>Email verified</h1><p>Your account is active. You can now use PRODJ3000.</p><form method="get" action="/"><button type="submit">Open PRODJ3000</button></form><div class="alt">Not signed in on this device? <a href="/auth/login">Sign in</a></div>');
     }
     if (p === '/auth/check-email') {
       const me = await currentUser(req, env);
@@ -312,7 +316,7 @@ export default {
     if (p === '/auth/phone') {
       const me = await currentUser(req, env);
       if (!me) return new Response(null, { status: 302, headers: { location: '/auth/login', ...SEC } });
-      const form = (err = '', v = {}) => page('WhatsApp number', `<h1>Add your WhatsApp number</h1>${err ? `<div class="err">${esc(err)}</div>` : ''}<form method="post" action="/auth/phone">${phoneFields(v, !!err)}<button type="submit">Save and continue</button></form><p class="alt" style="font-size:12px">A WhatsApp number is required to use DJPRO3000. We never send codes by WhatsApp; verification and password resets stay on email.</p><div class="alt"><a href="/auth/logout">Sign out</a></div>`, err ? 400 : 200);
+      const form = (err = '', v = {}) => page('WhatsApp number', `<h1>Add your WhatsApp number</h1>${err ? `<div class="err">${esc(err)}</div>` : ''}<form method="post" action="/auth/phone">${phoneFields(v, !!err)}<button type="submit">Save and continue</button></form><p class="alt" style="font-size:12px">A WhatsApp number is required to use PRODJ3000. We never send codes by WhatsApp; verification and password resets stay on email.</p><div class="alt"><a href="/auth/logout">Sign out</a></div>`, err ? 400 : 200);
       if (req.method === 'GET') return form('', me.phone ? { phone: me.phone, phone_cc: 'other' } : {});
       if (req.method !== 'POST' || !sameOrigin(req, url)) return new Response('Forbidden', { status: 403 });
       if (await limited(env, `phone:${me.id}`, 10, 3600)) return page('Slow down', '<h1>Too many attempts</h1><p>Please try again later.</p>', 429);
@@ -324,6 +328,18 @@ export default {
       ctx.waitUntil(pushToCrm(env, me));
       return new Response(null, { status: 303, headers: { location: '/?phone=saved', ...SEC } });
     }
+    if (p === '/auth/subscription') {
+      const me = await currentUser(req, env);
+      if (!me) return new Response(null, { status: 302, headers: { location: '/auth/login?next=%2Fauth%2Fsubscription', ...SEC } });
+      if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: SEC });
+      const sub = await readSubscription(env, me.id);
+      const date = value => new Date(value * 1000).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }) + ' UTC';
+      const dateLabel = sub.cancelAt ? 'Access ends' : sub.renewsAt ? 'Next renewal' : sub.paidUntil ? 'Paid through' : '';
+      const dateAt = sub.cancelAt ? Math.min(sub.cancelAt, sub.paidUntil) : sub.renewsAt || sub.paidUntil;
+      const days = sub.renewsAt ? sub.daysUntilRenewal : sub.daysRemaining;
+      return page('Subscription', `<h1>Your PRODJ3000 subscription</h1><p style="font-size:34px;font-weight:750;margin:16px 0">US$3 <span style="font-size:15px;color:#b9b3c7">/ month</span></p><p>Status: <b>${esc(sub.status === 'none' ? 'No paid subscription' : sub.status.replaceAll('_', ' '))}</b></p>${sub.paid ? `<p style="font-size:26px;margin:22px 0"><b>${days}</b> day${days === 1 ? '' : 's'} ${sub.renewsAt ? 'until renewal' : 'of paid access remaining'}</p>` : ''}${dateAt ? `<p>${dateLabel}: <time datetime="${new Date(dateAt*1000).toISOString()}">${date(dateAt)}</time></p>` : ''}${sub.cancelAt ? '<p>Your subscription will not renew. Paid access continues until the date shown.</p>' : sub.status === 'past_due' ? '<p>Your renewal payment needs attention. Manage your subscription to update payment details.</p>' : ''}<p class="alt">Billed monthly. Any applicable tax is shown at checkout. No music storage upgrade is included.</p>${subscriptionReady(env) ? `<button type="button" data-billing-action="${sub.canManage && !['none','canceled','incomplete_expired'].includes(sub.status) ? 'portal' : 'checkout'}">${sub.canManage && !['none','canceled','incomplete_expired'].includes(sub.status) ? 'Manage subscription' : 'Subscribe — US$3 / month'}</button>` : '<p class="alt">Subscriptions are US$3 per month. Online checkout is being connected; no payment can be taken here yet.</p>'}<p id="subscription-message" role="status" aria-live="polite">${url.searchParams.get('payment') === 'processing' ? 'Your payment is being verified. Refresh to see the confirmed status.' : url.searchParams.get('payment') === 'cancelled' ? 'Checkout was cancelled. Your plan has not changed.' : ''}</p><p class="alt"><a href="/auth/subscription">Refresh status</a> · <a href="/auth/account">Account</a> · <a href="/">Back to decks</a></p><script type="module" src="/subscription.js"></script>`);
+    }
+    if (p === '/subscription.js') return env.ASSETS.fetch(req);
     if (p === '/auth/account') {
       const me = await currentUser(req, env);
       if (!me) return new Response(null, { status: 302, headers: { location: '/auth/login?next=%2Fauth%2Faccount', ...SEC } });
@@ -344,7 +360,7 @@ export default {
         if (want) { await env.DB.prepare('UPDATE users SET marketing_opt_in = 1, opt_in_at = ?, crm_consent_pending = 1, crm_sync_pending = 1, crm_sync_version = crm_sync_version + 1 WHERE id = ?').bind(now, me.id).run(); Object.assign(me, { marketing_opt_in: 1, opt_in_at: now }); }
         else { await env.DB.prepare('UPDATE users SET marketing_opt_in = 0, opt_out_at = ?, crm_consent_pending = 1, crm_sync_pending = 1, crm_sync_version = crm_sync_version + 1 WHERE id = ?').bind(now, me.id).run(); Object.assign(me, { marketing_opt_in: 0, opt_out_at: now }); }
         ctx.waitUntil(syncConsent(env, me));
-        return accountPage(me, want ? 'You will get DJPRO3000 product updates. You can unsubscribe here anytime.' : 'You are unsubscribed from DJPRO3000 product updates.');
+        return accountPage(me, want ? 'You will get PRODJ3000 product updates. You can unsubscribe here anytime.' : 'You are unsubscribed from PRODJ3000 product updates.');
       }
       return accountPage(me, 'Saved.');
     }
@@ -356,6 +372,8 @@ export default {
     if (p.startsWith('/auth/')) return new Response('Not found', { status: 404 });
 
     const user = await currentUser(req, env);
+    const membershipResponse = await subscriptionRoutes(req, env, user, url);
+    if (membershipResponse) return membershipResponse;
     // PRO DJ LINK relay (extra): signed-in, same-origin WebSocket upgrades only.
     if (p === '/link/ws') {
       if (!user) return new Response('Sign in required', { status: 401, headers: SEC });

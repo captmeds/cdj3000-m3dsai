@@ -23,7 +23,7 @@ export function drawMoment(canvas, clip, brand, offset, trim, envelope) {
   const c = canvas.getContext('2d'), w = canvas.width, h = canvas.height, accent = MOMENT_COLORS[brand.color];
   c.save(); c.scale(w / 720, h / 1280);
   const bg = c.createLinearGradient(0, 0, 720, 1280); bg.addColorStop(0, '#142c40'); bg.addColorStop(1, '#070c17'); c.fillStyle = bg; c.fillRect(0, 0, 720, 1280);
-  c.fillStyle = accent; c.fillRect(48, 70, 48, 5); c.font = 'bold 21px system-ui'; c.fillText('DJPRO3000', 112, 84);
+  c.fillStyle = accent; c.fillRect(48, 70, 48, 5); c.font = 'bold 21px system-ui'; c.fillText('PRODJ3000', 112, 84);
   c.fillStyle = '#b9cadd'; c.font = '18px system-ui'; c.fillText('MIX MOMENTS', 48, 132);
   c.fillStyle = '#ffffff'; c.font = 'bold 46px system-ui';
   const words = brand.title.split(/\s+/); let line = '', y = 250;
@@ -51,7 +51,7 @@ export function drawMoment(canvas, clip, brand, offset, trim, envelope) {
   c.fillStyle = '#3a526d'; c.fillRect(48, 1020, 624, 4); c.fillStyle = accent; c.fillRect(48, 1020, 624 * progress, 4);
   c.font = '20px system-ui'; c.fillStyle = '#eaf3ff'; c.fillText(`${time(at - trim.start)} / ${time(trim.duration)}`, 48, 1067);
   c.fillStyle = '#b9cadd'; c.font = '18px system-ui'; c.fillText('MAKE YOUR OWN MIX', 48, 1165);
-  c.fillStyle = accent; c.font = 'bold 23px system-ui'; c.fillText('cdj3000.m3dsai.com', 48, 1205); c.restore();
+  c.fillStyle = accent; c.font = 'bold 23px system-ui'; c.fillText('prodj3000.m3dsai.com', 48, 1205); c.restore();
 }
 // Independent silent encoding graph: recorded PCM goes only to the recorder's
 // MediaStreamDestination. Never enters the rig master, headphone or device graph.

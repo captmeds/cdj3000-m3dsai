@@ -106,7 +106,7 @@ export function createMixMoments(app, { session, libraryPreview }) {
     const file = new File([exportBlob], filename(), { type: exportBlob.type.split(';')[0] });
     try {
       if (!navigator.share || !navigator.canShare?.({ files: [file] })) { download(); say('File sharing is unavailable here. Video downloaded for sharing in your social app.'); return; }
-      await navigator.share({ files: [file], title: brand.title, text: `${brand.dj} · Made with DJPRO3000 · https://cdj3000.m3dsai.com` }); say('Video handed to your share sheet.');
+      await navigator.share({ files: [file], title: brand.title, text: `${brand.dj} · Made with PRODJ3000 · https://prodj3000.m3dsai.com` }); say('Video handed to your share sheet.');
     } catch (error) { say(error.name === 'AbortError' ? 'Sharing canceled. Your video is still ready.' : 'Could not open the share sheet. Use DOWNLOAD VIDEO instead.'); }
   }
   function discardMoment() { invalidate(); clip = null; envelope = null; editor.hidden = true; say('Moment discarded from this tab. The rolling buffer is still available.'); }

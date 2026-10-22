@@ -2,6 +2,7 @@
 import { WM_MARK, wmProbe } from './watermark.js';
 /** Host allow-list and short-lived boot token check. A copied static bundle refuses to start. */
 const ALLOWED = new Set([
+  'prodj3000.m3dsai.com',
   'cdj3000.m3dsai.com',
   'localhost',
   '127.0.0.1',
@@ -24,7 +25,7 @@ export function hostAllowed(hostname) {
 
 export async function requireBootToken() {
   if (!hostAllowed()) {
-    document.documentElement.innerHTML = '<body style="background:#14121c;color:#eaf2ff;font:16px system-ui;padding:40px;text-align:center"><h1>DJPRO3000</h1><p>This copy only runs on the official M3DS AI host.</p></body>';
+    document.documentElement.innerHTML = '<body style="background:#14121c;color:#eaf2ff;font:16px system-ui;padding:40px;text-align:center"><h1>PRODJ3000</h1><p>This copy only runs on the official M3DS AI host.</p></body>';
     throw new Error('host_locked');
   }
   // Local static e2e servers have no Worker; tests set window.__DJ_SKIP_BOOT = 1.
@@ -34,7 +35,7 @@ export async function requireBootToken() {
   if (!hasLoc()) return { ok: true, local: true, buildId: 'node', userHash: 'node' };
   const r = await fetch('/api/boot', { credentials: 'same-origin', cache: 'no-store' });
   if (!r.ok) {
-    document.documentElement.innerHTML = '<body style="background:#14121c;color:#eaf2ff;font:16px system-ui;padding:40px;text-align:center"><h1>DJPRO3000</h1><p>Sign in required.</p><p><a href="/auth/login" style="color:#e8845a">Sign in</a></p></body>';
+    document.documentElement.innerHTML = '<body style="background:#14121c;color:#eaf2ff;font:16px system-ui;padding:40px;text-align:center"><h1>PRODJ3000</h1><p>Sign in required.</p><p><a href="/auth/login" style="color:#e8845a">Sign in</a></p></body>';
     throw new Error('boot_denied');
   }
   const j = await r.json();
