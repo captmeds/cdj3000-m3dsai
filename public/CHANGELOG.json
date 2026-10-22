@@ -3,6 +3,14 @@
  "entries": [
 {
   "date": "2026-10-22",
+  "version": "0.0.99",
+  "title": "Rewritten MIDI output",
+  "changed": [
+    "DJM-A9 / CDJ-3000 style MIDI output tables and senders run on a new M3DS AI implementation. Messages sent are unchanged."
+  ]
+},
+{
+  "date": "2026-10-22",
   "version": "0.0.98",
   "title": "Rewritten player rig",
   "changed": [
