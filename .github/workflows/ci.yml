@@ -73,6 +73,7 @@ jobs:
       - name: Browser tests (Chromium + WebKit)
         timeout-minutes: 55
         run: |
+          set -o pipefail
           sudo mkdir -p /workspace/cdj-mobile /workspace/cdjw/fixtures && sudo chown -R $USER /workspace
           cp tests/fixtures/own-wall.png /workspace/cdjw/fixtures/
           mkdir -p artifacts
