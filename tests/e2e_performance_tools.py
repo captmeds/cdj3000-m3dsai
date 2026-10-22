@@ -2,7 +2,7 @@
 Known beatgrids/cues are fixtures; tempo analysis accuracy is covered separately.
 """
 from browser_support import CHROME, APP_URL, TEST_WORKSPACE
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, Error as BrowserError
 from pathlib import Path
 import os,json,math,struct,wave
 ART=Path(os.environ.get('TOOLS_ARTIFACT_DIR',Path(TEST_WORKSPACE)/'cdj-mobile'/'performance-tools'));ART.mkdir(parents=True,exist_ok=True)
@@ -22,7 +22,17 @@ with sync_playwright() as p:
    context=browser.new_context(viewport={'width':w,'height':h},has_touch=True);context.route('**/auth/me',lambda route:route.fulfill(status=401,json={'signedIn':False}))
    page=context.new_page();errors=[];writes=[];page.on('pageerror',lambda e:errors.append(str(e)));page.on('request',lambda r:writes.append(r.url) if r.method in ['POST','PUT','DELETE'] else None)
    def press(loc,touch=False):
-    loc.scroll_into_view_if_needed();bb=loc.bounding_box();x,y=bb['x']+bb['width']/2,bb['y']+bb['height']/2
+    # Native geometry helpers need the same detached-node retry as Locator.click;
+    # a completed file load may legitimately refresh the metadata row mid-scroll.
+    for attempt in range(3):
+     try:
+      loc.scroll_into_view_if_needed();bb=loc.bounding_box()
+      if bb is not None:break
+     except BrowserError as error:
+      if 'not attached' not in str(error) or attempt==2:raise
+     page.wait_for_timeout(80)
+    assert bb is not None
+    x,y=bb['x']+bb['width']/2,bb['y']+bb['height']/2
     assert 0<=x<w and 0<=y<h,(browser_name,w,h,'outside',bb)
     assert loc.evaluate('(n,p)=>n.contains(document.elementFromPoint(...p))',[x,y]),(browser_name,w,h,'covered',loc,bb)
     if touch:page.touchscreen.tap(x,y)
@@ -96,6 +106,7 @@ with sync_playwright() as p:
    # A recalled loop and its named pad stay in sync when the model moves the loop.
    press(page.get_by_label('Quick Deck 1 play or pause',exact=True),True);loop_pad=page.get_by_label('Deck 1 hot cue B',exact=True);press(loop_pad,True);page.wait_for_timeout(80)
    assert loop_pad.evaluate('(n)=>n.classList.contains("is-loop-active")') and 'LOOP ON' in loop_pad.inner_text()
+   loop_pad.focus();page.keyboard.press('Tab');page.keyboard.press('Shift+Tab');assert loop_pad.evaluate('(n)=>getComputedStyle(n).outlineColor')=='rgb(255, 255, 255)'
    press(page.get_by_label('Quick Deck 1 play or pause',exact=True),True);page.evaluate('__cdj.rig.deckA.seek(18)');size.select_option('8');press(forward,True)
    assert page.evaluate('Math.abs(__cdj.rig.deckA.position-22)<.001 && __cdj.rig.deckA.loops.in===20 && __cdj.rig.deckA.loops.out===28')
    assert not loop_pad.evaluate('(n)=>n.classList.contains("is-loop-active")');press(back);assert page.evaluate('__cdj.rig.deckA.loops.in===16 && __cdj.rig.deckA.loops.out===24')

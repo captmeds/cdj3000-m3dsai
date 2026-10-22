@@ -289,4 +289,5 @@ body.performance-active .master-rig-state{font-size:10px}
 .perf-pad-name{font-size:11px;font-weight:650;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%;line-height:1.3;overflow-wrap:anywhere;min-height:28px}
 .perf-pad-type{font-size:8px;line-height:1.3;font-variant-numeric:tabular-nums;color:#b9cce2}
 .performance-view .perf-hotcues .is-loop-active{outline:2px solid var(--cue-color);outline-offset:-3px;background:#25483d}
+.performance-view .perf-hotcues button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media(max-width:380px){.perf-hotcues{grid-template-columns:repeat(2,minmax(0,1fr))}}
