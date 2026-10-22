@@ -4,12 +4,12 @@ Written 2026-10-21 15:20 WIB by Grok Bot (the Delivery executor). This brief is 
 self-contained. All times are WIB (UTC+7).
 
 ## 1. Live state — current Codex checkpoint
-- **Live: `live-v84-aa03b2e2`, v0.0.93**, Cloudflare `aa03b2e2-3c37-4e34-9a22-8309cac0a3b2` at 100%. Release commit `935fc3b` (PR #35). Includes the M3DS AI wallpaper and headphone setup access fixes.
-- **Rollback:** `88efb001-b620-472b-bd23-e7a67c612ea4`, v0.0.92 (`live-v83-88efb001`). Do not roll back before the MpRoom migration.
+- **Live: `live-v85-dd5a582d`, v0.0.94**, Cloudflare `dd5a582d-f305-4706-898c-df6c01cffdc5` at 100%. Release commit `4c0738d` (PR #36). Original onset preprocessing is live; the larger analysis/rig rewrite is not complete.
+- **Rollback:** `aa03b2e2-3c37-4e34-9a22-8309cac0a3b2`, v0.0.93 (`live-v84-aa03b2e2`). Do not roll back before the MpRoom migration.
 - Main includes the deployed CRM/consent reconciliation from `cleanroom` (`653baec`); no production D1 migration or CRM backfill was performed by Codex.
-- Next free release tag is **v85**; check remote tags and `wrangler deployments status` immediately before every deploy. Preserve any intervening deployment.
-- Local validation: 163 unit entries, production build and Wrangler dry run pass. Chromium/WebKit (pinned Playwright 1.58.0) nine-size checks include the signed-in account badge, every top button visible/hittable without scroll, deck/FX/PADS/IGNITE view switching and direct headphone setup opening/closure. Prior audio/functional evidence remains in the progress log.
-- Live checks: healthz `ok`; authenticated Chrome visibly confirms every top toolbar button in wrapped rows. No new physical audio/MIDI claim.
+- Next free release tag is **v86**; check remote tags and `wrangler deployments status` immediately before every deploy. Preserve any intervening deployment.
+- Local validation: 164 unit entries, production build/dry run, all 416 onset preprocessing/segment/threshold states and all 29 unchanged onset/tempo cases pass. Built Chromium/WebKit real-file load/codec goldens and all 14 sync scenarios pass. GitHub run `39711074099` had no started steps because account billing/spending blocked both runtime jobs; no fresh Linux CI green.
+- Live checks: Cloudflare at 100%, healthz `ok`, login 200, protected app 302. Functional loading/sync verification was local; no new physical audio/MIDI or authenticated production analysis claim.
 
 ## Current continuation priorities
 Completed and live: EFX real-input/framing repair, MIDI THRU/fader extras; original shared sampler engine/clock and CH3 strip; DJS core; RMX-IGNITE core adaptation; RMX-1000 adaptation; strict clean-room S4b transport. All runtime changes are merged and tagged.
@@ -22,7 +22,7 @@ Continue in stages:
 1. **Full DJS build:** local rig master takeover is live in v0.0.87; physical MIDI verification and hardware-specific gaps remain. v0.0.84 delivers MIDI tracks/clock input, Through/capture, insert FX/LFO, USER assignments, scene tools, recording/render and tempo controls as browser adaptations. Actual scope is in `docs/djs1000-plan.md`; its original 78-row target totals are NOT completed totals.
 2. **IGNITE remaining adaptations:** manufacturer bank formats/full browse, full utility UI, manufacturer MIDI implementation/clock input. Portable original local bank files are live in v0.0.86. See `docs/rmx-ignite-plan.md`. Existing local slots persist on this device; no audio upload.
 3. **RMX-1000 follow-up:** physical MIDI validation remains. Portable/local bank persistence is live in v0.0.86; audio remains local. See `docs/rmx1000-manual-gap.md`.
-4. **Strict rewrite S4–S7:** audio onset/tempo estimation in beatgrid and rig remain; S5–S7 remain. Hot cues, waveform analysis and BeatGrid/TapTempo timing classes are live (S4c/d/e). Transport is live; preserve the MIT notice. New sampler adapters invoke the existing licensed SoundColorFx; do not count that class as rewritten. See `docs/sampler-provenance.md`.
+4. **Strict rewrite S4–S7:** onset preprocessing/streaming is original in S4f, live v0.0.94; remaining `GridStream`, tempo correlation/ranking and grid offset/refinement in beatgrid still need replacement, as do rig and S5–S7. Hot cues, waveform and BeatGrid/TapTempo timing classes are live (S4c/d/e). Preserve the MIT notice until an audit establishes zero derived source. New sampler adapters still reuse licensed SoundColorFx. See `docs/rewrite-s4f.md` and `docs/sampler-provenance.md`.
 5. **CI:** current jobs cannot start because GitHub account billing/spending is blocked. The prior audio-return probe and overall timeout failures were repaired and locally verified. Do not claim current CI green or remove/quarantine tests.
 6. Maschine MK2 stays ON HOLD. External m3ds-os full manual gap matrices were unavailable; do not invent their counts. No agents sent emails or messages to Grok.
 
@@ -68,7 +68,7 @@ curl -s https://cdj3000.m3dsai.com/healthz                                     #
 echo <previous-live-id> > ROLLBACK_VERSION.txt; git commit -am "live vNN = <id>; rollback <prev>"
 git tag live-vNN-<8hex>; git push origin HEAD:main --tags        # never force-push
 ```
-- **Rollback:** `88efb001-b620-472b-bd23-e7a67c612ea4`, v0.0.92 (`live-v83-88efb001`). Do not roll back before the MpRoom migration.
+- **Rollback:** `aa03b2e2-3c37-4e34-9a22-8309cac0a3b2`, v0.0.93 (`live-v84-aa03b2e2`). Do not roll back before the MpRoom migration.
 - **Worker secrets** (names only, never write the values anywhere): `BOOT_HMAC`, `CRM_API_KEY`, `CRM_CONSENT_KEY`, `MAIL_RELAY_SECRET`, `MAIL_RELAY_URL`.
 
 ## 4. D1 and Durable Objects
@@ -254,4 +254,4 @@ git tag live-vNN-<8hex>; git push origin HEAD:main --tags        # never force-p
 
 - 2026-10-22 all top buttons visible LIVE v0.0.93 / `live-v84-aa03b2e2`, Cloudflare `aa03b2e2-3c37-4e34-9a22-8309cac0a3b2` at 100%, PR #35 / release `935fc3b`. New toolbar.css replaces scrolling/single-row and mobile bottom-dock styles with visible wrapping rows, preserves active-view highlighting on every row, and lets the signed-in badge wrap. Fit observes header size changes so asynchronously added toolbar buttons reserve their height above the rig. All 163 units, production build/dry run and Chromium/WebKit 1.58.0 at nine sizes (320x568 through 1920x1080) pass, including a long account label, every button hit target without scrolling, named view switching and direct cue-setup closure. Authenticated production Chrome visually confirms the complete toolbar; healthz ok. Rollback v0.0.92 `88efb001-b620-472b-bd23-e7a67c612ea4`.
 
-- S4f onset preprocessing candidate v0.0.94: original `core/onset-envelope.js` replaces eight declarations (5,678 bytes / 131 declaration lines) through AST-only removal, without opening the old bodies. 332 pre-replacement states, 84 additional frozen-reference segment/threshold cases, all 29 unchanged onset/tempo states and all 164 unit entries pass. Built Chromium/WebKit real-file load and codec goldens match; all 14 sync cases pass. See `docs/rewrite-s4f.md`. This is not the full tempo/grid, rig, engine or S5–S7 rewrite; MIT attribution remains. Not live until the release checkpoint is recorded.
+- S4f onset preprocessing LIVE v0.0.94 / `live-v85-dd5a582d`, Cloudflare `dd5a582d-f305-4706-898c-df6c01cffdc5` at 100%, release `4c0738d` / PR #36: original `core/onset-envelope.js` replaces eight declarations (5,678 bytes / 131 declaration lines) through AST-only removal, without opening the old bodies. 332 pre-replacement states, 84 additional frozen-reference segment/threshold cases, all 29 unchanged onset/tempo states and all 164 unit entries pass. Built Chromium/WebKit real-file load and codec goldens match; all 14 sync cases pass. See `docs/rewrite-s4f.md`. This is not the full tempo/grid, rig, engine or S5–S7 rewrite; MIT attribution remains. Public production healthz ok, login 200 and protected app 302. Rollback is v0.0.93 `aa03b2e2-3c37-4e34-9a22-8309cac0a3b2`. GitHub runtime CI remains blocked before startup by account billing/spending; no fresh Linux green. The first deployment connection failed before upload, fresh status confirmed v0.0.93 unchanged, and the retry succeeded.
