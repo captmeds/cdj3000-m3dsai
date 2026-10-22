@@ -1,8 +1,9 @@
 """Native sampler-master, rig preset and final-master recording flows."""
-from browser_support import CHROME,APP_URL,TEST_WORKSPACE,close_audio_context
+from browser_support import CHROME,APP_URL,TEST_WORKSPACE,close_audio_context,scroll_control_into_view
 from playwright.sync_api import sync_playwright
 from pathlib import Path
-import fixture_tracks,json,os,subprocess,struct,math
+import fixture_tracks,json,os,subprocess,struct,math,faulthandler
+if os.environ.get('CI'):faulthandler.dump_traceback_later(90,repeat=True)
 def decode(path):
  return subprocess.run(['/opt/homebrew/bin/ffmpeg' if Path('/opt/homebrew/bin/ffmpeg').exists() else 'ffmpeg','-v','error','-i',str(path),'-f','f32le','-ac','1','-ar','48000','pipe:1'],capture_output=True,check=True,timeout=30).stdout
 SIZES=[(390,844),(430,932),(844,390),(820,1180),(1180,820),(1440,900)]
@@ -10,6 +11,7 @@ with sync_playwright() as p:
  for name in os.environ.get('BROWSERS','chromium webkit').split():
   b=p.chromium.launch(executable_path=CHROME,args=['--autoplay-policy=no-user-gesture-required']) if name=='chromium' else p.webkit.launch()
   for w,h in SIZES:
+   if os.environ.get('CI'):faulthandler.dump_traceback_later(90,repeat=True)
    if os.environ.get('SESSION_DESKTOP') and w!=1440:continue
    if os.environ.get('SESSION_WIDTH') and w!=int(os.environ['SESSION_WIDTH']):continue
    c=b.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=name=='chromium' and w<900,accept_downloads=True);g=c.new_page();errors=[];g.on('pageerror',lambda e:errors.append(str(e)));g.goto(APP_URL);g.wait_for_function('window.__cdj?.samplerRack?.recorder');g.wait_for_timeout(800)
@@ -17,7 +19,7 @@ with sync_playwright() as p:
    trace()
    def press(sel,touch=False):
     n=g.locator(sel).first
-    try:n.scroll_into_view_if_needed(timeout=8000)
+    try:scroll_control_into_view(g,n)
     except Exception:
      g.screenshot(path=str(Path(TEST_WORKSPACE)/'cdj-mobile'/('rig-session-missing-'+name+'.png')));print('missing control',sel,'errors',errors,'dialogs',g.locator('dialog').all_text_contents(),'trace',g.evaluate('window.inputTrace'),'note',g.locator('.sampler-view-note').text_content(),flush=True);raise
     g.wait_for_timeout(100);bb=n.bounding_box();x,y=bb['x']+bb['width']/2,bb['y']+bb['height']/2

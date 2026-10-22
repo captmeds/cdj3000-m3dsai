@@ -14,6 +14,22 @@ Path(TEST_WORKSPACE, 'cdjw', 'fixtures').mkdir(parents=True, exist_ok=True)
 shutil.copyfile(Path(__file__).parent / 'fixtures' / 'own-wall.png', Path(TEST_WORKSPACE, 'cdjw', 'fixtures', 'own-wall.png'))
 APP_URL = os.environ.get('APP_URL', 'http://localhost:8766/index.html')
 
+def scroll_control_into_view(page, locator):
+    """Do not wait for WebKit's scroll stability when the click point is already visible.
+
+    Callers still obtain a fresh box, verify the hit target and send native input.
+    Off-screen controls use Playwright's normal scrolling path.
+    """
+    locator.wait_for(state='visible', timeout=8000)
+    box = locator.bounding_box()
+    viewport = page.viewport_size
+    if box and viewport:
+        x = box['x'] + box['width'] / 2
+        y = box['y'] + box['height'] / 2
+        if 0 <= x < viewport['width'] and 0 <= y < viewport['height']:
+            return
+    locator.scroll_into_view_if_needed(timeout=8000)
+
 def close_audio_context(page):
     """Request audio shutdown without hanging a completed case on WebKit's close promise.
 

@@ -17,7 +17,8 @@ jobs:
         browser-group: [core, performance]
         shard: [1, 2]
     name: test (${{ matrix.browser-group }}, shard ${{ matrix.shard }})
-    runs-on: ubuntu-latest
+    # Match the Playwright 1.58/Linux golden baseline during the latest-image migration.
+    runs-on: ubuntu-24.04
     timeout-minutes: 65
     steps:
       - uses: actions/checkout@v4
