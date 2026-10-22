@@ -105,9 +105,9 @@ export function createDjmIo({ engine, rig, proLink, mixerPanel }) {
     q('min').onchange = (e) => { state.inName = e.target.value; save(); };
     q('follow').onchange = (e) => { state.follow = e.target.checked; save(); };
     q('send').onchange = async (e) => { const r = await engine.setSendOutput(e.target.value); state.sendDev = r.ok ? e.target.value : ''; save(); note(r.ok ? '' : r.error); };
-    const ret = async () => { state.returnOn = q('retOn').checked; state.returnDev = q('ret').value; save(); const r = await engine.setReturnInput(state.returnDev, state.returnOn); if (!r.ok) { state.returnOn = false; } note(r.ok ? (state.returnOn ? `RETURN live${r.label ? `: ${r.label}` : ''}` : '') : r.error); };
+    const ret = async () => { state.returnOn = q('retOn').checked; state.returnDev = q('ret').value; save(); const r = await engine.setReturnInput(state.returnDev, state.returnOn); if (r.superseded) return; if (!r.ok) { state.returnOn = false; } note(r.ok ? (state.returnOn ? `RETURN live${r.label ? `: ${r.label}` : ''}` : '') : r.error); };
     q('retOn').onchange = ret; q('ret').onchange = () => { if (state.returnOn) ret(); else { state.returnDev = q('ret').value; save(); } };
-    const bt = async () => { state.btOn = q('btOn').checked; state.btDev = q('bt').value; save(); const r = await engine.setBluetoothInput(state.btDev, state.btOn); if (!r.ok) state.btOn = false; note(r.ok ? (state.btOn ? `BLUETOOTH input live${r.label ? `: ${r.label}` : ''}` : '') : r.error); };
+    const bt = async () => { state.btOn = q('btOn').checked; state.btDev = q('bt').value; save(); const r = await engine.setBluetoothInput(state.btDev, state.btOn); if (r.superseded) return; if (!r.ok) state.btOn = false; note(r.ok ? (state.btOn ? `BLUETOOTH input live${r.label ? `: ${r.label}` : ''}` : '') : r.error); };
     q('btOn').onchange = bt; q('bt').onchange = () => { if (state.btOn) bt(); else { state.btDev = q('bt').value; save(); } };
     clearInterval(state.timer); state.timer = setInterval(() => { if (!box.isConnected) { clearInterval(state.timer); return; } q('link').textContent = api.linkStatus(); q('ext').textContent = follower.bpm ? `external clock ${follower.bpm} BPM${follower.running ? ' (running)' : ''}` : 'no external clock'; }, 1000);
     fill();

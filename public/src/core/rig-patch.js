@@ -17,9 +17,10 @@ export class RigPatch {
   audio?.setConnected(true);this.tick();return this.describe();
  }
  disconnect(audio){this.app.samplerRack?.master?.set(false);this.disconnected=true;const m=this.app.rig.mixer;m.setInsert(false);m.setInsertSendLevel(0);m.channels[2].setInputSource('DIGITAL');this.djs.syncOn=false;this.ignite.bpmMode='TAP';this.app.efx.bpmMode='TAP';this.app.rmx.bpmMode='TAP';audio?.setConnected(false);return this.describe();}
- async powerOn(audio){this.poweredOff=false;await audio.ensure();await this.app.engine.ctx.resume();}
+ async powerOn(audio){const generation=this.powerGeneration=(this.powerGeneration||0)+1;this.poweredOff=false;await audio.ensure();if(this.poweredOff||generation!==this.powerGeneration)return;await this.app.engine.ctx.resume();if(this.poweredOff||generation!==this.powerGeneration)return;await this.app.engine.resumeInputs?.();}
  async powerOff(audio){
-  await this.app.samplerRack?.recorder?.stop();this.poweredOff=true;
+  const generation=this.powerGeneration=(this.powerGeneration||0)+1;this.poweredOff=true;this.app.engine.pauseInputs?.();
+  await this.app.samplerRack?.recorder?.stop();if(generation!==this.powerGeneration)return;
   const {rig,rmx,engine}=this.app;rig.stopAll();this.djs.heldPads.clear();this.djs.repeatCursors.clear();this.djs.stop();audio.midi?.stop();audio.stopCapture?.();
   for(const key of ['rolls','rollOwners','heldRolls','cursors','replayCursors'])this.ignite[key].clear();
   this.ignite.hold=false;this.ignite.overdub=false;this.ignite.overdubStart=null;this.ignite.releasing=false;
