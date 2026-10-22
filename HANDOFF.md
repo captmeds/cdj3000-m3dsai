@@ -1,5 +1,12 @@
 # HANDOFF: DJPRO3000 / cdj3000.m3dsai.com (to Codex)
 
+## Stripe activation in progress — 2026-10-23
+
+- User approved USD3/month for new registrations, existing users free, and restricted key creation/storage in this Worker. Dedicated live product/price, webhook and app-specific portal are configured. Secret values are only in Cloudflare; transient credential transfer files removed.
+- v0.1.5 reconciles PR53 with canonical app_subscriptions / CRM from PR52/54, preserves PRODJ3000 domain, and adds one-time migrate-009.sql free-account snapshot plus APP_BILLING_ENABLED gate. Do not rerun a fresh launch marker or use the generic public payment link as account entitlement.
+- Validation: 228 local Node tests, 12 native Chromium/WebKit registration/access checks passed. Live account-bound Checkout opened without payment. Adaptive pricing was detected and explicitly disabled in the new Checkout parameters. Provider renewal/payment lifecycle remains fixture-tested; no real charge or test-mode renewal completed.
+- D1 prelaunch recovery export saved privately outside Git. Activation/deployment checkpoint will be recorded after final checks.
+
 ## Live PRODJ3000 launch checkpoint — 2026-10-23
 
 This checkpoint supersedes the older public-address and live-version entries below; the independent audio rewrite remains separate.
