@@ -3,6 +3,14 @@
  "entries": [
 {
   "date": "2026-10-22",
+  "version": "0.0.98",
+  "title": "Rewritten player rig",
+  "changed": [
+    "MASTER hand-over, BEAT SYNC, fader start and BEAT FX/MULTI I/O tempo sources run on a new M3DS AI implementation. Behaviour is unchanged."
+  ]
+},
+{
+  "date": "2026-10-22",
   "version": "0.0.97",
   "title": "New tempo and beat-grid analysis",
   "changed": [

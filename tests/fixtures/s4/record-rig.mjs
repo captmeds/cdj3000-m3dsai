@@ -20,7 +20,7 @@ const ids = ['A', 'B', 'C', 'D', 'Z', null, 1];
 function op(r) {
   const n = r.decks.length, d = () => r.decks[Math.floor(rnd() * n)], id = () => rnd() < 0.9 ? r.decks[Math.floor(rnd() * n)].id : pick(ids);
   const k = pick(['load', 'load', 'eject', 'play', 'play', 'pause', 'seek', 'slider', 'fader', 'faderStart', 'xfStart', 'xf', 'patch', 'setMaster', 'pressMaster', 'successor', 'handOver', 'updateMaster', 'blocker', 'pressSync', 'pressSync', 'toggleSync', 'applySync',
-    'align', 'phaseError', 'lockPhase', 'startAll', 'stopAll', 'advance', 'advance', 'advance', 'updateFaderStart', 'beatFxBpm', 'multiIo', 'insertSend', 'fxChannel', 'range', 'masterDeck', 'deck', 'abd']);
+    'align', 'phaseError', 'lockPhase', 'startAll', 'stopAll', 'advance', 'advance', 'advance', 'updateFaderStart', 'beatFxBpm', 'multiIo', 'insertSend', 'fxChannel', 'assign', 'assign', 'range', 'masterDeck', 'deck', 'abd']);
   const f = () => pick([undefined, 1, 2, 0.5]);
   switch (k) {
     case 'load': { const x = d(); x.loadTrack(track(pick([60, 90, 120, 124.5, 126, 128, 130, 140, 150, 174, 250]), pick([0, 0.05, 0.1234, 0.4]), pick([240, 30, 5]))); return [k, x.id]; }
@@ -52,8 +52,9 @@ function op(r) {
     case 'updateFaderStart': return [k, out(r.updateFaderStart())];
     case 'beatFxBpm': return [k, out(r.beatFxBpm())];
     case 'multiIo': return [k, out(r.multiIoDeck())];
-    case 'insertSend': { const v = pick(['CH1', 'CH2', 'CH3', 'CH4', 'MIC', 'MASTER']); r.mixer.insert.sendChannel = v; return [k, v]; }
-    case 'fxChannel': { const v = pick(['MASTER', 'CH1', 'CH2', 'CH3', 'CH4', 'MIC', 'CROSSFADER A', 'CROSSFADER B']); r.mixer.beatFx.channel = v; return [k, v]; }
+    case 'insertSend': { const v = pick(['CH1', 'CH2', 'CH3', 'CH4', 'CF.A', 'CF.B', 'MASTER', 'MIC']); r.mixer.insert.sendChannel = v; return [k, v]; }
+    case 'fxChannel': { const v = pick(['MASTER', 'CH1', 'CH2', 'CH3', 'CH4', 'MIC', 'CF.A', 'CF.B', 'CF.A', 'CF.B']); r.mixer.beatFx.channel = v; return [k, v]; }
+    case 'assign': { const i = Math.floor(rnd() * r.mixer.channels.length), v = pick(['A', 'B', 'THRU']); r.mixer.channels[i].crossfaderAssign = v; return [k, i, v]; }
     case 'range': { const x = d(), v = pick([6, 10, 16, 'WIDE']); x.tempo.setRange?.(v); return [k, x.id, v]; }
     case 'masterDeck': return [k, out(r.masterDeck)];
     case 'deck': { const a = id(); return [k, a, out(r.deck(a))]; }
@@ -98,6 +99,16 @@ for (const [fs, xs] of [[true, true], [true, false], [false, true]]) for (const 
   r.decks.forEach(d => d.pause()); r.setMaster('A'); r.decks[0].play(); r.updateMaster(); r.decks[0].pause(); edges.push(['autoHandNone', out(r.updateMaster()), r.masterDeckId]);
   r.decks[2].play(); r.setMaster('C'); r.decks[2].eject(); edges.push(['ejectMaster', out(r.updateMaster()), r.masterDeckId]);
   r.decks[3].play(); r.decks[3].loadTrack(track(99, 0)); r.setMaster('D'); r.decks[3].loadTrack(track(98, 0)); edges.push(['reloadMaster', out(r.updateMaster()), r.masterDeckId]);
+}
+{
+  const r = new Rig({ deckCount: 4 }); r.decks.forEach((d, i) => { d.loadTrack(track(120 + i, 0)); d.play(); });
+  for (const assign of [['A', 'A', 'B', 'B'], ['A', 'THRU', 'A', 'B'], ['B', 'B', 'B', 'A'], ['THRU', 'THRU', 'THRU', 'THRU']]) for (const fd of [[1, 1, 1, 1], [0, 1, 0.2, 1], [1, 0.2, 1, 0]]) for (const xf of [-1, 0, 1]) {
+    r.mixer.channels.forEach((c, i) => { c.crossfaderAssign = assign[i]; c.fader = fd[i]; }); r.mixer.setCrossfader(xf);
+    const row = [];
+    for (const ch of ['CF.A', 'CF.B', 'MASTER', 'CH2']) { r.mixer.beatFx.channel = ch; r.mixer.insert.sendChannel = ch; row.push(ch, out(r.beatFxBpm()), out(r.multiIoDeck())); }
+    edges.push(['cf', assign.join(''), fd.join(','), xf, row, r.mixer.channels.map((c, i) => r6(r.mixer.channelLevel(i)))]);
+  }
+  r.decks[1].pause(); r.decks[3].pause(); r.mixer.beatFx.channel = 'CF.A'; r.mixer.insert.sendChannel = 'CF.A'; edges.push(['cfPaused', out(r.beatFxBpm()), out(r.multiIoDeck())]);
 }
 const consts = Object.fromEntries(Object.keys(M).filter(k => k !== 'Rig' && k !== 'syncTarget').map(k => [k, M[k] === undefined ? '__undefined__' : M[k]]));
 if (SEED) { const { createHash } = await import('node:crypto'); process.stdout.write(JSON.stringify(cases.map(c => createHash('sha256').update(JSON.stringify(c)).digest('hex').slice(0, 16)))); process.exit(0); }
