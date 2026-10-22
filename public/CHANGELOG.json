@@ -2,8 +2,8 @@
  "title": "DJPRO3000 changelog",
  "entries": [
 {
-  "date": "2026-10-22",
-  "version": "Unreleased",
+  "date": "2026-10-23",
+  "version": "0.1.2",
   "title": "Performance view for desktop and mobile",
   "changed": [
     "Performance FX adds four named, assignable HOLD/LATCH pads with deck/master targeting, beat/size and amount settings, live shared-slot status, RESET FX and local session recall with effects off. Playback controls remain accessible.",
