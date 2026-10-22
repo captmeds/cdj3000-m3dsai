@@ -1,0 +1,41 @@
+"""Every top toolbar button is visible and hittable without scrolling its containers."""
+from browser_support import CHROME, APP_URL, TEST_WORKSPACE
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+SIZES=[(320,568),(390,844),(430,932),(844,390),(820,1180),(1180,820),(1280,600),(1440,900),(1920,1080)]
+JS="""() => {
+ const header=document.querySelector('.app-header'), hr=header.getBoundingClientRect();
+ const nav=document.querySelector('.view-switch');
+ const nodes=[...document.querySelectorAll('.view-switch button,.header-meta>button,.help-menu>button')];
+ return {height:hr.height,navScroll:nav.scrollWidth>nav.clientWidth+2,errors:nodes.flatMap(n=>{
+ const r=n.getBoundingClientRect(),s=getComputedStyle(n),x=r.left+r.width/2,y=r.top+r.height/2;
+ return r.width<=0||r.height<=0||s.display==='none'||r.left<0||r.right>innerWidth+1||r.top<0||r.bottom>innerHeight||r.bottom>hr.bottom+1||!n.contains(document.elementFromPoint(x,y))?[n.textContent.trim()]:[];
+ }),labels:nodes.map(n=>n.textContent.trim())};
+}"""
+with sync_playwright() as p:
+ for name in ['chromium','webkit']:
+  b=p.chromium.launch(executable_path=CHROME) if name=='chromium' else p.webkit.launch()
+  for w,h in SIZES:
+   c=b.new_context(viewport={'width':w,'height':h},has_touch=w<1200);g=c.new_page();errors=[];g.on('pageerror',lambda e:errors.append(str(e)))
+   def signed_in_header(route):
+    response=route.fetch();badge='<span class="m3-user" style="margin-left:12px;font-size:11px;font-weight:400;white-space:nowrap">performer.with.long.address@example.test · <a href="/auth/account">Account</a> · <a href="/auth/logout">Sign out</a></span>'
+    route.fulfill(response=response,body=response.text().replace('</h1>',badge+'</h1>',1))
+   c.route('**/index.html',signed_in_header)
+   g.goto(APP_URL);g.wait_for_function('window.__cdj?.cueSetup && window.__cdj?.musicLibrary && window.__cdj?.preparationLibrary && window.__cdj?.samplerRack')
+   g.wait_for_function("document.querySelector('.view-switch [data-view=ignite]')")
+   def check():
+    state=g.evaluate(JS);assert not state['errors'],(name,w,h,state)
+    assert not state['navScroll'],(name,w,h,state)
+    for label in ['ALL','DECK 1','MIXER','FX','RMX','DECK 2','MY MUSIC','PREP LIBRARY','HEADPHONE SETUP','ARRANGE GEAR','PADS','IGNITE','TRACKS','REKORDBOX','AUDIO','MULTIPLAYER','MIDI MAP','● REC','HELP ▾']:assert label in state['labels'],(label,state)
+   def press(loc):
+    r=loc.bounding_box();x,y=r['x']+r['width']/2,r['y']+r['height']/2
+    assert loc.evaluate('(n,p)=>n.contains(document.elementFromPoint(...p))',[x,y])
+    if w<1200:g.touchscreen.tap(x,y)
+    else:g.mouse.move(x,y);g.mouse.down();g.wait_for_timeout(120);g.mouse.up()
+   check()
+   if w in [390,1440]:g.screenshot(path=str(Path(TEST_WORKSPACE)/'cdj-mobile'/f'toolbar-visible-{name}-{w}.png'))
+   for view in ['A','efx','djs','ignite']:
+    press(g.locator(f'.view-switch [data-view={view}]'));g.wait_for_timeout(350);check()
+   press(g.locator('[data-control=cue-setup]'));g.get_by_role('dialog',name='Headphone cue setup').wait_for(state='visible');press(g.get_by_role('button',name='Close headphone setup',exact=True));check()
+   assert not errors,errors;print(name,w,h,'all toolbar buttons visible / views / setup PASS',flush=True);c.close()
+  b.close()

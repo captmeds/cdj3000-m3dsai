@@ -3,6 +3,15 @@
  "entries": [
 {
   "date": "2026-10-22",
+  "version": "0.0.93",
+  "title": "All toolbar buttons visible",
+  "fixed": [
+    "All top controls wrap into visible rows instead of requiring horizontal scrolling, including phone and landscape layouts.",
+    "The rig refits when the toolbar height changes, keeping its controls below the expanded menu."
+  ]
+},
+{
+  "date": "2026-10-22",
   "version": "0.0.92",
   "title": "Reachable headphone setup menu",
   "fixed": [
