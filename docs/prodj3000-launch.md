@@ -13,7 +13,7 @@ The sales page is https://m3dsai.com/prodj3000/. Membership is an optional US$3/
 
 ## Payment activation (not configured at initial release)
 
-No Stripe merchant credentials were present on the app Worker. Its billing endpoints return 503 and the account page states checkout is unavailable. No payment, price/product creation or new subscription has been performed.
+No Stripe merchant credentials were present on the app Worker. Its billing endpoints return 503 and the account page states checkout is unavailable. No payment, price/product creation or new subscription has been performed by this change. The dashboard now contains an existing PRODJ3000 App Access product (prod_VUSHhLrLHa3JbK) with price price_1UTTN2ILail2UiuzYufTSDfU, US$3/month, in merchant acct_1A6HQbILail2Uiuz. Reuse it rather than creating a duplicate.
 
 Connect the owner's intended Stripe merchant account securely; never paste secrets in a chat. Configure these dedicated Worker secrets through Cloudflare/Wrangler's private inputs:
 
