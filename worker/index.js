@@ -5,7 +5,6 @@ import { musicRoutes } from './music.js';
 import { billingRoutes, stripeWebhook } from './music-billing.js';
 import { pushToCrm, syncConsent, retryCrmSync } from './crm.js';
 // Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
-// PRODJ3000. Portions derived from "CDJ-3000 In Browser" by Dinkum (MIT); that notice is in THIRD-PARTY-NOTICES.md.
 export { LinkRoom, LinkBudget } from './link-room.js';
 export { MpRoom } from './mp-room.js';
 import { LINK_LIMIT_TEXT, utcDay } from './link-room.js';
