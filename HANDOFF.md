@@ -4,12 +4,12 @@ Written 2026-10-21 15:20 WIB by Grok Bot (the Delivery executor). This brief is 
 self-contained. All times are WIB (UTC+7).
 
 ## 1. Live state — current Codex checkpoint
-- **Live: `live-v83-88efb001`, v0.0.92**, Cloudflare `88efb001-b620-472b-bd23-e7a67c612ea4` at 100%. Release commit `c4cd14f` (PR #33). Includes the M3DS AI wallpaper and IGNITE utility/MIDI releases.
-- **Rollback:** `e6f1c546-e40e-47fc-9a82-52b69ecfc59c`, v0.0.91 (`live-v82-e6f1c546`). Do not roll back before the MpRoom migration.
+- **Live: `live-v84-aa03b2e2`, v0.0.93**, Cloudflare `aa03b2e2-3c37-4e34-9a22-8309cac0a3b2` at 100%. Release commit `935fc3b` (PR #35). Includes the M3DS AI wallpaper and headphone setup access fixes.
+- **Rollback:** `88efb001-b620-472b-bd23-e7a67c612ea4`, v0.0.92 (`live-v83-88efb001`). Do not roll back before the MpRoom migration.
 - Main includes the deployed CRM/consent reconciliation from `cleanroom` (`653baec`); no production D1 migration or CRM backfill was performed by Codex.
-- Next free release tag is **v84**; check remote tags and `wrangler deployments status` immediately before every deploy. Preserve any intervening deployment.
-- Local validation: 163 unit entries, production build and Wrangler dry run pass. Native Chromium/WebKit visible HELP entry, scrolling cue dialog and persistent Close/Done checks pass at seven sizes. Existing controlled output-device checks pass in both browsers. Prior audio/functional evidence remains in the progress log.
-- Live checks: healthz `ok`; authenticated Chrome confirmed HELP > Headphone setup opens the compact dialog, with visible Close/Done, and Done closes it. No new physical audio/MIDI claim.
+- Next free release tag is **v85**; check remote tags and `wrangler deployments status` immediately before every deploy. Preserve any intervening deployment.
+- Local validation: 163 unit entries, production build and Wrangler dry run pass. Chromium/WebKit (pinned Playwright 1.58.0) nine-size checks include the signed-in account badge, every top button visible/hittable without scroll, deck/FX/PADS/IGNITE view switching and direct headphone setup opening/closure. Prior audio/functional evidence remains in the progress log.
+- Live checks: healthz `ok`; authenticated Chrome visibly confirms every top toolbar button in wrapped rows. No new physical audio/MIDI claim.
 
 ## Current continuation priorities
 Completed and live: EFX real-input/framing repair, MIDI THRU/fader extras; original shared sampler engine/clock and CH3 strip; DJS core; RMX-IGNITE core adaptation; RMX-1000 adaptation; strict clean-room S4b transport. All runtime changes are merged and tagged.
@@ -68,7 +68,7 @@ curl -s https://cdj3000.m3dsai.com/healthz                                     #
 echo <previous-live-id> > ROLLBACK_VERSION.txt; git commit -am "live vNN = <id>; rollback <prev>"
 git tag live-vNN-<8hex>; git push origin HEAD:main --tags        # never force-push
 ```
-- **Rollback:** `e6f1c546-e40e-47fc-9a82-52b69ecfc59c`, v0.0.91 (`live-v82-e6f1c546`). Do not roll back before the MpRoom migration.
+- **Rollback:** `88efb001-b620-472b-bd23-e7a67c612ea4`, v0.0.92 (`live-v83-88efb001`). Do not roll back before the MpRoom migration.
 - **Worker secrets** (names only, never write the values anywhere): `BOOT_HMAC`, `CRM_API_KEY`, `CRM_CONSENT_KEY`, `MAIL_RELAY_SECRET`, `MAIL_RELAY_URL`.
 
 ## 4. D1 and Durable Objects
@@ -251,3 +251,5 @@ git tag live-vNN-<8hex>; git push origin HEAD:main --tags        # never force-p
 
 - 2026-10-22 headphone setup access fix LIVE v0.0.92 / `live-v83-88efb001`, Cloudflare `88efb001-b620-472b-bd23-e7a67c612ea4` at 100%, PR #33 / release `c4cd14f`. HELP now offers Headphone setup as its first item because the existing toolbar shortcut can be scrolled out of view. Setup uses two-column actions and a scrolling body with fixed header Close and footer Done, preserving routes and engine behavior. All 163 units, production build/dry run and native Chromium/WebKit seven-size menu/layout/closure checks pass; controlled sink safety checks pass in both browsers. Authenticated production Chrome verified the HELP entry, fully loaded dialog and Done closure; healthz ok. Rollback is v0.0.91 `e6f1c546-e40e-47fc-9a82-52b69ecfc59c`.
 - 2026-10-22 WebKit e2e failures fixed (environment): the Mac's user Python had Playwright 1.60 (WebKit 2287), whose synthetic touch taps sometimes emit pointer events without a click. CI pins 1.58.0. Created venv `~/.venvs/cdj-pw158` with 1.58.0; `e2e_sampler_rack.py` and `e2e_efx_click.py` each pass twice on main (FAILS 0). `browser_support.py` now refuses mismatched Playwright. No app code changed. Earlier v0.0.90 note about these two failures is resolved.
+
+- 2026-10-22 all top buttons visible LIVE v0.0.93 / `live-v84-aa03b2e2`, Cloudflare `aa03b2e2-3c37-4e34-9a22-8309cac0a3b2` at 100%, PR #35 / release `935fc3b`. New toolbar.css replaces scrolling/single-row and mobile bottom-dock styles with visible wrapping rows, preserves active-view highlighting on every row, and lets the signed-in badge wrap. Fit observes header size changes so asynchronously added toolbar buttons reserve their height above the rig. All 163 units, production build/dry run and Chromium/WebKit 1.58.0 at nine sizes (320x568 through 1920x1080) pass, including a long account label, every button hit target without scrolling, named view switching and direct cue-setup closure. Authenticated production Chrome visually confirms the complete toolbar; healthz ok. Rollback v0.0.92 `88efb001-b620-472b-bd23-e7a67c612ea4`.
