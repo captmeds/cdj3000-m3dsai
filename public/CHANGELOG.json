@@ -3,6 +3,15 @@
  "entries": [
 {
   "date": "2026-10-22",
+  "version": "0.1.1",
+  "title": "Rewritten mixer utility / MY SETTINGS model",
+  "changed": [
+    "UTILITY menus, LOCK, auto standby, SOUND CHECK, OWNER/MY save-load and MIDI channel settings run on a new M3DS AI implementation. Behaviour is unchanged."
+  ]
+},
+
+{
+  "date": "2026-10-22",
   "version": "0.1.0",
   "title": "Rewritten BEAT FX and SOUND COLOR FX model",
   "changed": [
