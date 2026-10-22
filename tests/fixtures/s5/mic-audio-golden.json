@@ -1,0 +1,438 @@
+{
+  "chromium": [
+    {
+      "type": null,
+      "parameter": 0,
+      "reverb": false,
+      "rms": 0.0673622409838682,
+      "error": 0.005326265822606637,
+      "peak": 0.12041981518268585,
+      "finite": true
+    },
+    {
+      "type": null,
+      "parameter": 0,
+      "reverb": true,
+      "rms": 0.06697092697388526,
+      "error": 0.004488634906254172,
+      "peak": 0.11912465840578079,
+      "finite": true
+    },
+    {
+      "type": null,
+      "parameter": 0.5,
+      "reverb": false,
+      "rms": 0.0673622409838682,
+      "error": 0.005326265822606637,
+      "peak": 0.12041981518268585,
+      "finite": true
+    },
+    {
+      "type": null,
+      "parameter": 0.5,
+      "reverb": true,
+      "rms": 0.06793496722965643,
+      "error": 0.005212363888436521,
+      "peak": 0.12467728555202484,
+      "finite": true
+    },
+    {
+      "type": null,
+      "parameter": 1,
+      "reverb": false,
+      "rms": 0.0673622409838682,
+      "error": 0.005326265822606637,
+      "peak": 0.12041981518268585,
+      "finite": true
+    },
+    {
+      "type": null,
+      "parameter": 1,
+      "reverb": true,
+      "rms": 0.05654963027752818,
+      "error": 0.010872036279982775,
+      "peak": 0.10142693668603897,
+      "finite": true
+    },
+    {
+      "type": "ECHO",
+      "parameter": 0,
+      "reverb": false,
+      "rms": 0.047871267089878024,
+      "error": 0.050140124414690394,
+      "peak": 0.07962197065353394,
+      "finite": true
+    },
+    {
+      "type": "ECHO",
+      "parameter": 0,
+      "reverb": true,
+      "rms": 0.049605885133065304,
+      "error": 0.04999797968299196,
+      "peak": 0.08341597020626068,
+      "finite": true
+    },
+    {
+      "type": "ECHO",
+      "parameter": 0.5,
+      "reverb": false,
+      "rms": 0.05744887546798798,
+      "error": 0.047364351694474637,
+      "peak": 0.08862495422363281,
+      "finite": true
+    },
+    {
+      "type": "ECHO",
+      "parameter": 0.5,
+      "reverb": true,
+      "rms": 0.06492280236778815,
+      "error": 0.058175461441085666,
+      "peak": 0.09868394583463669,
+      "finite": true
+    },
+    {
+      "type": "ECHO",
+      "parameter": 1,
+      "reverb": false,
+      "rms": 0.06564722073878768,
+      "error": 0.044295974478789864,
+      "peak": 0.13907454907894135,
+      "finite": true
+    },
+    {
+      "type": "ECHO",
+      "parameter": 1,
+      "reverb": true,
+      "rms": 0.07217828334797863,
+      "error": 0.07034104155090505,
+      "peak": 0.14835195243358612,
+      "finite": true
+    },
+    {
+      "type": "PITCH",
+      "parameter": 0,
+      "reverb": false,
+      "rms": 0.06734365868713857,
+      "error": 0.09473630444058359,
+      "peak": 0.12036589533090591,
+      "finite": true
+    },
+    {
+      "type": "PITCH",
+      "parameter": 0,
+      "reverb": true,
+      "rms": 0.06575017939935902,
+      "error": 0.09358907513311615,
+      "peak": 0.11892242729663849,
+      "finite": true
+    },
+    {
+      "type": "PITCH",
+      "parameter": 0.5,
+      "reverb": false,
+      "rms": 0.06736224098386812,
+      "error": 0.10901268304331983,
+      "peak": 0.12041981518268585,
+      "finite": true
+    },
+    {
+      "type": "PITCH",
+      "parameter": 0.5,
+      "reverb": true,
+      "rms": 0.07244746165655169,
+      "error": 0.11025239742677422,
+      "peak": 0.1252489537000656,
+      "finite": true
+    },
+    {
+      "type": "PITCH",
+      "parameter": 1,
+      "reverb": false,
+      "rms": 0.06734349639831422,
+      "error": 0.09473346662429921,
+      "peak": 0.12035257369279861,
+      "finite": true
+    },
+    {
+      "type": "PITCH",
+      "parameter": 1,
+      "reverb": true,
+      "rms": 0.05575210387176561,
+      "error": 0.08644882974019115,
+      "peak": 0.12692402303218842,
+      "finite": true
+    },
+    {
+      "type": "MEGAPHONE",
+      "parameter": 0,
+      "reverb": false,
+      "rms": 0.14984615192378747,
+      "error": 0.1714471886032151,
+      "peak": 0.26573896408081055,
+      "finite": true
+    },
+    {
+      "type": "MEGAPHONE",
+      "parameter": 0,
+      "reverb": true,
+      "rms": 0.15383980924025575,
+      "error": 0.17283158207479937,
+      "peak": 0.2706772983074188,
+      "finite": true
+    },
+    {
+      "type": "MEGAPHONE",
+      "parameter": 0.5,
+      "reverb": false,
+      "rms": 0.3638556422814162,
+      "error": 0.3751492127097859,
+      "peak": 0.5559471845626831,
+      "finite": true
+    },
+    {
+      "type": "MEGAPHONE",
+      "parameter": 0.5,
+      "reverb": true,
+      "rms": 0.4026428268477011,
+      "error": 0.41099485603244346,
+      "peak": 0.6380777359008789,
+      "finite": true
+    },
+    {
+      "type": "MEGAPHONE",
+      "parameter": 1,
+      "reverb": false,
+      "rms": 0.4695744469095694,
+      "error": 0.4779769856672437,
+      "peak": 0.6639478802680969,
+      "finite": true
+    },
+    {
+      "type": "MEGAPHONE",
+      "parameter": 1,
+      "reverb": true,
+      "rms": 0.4861063885837875,
+      "error": 0.49907008156512717,
+      "peak": 0.8028140068054199,
+      "finite": true
+    }
+  ],
+  "webkit": [
+    {
+      "type": null,
+      "parameter": 0,
+      "reverb": false,
+      "rms": 0.06736224203140498,
+      "error": 0.005326266182746448,
+      "peak": 0.12041982263326645,
+      "finite": true
+    },
+    {
+      "type": null,
+      "parameter": 0,
+      "reverb": true,
+      "rms": 0.06787796328735432,
+      "error": 0.0024057615607339824,
+      "peak": 0.12042805552482605,
+      "finite": true
+    },
+    {
+      "type": null,
+      "parameter": 0.5,
+      "reverb": false,
+      "rms": 0.06736224203140498,
+      "error": 0.005326266182746448,
+      "peak": 0.12041982263326645,
+      "finite": true
+    },
+    {
+      "type": null,
+      "parameter": 0.5,
+      "reverb": true,
+      "rms": 0.06753482435133198,
+      "error": 0.00515386011785911,
+      "peak": 0.12129965424537659,
+      "finite": true
+    },
+    {
+      "type": null,
+      "parameter": 1,
+      "reverb": false,
+      "rms": 0.06736224203140498,
+      "error": 0.005326266182746448,
+      "peak": 0.12041982263326645,
+      "finite": true
+    },
+    {
+      "type": null,
+      "parameter": 1,
+      "reverb": true,
+      "rms": 0.06404575377225469,
+      "error": 0.0056377278763096,
+      "peak": 0.11702500283718109,
+      "finite": true
+    },
+    {
+      "type": "ECHO",
+      "parameter": 0,
+      "reverb": false,
+      "rms": 0.04787151681492939,
+      "error": 0.05014007241811488,
+      "peak": 0.07962469756603241,
+      "finite": true
+    },
+    {
+      "type": "ECHO",
+      "parameter": 0,
+      "reverb": true,
+      "rms": 0.04841445716850811,
+      "error": 0.05064214188076936,
+      "peak": 0.08127273619174957,
+      "finite": true
+    },
+    {
+      "type": "ECHO",
+      "parameter": 0.5,
+      "reverb": false,
+      "rms": 0.05744896164704023,
+      "error": 0.04736377532039418,
+      "peak": 0.0886305645108223,
+      "finite": true
+    },
+    {
+      "type": "ECHO",
+      "parameter": 0.5,
+      "reverb": true,
+      "rms": 0.06241184388710541,
+      "error": 0.05249950743048799,
+      "peak": 0.09848247468471527,
+      "finite": true
+    },
+    {
+      "type": "ECHO",
+      "parameter": 1,
+      "reverb": false,
+      "rms": 0.06564720652030766,
+      "error": 0.044295026225041556,
+      "peak": 0.13908503949642181,
+      "finite": true
+    },
+    {
+      "type": "ECHO",
+      "parameter": 1,
+      "reverb": true,
+      "rms": 0.0817530374706976,
+      "error": 0.03456100341761864,
+      "peak": 0.16085079312324524,
+      "finite": true
+    },
+    {
+      "type": "PITCH",
+      "parameter": 0,
+      "reverb": false,
+      "rms": 0.0673437132147723,
+      "error": 0.09473642008374401,
+      "peak": 0.12036743760108948,
+      "finite": true
+    },
+    {
+      "type": "PITCH",
+      "parameter": 0,
+      "reverb": true,
+      "rms": 0.06687272713525656,
+      "error": 0.09440684181425525,
+      "peak": 0.1204085573554039,
+      "finite": true
+    },
+    {
+      "type": "PITCH",
+      "parameter": 0.5,
+      "reverb": false,
+      "rms": 0.067362237148888,
+      "error": 0.10901270233245607,
+      "peak": 0.12041883915662766,
+      "finite": true
+    },
+    {
+      "type": "PITCH",
+      "parameter": 0.5,
+      "reverb": true,
+      "rms": 0.06810295757121389,
+      "error": 0.10756851257805997,
+      "peak": 0.12631630897521973,
+      "finite": true
+    },
+    {
+      "type": "PITCH",
+      "parameter": 1,
+      "reverb": false,
+      "rms": 0.06734347008382686,
+      "error": 0.09473329498342382,
+      "peak": 0.12035257369279861,
+      "finite": true
+    },
+    {
+      "type": "PITCH",
+      "parameter": 1,
+      "reverb": true,
+      "rms": 0.06443362233792721,
+      "error": 0.09267882029526037,
+      "peak": 0.13340160250663757,
+      "finite": true
+    },
+    {
+      "type": "MEGAPHONE",
+      "parameter": 0,
+      "reverb": false,
+      "rms": 0.14984615229626175,
+      "error": 0.17144718883749707,
+      "peak": 0.26573899388313293,
+      "finite": true
+    },
+    {
+      "type": "MEGAPHONE",
+      "parameter": 0,
+      "reverb": true,
+      "rms": 0.15071636681498032,
+      "error": 0.172901194303787,
+      "peak": 0.2689942717552185,
+      "finite": true
+    },
+    {
+      "type": "MEGAPHONE",
+      "parameter": 0.5,
+      "reverb": false,
+      "rms": 0.3638556435483524,
+      "error": 0.3751492138259608,
+      "peak": 0.5559471845626831,
+      "finite": true
+    },
+    {
+      "type": "MEGAPHONE",
+      "parameter": 0.5,
+      "reverb": true,
+      "rms": 0.37550170554735035,
+      "error": 0.39266216394714243,
+      "peak": 0.6035488843917847,
+      "finite": true
+    },
+    {
+      "type": "MEGAPHONE",
+      "parameter": 1,
+      "reverb": false,
+      "rms": 0.4695744485638514,
+      "error": 0.4779769871769071,
+      "peak": 0.6639478802680969,
+      "finite": true
+    },
+    {
+      "type": "MEGAPHONE",
+      "parameter": 1,
+      "reverb": true,
+      "rms": 0.5012125550944914,
+      "error": 0.5184254128577823,
+      "peak": 0.8356717824935913,
+      "finite": true
+    }
+  ]
+}

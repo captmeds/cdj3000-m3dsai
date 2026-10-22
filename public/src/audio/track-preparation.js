@@ -11,7 +11,11 @@ export class PreparationLibrary {
   if(this.records.reduce((n,r)=>n+r.bytes,0)+file.size>100000000)throw new Error('The preparation library caches up to 100 MB on this browser. Remove a local track to make space. Your cloud allowance is separate.');
   notify(`Analysing ${i+1}/${files.length}: ${file.name}`);const analysis=await this.analyse(file,p=>notify(`Analysing ${file.name}: ${Math.round(p*100)}%`));if(this.cancelled)break;
   const id='prep:'+crypto.randomUUID(),stem=file.name.replace(/\.[^.]+$/,''),parts=stem.split(' - '),record={id,name:file.name,title:parts.length>1?parts.slice(1).join(' - '):stem,artist:parts.length>1?parts[0]:'',bytes:file.size,modified:file.lastModified,cloudTrackId:file.cloudTrackId||null,...analysis};
-  await this.store.put({id,bytes:await file.arrayBuffer(),type:file.type});this.records.push(record);try{await this.save();}catch(e){this.records.pop();await this.store.delete(id);throw e;}notify('Prepared '+file.name+(record.needsReview?' — review the results.':'.'));
+  const bytes=await file.arrayBuffer();if(this.cancelled)break;
+  await this.store.put({id,bytes,type:file.type});if(this.cancelled){await this.store.delete(id);break;}
+  this.records.push(record);try{await this.save();}catch(e){this.records.pop();await this.store.delete(id);throw e;}
+  if(this.cancelled){this.records=this.records.filter(item=>item.id!==id);try{await this.save();}finally{await this.store.delete(id);}break;}
+  notify('Prepared '+file.name+(record.needsReview?' — review the results.':'.'));
  }}finally{this.busy=false;}}
  async remove(id){const before=this.records;this.records=this.records.filter(r=>r.id!==id);try{await this.save();}catch(e){this.records=before;throw e;}await this.store.delete(id);}
  async file(record){const saved=await this.store.get(record.id);if(!saved)throw new Error('Local audio is missing. Remove and import the file again.');return new File([saved.bytes],record.name,{type:saved.type||'audio/mpeg'});}

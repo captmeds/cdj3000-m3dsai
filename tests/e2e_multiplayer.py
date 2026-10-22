@@ -11,7 +11,7 @@ fails = []
 def chk(c, m):
   print(('ok ' if c else 'FAIL ') + m, flush=True)
   if not c: fails.append(m)
-def sql(q): return subprocess.run(['npx', 'wrangler', 'd1', 'execute', 'cdj3000-users', '--local', '--json', '--command', q], cwd=HERE, capture_output=True, text=True).stdout
+from local_d1 import sql  # Pinned local CLI; fixture SQL failures must remain visible.
 def worker_up():
   try: urllib.request.urlopen(BASE + '/healthz', timeout=5).read(); return True
   except Exception: return False
@@ -34,6 +34,9 @@ with sync_playwright() as p:
       ctx = b.new_context(viewport={'width': 1280, 'height': 800}, bypass_csp=True); pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e, errs=errs: errs.append(str(e)))  # bypass_csp: Playwright's polling wait_for_function evaluates strings, which the Worker CSP (no unsafe-eval) refuses
       pg.goto(BASE + '/auth/register'); pg.fill('#full_name', f'DJ {who.title()}'); pg.fill('#email', em); pg.fill('#password', 'correct-horse-9'); pg.fill('#phone', '0812-3456-7890'); pg.click('button[type=submit]'); pg.wait_for_load_state()
       sql(f"UPDATE users SET email_verified_at=datetime('now') WHERE email='{em}'")
+      # Room ownership/audio coverage models existing accounts, not paid signup.
+      # The separate subscription suite retains new-user paywall assertions.
+      sql(f"INSERT INTO app_free_accounts(user_id) SELECT id FROM users WHERE email='{em}' ON CONFLICT(user_id) DO NOTHING")
       pg.goto(BASE + '/auth/login'); pg.fill('#email', em); pg.fill('#password', 'correct-horse-9'); pg.click('button[type=submit]'); pg.wait_for_load_state()
       pages.append((pg, errs))
     (H, herr), (G, gerr) = pages

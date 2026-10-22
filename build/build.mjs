@@ -35,7 +35,7 @@ const OBF = {
   transformObjectKeys: false, unicodeEscapeSequence: false, numbersToExpressions: false,
   sourceMap: true, sourceMapMode: 'separate',
 };
-// Keep each file's leading licence/copyright comment (ours, or "Portions (c) Dinkum, MIT").
+// Keep each file's leading licence/copyright comment.
 const header = (code) => { const m = code.match(/^(\s*\/\/[^\n]*\n)+/); return m ? `/*! ${m[0].replace(/^\s*\/\/ ?/gm, '').trim().replace(/\*\//g, '* /')} */\n` : ''; };
 
 const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });

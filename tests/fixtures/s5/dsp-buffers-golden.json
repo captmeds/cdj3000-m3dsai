@@ -1,0 +1,329 @@
+[
+  {
+    "rate": 10,
+    "method": "createImpulseResponse",
+    "args": [],
+    "metadata": {
+      "count": 2,
+      "length": 24,
+      "sampleRate": 10
+    },
+    "sha256": "bc49e90e88506669174b9f35ea40155c5bdac217855edf5896fe133d15897765"
+  },
+  {
+    "rate": 10,
+    "method": "createImpulseResponse",
+    "args": [
+      {
+        "seconds": 0.1,
+        "decay": 1.7
+      }
+    ],
+    "metadata": {
+      "count": 2,
+      "length": 1,
+      "sampleRate": 10
+    },
+    "sha256": "ed382f4acd48b8e4bf1380da0711eaab3027534ae69b8beeb6f611e1d5c0687f"
+  },
+  {
+    "rate": 10,
+    "method": "createImpulseResponse",
+    "args": [
+      {
+        "seconds": 0.333,
+        "decay": 1.7
+      }
+    ],
+    "metadata": {
+      "count": 2,
+      "length": 3,
+      "sampleRate": 10
+    },
+    "sha256": "e84fcdfa800e8b4629d63da9ca9eea5f6d94abde088106236aad47127f1690be"
+  },
+  {
+    "rate": 10,
+    "method": "createImpulseResponse",
+    "args": [
+      {
+        "seconds": 1,
+        "decay": 1.7
+      }
+    ],
+    "metadata": {
+      "count": 2,
+      "length": 10,
+      "sampleRate": 10
+    },
+    "sha256": "6cb03c9a020154f93274eae2a4ec039bd722c490d626c81d33b344642aed88df"
+  },
+  {
+    "rate": 10,
+    "method": "createNoiseBuffer",
+    "args": [],
+    "metadata": {
+      "count": 1,
+      "length": 10,
+      "sampleRate": 10
+    },
+    "sha256": "028588c7d6e768d6458b1b11035da8d8fd3e5a8650ea7344c2c62b94a9100f9d"
+  },
+  {
+    "rate": 10,
+    "method": "createNoiseBuffer",
+    "args": [
+      0.1
+    ],
+    "metadata": {
+      "count": 1,
+      "length": 1,
+      "sampleRate": 10
+    },
+    "sha256": "eb8047f3cfc615adea2b84677735f3355278934889d9df1467a1b1c44e25f4f8"
+  },
+  {
+    "rate": 10,
+    "method": "createNoiseBuffer",
+    "args": [
+      0.333
+    ],
+    "metadata": {
+      "count": 1,
+      "length": 3,
+      "sampleRate": 10
+    },
+    "sha256": "6cf770b9e979343dd24aa6daf2486604287f79a612f7705d55c2ce98905677f4"
+  },
+  {
+    "rate": 10,
+    "method": "createNoiseBuffer",
+    "args": [
+      1
+    ],
+    "metadata": {
+      "count": 1,
+      "length": 10,
+      "sampleRate": 10
+    },
+    "sha256": "028588c7d6e768d6458b1b11035da8d8fd3e5a8650ea7344c2c62b94a9100f9d"
+  },
+  {
+    "rate": 8000,
+    "method": "createImpulseResponse",
+    "args": [],
+    "metadata": {
+      "count": 2,
+      "length": 19200,
+      "sampleRate": 8000
+    },
+    "sha256": "b2a4bae3dfe26f5b6098ad5dc2a0f9beea329feb9e5cbc69faf3568e0696eebb"
+  },
+  {
+    "rate": 8000,
+    "method": "createImpulseResponse",
+    "args": [
+      {
+        "seconds": 0.1,
+        "decay": 1.7
+      }
+    ],
+    "metadata": {
+      "count": 2,
+      "length": 800,
+      "sampleRate": 8000
+    },
+    "sha256": "a855123b8a3d7fe011ce03a103a97b8d8868737dac1414ab440bb42cb107d37c"
+  },
+  {
+    "rate": 8000,
+    "method": "createImpulseResponse",
+    "args": [
+      {
+        "seconds": 0.333,
+        "decay": 1.7
+      }
+    ],
+    "metadata": {
+      "count": 2,
+      "length": 2664,
+      "sampleRate": 8000
+    },
+    "sha256": "cf07c11286600645a8ac07a5b5831f491843a3cd82874906ea4b81f839aedeb2"
+  },
+  {
+    "rate": 8000,
+    "method": "createImpulseResponse",
+    "args": [
+      {
+        "seconds": 1,
+        "decay": 1.7
+      }
+    ],
+    "metadata": {
+      "count": 2,
+      "length": 8000,
+      "sampleRate": 8000
+    },
+    "sha256": "7fb35ca7c839e11520054fd00d3a073f34aceca46b7662e079230f61f9603ab2"
+  },
+  {
+    "rate": 8000,
+    "method": "createNoiseBuffer",
+    "args": [],
+    "metadata": {
+      "count": 1,
+      "length": 8000,
+      "sampleRate": 8000
+    },
+    "sha256": "811a0a487ca2e73297c60d6f49a6b6bc753f7a6fa76ffb4d9262053721b36fa4"
+  },
+  {
+    "rate": 8000,
+    "method": "createNoiseBuffer",
+    "args": [
+      0.1
+    ],
+    "metadata": {
+      "count": 1,
+      "length": 800,
+      "sampleRate": 8000
+    },
+    "sha256": "d98eccd2ee3fb278f18152a7319250377682b11c969d1702e18b4d952d380c6b"
+  },
+  {
+    "rate": 8000,
+    "method": "createNoiseBuffer",
+    "args": [
+      0.333
+    ],
+    "metadata": {
+      "count": 1,
+      "length": 2664,
+      "sampleRate": 8000
+    },
+    "sha256": "5e256c72329f994be187dc7bc3721349d646a9fa3585c8201b10d08a61b4ca25"
+  },
+  {
+    "rate": 8000,
+    "method": "createNoiseBuffer",
+    "args": [
+      1
+    ],
+    "metadata": {
+      "count": 1,
+      "length": 8000,
+      "sampleRate": 8000
+    },
+    "sha256": "811a0a487ca2e73297c60d6f49a6b6bc753f7a6fa76ffb4d9262053721b36fa4"
+  },
+  {
+    "rate": 44100,
+    "method": "createImpulseResponse",
+    "args": [],
+    "metadata": {
+      "count": 2,
+      "length": 105840,
+      "sampleRate": 44100
+    },
+    "sha256": "62f6e57ca2fb9574f7d1c9bf86a7e7c3cd10c04a1af30bcaa54452426435ad61"
+  },
+  {
+    "rate": 44100,
+    "method": "createImpulseResponse",
+    "args": [
+      {
+        "seconds": 0.1,
+        "decay": 1.7
+      }
+    ],
+    "metadata": {
+      "count": 2,
+      "length": 4410,
+      "sampleRate": 44100
+    },
+    "sha256": "e7016bd4a8de1d53f5befc9b9b65968c44aa8fac27c3017dded0f66c9b476320"
+  },
+  {
+    "rate": 44100,
+    "method": "createImpulseResponse",
+    "args": [
+      {
+        "seconds": 0.333,
+        "decay": 1.7
+      }
+    ],
+    "metadata": {
+      "count": 2,
+      "length": 14685,
+      "sampleRate": 44100
+    },
+    "sha256": "6a4d876fec360426fee49041272e3bbc976601ea23f17efa5b6216618ff93ced"
+  },
+  {
+    "rate": 44100,
+    "method": "createImpulseResponse",
+    "args": [
+      {
+        "seconds": 1,
+        "decay": 1.7
+      }
+    ],
+    "metadata": {
+      "count": 2,
+      "length": 44100,
+      "sampleRate": 44100
+    },
+    "sha256": "dc14a94c624ac4cbfa52b8776916e25102721debcf7b247d0b3bfac552c58a3c"
+  },
+  {
+    "rate": 44100,
+    "method": "createNoiseBuffer",
+    "args": [],
+    "metadata": {
+      "count": 1,
+      "length": 44100,
+      "sampleRate": 44100
+    },
+    "sha256": "3f5d1b48dbaf503846ca8dbe6892e5ce34494fc9a87f5e11b4880b4aa9ef6eb9"
+  },
+  {
+    "rate": 44100,
+    "method": "createNoiseBuffer",
+    "args": [
+      0.1
+    ],
+    "metadata": {
+      "count": 1,
+      "length": 4410,
+      "sampleRate": 44100
+    },
+    "sha256": "cabde96f2b10d47b66313775b465c634c992fe4d0351693a6b162a76a8669e01"
+  },
+  {
+    "rate": 44100,
+    "method": "createNoiseBuffer",
+    "args": [
+      0.333
+    ],
+    "metadata": {
+      "count": 1,
+      "length": 14685,
+      "sampleRate": 44100
+    },
+    "sha256": "0926a1f6bf1be1b8da7061fa359369b67f05acb3dafab34c6781d0994490c0db"
+  },
+  {
+    "rate": 44100,
+    "method": "createNoiseBuffer",
+    "args": [
+      1
+    ],
+    "metadata": {
+      "count": 1,
+      "length": 44100,
+      "sampleRate": 44100
+    },
+    "sha256": "3f5d1b48dbaf503846ca8dbe6892e5ce34494fc9a87f5e11b4880b4aa9ef6eb9"
+  }
+]

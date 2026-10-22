@@ -61,7 +61,10 @@ with sync_playwright() as p:
    handle.press('ArrowRight');handle.press('Shift+ArrowDown');moved=g.evaluate('__cdj.samplerRack.workspace.settings().gear.deckA');assert moved['x']==after['x']+8 and moved['y']==after['y']+40
    g.get_by_label('Workspace zoom',exact=True).press('Home');g.get_by_label('Workspace zoom',exact=True).press('ArrowRight');g.get_by_label('Workspace zoom',exact=True).press('ArrowRight');g.get_by_label('Workspace zoom',exact=True).press('Tab')
    press('[data-control=power-off-rig]',True);assert g.evaluate('document.body.classList.contains("rig-powered-off")&&[...document.querySelectorAll(".gear-content>section,.gear-content>.deck")].every(n=>n.inert)')
-   press('[data-control=power-on-rig]');g.wait_for_function('__cdj.engine.ctx.state==="running"');assert g.evaluate('!document.querySelector(".gear-card .deck").inert')
+   press('[data-control=power-on-rig]')
+   # The context can run before sampler restoration and the UI frame clears inert.
+   g.wait_for_function('__cdj.engine.ctx.state==="running" && __cdj.samplerRack.audio.ready && !__cdj.samplerRack.patch.poweredOff && !document.body.classList.contains("rig-powered-off") && !document.querySelector(".gear-card .deck").inert',timeout=5000)
+   assert g.evaluate('!document.querySelector(".gear-card .deck").inert')
    g.get_by_label('Focus gear',exact=True).select_option('efx');press('.gear-card[data-gear=efx] .efx-beatbtn:has-text("1/2")');assert g.evaluate('__cdj.efx.state().beat')=='1/2'
    custom=g.evaluate('__cdj.samplerRack.workspace.settings().gear')
    press('.gear-workspace button:has-text("CLOSE ARRANGEMENT")',True);g.wait_for_selector('.gear-workspace',state='detached');g.wait_for_timeout(400);assert g.evaluate('document.querySelector("footer .master-rig-controls")!==null&&document.querySelector(".stage>.deck")!==null');check_stack(g)

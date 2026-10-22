@@ -277,19 +277,9 @@ const wrapIndex = (i, n) => ((i % n) + n) % n;
 
 export class MediaList {
   constructor(entries) {
-    this.entries = [];
-    this.currentIndex = -1;
-    this.counter = 0;
-    this.tags = [];
-    this.playlists = [];
-    this.playlistCounter = 0;
-    this.currentPlaylistId = null;
-    this.history = [];
-    this.hotCueBanks = new HotCueBankStore();
-    this.store = memoryStore();
-    this.restoring = false;
-    (entries || []).forEach((e) => this.push(e));
-  }
+  Object.assign(this, { entries: [], currentIndex: -1, counter: 0, tags: [], playlists: [], playlistCounter: 0, currentPlaylistId: null, history: [], hotCueBanks: new HotCueBankStore(), store: memoryStore(), restoring: false });
+  for (const item of entries || []) this.push(item);
+}
 
   get length() { return this.entries.length; }
   get current() { return this.entryAt(this.currentIndex); }
@@ -298,29 +288,16 @@ export class MediaList {
   byId(id) { return this.entryAt(this.indexOf(id)); }
 
   push(entry = {}) {
-    const cap = entry.rb ? REKORDBOX_TRACK_LIMIT : MEDIA_LIST_LIMIT; // rekordbox collections have their own bound
-    if (this.entries.length >= cap) return null;
-    const source = MEDIA_SOURCES.includes(entry.source) ? entry.source : 'file';
-    const e = {
-      id: entry.id || source + '-' + this.counter++,
-      name: entry.name || 'UNTITLED',
-      artist: entry.artist || 'FILE',
-      bpm: Number.isFinite(entry.bpm) ? entry.bpm : 0,
-      key: entry.key || '--',
-      seconds: Number.isFinite(entry.seconds) ? entry.seconds : 0,
-      source,
-    };
-    if (entry.spec) e.spec = Object.assign({}, entry.spec);
-    if (Number.isFinite(entry.rating)) e.rating = entry.rating;
-    if (entry.color) e.color = String(entry.color).toUpperCase();
-    if (Array.isArray(entry.myTags) && entry.myTags.length) e.myTags = entry.myTags.map((t) => String(t).toUpperCase());
-    if (entry.rb) {
-      e.rb = String(entry.rb);
-      ['album', 'genre', 'comments'].forEach((k) => { if (entry[k]) e[k] = String(entry[k]); });
-    }
-    this.entries.push(e);
-    return e;
-  }
+  if (this.entries.length >= (entry.rb ? REKORDBOX_TRACK_LIMIT : MEDIA_LIST_LIMIT)) return null;
+  const item = { id: entry.id || "file-" + this.counter++, name: entry.name || "UNTITLED", artist: entry.artist || "FILE", bpm: Number.isFinite(entry.bpm) ? entry.bpm : 0, key: entry.key || "--", seconds: Number.isFinite(entry.seconds) ? entry.seconds : 0, source: "file" };
+  for (const field of ["spec", "rb", "album", "genre"]) if (entry[field] !== void 0) item[field] = entry[field];
+  if (Number.isFinite(entry.rating)) item.rating = entry.rating;
+  if (entry.comments) item.comments = entry.comments;
+  if (entry.color) item.color = String(entry.color).toUpperCase();
+  if (Array.isArray(entry.myTags) && entry.myTags.length) item.myTags = entry.myTags.map((t) => String(t).toUpperCase());
+  this.entries.push(item);
+  return item;
+}
 
   /** Add or refresh the entry for a loaded track (rekordbox rows keep their own BPM/key). */
   register(track, source = 'file') {
@@ -438,22 +415,29 @@ export class MediaList {
   }
 
   untag(id) {
-    const i = this.tags.indexOf(id);
-    if (i < 0) return false;
-    this.tags.splice(i, 1);
-    this.saveLibrary();
-    return true;
-  }
+  const pos = this.tags.indexOf(id);
+  if (pos === -1) return false;
+  this.tags.splice(pos, 1);
+  this.saveLibrary();
+  return true;
+}
 
-  toggleTag(id) { return this.isTagged(id) ? this.untag(id) : this.tag(id); }
-  isTagged(id) { return this.tags.includes(id); }
+  toggleTag(id) {
+  if (this.isTagged(id)) {
+    return this.untag(id);
+  }
+  return this.tag(id);
+}
+  isTagged(id) {
+  return this.tags.indexOf(id) !== -1;
+}
 
   clearTags() {
-    const n = this.tags.length;
-    this.tags = [];
-    if (n) this.saveLibrary();
-    return n;
-  }
+  const changed = this.tags.length;
+  this.tags = [];
+  if (changed) this.saveLibrary();
+  return changed;
+}
 
   get taggedEntries() { return this.tags.map((id) => this.byId(id)).filter((e) => e); }
   get tagCount() { return this.tags.length; }
@@ -658,16 +642,21 @@ export class MediaList {
   }
 
   setStore(store = null) {
-    if (store == null) return (this.store = memoryStore());
-    if (typeof store.read !== 'function' || typeof store.write !== 'function') return this.store;
-    this.store = store;
-    this.loadLibrary(this.readLibrary());
-    return this.store;
-  }
+  if (store === null) this.store = memoryStore();
+  else if (typeof store.read === "function" && typeof store.write === "function") this.store = store;
+  this.loadLibrary(this.readLibrary());
+  return this.store;
+}
 
   readLibrary() {
-    try { return this.store.read(MEDIA_STORE_KEY) || null; } catch (_) { return null; }
+  let data;
+  try {
+    data = this.store.read(MEDIA_STORE_KEY);
+  } catch (_) {
+    return null;
   }
+  return data;
+}
 
   saveLibrary() {
     if (this.restoring) return false;

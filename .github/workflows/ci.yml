@@ -15,8 +15,9 @@ jobs:
       fail-fast: false
       matrix:
         browser-group: [core, performance]
-    name: test (${{ matrix.browser-group }})
-    runs-on: ubuntu-latest
+        shard: [0, 1]
+    name: test (${{ matrix.browser-group }}-${{ matrix.shard }})
+    runs-on: ubuntu-24.04
     timeout-minutes: 65
     steps:
       - uses: actions/checkout@v4
@@ -28,7 +29,7 @@ jobs:
       - name: Private source maps (artifact only)
         uses: actions/upload-artifact@v4
         with:
-          name: private-source-maps-${{ matrix.browser-group }}
+          name: private-source-maps-${{ matrix.browser-group }}-${{ matrix.shard }}
           path: build/.maps/
           retention-days: 30
       - name: Unit tests (node)
@@ -39,9 +40,22 @@ jobs:
         with:
           python-version: '3.12'
       - name: Playwright (python) + ffmpeg
+        timeout-minutes: 8
         run: |
+          set -euo pipefail
           pip install playwright==1.58.0
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          # Apply to Playwright's later --with-deps install as well. Keep apt
+          # output visible so a stalled mirror is diagnosable before the job cap.
+          printf '%s\n' 'Acquire::Retries "2";' 'Acquire::http::Timeout "30";' 'Acquire::https::Timeout "30";' | sudo tee /etc/apt/apt.conf.d/80-ci-network
+          # The Azure mirror can trickle bytes indefinitely despite socket timeouts.
+          # Hosted runners also use mirror+file:/etc/apt/apt-mirrors.txt.
+          for source in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources /etc/apt/*mirrors*.txt; do
+            if [ -f "$source" ]; then
+              sudo sed -E -i 's|https?://azure.archive.ubuntu.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' "$source"
+            fi
+          done
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
       - name: Cache Playwright browsers
         uses: actions/cache@v4
         with:
@@ -52,7 +66,10 @@ jobs:
       - name: Start the Worker locally for auth tests (wrangler dev --local, no secrets)
         timeout-minutes: 8
         run: |
-          for f in schema.sql migrate-003.sql migrate-004.sql migrate-005.sql migrate-006.sql migrate-007.sql; do timeout 60 npx -y wrangler@4.86.0 d1 execute cdj3000-users --local --file $f > /dev/null 2>&1 || true; done
+          for f in schema.sql migrate-003.sql migrate-004.sql migrate-005.sql migrate-006.sql migrate-007.sql migrate-008.sql; do timeout 60 npx -y wrangler@4.86.0 d1 execute cdj3000-users --local --file $f > /dev/null 2>&1 || true; done
+          # Disposable CI database only: snapshot before browser tests create new registrations.
+          # Never run the one-time production launch migration during ordinary deploys.
+          timeout 60 npx -y wrangler@4.86.0 d1 execute cdj3000-users --local --file migrate-009.sql > /dev/null 2>&1
           # Own process group so the teardown step can kill npx, esbuild and workerd together.
           # dist/ was built in the Build step. wrangler.jsonc's build command (watching public/ and build/,
           # where the build itself writes build/.maps) re-ran and re-triggered the build under wrangler dev,
@@ -67,6 +84,7 @@ jobs:
       - name: Browser tests (Chromium + WebKit)
         timeout-minutes: 55
         run: |
+          set -o pipefail
           sudo mkdir -p /workspace/cdj-mobile /workspace/cdjw/fixtures && sudo chown -R $USER /workspace
           cp tests/fixtures/own-wall.png /workspace/cdjw/fixtures/
           mkdir -p artifacts
@@ -74,6 +92,7 @@ jobs:
           echo $! > static.pid
           sleep 2
           fail=0
+          group_index=0
           browser_tests=(tests/e2e_optin.py tests/e2e_phone.py)
           for t in tests/e2e_*.py; do
             case "$t" in tests/e2e_optin.py|tests/e2e_phone.py) continue ;; esac
@@ -86,6 +105,9 @@ jobs:
               *) group=core ;;
             esac
             [ "$group" = "$BROWSER_GROUP" ] || continue
+            # Exhaustive alternating partition keeps both measured groups balanced.
+            shard=$(( group_index % 2 )); group_index=$(( group_index + 1 ))
+            [ "$shard" = "$BROWSER_SHARD" ] || continue
             # QUARANTINE: tests listed in tests/ci-quarantine.txt run but do not fail the build.
             if grep -qx "$(basename $t)" tests/ci-quarantine.txt 2>/dev/null; then
               echo "== $t (quarantined)"; timeout -k 15 300 python "$t" > "artifacts/$(basename $t).log" 2>&1 || echo "quarantined test failed: $t"; continue
@@ -93,8 +115,8 @@ jobs:
             echo "== $t"
             # Per-test cap: 5 min, then SIGKILL (exit 124/137 = timed out, reported as a failure).
             start=$SECONDS
-            limit=300; case "$(basename $t)" in e2e_efx_click.py|e2e_sampler_rack.py|e2e_rmx1000.py|e2e_sync_precision.py|e2e_music.py|e2e_scroll_rig.py|e2e_performance_view.py|e2e_performance_fx.py|e2e_mix_moments.py|e2e_performance_tools.py|e2e_performance_library.py|e2e_set_preparation.py|e2e_rig_session.py) limit=600 ;; esac
-            rc=0; timeout -k 15 $limit python "$t" > "artifacts/$(basename $t).log" 2>&1 || rc=$?
+            limit=300; case "$(basename $t)" in e2e_efx_click.py|e2e_sampler_rack.py|e2e_rmx1000.py|e2e_sync_precision.py|e2e_music.py|e2e_scroll_rig.py|e2e_performance_view.py|e2e_performance_fx.py|e2e_mix_moments.py|e2e_performance_tools.py|e2e_performance_library.py|e2e_set_preparation.py|e2e_rig_session.py|e2e_full_rig.py|e2e_cue_prepared.py|e2e_utility_items.py) limit=600 ;; esac
+            rc=0; timeout -k 15 $limit python "$t" 2>&1 | tee "artifacts/$(basename $t).log" || rc=$?
             echo "   ($((SECONDS-start)) s, exit $rc)"
             if [ $rc -ne 0 ]; then [ $rc -ge 124 ] && echo "TIMED OUT: $t"; echo "FAILED: $t"; tail -25 "artifacts/$(basename $t).log"; fail=1; fi
             pkill -f 'ms-playwright|google-chrome.*--headless' 2>/dev/null || true  # no stray browsers between files
@@ -102,6 +124,7 @@ jobs:
           exit $fail
         env:
           BROWSER_GROUP: ${{ matrix.browser-group }}
+          BROWSER_SHARD: ${{ matrix.shard }}
           PYTHONUNBUFFERED: '1'
           CDJ_TEST_WORKSPACE: /workspace
       - name: Tear down local servers
@@ -115,7 +138,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: e2e-artifacts-${{ matrix.browser-group }}
+          name: e2e-artifacts-${{ matrix.browser-group }}-${{ matrix.shard }}
           path: |
             artifacts/
             /workspace/cdj-mobile/

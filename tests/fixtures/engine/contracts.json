@@ -1,0 +1,112 @@
+{
+  "engine": {
+    "rig": {
+      "decks": [],
+      "mixer": {}
+    },
+    "ctx": null,
+    "ready": false,
+    "chains": {
+      "map": []
+    },
+    "reports": {
+      "map": []
+    },
+    "outputGates": {
+      "map": []
+    },
+    "lastPositions": {
+      "map": []
+    },
+    "meterData": {
+      "type": "Float32Array",
+      "length": 2048
+    },
+    "settings": null,
+    "testToneSource": null,
+    "testToneSourceKind": null,
+    "testNoiseBuffer": null,
+    "tracks": {
+      "map": []
+    },
+    "nextPcmId": 1,
+    "useCount": 0,
+    "spareBudget": 67108864,
+    "spareFiles": 32,
+    "reportedBytes": 0,
+    "relayed": [],
+    "residencyAt": null,
+    "loader": {
+      "url": {},
+      "connect": "function",
+      "relay": "function",
+      "log": "function",
+      "wasm": false,
+      "threads": null,
+      "onRestart": "function",
+      "worker": null,
+      "state": "idle",
+      "waiting": [],
+      "pending": {
+        "map": []
+      },
+      "nextId": 1,
+      "restarts": 0
+    }
+  },
+  "processor": {
+    "port": {
+      "postMessage": "function",
+      "start": "function",
+      "onmessage": "function"
+    },
+    "trackId": null,
+    "blocks": [],
+    "channelCount": 0,
+    "length": 0,
+    "trackRate": 44100,
+    "step": 1,
+    "position": 0,
+    "loop": null,
+    "starved": false,
+    "left": 0,
+    "right": 0,
+    "underruns": 0,
+    "grainPhase": 0,
+    "grainCurrent": 0,
+    "grainPrevious": null,
+    "rate": 0,
+    "fade": 0,
+    "xfade": 0,
+    "xfadePosition": 0,
+    "monitorActive": false,
+    "monitorPhase": 0,
+    "monitorFade": 0,
+    "reportCountdown": 0,
+    "stretching": false,
+    "seq": 0
+  },
+  "parameters": [
+    {
+      "name": "rate",
+      "defaultValue": 0,
+      "minValue": -8,
+      "maxValue": 8,
+      "automationRate": "k-rate"
+    },
+    {
+      "name": "pitchShift",
+      "defaultValue": 1,
+      "minValue": 0.25,
+      "maxValue": 4,
+      "automationRate": "k-rate"
+    },
+    {
+      "name": "level",
+      "defaultValue": 1,
+      "minValue": 0,
+      "maxValue": 2,
+      "automationRate": "k-rate"
+    }
+  ]
+}

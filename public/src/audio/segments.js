@@ -23,35 +23,28 @@ export function helperCount(cores = nav().hardwareConcurrency, memory = nav().de
 
 /** Block-aligned [{from,to}] cuts; a single segment if unseekable or too short. */
 export function planSegments(frames, rate, threads, seekable = true) {
-  let n = 1;
-  if (seekable) n = Math.max(1, Math.min(threads, Math.floor(frames / (rate * SEGMENT_MIN_SECONDS))));
-  const size = BLOCK_FRAMES * Math.ceil(frames / n / BLOCK_FRAMES);
-  const list = [];
-  for (let a = 0; a < frames; a += size) list.push({ from: a, to: Math.min(a + size, frames) });
-  return list;
+  const count = seekable ? Math.min(threads, Math.floor(frames / rate / SEGMENT_MIN_SECONDS)) : 1;
+  if (count < 2) return [{ from: 0, to: frames }];
+  const span = Math.ceil(frames / count / BLOCK_FRAMES) * BLOCK_FRAMES;
+  return Array.from({ length: count }, (_, i) => ({ from: i * span, to: Math.min(frames, (i + 1) * span) }));
 }
 
 /** Decode + analyse [from,to) of an open source; returns this segment's analysis part. */
 export async function decodeSegment({ source, from, to, keep, emit, onProgress = () => {} }) {
-  const ingest = new TrackIngest({ frames: source.frames, sampleRate: source.rate, channels: source.channels, from, to, emit, keep });
-  const it = source.chunks(ingest.analyser.start)[Symbol.asyncIterator]();
-  let lastReport = 0;
-  try {
-    for (;;) {
-      if (ingest.received >= ingest.end) break;
-      const step = await it.next();
-      if (step.done) break;
-      const c = step.value;
-      ingest.push(c.planes, c.count, c.start);
-      const t = performance.now();
-      if (t - lastReport > 100) { lastReport = t; onProgress(Math.max(0, Math.min(ingest.received, to) - from)); }
+  const ingest = new TrackIngest({ frames: source.frames, sampleRate: source.rate, channels: source.channels, from, to, keep, emit });
+  let reportedAt = 0;
+  for await (const chunk of source.chunks(ingest.analyser.start)) {
+    ingest.push(chunk.planes, chunk.count, chunk.start);
+    const now = performance.now();
+    if (now - reportedAt > 100) {
+      reportedAt = now;
+      onProgress(Math.max(0, Math.min(to, ingest.received) - from));
     }
-  } finally {
-    it.return().catch(() => {}); // decoder cleanup is fire-and-forget
+    if (ingest.received >= ingest.end) break;
   }
-  const part = ingest.finishPart();
+  const result = ingest.finishPart();
   onProgress(to - from);
-  return part;
+  return result;
 }
 
 /** ArrayBuffers in a part, for postMessage transfer. */
@@ -93,14 +86,10 @@ export async function runSegments(segments, { local, remote, pool }) {
 /** Pool of helper workers: lazy start, replacement on death/stall, release after idling. */
 export class HelperPool {
   constructor({ url, size = helperCount() } = {}) {
-    this.url = url;
-    this.size = size;
-    this.live = [];
-    this.idle = [];
-    this.waiting = [];
+    Object.assign(this, { url, size });
+    for (const key of ['live', 'idle', 'waiting']) this[key] = [];
     this.nextJob = 1;
-    this.idleTimer = null;
-    this.preparation = null;
+    Object.assign(this, { idleTimer: null, preparation: null });
   }
 
   warm() {

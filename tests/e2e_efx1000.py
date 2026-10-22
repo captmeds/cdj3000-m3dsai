@@ -16,7 +16,7 @@ LAYOUT = """(()=>{
   const r=(e)=>e.getBoundingClientRect(); const F=r(fx), M=r(mx);
   const overlap=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;
   const out=[...fx.querySelectorAll('button,.knob,.rotary,.efx-jogpad')].filter(n=>{const b=r(n);return b.left<F.left-1||b.right>F.right+1||b.top<F.top-1||b.bottom>F.bottom+1}).map(n=>n.textContent.slice(0,10));
-  return {above: F.bottom<=M.top+1, inCentre: fx.parentElement.classList.contains('rig-centre'), deckOverlap: decks.some(d=>overlap(r(d),F)), outside: out,
+  return {below: F.top>=M.bottom-1, inCentre: fx.parentElement.classList.contains('rig-centre'), deckOverlap: decks.some(d=>overlap(r(d),F)), outside: out,
           buttons: fx.querySelectorAll('button').length, w: F.width, h: F.height};
 })()"""
 
@@ -28,7 +28,7 @@ with sync_playwright() as p:
       pg = ctx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
       pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig && window.__cdj.efxPanel'); pg.evaluate('document.fonts.ready'); pg.wait_for_timeout(300)
       lay = pg.evaluate(LAYOUT)
-      check(lay['above'] and lay['inCentre'] and not lay['deckOverlap'] and not lay['outside'] and lay['buttons'] >= 40, f'{name} {tag} layout {lay}')
+      check(lay['below'] and lay['inCentre'] and not lay['deckOverlap'] and not lay['outside'] and lay['buttons'] >= 40, f'{name} {tag} layout {lay}')
       # Phone portrait: the FX tab is tappable above the footer and frames the unit.
       portrait = pg.evaluate("document.body.classList.contains('phone-portrait')")
       if portrait:
@@ -63,9 +63,10 @@ with sync_playwright() as p:
           const an=ctx.createAnalyser(); an.fftSize=2048; e.efx.node.connect(an);
           const rms=(a)=>{const d=new Float32Array(a.fftSize); a.getFloatTimeDomainData(d); let s=0; for(const v of d) s+=v*v; return Math.sqrt(s/d.length)};
           __cdj.efx.setLever('jog','OFF'); __cdj.efx.selectBeatEffect('FILTER');
-          await new Promise(r=>setTimeout(r,600)); const out=rms(an);
+          const ready=async(test,label)=>{const until=performance.now()+5000;while(!test()){if(performance.now()>until)throw Error(label+' not ready: '+JSON.stringify({ctx:ctx.state,time:ctx.currentTime,meter:e.efxMeter,out:rms(an)}));await new Promise(resolve=>setTimeout(resolve,50));}};
+          await ready(()=>e.efxMeter&&rms(an)>.01,'EFX native PCM');const out=rms(an);
           const ch=m.channels[1]; const prev=ch.inputSource; ch.setInputSource('RETURN'); m.setInsertSendChannel('CH1');
-          await new Promise(r=>setTimeout(r,700)); const chain=[...e.chains.values()].find(c=>c.deck.mixerChannel===1);
+          const chain=[...e.chains.values()].find(c=>c.deck.mixerChannel===1);await ready(()=>chain&&rms(chain.meter)>.005,'RETURN native PCM');
           const ret=chain?rms(chain.meter):-1; ch.setInputSource(prev); osc.stop();
           return {ctx:ctx.state, out, ret, meter:e.efxMeter}})()""")
         check(audio['out'] > 0.01 and (audio['ret'] > 0.005 or audio['ctx'] != 'running'), f'{name} {tag} audio {audio}')

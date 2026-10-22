@@ -277,8 +277,9 @@ function toByte(entry, x) {
 
 export class MidiSettings {
   constructor({ channel = MIDI_CHANNEL_DEFAULT, buttonType = MIDI_BUTTON_TYPE_DEFAULT, midiOn = true } = {}) {
-    this.channel = MIDI_CHANNEL_DEFAULT; this.buttonType = MIDI_BUTTON_TYPE_DEFAULT; this.midiOn = true;
-    this.setChannel(channel); this.setButtonType(buttonType); this.setMidiOn(midiOn);
+    Object.assign(this, { channel: MIDI_CHANNEL_DEFAULT, buttonType: MIDI_BUTTON_TYPE_DEFAULT, midiOn: Boolean(midiOn) });
+    this.setChannel(channel);
+    this.setButtonType(buttonType);
   }
   setChannel(value) {
     const n = Number(value);

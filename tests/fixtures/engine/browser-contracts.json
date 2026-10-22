@@ -1,0 +1,1627 @@
+{
+  "initial": {
+    "ready": true,
+    "chains": [
+      [
+        "A",
+        {
+          "deck": {
+            "id": "A",
+            "playhead": {
+              "trackSeconds": 0,
+              "vinylSpeedAdjust": 0,
+              "vinylSpeedAdjustMode": "TOUCH",
+              "bendPercent": 0.16,
+              "position": 0,
+              "playing": false,
+              "baseRate": 1,
+              "direction": 1,
+              "envelope": 0,
+              "bend": 0,
+              "scratching": false,
+              "scratchSecondsPerTurn": 1.8,
+              "jogRotation": 0,
+              "scratchVelocity": 0,
+              "platterTension": 0.5,
+              "slipEnabled": false,
+              "slipping": false,
+              "slipPlaying": false,
+              "slipPosition": 0,
+              "atEnd": false,
+              "stopAtEnd": true
+            },
+            "tempo": {
+              "range": 10,
+              "slider": 0,
+              "faderRate": 1,
+              "rate": 1,
+              "outOfRange": false,
+              "masterTempo": false,
+              "keyShift": 0,
+              "tempoResetOn": false,
+              "syncLock": false,
+              "catching": false
+            },
+            "loops": {
+              "in": null,
+              "out": null,
+              "active": false,
+              "adjusting": null,
+              "last": null
+            },
+            "cues": {
+              "values": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              "memory": [],
+              "active": -1,
+              "colorSetting": "OFF",
+              "callMode": false,
+              "bankId": null,
+              "bankName": null
+            },
+            "beatJumpState": {
+              "sizeIndex": 5
+            },
+            "tapTempo": {
+              "taps": [],
+              "windowSize": 8,
+              "minBpm": 60,
+              "maxBpm": 200
+            },
+            "grid": {
+              "bpm": 120,
+              "offset": 0
+            },
+            "track": null,
+            "media": {
+              "entries": [],
+              "currentIndex": -1,
+              "counter": 0,
+              "tags": [],
+              "playlists": [],
+              "playlistCounter": 0,
+              "currentPlaylistId": null,
+              "history": [],
+              "hotCueBanks": {
+                "store": {
+                  "read": "function",
+                  "write": "function"
+                },
+                "banks": [],
+                "restoring": false
+              },
+              "store": {
+                "read": "function",
+                "write": "function"
+              },
+              "restoring": false
+            },
+            "mediaLoader": null,
+            "loadedEntryId": null,
+            "browseLevel": "TRACKS",
+            "quantize": true,
+            "quantizeBeats": 1,
+            "timeMode": "REMAIN",
+            "autoCue": false,
+            "autoCueLevel": "MEMORY",
+            "playMode": "SINGLE",
+            "jogMode": "VINYL",
+            "jogTouching": false,
+            "jogOuter": false,
+            "jogTension": 0.5,
+            "directionLever": "FWD",
+            "sync": false,
+            "master": true,
+            "cueSampler": false,
+            "pauseSlipped": false,
+            "cuePoint": 0,
+            "autoLoopBeats": 4,
+            "slipEnabled": false,
+            "slipBeatLoop": false,
+            "bendFrame": false,
+            "mixerChannel": 0,
+            "frame": 0,
+            "emergencyLoop": false,
+            "pendingActiveLoop": null,
+            "touchCue": null,
+            "searchQuery": "",
+            "searchResults": [],
+            "trackSearchTurns": 0,
+            "loadLock": "UNLOCK",
+            "hotCueAutoLoad": "ON",
+            "hotCueStore": {
+              "read": "function",
+              "write": "function"
+            },
+            "playerNumber": "AUTO",
+            "duplication": "ALL",
+            "midiChannel": "1",
+            "autoStandby": "ON",
+            "deviceColor": "#00a6ff",
+            "calledMemory": null,
+            "idleSeconds": 0,
+            "unitInfo": {
+              "version": null,
+              "address": null,
+              "serial": null,
+              "license": null
+            },
+            "settingsStore": {
+              "read": "function",
+              "write": "function"
+            },
+            "ingest": {
+              "state": "IDLE",
+              "total": 0,
+              "read": 0,
+              "added": [],
+              "skipped": []
+            },
+            "playedSeconds": 0,
+            "filter": {
+              "bpm": null,
+              "range": null,
+              "key": null,
+              "rating": null,
+              "color": null,
+              "myTags": [],
+              "myTagMatch": "AND"
+            },
+            "filterOn": false,
+            "alphabetJump": false
+          },
+          "node": "AudioWorkletNode",
+          "deckGate": "GainNode",
+          "extIn": "GainNode",
+          "returnIn": "GainNode",
+          "trim": "GainNode",
+          "low": "BiquadFilterNode",
+          "mid": "BiquadFilterNode",
+          "high": "BiquadFilterNode",
+          "meter": "AnalyserNode",
+          "fader": "GainNode",
+          "beatFxDry": "GainNode",
+          "beatFxSend": "GainNode",
+          "crossfader": "GainNode",
+          "insertSend": "GainNode",
+          "cueSendA": "GainNode",
+          "cueSendB": "GainNode",
+          "touchCue": "GainNode",
+          "monitor": null,
+          "loop": null,
+          "seq": 0,
+          "pcmId": null,
+          "underruns": 0,
+          "underrunLogged": -Infinity
+        }
+      ],
+      [
+        "B",
+        {
+          "deck": {
+            "id": "B",
+            "playhead": {
+              "trackSeconds": 0,
+              "vinylSpeedAdjust": 0,
+              "vinylSpeedAdjustMode": "TOUCH",
+              "bendPercent": 0.16,
+              "position": 0,
+              "playing": false,
+              "baseRate": 1,
+              "direction": 1,
+              "envelope": 0,
+              "bend": 0,
+              "scratching": false,
+              "scratchSecondsPerTurn": 1.8,
+              "jogRotation": 0,
+              "scratchVelocity": 0,
+              "platterTension": 0.5,
+              "slipEnabled": false,
+              "slipping": false,
+              "slipPlaying": false,
+              "slipPosition": 0,
+              "atEnd": false,
+              "stopAtEnd": true
+            },
+            "tempo": {
+              "range": 10,
+              "slider": 0,
+              "faderRate": 1,
+              "rate": 1,
+              "outOfRange": false,
+              "masterTempo": false,
+              "keyShift": 0,
+              "tempoResetOn": false,
+              "syncLock": false,
+              "catching": false
+            },
+            "loops": {
+              "in": null,
+              "out": null,
+              "active": false,
+              "adjusting": null,
+              "last": null
+            },
+            "cues": {
+              "values": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              "memory": [],
+              "active": -1,
+              "colorSetting": "OFF",
+              "callMode": false,
+              "bankId": null,
+              "bankName": null
+            },
+            "beatJumpState": {
+              "sizeIndex": 5
+            },
+            "tapTempo": {
+              "taps": [],
+              "windowSize": 8,
+              "minBpm": 60,
+              "maxBpm": 200
+            },
+            "grid": {
+              "bpm": 120,
+              "offset": 0
+            },
+            "track": null,
+            "media": {
+              "entries": [],
+              "currentIndex": -1,
+              "counter": 0,
+              "tags": [],
+              "playlists": [],
+              "playlistCounter": 0,
+              "currentPlaylistId": null,
+              "history": [],
+              "hotCueBanks": {
+                "store": {
+                  "read": "function",
+                  "write": "function"
+                },
+                "banks": [],
+                "restoring": false
+              },
+              "store": {
+                "read": "function",
+                "write": "function"
+              },
+              "restoring": false
+            },
+            "mediaLoader": null,
+            "loadedEntryId": null,
+            "browseLevel": "TRACKS",
+            "quantize": true,
+            "quantizeBeats": 1,
+            "timeMode": "REMAIN",
+            "autoCue": false,
+            "autoCueLevel": "MEMORY",
+            "playMode": "SINGLE",
+            "jogMode": "VINYL",
+            "jogTouching": false,
+            "jogOuter": false,
+            "jogTension": 0.5,
+            "directionLever": "FWD",
+            "sync": false,
+            "master": false,
+            "cueSampler": false,
+            "pauseSlipped": false,
+            "cuePoint": 0,
+            "autoLoopBeats": 4,
+            "slipEnabled": false,
+            "slipBeatLoop": false,
+            "bendFrame": false,
+            "mixerChannel": 1,
+            "frame": 0,
+            "emergencyLoop": false,
+            "pendingActiveLoop": null,
+            "touchCue": null,
+            "searchQuery": "",
+            "searchResults": [],
+            "trackSearchTurns": 0,
+            "loadLock": "UNLOCK",
+            "hotCueAutoLoad": "ON",
+            "hotCueStore": {
+              "read": "function",
+              "write": "function"
+            },
+            "playerNumber": "AUTO",
+            "duplication": "ALL",
+            "midiChannel": "1",
+            "autoStandby": "ON",
+            "deviceColor": "#ff9b21",
+            "calledMemory": null,
+            "idleSeconds": 0,
+            "unitInfo": {
+              "version": null,
+              "address": null,
+              "serial": null,
+              "license": null
+            },
+            "settingsStore": {
+              "read": "function",
+              "write": "function"
+            },
+            "ingest": {
+              "state": "IDLE",
+              "total": 0,
+              "read": 0,
+              "added": [],
+              "skipped": []
+            },
+            "playedSeconds": 0,
+            "filter": {
+              "bpm": null,
+              "range": null,
+              "key": null,
+              "rating": null,
+              "color": null,
+              "myTags": [],
+              "myTagMatch": "AND"
+            },
+            "filterOn": false,
+            "alphabetJump": false
+          },
+          "node": "AudioWorkletNode",
+          "deckGate": "GainNode",
+          "extIn": "GainNode",
+          "returnIn": "GainNode",
+          "trim": "GainNode",
+          "low": "BiquadFilterNode",
+          "mid": "BiquadFilterNode",
+          "high": "BiquadFilterNode",
+          "meter": "AnalyserNode",
+          "fader": "GainNode",
+          "beatFxDry": "GainNode",
+          "beatFxSend": "GainNode",
+          "crossfader": "GainNode",
+          "insertSend": "GainNode",
+          "cueSendA": "GainNode",
+          "cueSendB": "GainNode",
+          "touchCue": "GainNode",
+          "monitor": null,
+          "loop": null,
+          "seq": 0,
+          "pcmId": null,
+          "underruns": 0,
+          "underrunLogged": -Infinity
+        }
+      ]
+    ],
+    "reports": [],
+    "outputGates": [],
+    "lastPositions": [],
+    "meterData": {
+      "type": "Float32Array",
+      "length": 2048
+    },
+    "testToneSource": null,
+    "testToneSourceKind": null,
+    "testNoiseBuffer": null,
+    "tracks": [],
+    "nextPcmId": 1,
+    "useCount": 0,
+    "spareBudget": 67108864,
+    "spareFiles": 32,
+    "reportedBytes": 0,
+    "relayed": [],
+    "residencyAt": -Infinity,
+    "rawCtx": {},
+    "initPromise": {},
+    "masterSum": "GainNode",
+    "talkoverMid": "BiquadFilterNode",
+    "talkoverDuck": "GainNode",
+    "masterBeatFxDry": "GainNode",
+    "masterBus": "GainNode",
+    "beatFxSendMaster": "GainNode",
+    "beatFxReturn": "GainNode",
+    "micChannel": {
+      "mic1": "GainNode",
+      "mic2": "GainNode",
+      "input": "GainNode",
+      "output": "GainNode",
+      "meter": "AnalyserNode",
+      "levelData": {
+        "type": "Float32Array",
+        "length": 256
+      },
+      "lowCut": "BiquadFilterNode",
+      "eqLow": "BiquadFilterNode",
+      "eqHigh": "BiquadFilterNode",
+      "dry": "GainNode",
+      "echo": "DelayNode",
+      "echoFeedback": "GainNode",
+      "echoTone": "BiquadFilterNode",
+      "echoGain": "GainNode",
+      "megaHigh": "BiquadFilterNode",
+      "megaLow": "BiquadFilterNode",
+      "megaShaper": "WaveShaperNode",
+      "megaGain": "GainNode",
+      "lastDrive": null,
+      "pitchGain": "GainNode",
+      "pitchVoices": [
+        {
+          "ramp": "OscillatorNode",
+          "depth": "GainNode",
+          "window": "OscillatorNode"
+        },
+        {
+          "ramp": "OscillatorNode",
+          "depth": "GainNode",
+          "window": "OscillatorNode"
+        }
+      ],
+      "reverb": "ConvolverNode",
+      "reverbGain": "GainNode"
+    },
+    "micBeatFxDry": "GainNode",
+    "micBeatFxSend": "GainNode",
+    "micCapture": null,
+    "micStatus": {
+      "state": "idle",
+      "reason": ""
+    },
+    "balanceSplit": "ChannelSplitterNode",
+    "balanceLeft": "GainNode",
+    "balanceRight": "GainNode",
+    "balanceMerge": "ChannelMergerNode",
+    "insertSendSum": "GainNode",
+    "insertPatch": "GainNode",
+    "insertReturnIn": "GainNode",
+    "insertReturn": "GainNode",
+    "efxReturnBus": "GainNode",
+    "masterGain": "GainNode",
+    "masterLimiter": "DynamicsCompressorNode",
+    "masterAtten": "GainNode",
+    "masterFormat": "GainNode",
+    "masterSplit": "ChannelSplitterNode",
+    "masterAnalysers": [
+      "AnalyserNode",
+      "AnalyserNode"
+    ],
+    "cueSumA": "GainNode",
+    "cueGainA": "GainNode",
+    "cueSumB": "GainNode",
+    "cueGainB": "GainNode",
+    "headphoneMaster": "GainNode",
+    "cueMasterA": "GainNode",
+    "cueMasterB": "GainNode",
+    "masterDelay": "DelayNode",
+    "localOut": "GainNode",
+    "phonesBus": "GainNode",
+    "phonesDevice": null,
+    "splitMerger": "ChannelMergerNode",
+    "splitLeft": "GainNode",
+    "splitRight": "GainNode",
+    "splitMaster": "GainNode",
+    "masterSplitter": "ChannelSplitterNode",
+    "masterSplitHalfL": "GainNode",
+    "masterSplitHalfR": "GainNode",
+    "boothGain": "GainNode",
+    "boothLow": "BiquadFilterNode",
+    "boothHigh": "BiquadFilterNode",
+    "boothAtten": "GainNode",
+    "boothFormat": "GainNode",
+    "boothMonitor": "GainNode",
+    "boothMonitorOn": false,
+    "digitalRef": "GainNode",
+    "digitalLimiter": "DynamicsCompressorNode",
+    "digitalFormat": "GainNode",
+    "digitalMonitor": "GainNode",
+    "digitalMonitorOn": false,
+    "testTone": "GainNode",
+    "testToneLeft": "GainNode",
+    "testToneRight": "GainNode",
+    "testToneMerge": "ChannelMergerNode",
+    "testToneMaster": "GainNode",
+    "testToneBooth": "GainNode",
+    "pendingFeed": null
+  },
+  "entry": {
+    "id": 1,
+    "meta": {
+      "frames": 44100,
+      "rate": 44100,
+      "channels": 1
+    },
+    "kind": "whole",
+    "file": null,
+    "via": "node",
+    "bytes": 131072,
+    "used": 2,
+    "open": true,
+    "wantKey": null
+  },
+  "track": {
+    "name": "TEST",
+    "artist": "FILE",
+    "key": "7A",
+    "keyName": "Dm",
+    "keySemitone": 2,
+    "keyDetected": true,
+    "duration": 1,
+    "waveform": {
+      "sampleRate": 44100,
+      "duration": 1,
+      "overviewColumns": 2048,
+      "detailColumns": 8192,
+      "overview": {
+        "low": {
+          "type": "Float32Array",
+          "length": 2048
+        },
+        "mid": {
+          "type": "Float32Array",
+          "length": 2048
+        },
+        "high": {
+          "type": "Float32Array",
+          "length": 2048
+        },
+        "all": {
+          "type": "Float32Array",
+          "length": 2048
+        }
+      },
+      "detail": {
+        "low": {
+          "type": "Float32Array",
+          "length": 8192
+        },
+        "mid": {
+          "type": "Float32Array",
+          "length": 8192
+        },
+        "high": {
+          "type": "Float32Array",
+          "length": 8192
+        },
+        "all": {
+          "type": "Float32Array",
+          "length": 8192
+        }
+      }
+    },
+    "bpm": 120,
+    "gridOffset": 0,
+    "sourceBpm": 120,
+    "detectedBpm": null,
+    "gridConfidence": 0,
+    "gridDetected": false,
+    "pcmId": 1
+  },
+  "deck": {
+    "id": "A",
+    "playhead": {
+      "trackSeconds": 1,
+      "vinylSpeedAdjust": 0,
+      "vinylSpeedAdjustMode": "TOUCH",
+      "bendPercent": 0.16,
+      "position": 0.3,
+      "playing": true,
+      "baseRate": 1,
+      "direction": 1,
+      "envelope": 1,
+      "bend": 0,
+      "scratching": false,
+      "scratchSecondsPerTurn": 1.8,
+      "jogRotation": 0,
+      "scratchVelocity": 0,
+      "platterTension": 0.5,
+      "slipEnabled": false,
+      "slipping": false,
+      "slipPlaying": false,
+      "slipPosition": 0.3,
+      "atEnd": false,
+      "stopAtEnd": true
+    },
+    "tempo": {
+      "range": 10,
+      "slider": 0,
+      "faderRate": 1,
+      "rate": 1,
+      "outOfRange": false,
+      "masterTempo": true,
+      "keyShift": 0,
+      "tempoResetOn": false,
+      "syncLock": false,
+      "catching": false
+    },
+    "loops": {
+      "in": 0.1,
+      "out": 0.5,
+      "active": true,
+      "adjusting": null,
+      "last": null
+    },
+    "cues": {
+      "values": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "memory": [],
+      "active": -1,
+      "colorSetting": "OFF",
+      "callMode": false,
+      "bankId": null,
+      "bankName": null,
+      "colors": null,
+      "names": null
+    },
+    "beatJumpState": {
+      "sizeIndex": 5
+    },
+    "tapTempo": {
+      "taps": [],
+      "windowSize": 8,
+      "minBpm": 60,
+      "maxBpm": 200
+    },
+    "grid": {
+      "bpm": 120,
+      "offset": 0
+    },
+    "track": {
+      "name": "TEST",
+      "artist": "FILE",
+      "key": "7A",
+      "keyName": "Dm",
+      "keySemitone": 2,
+      "keyDetected": true,
+      "duration": 1,
+      "waveform": {
+        "sampleRate": 44100,
+        "duration": 1,
+        "overviewColumns": 2048,
+        "detailColumns": 8192,
+        "overview": {
+          "low": {
+            "type": "Float32Array",
+            "length": 2048
+          },
+          "mid": {
+            "type": "Float32Array",
+            "length": 2048
+          },
+          "high": {
+            "type": "Float32Array",
+            "length": 2048
+          },
+          "all": {
+            "type": "Float32Array",
+            "length": 2048
+          }
+        },
+        "detail": {
+          "low": {
+            "type": "Float32Array",
+            "length": 8192
+          },
+          "mid": {
+            "type": "Float32Array",
+            "length": 8192
+          },
+          "high": {
+            "type": "Float32Array",
+            "length": 8192
+          },
+          "all": {
+            "type": "Float32Array",
+            "length": 8192
+          }
+        }
+      },
+      "bpm": 120,
+      "gridOffset": 0,
+      "sourceBpm": 120,
+      "detectedBpm": null,
+      "gridConfidence": 0,
+      "gridDetected": false,
+      "pcmId": 1
+    },
+    "media": {
+      "entries": [
+        {
+          "id": "file-0",
+          "name": "TEST",
+          "artist": "FILE",
+          "bpm": 120,
+          "key": "7A",
+          "seconds": 1,
+          "source": "file"
+        }
+      ],
+      "currentIndex": 0,
+      "counter": 1,
+      "tags": [],
+      "playlists": [],
+      "playlistCounter": 0,
+      "currentPlaylistId": null,
+      "history": [],
+      "hotCueBanks": {
+        "store": {
+          "read": "function",
+          "write": "function"
+        },
+        "banks": [],
+        "restoring": false
+      },
+      "store": {
+        "read": "function",
+        "write": "function"
+      },
+      "restoring": false
+    },
+    "mediaLoader": null,
+    "loadedEntryId": "file-0",
+    "browseLevel": "TRACKS",
+    "quantize": true,
+    "quantizeBeats": 1,
+    "timeMode": "REMAIN",
+    "autoCue": false,
+    "autoCueLevel": "MEMORY",
+    "playMode": "SINGLE",
+    "jogMode": "VINYL",
+    "jogTouching": false,
+    "jogOuter": false,
+    "jogTension": 0.5,
+    "directionLever": "FWD",
+    "sync": false,
+    "master": true,
+    "cueSampler": false,
+    "pauseSlipped": false,
+    "cuePoint": 0,
+    "autoLoopBeats": 4,
+    "slipEnabled": false,
+    "slipBeatLoop": false,
+    "bendFrame": false,
+    "mixerChannel": 0,
+    "frame": 0,
+    "emergencyLoop": false,
+    "pendingActiveLoop": null,
+    "touchCue": null,
+    "searchQuery": "",
+    "searchResults": [],
+    "trackSearchTurns": 0,
+    "loadLock": "UNLOCK",
+    "hotCueAutoLoad": "ON",
+    "hotCueStore": {
+      "read": "function",
+      "write": "function"
+    },
+    "playerNumber": "AUTO",
+    "duplication": "ALL",
+    "midiChannel": "1",
+    "autoStandby": "ON",
+    "deviceColor": "#00a6ff",
+    "calledMemory": null,
+    "idleSeconds": 0,
+    "unitInfo": {
+      "version": null,
+      "address": null,
+      "serial": null,
+      "license": null
+    },
+    "settingsStore": {
+      "read": "function",
+      "write": "function"
+    },
+    "ingest": {
+      "state": "IDLE",
+      "total": 0,
+      "read": 0,
+      "added": [],
+      "skipped": []
+    },
+    "playedSeconds": 0,
+    "filter": {
+      "bpm": null,
+      "range": null,
+      "key": null,
+      "rating": null,
+      "color": null,
+      "myTags": [],
+      "myTagMatch": "AND"
+    },
+    "filterOn": false,
+    "alphabetJump": false,
+    "seekCount": 1,
+    "audioOffset": 0.00033333333333333826
+  },
+  "loaded": {
+    "ready": true,
+    "chains": [
+      [
+        "A",
+        {
+          "deck": {
+            "id": "A",
+            "playhead": {
+              "trackSeconds": 1,
+              "vinylSpeedAdjust": 0,
+              "vinylSpeedAdjustMode": "TOUCH",
+              "bendPercent": 0.16,
+              "position": 0.3,
+              "playing": true,
+              "baseRate": 1,
+              "direction": 1,
+              "envelope": 1,
+              "bend": 0,
+              "scratching": false,
+              "scratchSecondsPerTurn": 1.8,
+              "jogRotation": 0,
+              "scratchVelocity": 0,
+              "platterTension": 0.5,
+              "slipEnabled": false,
+              "slipping": false,
+              "slipPlaying": false,
+              "slipPosition": 0.3,
+              "atEnd": false,
+              "stopAtEnd": true
+            },
+            "tempo": {
+              "range": 10,
+              "slider": 0,
+              "faderRate": 1,
+              "rate": 1,
+              "outOfRange": false,
+              "masterTempo": true,
+              "keyShift": 0,
+              "tempoResetOn": false,
+              "syncLock": false,
+              "catching": false
+            },
+            "loops": {
+              "in": 0.1,
+              "out": 0.5,
+              "active": true,
+              "adjusting": null,
+              "last": null
+            },
+            "cues": {
+              "values": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              "memory": [],
+              "active": -1,
+              "colorSetting": "OFF",
+              "callMode": false,
+              "bankId": null,
+              "bankName": null,
+              "colors": null,
+              "names": null
+            },
+            "beatJumpState": {
+              "sizeIndex": 5
+            },
+            "tapTempo": {
+              "taps": [],
+              "windowSize": 8,
+              "minBpm": 60,
+              "maxBpm": 200
+            },
+            "grid": {
+              "bpm": 120,
+              "offset": 0
+            },
+            "track": {
+              "name": "TEST",
+              "artist": "FILE",
+              "key": "7A",
+              "keyName": "Dm",
+              "keySemitone": 2,
+              "keyDetected": true,
+              "duration": 1,
+              "waveform": {
+                "sampleRate": 44100,
+                "duration": 1,
+                "overviewColumns": 2048,
+                "detailColumns": 8192,
+                "overview": {
+                  "low": {
+                    "type": "Float32Array",
+                    "length": 2048
+                  },
+                  "mid": {
+                    "type": "Float32Array",
+                    "length": 2048
+                  },
+                  "high": {
+                    "type": "Float32Array",
+                    "length": 2048
+                  },
+                  "all": {
+                    "type": "Float32Array",
+                    "length": 2048
+                  }
+                },
+                "detail": {
+                  "low": {
+                    "type": "Float32Array",
+                    "length": 8192
+                  },
+                  "mid": {
+                    "type": "Float32Array",
+                    "length": 8192
+                  },
+                  "high": {
+                    "type": "Float32Array",
+                    "length": 8192
+                  },
+                  "all": {
+                    "type": "Float32Array",
+                    "length": 8192
+                  }
+                }
+              },
+              "bpm": 120,
+              "gridOffset": 0,
+              "sourceBpm": 120,
+              "detectedBpm": null,
+              "gridConfidence": 0,
+              "gridDetected": false,
+              "pcmId": 1
+            },
+            "media": {
+              "entries": [
+                {
+                  "id": "file-0",
+                  "name": "TEST",
+                  "artist": "FILE",
+                  "bpm": 120,
+                  "key": "7A",
+                  "seconds": 1,
+                  "source": "file"
+                }
+              ],
+              "currentIndex": 0,
+              "counter": 1,
+              "tags": [],
+              "playlists": [],
+              "playlistCounter": 0,
+              "currentPlaylistId": null,
+              "history": [],
+              "hotCueBanks": {
+                "store": {
+                  "read": "function",
+                  "write": "function"
+                },
+                "banks": [],
+                "restoring": false
+              },
+              "store": {
+                "read": "function",
+                "write": "function"
+              },
+              "restoring": false
+            },
+            "mediaLoader": null,
+            "loadedEntryId": "file-0",
+            "browseLevel": "TRACKS",
+            "quantize": true,
+            "quantizeBeats": 1,
+            "timeMode": "REMAIN",
+            "autoCue": false,
+            "autoCueLevel": "MEMORY",
+            "playMode": "SINGLE",
+            "jogMode": "VINYL",
+            "jogTouching": false,
+            "jogOuter": false,
+            "jogTension": 0.5,
+            "directionLever": "FWD",
+            "sync": false,
+            "master": true,
+            "cueSampler": false,
+            "pauseSlipped": false,
+            "cuePoint": 0,
+            "autoLoopBeats": 4,
+            "slipEnabled": false,
+            "slipBeatLoop": false,
+            "bendFrame": false,
+            "mixerChannel": 0,
+            "frame": 0,
+            "emergencyLoop": false,
+            "pendingActiveLoop": null,
+            "touchCue": null,
+            "searchQuery": "",
+            "searchResults": [],
+            "trackSearchTurns": 0,
+            "loadLock": "UNLOCK",
+            "hotCueAutoLoad": "ON",
+            "hotCueStore": {
+              "read": "function",
+              "write": "function"
+            },
+            "playerNumber": "AUTO",
+            "duplication": "ALL",
+            "midiChannel": "1",
+            "autoStandby": "ON",
+            "deviceColor": "#00a6ff",
+            "calledMemory": null,
+            "idleSeconds": 0,
+            "unitInfo": {
+              "version": null,
+              "address": null,
+              "serial": null,
+              "license": null
+            },
+            "settingsStore": {
+              "read": "function",
+              "write": "function"
+            },
+            "ingest": {
+              "state": "IDLE",
+              "total": 0,
+              "read": 0,
+              "added": [],
+              "skipped": []
+            },
+            "playedSeconds": 0,
+            "filter": {
+              "bpm": null,
+              "range": null,
+              "key": null,
+              "rating": null,
+              "color": null,
+              "myTags": [],
+              "myTagMatch": "AND"
+            },
+            "filterOn": false,
+            "alphabetJump": false,
+            "seekCount": 1,
+            "audioOffset": 0.00033333333333333826
+          },
+          "node": "AudioWorkletNode",
+          "deckGate": "GainNode",
+          "extIn": "GainNode",
+          "returnIn": "GainNode",
+          "trim": "GainNode",
+          "low": "BiquadFilterNode",
+          "mid": "BiquadFilterNode",
+          "high": "BiquadFilterNode",
+          "meter": "AnalyserNode",
+          "fader": "GainNode",
+          "beatFxDry": "GainNode",
+          "beatFxSend": "GainNode",
+          "crossfader": "GainNode",
+          "insertSend": "GainNode",
+          "cueSendA": "GainNode",
+          "cueSendB": "GainNode",
+          "touchCue": "GainNode",
+          "monitor": null,
+          "loop": {
+            "in": 0.1,
+            "out": 0.5
+          },
+          "seq": 2,
+          "pcmId": 1,
+          "underruns": 0,
+          "underrunLogged": -Infinity,
+          "seekCount": 1
+        }
+      ],
+      [
+        "B",
+        {
+          "deck": {
+            "id": "B",
+            "playhead": {
+              "trackSeconds": 0,
+              "vinylSpeedAdjust": 0,
+              "vinylSpeedAdjustMode": "TOUCH",
+              "bendPercent": 0.16,
+              "position": 0,
+              "playing": false,
+              "baseRate": 1,
+              "direction": 1,
+              "envelope": 0,
+              "bend": 0,
+              "scratching": false,
+              "scratchSecondsPerTurn": 1.8,
+              "jogRotation": 0,
+              "scratchVelocity": 0,
+              "platterTension": 0.5,
+              "slipEnabled": false,
+              "slipping": false,
+              "slipPlaying": false,
+              "slipPosition": 0,
+              "atEnd": false,
+              "stopAtEnd": true
+            },
+            "tempo": {
+              "range": 10,
+              "slider": 0,
+              "faderRate": 1,
+              "rate": 1,
+              "outOfRange": false,
+              "masterTempo": false,
+              "keyShift": 0,
+              "tempoResetOn": false,
+              "syncLock": false,
+              "catching": false
+            },
+            "loops": {
+              "in": null,
+              "out": null,
+              "active": false,
+              "adjusting": null,
+              "last": null
+            },
+            "cues": {
+              "values": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ],
+              "memory": [],
+              "active": -1,
+              "colorSetting": "OFF",
+              "callMode": false,
+              "bankId": null,
+              "bankName": null
+            },
+            "beatJumpState": {
+              "sizeIndex": 5
+            },
+            "tapTempo": {
+              "taps": [],
+              "windowSize": 8,
+              "minBpm": 60,
+              "maxBpm": 200
+            },
+            "grid": {
+              "bpm": 120,
+              "offset": 0
+            },
+            "track": null,
+            "media": {
+              "entries": [],
+              "currentIndex": -1,
+              "counter": 0,
+              "tags": [],
+              "playlists": [],
+              "playlistCounter": 0,
+              "currentPlaylistId": null,
+              "history": [],
+              "hotCueBanks": {
+                "store": {
+                  "read": "function",
+                  "write": "function"
+                },
+                "banks": [],
+                "restoring": false
+              },
+              "store": {
+                "read": "function",
+                "write": "function"
+              },
+              "restoring": false
+            },
+            "mediaLoader": null,
+            "loadedEntryId": null,
+            "browseLevel": "TRACKS",
+            "quantize": true,
+            "quantizeBeats": 1,
+            "timeMode": "REMAIN",
+            "autoCue": false,
+            "autoCueLevel": "MEMORY",
+            "playMode": "SINGLE",
+            "jogMode": "VINYL",
+            "jogTouching": false,
+            "jogOuter": false,
+            "jogTension": 0.5,
+            "directionLever": "FWD",
+            "sync": false,
+            "master": false,
+            "cueSampler": false,
+            "pauseSlipped": false,
+            "cuePoint": 0,
+            "autoLoopBeats": 4,
+            "slipEnabled": false,
+            "slipBeatLoop": false,
+            "bendFrame": false,
+            "mixerChannel": 1,
+            "frame": 0,
+            "emergencyLoop": false,
+            "pendingActiveLoop": null,
+            "touchCue": null,
+            "searchQuery": "",
+            "searchResults": [],
+            "trackSearchTurns": 0,
+            "loadLock": "UNLOCK",
+            "hotCueAutoLoad": "ON",
+            "hotCueStore": {
+              "read": "function",
+              "write": "function"
+            },
+            "playerNumber": "AUTO",
+            "duplication": "ALL",
+            "midiChannel": "1",
+            "autoStandby": "ON",
+            "deviceColor": "#ff9b21",
+            "calledMemory": null,
+            "idleSeconds": 0,
+            "unitInfo": {
+              "version": null,
+              "address": null,
+              "serial": null,
+              "license": null
+            },
+            "settingsStore": {
+              "read": "function",
+              "write": "function"
+            },
+            "ingest": {
+              "state": "IDLE",
+              "total": 0,
+              "read": 0,
+              "added": [],
+              "skipped": []
+            },
+            "playedSeconds": 0,
+            "filter": {
+              "bpm": null,
+              "range": null,
+              "key": null,
+              "rating": null,
+              "color": null,
+              "myTags": [],
+              "myTagMatch": "AND"
+            },
+            "filterOn": false,
+            "alphabetJump": false
+          },
+          "node": "AudioWorkletNode",
+          "deckGate": "GainNode",
+          "extIn": "GainNode",
+          "returnIn": "GainNode",
+          "trim": "GainNode",
+          "low": "BiquadFilterNode",
+          "mid": "BiquadFilterNode",
+          "high": "BiquadFilterNode",
+          "meter": "AnalyserNode",
+          "fader": "GainNode",
+          "beatFxDry": "GainNode",
+          "beatFxSend": "GainNode",
+          "crossfader": "GainNode",
+          "insertSend": "GainNode",
+          "cueSendA": "GainNode",
+          "cueSendB": "GainNode",
+          "touchCue": "GainNode",
+          "monitor": null,
+          "loop": null,
+          "seq": 0,
+          "pcmId": null,
+          "underruns": 0,
+          "underrunLogged": -Infinity,
+          "seekCount": 0
+        }
+      ]
+    ],
+    "reports": [
+      [
+        "A",
+        {
+          "seconds": 0.3,
+          "rate": 1,
+          "at": 0.16933333333333334
+        }
+      ]
+    ],
+    "outputGates": [
+      [
+        {},
+        {
+          "connected": true,
+          "timer": 10
+        }
+      ],
+      [
+        {},
+        {
+          "connected": true,
+          "timer": 11
+        }
+      ],
+      [
+        {},
+        {
+          "connected": true,
+          "timer": 12
+        }
+      ],
+      [
+        {},
+        {
+          "connected": true,
+          "timer": 13
+        }
+      ],
+      [
+        {},
+        {
+          "connected": true,
+          "timer": 14
+        }
+      ]
+    ],
+    "lastPositions": [
+      [
+        "A",
+        0.3
+      ],
+      [
+        "B",
+        0
+      ]
+    ],
+    "meterData": {
+      "type": "Float32Array",
+      "length": 2048
+    },
+    "testToneSource": null,
+    "testToneSourceKind": null,
+    "testNoiseBuffer": null,
+    "tracks": [
+      [
+        1,
+        {
+          "id": 1,
+          "meta": {
+            "frames": 44100,
+            "rate": 44100,
+            "channels": 1
+          },
+          "kind": "whole",
+          "file": null,
+          "via": "node",
+          "bytes": 131072,
+          "used": 2,
+          "open": true,
+          "wantKey": null
+        }
+      ]
+    ],
+    "nextPcmId": 1,
+    "useCount": 2,
+    "spareBudget": 67108864,
+    "spareFiles": 32,
+    "reportedBytes": 0,
+    "relayed": [],
+    "residencyAt": 668.5999999940395,
+    "rawCtx": {},
+    "initPromise": {},
+    "masterSum": "GainNode",
+    "talkoverMid": "BiquadFilterNode",
+    "talkoverDuck": "GainNode",
+    "masterBeatFxDry": "GainNode",
+    "masterBus": "GainNode",
+    "beatFxSendMaster": "GainNode",
+    "beatFxReturn": "GainNode",
+    "micChannel": {
+      "mic1": "GainNode",
+      "mic2": "GainNode",
+      "input": "GainNode",
+      "output": "GainNode",
+      "meter": "AnalyserNode",
+      "levelData": {
+        "type": "Float32Array",
+        "length": 256
+      },
+      "lowCut": "BiquadFilterNode",
+      "eqLow": "BiquadFilterNode",
+      "eqHigh": "BiquadFilterNode",
+      "dry": "GainNode",
+      "echo": "DelayNode",
+      "echoFeedback": "GainNode",
+      "echoTone": "BiquadFilterNode",
+      "echoGain": "GainNode",
+      "megaHigh": "BiquadFilterNode",
+      "megaLow": "BiquadFilterNode",
+      "megaShaper": "WaveShaperNode",
+      "megaGain": "GainNode",
+      "lastDrive": null,
+      "pitchGain": "GainNode",
+      "pitchVoices": [
+        {
+          "ramp": "OscillatorNode",
+          "depth": "GainNode",
+          "window": "OscillatorNode"
+        },
+        {
+          "ramp": "OscillatorNode",
+          "depth": "GainNode",
+          "window": "OscillatorNode"
+        }
+      ],
+      "reverb": "ConvolverNode",
+      "reverbGain": "GainNode"
+    },
+    "micBeatFxDry": "GainNode",
+    "micBeatFxSend": "GainNode",
+    "micCapture": null,
+    "micStatus": {
+      "state": "idle",
+      "reason": ""
+    },
+    "balanceSplit": "ChannelSplitterNode",
+    "balanceLeft": "GainNode",
+    "balanceRight": "GainNode",
+    "balanceMerge": "ChannelMergerNode",
+    "insertSendSum": "GainNode",
+    "insertPatch": "GainNode",
+    "insertReturnIn": "GainNode",
+    "insertReturn": "GainNode",
+    "efxReturnBus": "GainNode",
+    "masterGain": "GainNode",
+    "masterLimiter": "DynamicsCompressorNode",
+    "masterAtten": "GainNode",
+    "masterFormat": "GainNode",
+    "masterSplit": "ChannelSplitterNode",
+    "masterAnalysers": [
+      "AnalyserNode",
+      "AnalyserNode"
+    ],
+    "cueSumA": "GainNode",
+    "cueGainA": "GainNode",
+    "cueSumB": "GainNode",
+    "cueGainB": "GainNode",
+    "headphoneMaster": "GainNode",
+    "cueMasterA": "GainNode",
+    "cueMasterB": "GainNode",
+    "masterDelay": "DelayNode",
+    "localOut": "GainNode",
+    "phonesBus": "GainNode",
+    "phonesDevice": null,
+    "splitMerger": "ChannelMergerNode",
+    "splitLeft": "GainNode",
+    "splitRight": "GainNode",
+    "splitMaster": "GainNode",
+    "masterSplitter": "ChannelSplitterNode",
+    "masterSplitHalfL": "GainNode",
+    "masterSplitHalfR": "GainNode",
+    "boothGain": "GainNode",
+    "boothLow": "BiquadFilterNode",
+    "boothHigh": "BiquadFilterNode",
+    "boothAtten": "GainNode",
+    "boothFormat": "GainNode",
+    "boothMonitor": "GainNode",
+    "boothMonitorOn": false,
+    "digitalRef": "GainNode",
+    "digitalLimiter": "DynamicsCompressorNode",
+    "digitalFormat": "GainNode",
+    "digitalMonitor": "GainNode",
+    "digitalMonitorOn": false,
+    "testTone": "GainNode",
+    "testToneLeft": "GainNode",
+    "testToneRight": "GainNode",
+    "testToneMerge": "ChannelMergerNode",
+    "testToneMaster": "GainNode",
+    "testToneBooth": "GainNode",
+    "pendingFeed": null,
+    "clipHoldUntil": 2.1706666666666665
+  },
+  "msgs": [
+    {
+      "type": "DELAY",
+      "seconds": 0.5,
+      "depth": 0.5,
+      "active": false
+    },
+    {
+      "type": "ECHO",
+      "seconds": 0.5,
+      "depth": 0.5,
+      "active": false
+    },
+    {
+      "type": "SPIRAL",
+      "seconds": 0.5,
+      "depth": 0.5,
+      "active": false
+    },
+    {
+      "type": "PING PONG",
+      "seconds": 0.5,
+      "depth": 0.5,
+      "active": false
+    },
+    {
+      "type": "HELIX",
+      "seconds": 0.5,
+      "depth": 0.5,
+      "active": false
+    },
+    {
+      "type": "ROLL",
+      "seconds": 0.5,
+      "depth": 0.5,
+      "active": false
+    },
+    {
+      "type": "TRIPLET ROLL",
+      "seconds": 0.5,
+      "depth": 0.5,
+      "active": false
+    },
+    {
+      "type": "feed",
+      "port": {}
+    },
+    {
+      "type": "blocks",
+      "id": 1,
+      "first": 0,
+      "list": [
+        {
+          "type": "Int16Array",
+          "length": 0
+        },
+        {
+          "type": "Int16Array",
+          "length": 0
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "id": 1,
+      "seconds": 0,
+      "seq": 1,
+      "frames": 44100,
+      "rate": 44100,
+      "channels": 1,
+      "at": 0.15333333333333332,
+      "speed": 0
+    },
+    {
+      "type": "position",
+      "seconds": 0.3,
+      "seq": 2,
+      "at": 0.16933333333333334,
+      "speed": 1
+    },
+    {
+      "type": "loop",
+      "loop": {
+        "in": 0.1,
+        "out": 0.5
+      }
+    }
+  ]
+}

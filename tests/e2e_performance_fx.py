@@ -74,7 +74,7 @@ with sync_playwright() as p:
    press(page.get_by_role('button',name='RESET FX',exact=True))
    assert page.evaluate('__cdj.rig.deck("A").playing && __cdj.rig.deck("A").position')>position
    press(pad);press(page.locator('[data-view="all"]'));assert page.evaluate('!__cdj.rig.mixer.beatFx.active')
-   press(page.locator('#performance-toggle'));page.reload();page.wait_for_function('__cdj?.performanceView?.opened')
+   press(page.locator('#performance-toggle'));page.reload();page.wait_for_function('window.__cdj?.performanceView?.opened')
    assert page.locator('[data-fx-pad="0"]').inner_text()=='My Echo'
    assert page.evaluate('JSON.stringify(__cdj.performanceView.session.settings.fxPads[0])')==json.dumps({'name':'My Echo','type':'ROLL','beat':.5,'amount':.99,'target':'B','mode':'latch'},separators=(',',':'))
    assert page.evaluate('!__cdj.rig.mixer.beatFx.engaged && __cdj.rig.decks.every(d=>!d.playing)')

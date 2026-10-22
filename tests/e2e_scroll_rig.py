@@ -74,11 +74,23 @@ with sync_playwright() as p:
    identity=g.evaluate('[__cdj.rig.deckA.track.pcmId,__cdj.rig.deckB.track.pcmId]');position=g.evaluate('__cdj.rig.deckA.position')
    if name=='chromium' and w==390:
     # Native touch pan on bare hardware background, with the fixed bar untouched.
-    bb=scroller.bounding_box();tx=w-20;ty=bb['y']+min(250,bb['height']-20)
+    # Chromium adjusts finger hits toward nearby buttons even when the exact
+    # pixel is bare metal. Choose observed background with finger-sized clearance.
+    background=g.evaluate('''()=>{const sc=document.querySelector('.rig-scroll'),r=sc.getBoundingClientRect(),selector='button,input,select,textarea,canvas,[role=slider],.knob-dial,.rotary-dial,.slider,.x-pad,[data-control]',controls=[...sc.querySelectorAll(selector)].map(n=>n.getBoundingClientRect()).filter(b=>b.width&&b.height);for(let y=r.bottom-24;y>=r.top+144;y-=8)for(let x=12;x<r.right-12;x+=8){const n=document.elementFromPoint(x,y);if(!n||!sc.contains(n)||n.closest(selector))continue;if(controls.every(b=>x<b.left-32||x>b.right+32||y<b.top-32||y>b.bottom+32))return {x,y};}return null;}''')
+    assert background is not None,(name,w,h,'no safe bare-metal gesture surface')
+    tx,ty=background['x'],background['y']
+    g.evaluate('''()=>{window.rigPanTarget=null;document.querySelector('.rig-scroll').addEventListener('pointerdown',e=>{window.rigPanTarget={tag:e.target.tagName,className:e.target.className,interactive:!!e.target.closest('button,input,select,textarea,canvas,[role=slider],.knob-dial,.rotary-dial,.slider,.x-pad,[data-control]')};queueMicrotask(()=>{window.rigPanTarget.defaultPrevented=e.defaultPrevented;});},{once:true,capture:true});}''')
+    pan_start=g.evaluate('''(point)=>{const target=document.elementFromPoint(...point),chain=[];for(let n=target;n;n=n.parentElement){const s=getComputedStyle(n);chain.push({tag:n.tagName,className:n.className,control:n.dataset.control,touchAction:s.touchAction,overflow:s.overflow,rect:n.getBoundingClientRect().toJSON()});}const sc=document.querySelector('.rig-scroll');return {point,target:target?.outerHTML,chain,scrollTop:sc.scrollTop,scrollHeight:sc.scrollHeight,clientHeight:sc.clientHeight,active:document.activeElement?.outerHTML};}''',[tx,ty])
     cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':tx,'y':ty,'id':1}]});g.wait_for_timeout(120)
     for step in range(1,9):
      cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':tx,'y':ty-step*15,'id':1}]});g.wait_for_timeout(20)
-    cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});g.wait_for_timeout(250);assert scroller.evaluate('(n)=>n.scrollTop')>30
+    cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});g.wait_for_timeout(250)
+    pan_end=scroller.evaluate('(n)=>({scrollTop:n.scrollTop,scrollHeight:n.scrollHeight,clientHeight:n.clientHeight,inert:n.inert,bodyClass:document.body.className,stageTransform:document.querySelector("#stage").style.transform})')
+    if pan_end['scrollTop']<=30:
+     screenshot=ART/f'scroll-rig-{name}-{w}-touch-pan-failed.png';g.screenshot(path=str(screenshot))
+     print(json.dumps({'browser':name,'viewport':[w,h],'native_pan_start':pan_start,'native_pan_end':pan_end,'screenshot':str(screenshot)}),flush=True)
+    assert g.evaluate('rigPanTarget && !rigPanTarget.interactive && !rigPanTarget.defaultPrevented'),(name,w,h,g.evaluate('rigPanTarget'))
+    assert pan_end['scrollTop']>30,(name,w,h,pan_start,pan_end)
    # Wheel and keyboard scroll the real hardware region, never a synthetic event.
    scroller.focus();g.keyboard.press('End');g.wait_for_timeout(350);assert scroller.evaluate('(n)=>n.scrollTop>30')
    bar_bounds();assert g.evaluate('__cdj.rig.deckA.playing && __cdj.rig.deckA.position')>position

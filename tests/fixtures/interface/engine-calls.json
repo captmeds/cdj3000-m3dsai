@@ -1,0 +1,166 @@
+{
+  "calls": [
+    {
+      "name": "init",
+      "args": []
+    },
+    {
+      "name": "setFxLoop",
+      "args": [
+        "EFX>RMX"
+      ]
+    },
+    {
+      "name": "update",
+      "args": [
+        0.016700000000000045
+      ]
+    },
+    {
+      "name": "attachEfx1000",
+      "args": []
+    },
+    {
+      "name": "attachRmx1000",
+      "args": []
+    },
+    {
+      "name": "updateEfx1000",
+      "args": [
+        [
+          "bypass",
+          "inGain",
+          "outGain",
+          "flow",
+          "beat",
+          "jog"
+        ],
+        null
+      ]
+    },
+    {
+      "name": "updateRmx1000",
+      "args": [
+        [
+          "inGain",
+          "outGain",
+          "fxInput",
+          "fxXpad",
+          "quantize",
+          "bpm",
+          "nudgeMs",
+          "user",
+          "scene",
+          "iso",
+          "xpad",
+          "release"
+        ],
+        [],
+        null
+      ]
+    }
+  ],
+  "engine": [
+    "rig",
+    "ctx",
+    "ready",
+    "chains",
+    "reports",
+    "outputGates",
+    "lastPositions",
+    "meterData",
+    "settings",
+    "testToneSource",
+    "testToneSourceKind",
+    "testNoiseBuffer",
+    "tracks",
+    "nextPcmId",
+    "useCount",
+    "spareBudget",
+    "spareFiles",
+    "reportedBytes",
+    "relayed",
+    "residencyAt",
+    "loader",
+    "gridState",
+    "rawCtx",
+    "initPromise",
+    "fxLoop",
+    "masterSum",
+    "talkoverMid",
+    "talkoverDuck",
+    "masterBeatFxDry",
+    "masterBus",
+    "beatFx",
+    "beatFxSendMaster",
+    "beatFxReturn",
+    "micChannel",
+    "micBeatFxDry",
+    "micBeatFxSend",
+    "micCapture",
+    "micStatus",
+    "balanceSplit",
+    "balanceLeft",
+    "balanceRight",
+    "balanceMerge",
+    "insertSendSum",
+    "insertPatch",
+    "insertReturnIn",
+    "insertReturn",
+    "efxReturnBus",
+    "masterGain",
+    "masterLimiter",
+    "masterAtten",
+    "masterFormat",
+    "masterSplit",
+    "masterAnalysers",
+    "cueSumA",
+    "cueGainA",
+    "cueSumB",
+    "cueGainB",
+    "headphoneMaster",
+    "cueMasterA",
+    "cueMasterB",
+    "masterDelay",
+    "localOut",
+    "phonesBus",
+    "phonesDevice",
+    "splitMerger",
+    "splitLeft",
+    "splitRight",
+    "splitMaster",
+    "masterSplitter",
+    "masterSplitHalfL",
+    "masterSplitHalfR",
+    "boothGain",
+    "boothLow",
+    "boothHigh",
+    "boothAtten",
+    "boothFormat",
+    "boothMonitor",
+    "boothMonitorOn",
+    "digitalRef",
+    "digitalLimiter",
+    "digitalFormat",
+    "digitalMonitor",
+    "digitalMonitorOn",
+    "testTone",
+    "testToneLeft",
+    "testToneRight",
+    "testToneMerge",
+    "testToneMaster",
+    "testToneBooth",
+    "pendingFeed",
+    "clipHoldUntil",
+    "efx",
+    "fxChain",
+    "rmx",
+    "efxMeter",
+    "rmxMeter"
+  ],
+  "efx": [
+    "node",
+    "last",
+    "anchor"
+  ]
+}

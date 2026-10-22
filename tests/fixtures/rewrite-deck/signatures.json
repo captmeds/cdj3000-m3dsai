@@ -1,0 +1,810 @@
+[
+  {
+    "name": "constructor",
+    "kind": "constructor"
+  },
+  {
+    "name": "loaded",
+    "kind": "get"
+  },
+  {
+    "name": "trackSeconds",
+    "kind": "get"
+  },
+  {
+    "name": "position",
+    "kind": "get"
+  },
+  {
+    "name": "playing",
+    "kind": "get"
+  },
+  {
+    "name": "rate",
+    "kind": "get"
+  },
+  {
+    "name": "bpm",
+    "kind": "get"
+  },
+  {
+    "name": "beatSeconds",
+    "kind": "get"
+  },
+  {
+    "name": "remaining",
+    "kind": "get"
+  },
+  {
+    "name": "elapsed",
+    "kind": "get"
+  },
+  {
+    "name": "beat",
+    "kind": "get"
+  },
+  {
+    "name": "bar",
+    "kind": "get"
+  },
+  {
+    "name": "beatInBar",
+    "kind": "get"
+  },
+  {
+    "name": "phase",
+    "kind": "get"
+  },
+  {
+    "name": "atEnd",
+    "kind": "get"
+  },
+  {
+    "name": "direction",
+    "kind": "get"
+  },
+  {
+    "name": "atCuePoint",
+    "kind": "get"
+  },
+  {
+    "name": "locked",
+    "kind": "get"
+  },
+  {
+    "name": "lockLoop",
+    "kind": "get"
+  },
+  {
+    "name": "trackNumber",
+    "kind": "get"
+  },
+  {
+    "name": "loadedEntry",
+    "kind": "get"
+  },
+  {
+    "name": "nextEntry",
+    "kind": "method"
+  },
+  {
+    "name": "previousEntry",
+    "kind": "method"
+  },
+  {
+    "name": "pitchRatio",
+    "kind": "get"
+  },
+  {
+    "name": "pitchShift",
+    "kind": "get"
+  },
+  {
+    "name": "timeDisplay",
+    "kind": "method"
+  },
+  {
+    "name": "beatCountdown",
+    "kind": "method"
+  },
+  {
+    "name": "phaseDeltaTo",
+    "kind": "method"
+  },
+  {
+    "name": "loadTrack",
+    "kind": "method"
+  },
+  {
+    "name": "eject",
+    "kind": "method"
+  },
+  {
+    "name": "setLoadLock",
+    "kind": "method"
+  },
+  {
+    "name": "loadLockRefuses",
+    "kind": "method"
+  },
+  {
+    "name": "setPlayerNumber",
+    "kind": "method"
+  },
+  {
+    "name": "playerLabel",
+    "kind": "get"
+  },
+  {
+    "name": "setDuplication",
+    "kind": "method"
+  },
+  {
+    "name": "setMidiChannel",
+    "kind": "method"
+  },
+  {
+    "name": "setAutoStandby",
+    "kind": "method"
+  },
+  {
+    "name": "noteUse",
+    "kind": "method"
+  },
+  {
+    "name": "standbyDue",
+    "kind": "method"
+  },
+  {
+    "name": "setDeviceColor",
+    "kind": "method"
+  },
+  {
+    "name": "cycleDeviceColor",
+    "kind": "method"
+  },
+  {
+    "name": "sourceIndicator",
+    "kind": "method"
+  },
+  {
+    "name": "unitInfoRows",
+    "kind": "method"
+  },
+  {
+    "name": "setUnitInfo",
+    "kind": "method"
+  },
+  {
+    "name": "settingsSnapshot",
+    "kind": "method"
+  },
+  {
+    "name": "applySettings",
+    "kind": "method"
+  },
+  {
+    "name": "duplicateSettingsTo",
+    "kind": "method"
+  },
+  {
+    "name": "setSettingsStore",
+    "kind": "method"
+  },
+  {
+    "name": "saveSettings",
+    "kind": "method"
+  },
+  {
+    "name": "readSettings",
+    "kind": "method"
+  },
+  {
+    "name": "loadSettings",
+    "kind": "method"
+  },
+  {
+    "name": "setMediaLoader",
+    "kind": "method"
+  },
+  {
+    "name": "loadFromMedia",
+    "kind": "method"
+  },
+  {
+    "name": "loadEntry",
+    "kind": "method"
+  },
+  {
+    "name": "beginIngest",
+    "kind": "method"
+  },
+  {
+    "name": "ingestFile",
+    "kind": "method"
+  },
+  {
+    "name": "skipIngest",
+    "kind": "method"
+  },
+  {
+    "name": "endIngest",
+    "kind": "method"
+  },
+  {
+    "name": "ingestState",
+    "kind": "get"
+  },
+  {
+    "name": "clearIngest",
+    "kind": "method"
+  },
+  {
+    "name": "turnSelector",
+    "kind": "method"
+  },
+  {
+    "name": "pressSelector",
+    "kind": "method"
+  },
+  {
+    "name": "back",
+    "kind": "method"
+  },
+  {
+    "name": "trackSearch",
+    "kind": "method"
+  },
+  {
+    "name": "superFastTrackSearch",
+    "kind": "method"
+  },
+  {
+    "name": "searchTracks",
+    "kind": "method"
+  },
+  {
+    "name": "clearSearch",
+    "kind": "method"
+  },
+  {
+    "name": "openBrowse",
+    "kind": "method"
+  },
+  {
+    "name": "browseEntries",
+    "kind": "method"
+  },
+  {
+    "name": "filterAvailable",
+    "kind": "method"
+  },
+  {
+    "name": "tagTrack",
+    "kind": "method"
+  },
+  {
+    "name": "untagTrack",
+    "kind": "method"
+  },
+  {
+    "name": "toggleTag",
+    "kind": "method"
+  },
+  {
+    "name": "clearTagList",
+    "kind": "method"
+  },
+  {
+    "name": "taggedEntries",
+    "kind": "get"
+  },
+  {
+    "name": "playlists",
+    "kind": "get"
+  },
+  {
+    "name": "currentPlaylist",
+    "kind": "get"
+  },
+  {
+    "name": "selectPlaylist",
+    "kind": "method"
+  },
+  {
+    "name": "nextPlaylist",
+    "kind": "method"
+  },
+  {
+    "name": "playlistEntries",
+    "kind": "method"
+  },
+  {
+    "name": "createPlaylistFromTags",
+    "kind": "method"
+  },
+  {
+    "name": "createPlaylistFromList",
+    "kind": "method"
+  },
+  {
+    "name": "addToPlaylist",
+    "kind": "method"
+  },
+  {
+    "name": "removeFromPlaylist",
+    "kind": "method"
+  },
+  {
+    "name": "removePlaylist",
+    "kind": "method"
+  },
+  {
+    "name": "history",
+    "kind": "get"
+  },
+  {
+    "name": "historyEntries",
+    "kind": "get"
+  },
+  {
+    "name": "isPlayed",
+    "kind": "method"
+  },
+  {
+    "name": "recordHistory",
+    "kind": "method"
+  },
+  {
+    "name": "clearHistory",
+    "kind": "method"
+  },
+  {
+    "name": "filterConditions",
+    "kind": "get"
+  },
+  {
+    "name": "setFilter",
+    "kind": "method"
+  },
+  {
+    "name": "applyFilter",
+    "kind": "method"
+  },
+  {
+    "name": "resetFilter",
+    "kind": "method"
+  },
+  {
+    "name": "nudgeFilterBpm",
+    "kind": "method"
+  },
+  {
+    "name": "setFilterRange",
+    "kind": "method"
+  },
+  {
+    "name": "filterFromMaster",
+    "kind": "method"
+  },
+  {
+    "name": "filteredEntries",
+    "kind": "method"
+  },
+  {
+    "name": "setAlphabetJump",
+    "kind": "method"
+  },
+  {
+    "name": "toggleAlphabetJump",
+    "kind": "method"
+  },
+  {
+    "name": "alphabetLetter",
+    "kind": "get"
+  },
+  {
+    "name": "alphabetJumpTo",
+    "kind": "method"
+  },
+  {
+    "name": "play",
+    "kind": "method"
+  },
+  {
+    "name": "pause",
+    "kind": "method"
+  },
+  {
+    "name": "togglePlay",
+    "kind": "method"
+  },
+  {
+    "name": "cueDown",
+    "kind": "method"
+  },
+  {
+    "name": "cueUp",
+    "kind": "method"
+  },
+  {
+    "name": "seek",
+    "kind": "method"
+  },
+  {
+    "name": "searchBars",
+    "kind": "method"
+  },
+  {
+    "name": "search",
+    "kind": "method"
+  },
+  {
+    "name": "frameSearch",
+    "kind": "method"
+  },
+  {
+    "name": "superFastSearch",
+    "kind": "method"
+  },
+  {
+    "name": "touchWaveform",
+    "kind": "method"
+  },
+  {
+    "name": "touchCueAt",
+    "kind": "method"
+  },
+  {
+    "name": "releaseTouchCue",
+    "kind": "method"
+  },
+  {
+    "name": "setCuePoint",
+    "kind": "method"
+  },
+  {
+    "name": "snapToBeat",
+    "kind": "method"
+  },
+  {
+    "name": "setQuantize",
+    "kind": "method"
+  },
+  {
+    "name": "setQuantizeBeats",
+    "kind": "method"
+  },
+  {
+    "name": "applyAutoCue",
+    "kind": "method"
+  },
+  {
+    "name": "setAutoCue",
+    "kind": "method"
+  },
+  {
+    "name": "toggleAutoCue",
+    "kind": "method"
+  },
+  {
+    "name": "setAutoCueLevel",
+    "kind": "method"
+  },
+  {
+    "name": "autoCueIndicator",
+    "kind": "method"
+  },
+  {
+    "name": "setTimeMode",
+    "kind": "method"
+  },
+  {
+    "name": "toggleTimeMode",
+    "kind": "method"
+  },
+  {
+    "name": "setPlayMode",
+    "kind": "method"
+  },
+  {
+    "name": "setTempoSlider",
+    "kind": "method"
+  },
+  {
+    "name": "cycleTempoRange",
+    "kind": "method"
+  },
+  {
+    "name": "setTempoRange",
+    "kind": "method"
+  },
+  {
+    "name": "tempoReset",
+    "kind": "method"
+  },
+  {
+    "name": "setMasterTempo",
+    "kind": "method"
+  },
+  {
+    "name": "setKeyShift",
+    "kind": "method"
+  },
+  {
+    "name": "keySyncTo",
+    "kind": "method"
+  },
+  {
+    "name": "keyMatches",
+    "kind": "method"
+  },
+  {
+    "name": "tapTempo",
+    "kind": "method"
+  },
+  {
+    "name": "setGridBpm",
+    "kind": "method"
+  },
+  {
+    "name": "shiftGridBars",
+    "kind": "method"
+  },
+  {
+    "name": "shiftGridBeats",
+    "kind": "method"
+  },
+  {
+    "name": "snapGridToCue",
+    "kind": "method"
+  },
+  {
+    "name": "resetGrid",
+    "kind": "method"
+  },
+  {
+    "name": "setSync",
+    "kind": "method"
+  },
+  {
+    "name": "releaseSync",
+    "kind": "method"
+  },
+  {
+    "name": "setMaster",
+    "kind": "method"
+  },
+  {
+    "name": "startAutoLoop",
+    "kind": "method"
+  },
+  {
+    "name": "fourBeatLoop",
+    "kind": "method"
+  },
+  {
+    "name": "eightBeatLoop",
+    "kind": "method"
+  },
+  {
+    "name": "fourBeatLoopButton",
+    "kind": "method"
+  },
+  {
+    "name": "eightBeatLoopButton",
+    "kind": "method"
+  },
+  {
+    "name": "slipBeatLoopDown",
+    "kind": "method"
+  },
+  {
+    "name": "slipBeatLoopUp",
+    "kind": "method"
+  },
+  {
+    "name": "halveLoop",
+    "kind": "method"
+  },
+  {
+    "name": "doubleLoop",
+    "kind": "method"
+  },
+  {
+    "name": "cycleAutoLoop",
+    "kind": "method"
+  },
+  {
+    "name": "loopIn",
+    "kind": "method"
+  },
+  {
+    "name": "loopOut",
+    "kind": "method"
+  },
+  {
+    "name": "adjustLoopPoint",
+    "kind": "method"
+  },
+  {
+    "name": "endLoopAdjust",
+    "kind": "method"
+  },
+  {
+    "name": "reloop",
+    "kind": "method"
+  },
+  {
+    "name": "exitLoop",
+    "kind": "method"
+  },
+  {
+    "name": "beatJump",
+    "kind": "method"
+  },
+  {
+    "name": "setBeatJumpSize",
+    "kind": "method"
+  },
+  {
+    "name": "stepBeatJumpSize",
+    "kind": "method"
+  },
+  {
+    "name": "beatJumpButton",
+    "kind": "method"
+  },
+  {
+    "name": "hotCueDown",
+    "kind": "method"
+  },
+  {
+    "name": "recallHotCue",
+    "kind": "method"
+  },
+  {
+    "name": "hotCueUp",
+    "kind": "method"
+  },
+  {
+    "name": "beginHotCueCall",
+    "kind": "method"
+  },
+  {
+    "name": "endHotCueCall",
+    "kind": "method"
+  },
+  {
+    "name": "clearHotCue",
+    "kind": "method"
+  },
+  {
+    "name": "clearAllHotCues",
+    "kind": "method"
+  },
+  {
+    "name": "saveMemoryCue",
+    "kind": "method"
+  },
+  {
+    "name": "callMemoryCue",
+    "kind": "method"
+  },
+  {
+    "name": "callMemoryButton",
+    "kind": "method"
+  },
+  {
+    "name": "deleteMemoryCue",
+    "kind": "method"
+  },
+  {
+    "name": "setHotCueAutoLoad",
+    "kind": "method"
+  },
+  {
+    "name": "aHotCue",
+    "kind": "get"
+  },
+  {
+    "name": "setHotCueStore",
+    "kind": "method"
+  },
+  {
+    "name": "hotCueKey",
+    "kind": "method"
+  },
+  {
+    "name": "readStoredHotCues",
+    "kind": "method"
+  },
+  {
+    "name": "saveHotCues",
+    "kind": "method"
+  },
+  {
+    "name": "restoreHotCues",
+    "kind": "method"
+  },
+  {
+    "name": "setJogMode",
+    "kind": "method"
+  },
+  {
+    "name": "toggleJogMode",
+    "kind": "method"
+  },
+  {
+    "name": "setVinylSpeedAdjust",
+    "kind": "method"
+  },
+  {
+    "name": "setVinylSpeedAdjustMode",
+    "kind": "method"
+  },
+  {
+    "name": "setJogTension",
+    "kind": "method"
+  },
+  {
+    "name": "touchJog",
+    "kind": "method"
+  },
+  {
+    "name": "rotateJog",
+    "kind": "method"
+  },
+  {
+    "name": "releaseJog",
+    "kind": "method"
+  },
+  {
+    "name": "setSlip",
+    "kind": "method"
+  },
+  {
+    "name": "toggleSlip",
+    "kind": "method"
+  },
+  {
+    "name": "slipLines",
+    "kind": "method"
+  },
+  {
+    "name": "setDirectionLever",
+    "kind": "method"
+  },
+  {
+    "name": "setReverse",
+    "kind": "method"
+  },
+  {
+    "name": "toggleReverse",
+    "kind": "method"
+  },
+  {
+    "name": "instantDoublesFrom",
+    "kind": "method"
+  },
+  {
+    "name": "engageActiveLoop",
+    "kind": "method"
+  },
+  {
+    "name": "endOfTrack",
+    "kind": "method"
+  },
+  {
+    "name": "startEmergencyLoop",
+    "kind": "method"
+  },
+  {
+    "name": "advance",
+    "kind": "method"
+  },
+  {
+    "name": "state",
+    "kind": "method"
+  }
+]

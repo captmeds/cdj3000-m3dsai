@@ -30,3 +30,16 @@ The reusable payment link `plink_1UTTO7ILail2UiuzUHyWBdBS` is deactivated and no
 228 local unit tests and Chromium/WebKit browser checks cover legacy access, expiration, CSRF, price contract, forged returns/signatures, duplicate/late/canceled events and responsive signup. Provider responses are mocked in unit tests; they are not a completed live payment or a sandbox renewal test. Live Checkout creation is verified separately without submitting payment.
 
 Disable APP_BILLING_ENABLED to restore free app access; preserve grandfathering and membership tables. Disabling access enforcement does not cancel Stripe subscriptions. Do not roll back to code that lacks billing management after accepting subscribers. Never delete the one-time marker or rerun launch with a fresh marker.
+
+## Disposable CI fixtures after integration
+
+CI's local Worker setup explicitly applies migration 009 after base schema/migrations 003–008
+and before browser-created registrations. This initializes the permanent launch marker in that
+local test database; later registrations are not automatically grandfathered. This is a local
+fixture step, not a production build/deploy migration.
+
+`e2e_phone.py` explicitly classifies only its generated legacy-phone fixture as grandfathered
+before testing the pre-existing account's phone requirement. This preserves its original phone
+assertions without giving arbitrary new registrations free access. `e2e_app_subscription.py`
+retains its separate temporary HTTPS Worker/database: it seeds an old account, applies migration
+009 once, then seeds new and paid accounts and verifies their distinct access outcomes.
