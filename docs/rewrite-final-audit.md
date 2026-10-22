@@ -1,6 +1,6 @@
-# Full replacement audit — integration in progress
+# Full replacement audit — provenance review complete, regression gate running
 
-The notice is retained until the final engine, deck, interface and asset integration passes. This is an
+The Dinkum notice remains during the final integrated regression gate. The independent provenance review at `9f228a2` identifies no known remaining Dinkum implementation or imported artwork; see `rewrite-independent-audit.md` and its complete hashed inventory. This is an
 engineering provenance record, not an assertion that token similarity alone establishes authorship.
 
 ## Imported surface
@@ -27,9 +27,9 @@ codec libraries remain separately licensed and their notices remain.
 | core/settings.js | S5c `8f41b07`; seven methods replaced again after this audit |
 | core/mixer.js | S5d original replacement activated `7042355`; microphone serializer reviewed again below |
 | audio/effects.js | S5e/f `4989e33`, `186d2b7`; original effects modules and sample-clock memory worklet |
-| core/deck.js | Isolated writer replacement and regressions pending integration |
-| audio/engine.js, audio/worklet/deck-processor.js | Isolated writer replacement and regressions pending integration |
-| ui/app.js, deck-panel.js, mixer-panel.js, styles.css | Isolated writer replacement, native regressions and asset review pending integration |
+| core/deck.js | Isolated writer `64c80ab` / integrated `c4e4446`, boundary refinement `35c70cf`; `rewrite-deck.md`, 3,812 recorded states |
+| audio/engine.js, audio/worklet/deck-processor.js | Isolated writer `fb6a8c5` / integrated `b8a93c9`, timing/routing/stream follow-ups through `bb69b32`; `rewrite-engine.md` |
+| ui/app.js, deck-panel.js, mixer-panel.js, styles.css | Isolated writer `964b632` / integrated `856acaa`, native clock/quality/cue follow-ups through `9f228a2`; `rewrite-interface.md` |
 
 S2/S3 were not strict isolated clean-room work. Their earlier labels are retained as history, not
 upgraded retrospectively. Later replacements use independent manuals/public behavior and preserve
@@ -53,16 +53,21 @@ The 176 existing unit entries pass, with no skips, including every settings/mixe
 Root had already seen the S3 current replacement source while checking provenance, including the
 HelperPool state initialization; this is an exposure disclosure, not a claim of isolation. A failed
 runtime probe also displayed one current settings binding line in a stack trace. No legacy method
-body was opened as a template for the audit corrections. The three remaining major writers receive
-no parent source history and use separate worktrees.
+body was opened as a template for the audit corrections. The three major replacement writers received
+no parent source history and used separate worktrees. Fresh residual target-body-isolated replacements (`22e99d`, integrated `17f2a7f`) resolve the earlier S2/S3 executable-range findings; their exact exposure and recording basis are in `rewrite-residual-contracts.md`.
 
 ## Assets and static files
 
 The original app icons/favicon were replaced by owner branding in `c7e9825`. Later `brand/` assets are
-owner-supplied logos or separately introduced wallpaper assets. The old `og-image.png` remained from
-the imported mirror and requires replacement, independent of source attribution. The interface lane
-owns this replacement and bootstrap HTML review. Robots, sitemap, manifest and headers have S1
+owner-supplied logos or separately introduced wallpaper assets. The old imported `og-image.png` was replaced by the interface lane with freshly rendered original `brand/djpro3000-share.svg` geometry; bootstrap HTML was also independently rewritten. The reviewer mechanically checked decoded embedded image payloads as well as file blobs. Robots, sitemap, manifest and headers have S1
 replacement evidence; proprietary licence, release metadata and product documentation are M3DS text.
 
-Final source hashes, remaining overlap dispositions, full regression results and the notice decision
-will be recorded after integration. No zero-percent claim is made by this checkpoint.
+## Integrated engineering finding
+
+The read-only review in `rewrite-independent-audit.md` covers every imported path, all 200 shipped public files, cross-path source/asset blobs and embedded images. Only three intentionally retained separately licensed vendor bundles match original imported blobs. No complete function of 40 or more tokens matches across any old/current JavaScript path. All 1,499 overlapping lexical windows in 13 files have explicit provenance dispositions; these counts are not a percentage or evidence that common public data needs cosmetic changes.
+
+On the combined replacement, exposure, recording and inventory evidence, no known inherited Dinkum implementation or imported artwork remains identified. This is an engineering finding, not legal certification or a claim that the application contains no third-party code. Historical S2/S3 exposure and corrected overclaims remain disclosed. The Dinkum section will be removed after final integrated functional validation; codec notices remain.
+
+## Final validation gate
+
+At integrated source `9f228a2`, all unit files and the production build pass. The complete serialized Chromium/WebKit browser matrix is running against that immutable build. Final counts, failures/fixes and the notice decision will be appended once this run completes. No production deployment is established by this checkpoint.
