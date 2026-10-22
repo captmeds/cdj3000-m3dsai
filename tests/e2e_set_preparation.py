@@ -123,7 +123,13 @@ with sync_playwright() as p:
    page.reload();page.wait_for_function('window.__cdj?.performanceView?.opened && document.querySelectorAll(".perf-track-row").length===2')
    assert page.evaluate('__cdj.performanceView.session.queue')==saved_queue
    assert page.get_by_label('Minimum set BPM',exact=True).input_value()=='123' and page.get_by_label('Set key',exact=True).input_value()=='8A'
-   assert page.evaluate('__cdj.rig.decks.every(d=>!d.playing && !d.loaded) && !__cdj.engine.ready && deviceReads===0 && __cdj.performanceView.preview.source===null')
+   # Graph readiness is structural at boot; cold recall must leave the real clock stopped.
+   def recalled_cold_state():return page.evaluate('''()=>({decks:__cdj.rig.decks.map(d=>({loaded:d.loaded,playing:d.playing})),ready:__cdj.engine.ready,contextState:__cdj.engine.ctx?.state,audioTime:__cdj.engine.ctx?.currentTime,audioRequested:__cdj.engine.audioRequested,outputEdges:__cdj.engine.outputGates.size,samplerReady:__cdj.samplerRack?.audio.ready,deviceReads,previewActive:__cdj.performanceView.preview.source!==null})''')
+   cold=recalled_cold_state()
+   assert all(not d['playing'] and not d['loaded'] for d in cold['decks']) and cold['contextState']=='suspended' and cold['audioRequested'] is False and cold['outputEdges']==0 and cold['samplerReady'] is False and cold['deviceReads']==0 and cold['previewActive'] is False,(browser_name,w,h,'metadata recall cold state',cold)
+   page.wait_for_timeout(250)
+   settled_cold=recalled_cold_state()
+   assert settled_cold==cold,(browser_name,w,h,'metadata recall clock/state changed while idle',cold,settled_cold)
    assert row('Reconnect.wav').locator('[data-load=A]').is_disabled() and 'RECONNECT AUDIO' in row('Reconnect.wav').inner_text()
    # Metadata-only recall requires an explicit reconnect of the original audio.
    page.get_by_label('Add performance tracks',exact=True).set_input_files(str(LOOSE));assert not row('Reconnect.wav').locator('[data-load=A]').is_disabled()
