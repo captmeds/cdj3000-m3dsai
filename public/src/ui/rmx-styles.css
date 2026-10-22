@@ -124,3 +124,5 @@
 .rmx-loop { display: flex; align-items: center; gap: 6px; margin-left: auto; }
 /* Current original M3DS control kit integration. */
 .rmx1000{display:block;padding:0;border:0;border-radius:0;overflow:visible;box-shadow:none;background:transparent;height:480px}.rmx-chassis{display:block}.rmx1000 .knob{min-width:0;padding:0;gap:3px}.rmx1000 .knob-pointer{background:none}.rmx1000 .btn{min-width:0;min-height:0;margin:0;gap:0}.rmx1000 .rmx-switch-body{min-width:0;min-height:0}.rmx1000 .slider{margin:0}
+/* Local bank and routing controls occupy a measured strip below the hardware face. */
+.rmx1000{height:490px}.rmx-route{position:absolute;left:10px;right:10px;top:448px;min-height:32px;display:flex;align-items:center;gap:10px;padding:3px 8px;background:#12252d;border:1px solid #536b77;border-radius:5px;font-size:11px}.rmx-route>span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rmx-route>button{flex:none;font-size:11px;line-height:1.2;padding:5px 9px;min-height:25px;touch-action:manipulation}
