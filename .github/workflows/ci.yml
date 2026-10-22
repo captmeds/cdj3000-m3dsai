@@ -16,7 +16,7 @@ jobs:
       matrix:
         browser-group: [core, performance]
     name: test (${{ matrix.browser-group }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 65
     steps:
       - uses: actions/checkout@v4
@@ -39,9 +39,21 @@ jobs:
         with:
           python-version: '3.12'
       - name: Playwright (python) + ffmpeg
+        timeout-minutes: 8
         run: |
           pip install playwright==1.58.0
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          # Apply to Playwright's later --with-deps install as well. Keep apt
+          # output visible so a stalled mirror is diagnosable before the job cap.
+          printf '%s\n' 'Acquire::Retries "2";' 'Acquire::http::Timeout "30";' 'Acquire::https::Timeout "30";' | sudo tee /etc/apt/apt.conf.d/80-ci-network
+          # The Azure mirror can trickle bytes indefinitely despite socket timeouts.
+          # Hosted runners also use mirror+file:/etc/apt/apt-mirrors.txt.
+          for source in /etc/apt/sources.list /etc/apt/sources.list.d/*.list /etc/apt/sources.list.d/*.sources /etc/apt/*mirrors*.txt; do
+            if [ -f "$source" ]; then
+              sudo sed -E -i 's|https?://azure.archive.ubuntu.com/ubuntu|https://archive.ubuntu.com/ubuntu|g' "$source"
+            fi
+          done
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
       - name: Cache Playwright browsers
         uses: actions/cache@v4
         with:
