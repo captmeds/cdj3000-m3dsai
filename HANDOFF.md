@@ -1,6 +1,15 @@
 # HANDOFF: PRODJ3000 / prodj3000.m3dsai.com (to Codex)
 
 
+## Stripe sandbox monthly upgrade validated — 2026-10-23
+
+- Completed actual Stripe sandbox Checkout at US$3/month with an official test card, then processed real signed invoice.paid and checkout.session.completed events through an isolated localhost Worker/local D1. Both callbacks200; no paid state was manually seeded. Stripe authoritative readback: checkout paid, invoice paid/300 US cents/USD, recurring month/count1, livemode=false.
+- New non-grandfathered account was restricted before payment. After webhook, app access became paid/full with no free-session deadline. Recording, sampler/IGNITE, EFX/RMX, Performance, cloud music, headphone setup, multiplayer, MIDI and rekordbox controllers/buttons and server flags unlocked. Native recording downloaded3.024s stereo16-bit WAV,533480 bytes, RMS0.0369/peak0.0521 from a generated local test tone.
+- Sandbox cancellation webhook restored free mode and recording/tool locks. Test subscription canceled, customer deleted, price/product archived. Copied test credentials/browser profile removed; original Stripe CLI credentials untouched.
+- Production accepts only live Stripe events/prices. For this run only, checkout/webhook mode checks used a guarded localhost-only sandbox adapter plus test credentials, with310 passing Node tests. Adapter patch saved privately, then removed from repository; no runtime code/config/key/deployment change. Production-source unit rerun recorded separately alongside evidence.
+- The available CLI sandbox is a different Stripe account from the recorded live merchant. This verifies real-provider sandbox payment→webhook→unlock→working recording, not a live production charge or the production merchant's webhook delivery. Existing production accounts, billing and paid-storage policy unchanged.
+- Evidence/report/audio/screenshots: `/Users/neo/.codex/private/prodj-stripe-upgrade-1792759693/`. Test method follows official Stripe sandbox guidance. Local HTTPS harness initially needed its request client to accept the generated localhost certificate; fixed in the harness and resumed the same paid sandbox session, without submitting a second payment.
+
 ## Authenticated production access validation — 2026-10-23
 
 - New disposable production account was provisioned directly with verified test-only identity; actual browser credential sign-in exercised the live v0.3.0 site. No registration/verification email, CRM contact, payment or cloud audio upload was created. No deployment/code change was needed.
