@@ -123,3 +123,10 @@ body:is(.phone-portrait,.sampler-landscape) .sampler-hardware :is(.djs-note,.ign
 .djs-hardware .djs-track-grid .djs-button{height:auto;min-height:46px;max-width:none}
 .djs-hardware .djs-screen>.djs-row{margin-bottom:0;margin-top:16px}
 .ignite-hardware .knob-dial{background:radial-gradient(circle,#24262b 0 59%,#131518 60% 65%,transparent 66%),repeating-conic-gradient(#101114 0deg 7deg,#41444a 8deg 11deg,#15171a 12deg 18deg)}
+/* Hardware orientation: effects on the left, screen and sample bank on the right. */
+body:not(.phone-portrait):not(.sampler-landscape) .ignite-hardware .ignite-header{grid-template-columns:1fr 315px}
+body:not(.phone-portrait):not(.sampler-landscape) .ignite-hardware .ignite-screen{grid-column:2;grid-row:1}
+body:not(.phone-portrait):not(.sampler-landscape) .ignite-hardware .ignite-global{grid-column:1;grid-row:1}
+body:not(.phone-portrait):not(.sampler-landscape) .ignite-hardware .ignite-main{grid-template-columns:1fr 350px}
+body:not(.phone-portrait):not(.sampler-landscape) .ignite-hardware .ignite-sampler{grid-column:2;grid-row:1}
+body:not(.phone-portrait):not(.sampler-landscape) .ignite-hardware .ignite-effects{grid-column:1;grid-row:1}
