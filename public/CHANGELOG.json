@@ -3,12 +3,20 @@
   "entries": [
     {
       "date": "2026-10-23",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "title": "Visible application ownership and library licences",
       "changed": [
         "Footer, About and account pages clearly identify original application code as proprietary to M3DS AI, with all rights reserved.",
         "Separate third-party library copyrights and licences remain available to users.",
         "Verified the exact FLAC package and added complete MIT, BSD, codec-parser LGPL and puff notices with pinned source references."
+      ]
+    },
+    {
+      "date": "2026-10-23",
+      "version": "0.2.1",
+      "title": "Auto Cue activation feedback",
+      "changed": [
+        "Auto Cue displays its enabled light, accessible pressed state, state/level tooltip and ON/OFF status confirmation."
       ]
     },
     {
