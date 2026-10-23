@@ -1,6 +1,6 @@
 # PR 50 self-hosted CI
 
-The owner-approved GitHub Actions budget remains USD10/month with Stop usage enabled. It is exhausted. PR50 uses the dedicated `cdj-pr50-linux-x64` label; other CI retains its hosted configuration. The four existing matrix jobs, every test, viewport, assertion and golden hash are retained. Only dependency provisioning uses the preinstalled image.
+The owner-approved GitHub Actions budget remains USD10/month with Stop usage enabled. It is exhausted. PR50 uses the dedicated `cdj-pr50-linux-x64` label; other CI retains its hosted configuration. The four matrix jobs cover all69 current browser files (core25/24, performance10/10); every test, viewport, assertion and golden hash are retained. Only dependency provisioning uses the preinstalled image.
 
 The Mac runs Lima2.2.1 with a VZ Ubuntu24.04.5 VM. Four ephemeral repository-scoped runners execute in separate x86 Ubuntu24.04 containers through the already installed Rosetta. Their filesystems, localhost ports and temporary paths are separate. Limits are two CPUs,3500MiB memory and1GiB shared memory each, within an eight-CPU/16GiB VM. Jobs receive no Mac or guest home-folder mounts, Docker socket, forwarded SSH agent or published service ports. The VM mounts Apple's Rosetta implementation read-only; this does not expose personal files.
 

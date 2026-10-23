@@ -1,7 +1,9 @@
 // Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 // Original patch controller using observed public mixer and audio-bus contracts.
+import {awaitPowerStep} from './power-step.js';
+import {effectClock} from './effect-clock.js';
 export class RigPatch {
- constructor(app,djs,ignite){this.app=app;this.djs=djs;this.ignite=ignite;this.poweredOff=false;this.disconnected=false;}
+ constructor(app,djs,ignite){this.app=app;this.djs=djs;this.ignite=ignite;this.poweredOff=false;this.disconnected=false;this.powerListeners=new Set();}
  connect(audio){
   this.disconnected=false;
   const {rig,engine,efx,rmx}=this.app,m=rig.mixer;
@@ -17,20 +19,36 @@ export class RigPatch {
   audio?.setConnected(true);this.tick();return this.describe();
  }
  disconnect(audio){this.app.samplerRack?.master?.set(false);this.disconnected=true;const m=this.app.rig.mixer;m.setInsert(false);m.setInsertSendLevel(0);m.channels[2].setInputSource('DIGITAL');this.djs.syncOn=false;this.ignite.bpmMode='TAP';this.app.efx.bpmMode='TAP';this.app.rmx.bpmMode='TAP';audio?.setConnected(false);return this.describe();}
- async powerOn(audio){this.poweredOff=false;const ready=audio.ready;await audio.ensure();
-  // A resumed worklet graph must not synchronously re-enter the native input
-  // dispatch that woke it. Initial setup still runs in the first user gesture.
-  if(ready&&this.app.engine.ctx.state==='suspended')await new Promise(resolve=>setTimeout(resolve,0));
-  await this.app.engine.ctx.resume();}
+ watchPower(listener){this.powerListeners.add(listener);return()=>this.powerListeners.delete(listener);}
+ notifyPower(){for(const listener of this.powerListeners)listener();}
+ async powerOn(audio){
+  const ready=audio.ready,generation=this.powerGeneration=(this.powerGeneration||0)+1;
+  this.poweredOff=false;this.app.engine.requestAudio?.();this.notifyPower();
+  const current=()=>!this.poweredOff&&generation===this.powerGeneration;
+  const cancel=()=>{if(this.poweredOff){if(this.app.engine.inputsPaused===false)this.app.engine.pauseInputs?.();if(this.app.engine.ctx?.state==='running')this.app.engine.ctx.suspend().catch(()=>{});}};
+  const step=operation=>awaitPowerStep(this,current,operation,cancel);
+  if(!ready){
+   // Keep initial resume in the first ensure continuation while retaining the
+   // generation/cancellation guard across both native promises.
+   if(!await step(async()=>{await audio.ensure();if(current())await this.app.engine.ctx.resume();else cancel();}))return false;
+  }else{
+   if(!await step(()=>audio.ensure()))return false;
+   if(this.app.engine.ctx.state==='suspended'&&!await step(()=>new Promise(resolve=>setTimeout(resolve,0))))return false;
+   if(!await step(()=>this.app.engine.ctx.resume()))return false;
+  }
+  if(!await step(()=>this.app.engine.resumeInputs?.()))return false;
+  return true;
+ }
  async powerOff(audio){
-  await this.app.samplerRack?.recorder?.stop();this.poweredOff=true;
+  const generation=this.powerGeneration=(this.powerGeneration||0)+1;this.poweredOff=true;this.app.engine.pauseInputs?.();this.notifyPower();
+  await this.app.samplerRack?.recorder?.stop();if(generation!==this.powerGeneration)return;
   const {rig,rmx,engine}=this.app;rig.stopAll();this.djs.heldPads.clear();this.djs.repeatCursors.clear();this.djs.stop();audio.midi?.stop();audio.stopCapture?.();
   for(const key of ['rolls','rollOwners','heldRolls','cursors','replayCursors'])this.ignite[key].clear();
   this.ignite.hold=false;this.ignite.overdub=false;this.ignite.overdubStart=null;this.ignite.releasing=false;
   for(let i=0;i<4;i++){this.ignite.slots[i].playing=false;if(audio.ready)audio.event('ignite',{type:'stop',slot:`ignite-${i}`,time:engine.ctx.currentTime});}
   rmx.releasePad();rmx.padTouch=false;rmx.heldPos=null;rmx.hold=false;rmx.overdub='OFF';rmx.events.push({type:'odStop'});
   for(const track of audio.micStream?.getTracks()||[])track.stop();audio.micStream=null;audio.micSource=null;
-  if(engine.ctx){if(!engine.ready)await engine.init();await engine.ctx.suspend();}
+  if(engine.ctx){if(!engine.ready)await engine.init();if(engine.ctx.state!=='suspended')await engine.ctx.suspend();}
  }
  tick(){
   const {rig,efx,rmx,engine}=this.app,master=rig.masterDeck;
@@ -39,8 +57,7 @@ export class RigPatch {
   if(this.poweredOff){if(rig.deckA?.playing||rig.deckB?.playing)rig.stopAll();if(this.djs.playing)this.djs.stop();return;}
   if(this.disconnected)return;
   // A standalone sampler can supply tempo while both decks are stopped.
-  const sampler=this.app.samplerRack?.master?.enabled||(this.djs.playing&&!master?.playing);
-  const bpm=sampler?this.djs.bpm:master?.bpm;
+  const {sampler,bpm}=effectClock(rig,this.app.samplerRack||{djs:this.djs});
   if(!(bpm>0))return;
   const now=engine.ctx?.currentTime||0,grid=engine.ready?engine.gridState():{};
   const phase=sampler?((this.djs.clock.beatAt(now)%1)+1)%1:master?.playing&&grid.available?grid.beatPhase:undefined;

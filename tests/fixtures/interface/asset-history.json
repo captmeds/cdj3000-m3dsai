@@ -1,0 +1,154 @@
+[
+  {
+    "path": "public/apple-touch-icon.png",
+    "last_commit": "c7e9825 v5: new transparent DJ logo on auth pages, favicon, app icons, header"
+  },
+  {
+    "path": "public/brand/decksociety/decksociety-logo.png",
+    "last_commit": "537f7c7 Deck Society wallpaper (owner's logo) as default: 1920/3840/portrait WebP+JPG, trimmed logo PNG/WebP, picker entry; saved choices kept; tests x15, e2e_wallpaper_decksociety"
+  },
+  {
+    "path": "public/brand/decksociety/decksociety-logo.webp",
+    "last_commit": "537f7c7 Deck Society wallpaper (owner's logo) as default: 1920/3840/portrait WebP+JPG, trimmed logo PNG/WebP, picker entry; saved choices kept; tests x15, e2e_wallpaper_decksociety"
+  },
+  {
+    "path": "public/brand/decksociety/ds-tile.png",
+    "last_commit": "1a38433 Deck Society watermark tilted -15deg; v0.0.68"
+  },
+  {
+    "path": "public/brand/decksociety/ds-tile.webp",
+    "last_commit": "1a38433 Deck Society watermark tilted -15deg; v0.0.68"
+  },
+  {
+    "path": "public/brand/djpro3000-share.svg",
+    "last_commit": "new independent asset"
+  },
+  {
+    "path": "public/brand/m3dsai-dj-logo-160.png",
+    "last_commit": "c7e9825 v5: new transparent DJ logo on auth pages, favicon, app icons, header"
+  },
+  {
+    "path": "public/brand/m3dsai-dj-logo-160.webp",
+    "last_commit": "c7e9825 v5: new transparent DJ logo on auth pages, favicon, app icons, header"
+  },
+  {
+    "path": "public/brand/m3dsai-dj-logo-320.png",
+    "last_commit": "c7e9825 v5: new transparent DJ logo on auth pages, favicon, app icons, header"
+  },
+  {
+    "path": "public/brand/m3dsai-dj-logo-320.webp",
+    "last_commit": "c7e9825 v5: new transparent DJ logo on auth pages, favicon, app icons, header"
+  },
+  {
+    "path": "public/brand/m3dsai-dj-logo-hdr-36.png",
+    "last_commit": "c7e9825 v5: new transparent DJ logo on auth pages, favicon, app icons, header"
+  },
+  {
+    "path": "public/brand/m3dsai-dj-logo-hdr-72.png",
+    "last_commit": "c7e9825 v5: new transparent DJ logo on auth pages, favicon, app icons, header"
+  },
+  {
+    "path": "public/brand/m3dsai-logo-160.png",
+    "last_commit": "bcc78c0 v4: M3DS AI copyright line, password reset (relay-gated), logo on auth pages"
+  },
+  {
+    "path": "public/brand/m3dsai-logo-160.webp",
+    "last_commit": "bcc78c0 v4: M3DS AI copyright line, password reset (relay-gated), logo on auth pages"
+  },
+  {
+    "path": "public/brand/m3dsai-logo-320.png",
+    "last_commit": "bcc78c0 v4: M3DS AI copyright line, password reset (relay-gated), logo on auth pages"
+  },
+  {
+    "path": "public/brand/m3dsai-logo-320.webp",
+    "last_commit": "bcc78c0 v4: M3DS AI copyright line, password reset (relay-gated), logo on auth pages"
+  },
+  {
+    "path": "public/brand/wallpaper/thumb-astro.webp",
+    "last_commit": "951e568 Wallpaper picker under HELP: None/Astronaut DJ (default)/Club Crowd/upload own (IndexedDB, client-side downscale, never uploaded), DIM slider; WebP+JPEG 2560/1280; tests/e2e_wallpaper; v0.0.48; rollback dd913fff-56a7-4f43-893e-1b463244a333"
+  },
+  {
+    "path": "public/brand/wallpaper/thumb-crowd.webp",
+    "last_commit": "951e568 Wallpaper picker under HELP: None/Astronaut DJ (default)/Club Crowd/upload own (IndexedDB, client-side downscale, never uploaded), DIM slider; WebP+JPEG 2560/1280; tests/e2e_wallpaper; v0.0.48; rollback dd913fff-56a7-4f43-893e-1b463244a333"
+  },
+  {
+    "path": "public/brand/wallpaper/thumb-decksociety.webp",
+    "last_commit": "537f7c7 Deck Society wallpaper (owner's logo) as default: 1920/3840/portrait WebP+JPG, trimmed logo PNG/WebP, picker entry; saved choices kept; tests x15, e2e_wallpaper_decksociety"
+  },
+  {
+    "path": "public/brand/wallpaper/tile-m3dsai.svg",
+    "last_commit": "2e5e3ec feat: tile the M3DS AI logo across the website by default"
+  },
+  {
+    "path": "public/brand/wallpaper/wall-astro-1280.jpg",
+    "last_commit": "951e568 Wallpaper picker under HELP: None/Astronaut DJ (default)/Club Crowd/upload own (IndexedDB, client-side downscale, never uploaded), DIM slider; WebP+JPEG 2560/1280; tests/e2e_wallpaper; v0.0.48; rollback dd913fff-56a7-4f43-893e-1b463244a333"
+  },
+  {
+    "path": "public/brand/wallpaper/wall-astro-1280.webp",
+    "last_commit": "951e568 Wallpaper picker under HELP: None/Astronaut DJ (default)/Club Crowd/upload own (IndexedDB, client-side downscale, never uploaded), DIM slider; WebP+JPEG 2560/1280; tests/e2e_wallpaper; v0.0.48; rollback dd913fff-56a7-4f43-893e-1b463244a333"
+  },
+  {
+    "path": "public/brand/wallpaper/wall-astro-2560.jpg",
+    "last_commit": "951e568 Wallpaper picker under HELP: None/Astronaut DJ (default)/Club Crowd/upload own (IndexedDB, client-side downscale, never uploaded), DIM slider; WebP+JPEG 2560/1280; tests/e2e_wallpaper; v0.0.48; rollback dd913fff-56a7-4f43-893e-1b463244a333"
+  },
+  {
+    "path": "public/brand/wallpaper/wall-astro-2560.webp",
+    "last_commit": "951e568 Wallpaper picker under HELP: None/Astronaut DJ (default)/Club Crowd/upload own (IndexedDB, client-side downscale, never uploaded), DIM slider; WebP+JPEG 2560/1280; tests/e2e_wallpaper; v0.0.48; rollback dd913fff-56a7-4f43-893e-1b463244a333"
+  },
+  {
+    "path": "public/brand/wallpaper/wall-crowd-1280.jpg",
+    "last_commit": "951e568 Wallpaper picker under HELP: None/Astronaut DJ (default)/Club Crowd/upload own (IndexedDB, client-side downscale, never uploaded), DIM slider; WebP+JPEG 2560/1280; tests/e2e_wallpaper; v0.0.48; rollback dd913fff-56a7-4f43-893e-1b463244a333"
+  },
+  {
+    "path": "public/brand/wallpaper/wall-crowd-1280.webp",
+    "last_commit": "951e568 Wallpaper picker under HELP: None/Astronaut DJ (default)/Club Crowd/upload own (IndexedDB, client-side downscale, never uploaded), DIM slider; WebP+JPEG 2560/1280; tests/e2e_wallpaper; v0.0.48; rollback dd913fff-56a7-4f43-893e-1b463244a333"
+  },
+  {
+    "path": "public/brand/wallpaper/wall-crowd-2560.jpg",
+    "last_commit": "951e568 Wallpaper picker under HELP: None/Astronaut DJ (default)/Club Crowd/upload own (IndexedDB, client-side downscale, never uploaded), DIM slider; WebP+JPEG 2560/1280; tests/e2e_wallpaper; v0.0.48; rollback dd913fff-56a7-4f43-893e-1b463244a333"
+  },
+  {
+    "path": "public/brand/wallpaper/wall-crowd-2560.webp",
+    "last_commit": "951e568 Wallpaper picker under HELP: None/Astronaut DJ (default)/Club Crowd/upload own (IndexedDB, client-side downscale, never uploaded), DIM slider; WebP+JPEG 2560/1280; tests/e2e_wallpaper; v0.0.48; rollback dd913fff-56a7-4f43-893e-1b463244a333"
+  },
+  {
+    "path": "public/brand/wallpaper/wall-decksociety-1920.jpg",
+    "last_commit": "537f7c7 Deck Society wallpaper (owner's logo) as default: 1920/3840/portrait WebP+JPG, trimmed logo PNG/WebP, picker entry; saved choices kept; tests x15, e2e_wallpaper_decksociety"
+  },
+  {
+    "path": "public/brand/wallpaper/wall-decksociety-1920.webp",
+    "last_commit": "537f7c7 Deck Society wallpaper (owner's logo) as default: 1920/3840/portrait WebP+JPG, trimmed logo PNG/WebP, picker entry; saved choices kept; tests x15, e2e_wallpaper_decksociety"
+  },
+  {
+    "path": "public/brand/wallpaper/wall-decksociety-3840.jpg",
+    "last_commit": "537f7c7 Deck Society wallpaper (owner's logo) as default: 1920/3840/portrait WebP+JPG, trimmed logo PNG/WebP, picker entry; saved choices kept; tests x15, e2e_wallpaper_decksociety"
+  },
+  {
+    "path": "public/brand/wallpaper/wall-decksociety-3840.webp",
+    "last_commit": "537f7c7 Deck Society wallpaper (owner's logo) as default: 1920/3840/portrait WebP+JPG, trimmed logo PNG/WebP, picker entry; saved choices kept; tests x15, e2e_wallpaper_decksociety"
+  },
+  {
+    "path": "public/brand/wallpaper/wall-decksociety-portrait.jpg",
+    "last_commit": "537f7c7 Deck Society wallpaper (owner's logo) as default: 1920/3840/portrait WebP+JPG, trimmed logo PNG/WebP, picker entry; saved choices kept; tests x15, e2e_wallpaper_decksociety"
+  },
+  {
+    "path": "public/brand/wallpaper/wall-decksociety-portrait.webp",
+    "last_commit": "537f7c7 Deck Society wallpaper (owner's logo) as default: 1920/3840/portrait WebP+JPG, trimmed logo PNG/WebP, picker entry; saved choices kept; tests x15, e2e_wallpaper_decksociety"
+  },
+  {
+    "path": "public/favicon-32.png",
+    "last_commit": "c7e9825 v5: new transparent DJ logo on auth pages, favicon, app icons, header"
+  },
+  {
+    "path": "public/favicon.svg",
+    "last_commit": "6bec60d DJPRO3000 rename, AlphaTheta disclaimer (footer + HELP \u203a About), THIRD-PARTY-NOTICES.md, version.json owner M3DS AI, manuals link to official AlphaTheta pages (PDFs removed, old URLs 301), WhatsApp number mandatory and server-enforced (no WhatsApp codes); CI runs e2e_phone against wrangler dev; v0.0.54"
+  },
+  {
+    "path": "public/icon-512.png",
+    "last_commit": "c7e9825 v5: new transparent DJ logo on auth pages, favicon, app icons, header"
+  },
+  {
+    "path": "public/og-image.png",
+    "last_commit": "bf9979e Rebrand to m3DS ai, support contact, registration gate (Worker + D1), CRM push hook"
+  }
+]

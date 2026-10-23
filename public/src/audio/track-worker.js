@@ -46,17 +46,12 @@ const blockSender = (track) => (i, data) => toWorklet({ type: 'blocks', id: trac
 // the one right after it; otherwise it restarts at the wanted block.
 class Stream {
   constructor(track, source) {
-    this.track = track;
-    this.source = source;
-    this.meta = { frames: source.frames, rate: source.rate, channels: source.channels };
+    Object.assign(this, { track, source });
+    this.meta = Object.fromEntries(['frames', 'rate', 'channels'].map(key => [key, source[key]]));
     this.count = blockCount(source.frames);
     this.want = [];
-    this.wanted = new Set();
-    this.posted = new Set();
-    this.cursor = null;
-    this.filling = false;
-    this.closed = false;
-    this.ready = false;
+    for (const key of ['wanted', 'posted']) this[key] = new Set();
+    Object.assign(this, { cursor: null, filling: false, closed: false, ready: false });
   }
 
   setWant(list) {

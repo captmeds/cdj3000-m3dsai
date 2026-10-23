@@ -13,7 +13,7 @@ parsed=urllib.parse.urlparse(BASE)
 assert parsed.hostname=='localhost' and parsed.scheme=='https','Fixture accounts are local-only'
 local_tls=ssl._create_unverified_context() # Generated localhost dev certificate only.
 def sql(query):return d1_sql(query,persist_to=state)
-for file in ['schema.sql','migrate-003.sql','migrate-004.sql','migrate-005.sql','migrate-006.sql','migrate-007.sql']:
+for file in ['schema.sql','migrate-003.sql','migrate-004.sql','migrate-005.sql','migrate-006.sql','migrate-007.sql','migrate-008.sql']:
  sql('\n'.join(line for line in (ROOT/file).read_text().splitlines() if not line.lstrip().startswith('--')))
 fixture=state/'music-own-tone.mp3'
 shutil.copyfile(Path(__file__).parent/'fixtures'/'music-tone.mp3',fixture)
@@ -21,6 +21,9 @@ audio=fixture.read_bytes();users=[]
 for i in range(2):
  uid=str(uuid.uuid4());token=secrets.token_hex(32);digest=hashlib.sha256(token.encode()).hexdigest();users.append((uid,token))
  sql(f"INSERT INTO users(id,email,full_name,phone,pw_hash,pw_salt,pw_iter,email_verified_at) VALUES('{uid}','fixture-{uid}@example.invalid','Local Music Fixture','+628123456780{i}','fixture','fixture',100000,CURRENT_TIMESTAMP); INSERT INTO sessions(id_hash,user_id,expires_at) VALUES('{digest}','{uid}',{int(time.time())+86400});")
+# These two existing-account fixtures precede the disposable launch snapshot.
+# No provider calls or paid-storage settings are introduced by membership setup.
+sql('\n'.join(line for line in (ROOT/'migrate-009.sql').read_text().splitlines() if not line.lstrip().startswith('--')))
 def req(path,method='GET',body=None,user=0,origin=BASE,extra=None):
  h={'Cookie':'__Host-m3sess='+users[user][1],'Origin':origin};h.update(extra or {});conn=http.client.HTTPSConnection(parsed.hostname,parsed.port,context=local_tls,timeout=30);conn.request(method,path,body=body,headers=h);r=conn.getresponse();data=r.read();headers={k.lower():v for k,v in r.getheaders()};status=r.status;conn.close();return status,headers,data
 def obj(path='/api/music',**kw):

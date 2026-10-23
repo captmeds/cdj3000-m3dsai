@@ -33,33 +33,28 @@ const monoOf = (planes, n) => (planes.length > 1 ? downmix(planes, n) : planes[0
 
 /** Whole-buffer analysis. */
 export function analysePcm(channels, sampleRate, { overview = 2048, detail = 8192, ...onset } = {}) {
-  const chroma = new ChromaStream(sampleRate);
-  const n = channels[0].length;
-  chroma.push(monoOf(channels, n), n, 0);
-  return {
-    waveform: analyseWaveform(channels, sampleRate, { overview, detail }),
-    grid: detectGrid(channels[0], sampleRate, Object.assign(onsetSettings(sampleRate), onset)),
-    key: detectKey(chroma.part()),
-  };
+  const samples = channels[0].length;
+  const mixed = monoOf(channels, samples);
+  return { waveform: analyseWaveform(channels, sampleRate, { overview, detail }), grid: detectGrid(channels[0], sampleRate, onset), key: detectKey((() => {
+    const stream = new ChromaStream(sampleRate);
+    stream.push(mixed, samples);
+    return stream.part();
+  })()) };
 }
 
 /** Streaming analysis of a track (or a [from,to) segment of it). */
 export class TrackAnalyser {
   constructor({ frames, sampleRate, overview = 2048, detail = 8192, from = 0, to = frames, ...onset }) {
-    this.frames = frames;
-    this.sampleRate = sampleRate;
-    this.options = { overview, detail, onset: Object.assign(onsetSettings(sampleRate), onset) };
-    // Too short for column streaming: keep it and analyse whole at the end.
-    this.short = frames < 2 * Math.max(overview, detail);
-    if (this.short && (from !== 0 || to !== frames)) throw new Error('a track this short is analysed whole');
-    this.kept = null;
-    this.waveform = this.short ? null : new WaveformStream(frames, sampleRate, { overview, detail, from, to });
-    this.grid = new GridStream(this.options.onset, { from, to });
-    this.chroma = new ChromaStream(sampleRate, { from, to });
-    this.start = Math.min(this.grid.start, this.waveform ? this.waveform.start : 0);
-    this.end = Math.min(frames, Math.max(to, this.grid.need(frames)));
-    this.received = this.start;
-  }
+  const config = Object.assign(onsetSettings(sampleRate), onset);
+  Object.assign(this, { frames, sampleRate, options: { overview, detail, onset: config }, short: frames < detail * 2, kept: null });
+  if (this.short && (from !== 0 || to !== frames)) throw new Error("a track this short is analysed whole");
+  this.waveform = new WaveformStream(frames, sampleRate, { overview, detail, from, to });
+  this.grid = new GridStream(config, { from, to });
+  this.chroma = new ChromaStream(sampleRate, { from, to });
+  this.start = Math.min(this.waveform.start, this.grid.start);
+  this.end = Math.min(frames, to + config.hop);
+  this.received = this.start;
+}
 
   push(channels, count, at = this.received) {
     if (!this.short) this.waveform.push(channels, count, at);
@@ -103,40 +98,42 @@ export function mergeAnalysis(parts, { frames, sampleRate, ...onset }) {
 /** One pass: analysis + 16-bit blocks for [from,to) (block-aligned). */
 export class TrackIngest {
   constructor({ frames, sampleRate, channels, emit, keep = () => true, from = 0, to = frames }) {
-    const aligned = (x) => x % BLOCK_FRAMES === 0;
-    if (!aligned(from) || (to !== frames && !aligned(to))) throw new Error('a segment runs from block to block');
-    this.frames = frames;
-    this.channels = channels;
-    this.to = to;
-    this.analyser = new TrackAnalyser({ frames, sampleRate, from, to });
-    this.writer = new BlockWriter(channels, frames, emit, keep);
-    this.writer.seek(from / BLOCK_FRAMES);
-    this.received = this.analyser.start;
-  }
+  if (from % BLOCK_FRAMES || to !== frames && to % BLOCK_FRAMES) throw new Error("a segment runs from block to block");
+  Object.assign(this, { frames, channels, to, analyser: new TrackAnalyser({ frames, sampleRate, from, to }), writer: new BlockWriter(channels, to, emit, keep) });
+  this.writer.seek(from / BLOCK_FRAMES);
+  this.received = this.analyser.start;
+}
 
-  get end() { return this.analyser.end; }
+  get end() {
+  return this.analyser.end;
+}
 
   push(planes, count, at = this.received) {
-    const n = Math.min(count, this.end - at);
-    if (n <= 0) return;
-    this.analyser.push(planes, n, at);
-    const w = this.writer;
-    const skip = w.next - at;
-    if (skip >= 0 && skip < n && w.next < this.to) w.write(planes, Math.min(n - skip, this.to - w.next), skip);
-    if (at + n > this.received) this.received = at + n;
-  }
+  this.analyser.push(planes, count, at);
+  const begin = Math.max(at, this.writer.next);
+  const stop = Math.min(at + count, this.to);
+  if (stop > begin) this.writer.write(planes, stop - begin, begin - at);
+  this.received = Math.max(this.received, at + count);
+}
 
   /** Pad a short decode with silence to the declared length, then flush. */
   complete() {
-    const pad = new Float32Array(Math.min(65536, Math.max(0, this.end - this.received)));
-    const planes = new Array(this.channels).fill(pad);
-    while (this.received < this.end) this.push(planes, Math.min(pad.length, this.end - this.received));
-    if (this.to === this.frames) this.writer.end();
+  while (this.received < this.end) {
+    const size = Math.min(BLOCK_FRAMES, this.end - this.received);
+    this.push(Array.from({ length: this.channels }, () => new Float32Array(size)), size);
   }
+  this.writer.end();
+}
 
-  finish() { this.complete(); return this.analyser.finish(); }
+  finish() {
+  this.complete();
+  return this.analyser.finish();
+}
 
-  finishPart() { this.complete(); return this.analyser.part(); }
+  finishPart() {
+  this.complete();
+  return this.analyser.part();
+}
 }
 
 /**
@@ -144,25 +141,12 @@ export class TrackIngest {
  * only within ±6 %; an unknown one needs a trustworthy grid, else FALLBACK_BPM at 0.
  */
 export function describeTrack(meta, analysis, { fallbackBpm = FALLBACK_BPM } = {}) {
-  const planes = ((meta && meta.channels) || []).filter((c) => c && c.length);
-  const rate = meta.sampleRate || 44100;
-  const g = analysis.grid;
-  const known = Number.isFinite(meta.bpm) && meta.bpm > 0 ? meta.bpm : null;
-  const ok = known === null ? gridIsTrustworthy(g) : Math.abs(g.bpm - known) <= known * KNOWN_BPM_TOLERANCE;
-  const ownKey = meta.key || meta.keySemitone != null || !analysis.key;
-  const keyInfo = ownKey
-    ? { key: meta.key || '--', keyName: null, keySemitone: meta.keySemitone ?? 0, keyDetected: false }
-    : { key: analysis.key.key, keyName: analysis.key.name, keySemitone: analysis.key.semitone, keyDetected: true };
-  return Object.assign({ name: meta.name || 'UNTITLED', artist: meta.artist || 'FILE' }, keyInfo, {
-    duration: meta.duration ?? (planes.length ? planes[0].length / rate : 0),
-    waveform: analysis.waveform,
-    bpm: ok ? g.bpm : (known ?? fallbackBpm),
-    gridOffset: ok ? g.offset : (meta.gridOffset || 0),
-    sourceBpm: known,
-    detectedBpm: ok ? g.bpm : null,
-    gridConfidence: g.confidence,
-    gridDetected: ok,
-  });
+  const grid = analysis.grid;
+  const source = Number.isFinite(meta.bpm) && meta.bpm > 0 ? meta.bpm : null;
+  const detected = source ? Number.isFinite(grid.bpm) && grid.bpm > 0 && Math.abs(grid.bpm - source) / source <= KNOWN_BPM_TOLERANCE : gridIsTrustworthy(grid);
+  const knownKey = !!meta.key || Number.isFinite(meta.keySemitone);
+  const key = knownKey ? null : analysis.key;
+  return { name: meta.name || "UNTITLED", artist: meta.artist || "FILE", key: meta.key || key?.key || "--", keyName: key ? key.name : null, keySemitone: Number.isFinite(meta.keySemitone) ? meta.keySemitone : key?.semitone ?? 0, keyDetected: !!key, duration: meta.channels?.[0]?.length ? meta.channels[0].length / (meta.sampleRate || 44100) : meta.duration || 0, waveform: analysis.waveform, bpm: detected ? grid.bpm : source || fallbackBpm, gridOffset: meta.gridOffset ?? (detected ? grid.offset : 0), sourceBpm: source, detectedBpm: detected ? grid.bpm : null, gridConfidence: grid.confidence, gridDetected: detected };
 }
 
 export function analyseTrack(track, { fallbackBpm = FALLBACK_BPM, ...options } = {}) {

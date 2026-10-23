@@ -1,12 +1,12 @@
 {
  "chromium/a.flac": {
-  "bpm": 161.78,
+  "bpm": 92.39,
   "cols": 2048,
   "det": true,
   "dur": 3,
   "key": "11B",
   "name": "a",
-  "off": 0.334,
+  "off": 0.126,
   "wsum": 39752
  },
  "chromium/a.m4a": {
@@ -20,13 +20,13 @@
   "wsum": 690009
  },
  "chromium/a.mp3": {
-  "bpm": 161.78,
+  "bpm": 92.39,
   "cols": 2048,
   "det": true,
   "dur": 3,
   "key": "11B",
   "name": "a",
-  "off": 0.334,
+  "off": 0.126,
   "wsum": 475749
  },
  "chromium/errors": [],
@@ -41,23 +41,23 @@
   "wsum": 172579
  },
  "webkit/a.flac": {
-  "bpm": 161.78,
+  "bpm": 92.39,
   "cols": 2048,
   "det": true,
   "dur": 3,
   "key": "11B",
   "name": "a",
-  "off": 0.334,
+  "off": 0.126,
   "wsum": 39752
  },
  "webkit/a.mp3": {
-  "bpm": 161.78,
+  "bpm": 92.39,
   "cols": 2048,
   "det": true,
   "dur": 3,
   "key": "11B",
   "name": "a",
-  "off": 0.334,
+  "off": 0.126,
   "wsum": 84608
  },
  "webkit/errors": [],

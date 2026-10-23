@@ -14,7 +14,7 @@ export class PreparationLibrary {
   const bytes=await file.arrayBuffer();if(this.cancelled)break;
   await this.store.put({id,bytes,type:file.type});if(this.cancelled){await this.store.delete(id);break;}
   this.records.push(record);try{await this.save();}catch(e){this.records.pop();await this.store.delete(id);throw e;}
-  if(this.cancelled){this.records.pop();await this.save();await this.store.delete(id);break;}
+  if(this.cancelled){this.records=this.records.filter(item=>item.id!==id);try{await this.save();}finally{await this.store.delete(id);}break;}
   notify('Prepared '+file.name+(record.needsReview?' — review the results.':'.'));
  }}finally{this.busy=false;}}
  async remove(id){const before=this.records;this.records=this.records.filter(r=>r.id!==id);try{await this.save();}catch(e){this.records=before;throw e;}await this.store.delete(id);}

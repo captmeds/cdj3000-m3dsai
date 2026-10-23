@@ -1,0 +1,1804 @@
+{
+  "app": [
+    "cloud",
+    "mobile",
+    "rig",
+    "engine",
+    "efx",
+    "efxPanel",
+    "efxLink",
+    "rmx",
+    "rmxPanel",
+    "deckPanels",
+    "powerOn",
+    "loadFile",
+    "loadFiles",
+    "fileSources",
+    "mixerPanel",
+    "settingsFile",
+    "midiMapper",
+    "midiMapMode",
+    "djmIo",
+    "mpPanel",
+    "proLink",
+    "joinLinkRelay",
+    "mixRecorder",
+    "recordToggle",
+    "startRecording",
+    "stopRecording",
+    "audioPanel",
+    "openMidiMapDialog",
+    "phonesOutput",
+    "midi",
+    "midiSettings",
+    "playerMidi",
+    "diagnostics",
+    "report",
+    "quality",
+    "state",
+    "wallpaper",
+    "helpMenu",
+    "rekordbox",
+    "touchPreview",
+    "musicLibrary",
+    "preparationLibrary",
+    "cueSetup",
+    "samplerRack"
+  ],
+  "deck": {
+    "fields": [
+      "deck",
+      "engine",
+      "onFocus",
+      "jogAngle",
+      "root",
+      "screenStack",
+      "cursor",
+      "utilityLevel",
+      "utilityCursor",
+      "selectorMode",
+      "pendingGridBars",
+      "zoom",
+      "meterMode",
+      "browsePreview",
+      "browseInfo",
+      "browseFontSize",
+      "playlistLevel",
+      "playlistFolder",
+      "filterText",
+      "filterEditing",
+      "filterTab",
+      "historyMenu",
+      "historyMenuCursor",
+      "alphabetMode",
+      "alphabetLetter",
+      "shortcutLevel",
+      "shortcutCursor",
+      "slipFlashing",
+      "onAirDisplay",
+      "onAir",
+      "jogRingBrightness",
+      "jogRingIndicator",
+      "lcdBrightness",
+      "jogLcdBrightness",
+      "screenSaver",
+      "waveColor",
+      "wavePosition",
+      "deviceColors",
+      "callDeleteHeld",
+      "padPressed",
+      "searchHold",
+      "searchHeldSince",
+      "searchWound",
+      "frameAccumulator",
+      "trackSearchHold",
+      "trackSearchWound",
+      "syncHoldStart",
+      "selectorHoldStart",
+      "timeModeHoldStart",
+      "backHoldStart",
+      "tagHoldStart",
+      "filterHoldStart",
+      "needleDragging",
+      "heldRegion",
+      "regions",
+      "lastInteraction",
+      "message",
+      "messageUntil",
+      "displayGate",
+      "jogGate",
+      "clipCache",
+      "jogCache",
+      "sourceLamp",
+      "sourceButton",
+      "browseButton",
+      "libraryButtons",
+      "utilityButton",
+      "display",
+      "displayScale",
+      "displayCtx",
+      "loadLabel",
+      "searchInput",
+      "filterInput",
+      "slotUsb",
+      "slotSd",
+      "transportButtons",
+      "backButton",
+      "selector",
+      "vinylKnob",
+      "callDeleteButton",
+      "hotCueButtons",
+      "loopKeys",
+      "loopButtons",
+      "jogModeLamp",
+      "tensionKnob",
+      "syncButton",
+      "masterButton",
+      "keySyncButton",
+      "rangeButton",
+      "masterTempoButton",
+      "leverHandle",
+      "leverButtons",
+      "jog",
+      "jogSpin",
+      "jogFace",
+      "jogCtx",
+      "jogSpinCtx",
+      "jogFaceCtx",
+      "jogScale",
+      "tempoResetLamp",
+      "tempoResetButton",
+      "tempoFader",
+      "onSync",
+      "onMaster",
+      "onKeySync",
+      "getMasterDeck",
+      "onTouchCue",
+      "onReleaseTouchCue",
+      "onTrackInstalled",
+      "onLanguage",
+      "language",
+      "onPreviewTouch",
+      "onPreviewRelease",
+      "previewPeaks",
+      "onPlayEmpty",
+      "onFileEntry",
+      "onDuplicate",
+      "onInsertMedia",
+      "onLinkState",
+      "onLinkSet",
+      "onMidiMapState",
+      "onMidiMapSet",
+      "displayRect",
+      "jogRect",
+      "jogSpinPixels",
+      "legendWidths"
+    ],
+    "methods": [
+      "screen",
+      "deviceColor",
+      "openScreen",
+      "openSearchScreen",
+      "syncBrowseLevel",
+      "back",
+      "topLevel",
+      "closeScreens",
+      "build",
+      "hw",
+      "hwRound",
+      "buildHousing",
+      "attachDisplayPointer",
+      "buildSourceColumn",
+      "buildBrowseCluster",
+      "buildHotCueRow",
+      "buildLoopSection",
+      "buildJogSection",
+      "buildTransport",
+      "buildJog",
+      "buildTempoSection",
+      "pressPlay",
+      "rememberTrack",
+      "noteInteraction",
+      "showIngest",
+      "note",
+      "masterTrack",
+      "keyMatches",
+      "emergencyLoop",
+      "activeLoop",
+      "media",
+      "browseEntries",
+      "browseIndex",
+      "setBrowseCursor",
+      "browseFont",
+      "cycleBrowseFontSize",
+      "runSearch",
+      "playlists",
+      "normalisePlaylist",
+      "currentPlaylist",
+      "resolveEntries",
+      "taggedEntries",
+      "isTagged",
+      "historyEntries",
+      "isPlayed",
+      "historyMenuRows",
+      "historyMenuPress",
+      "closeHistoryMenu",
+      "historyMenuChoice",
+      "confirmHistoryMenu",
+      "deleteSelectedHistory",
+      "deleteAllHistory",
+      "afterHistoryChange",
+      "hotCueBanks",
+      "hotCueBankRows",
+      "selectedHotCueBank",
+      "holdingHotCueBank",
+      "confirmHotCueBankRow",
+      "applyHotCueBank",
+      "filterConditions",
+      "filterOn",
+      "filterEntries",
+      "filterQuery",
+      "parseFilterQuery",
+      "runFilter",
+      "playlistRows",
+      "activeList",
+      "setListCursor",
+      "highlightedEntry",
+      "mediaHighlightedEntry",
+      "isAlphabeticalList",
+      "highlightedFirstCharacter",
+      "alphabetLetters",
+      "alphabetOn",
+      "setAlphabet",
+      "jumpToLetter",
+      "stepAlphabet",
+      "pageJump",
+      "createPlaylistFromPanel",
+      "addHighlightedToPlaylist",
+      "deleteHighlightedPlaylist",
+      "tagButtonUp",
+      "tagHighlightedTrack",
+      "removeHighlightedTag",
+      "removeAllTagged",
+      "createPlaylistFromTagList",
+      "loadListEntry",
+      "confirmListRow",
+      "confirmPlaylistRow",
+      "loadLockOn",
+      "setLoadLock",
+      "hotCueAutoLoad",
+      "setHotCueAutoLoad",
+      "hotCueAutoLoadChip",
+      "loadRefused",
+      "filterButtonUp",
+      "openFilterEditor",
+      "filterBlocked",
+      "filterBlockedScreen",
+      "filterRefusal",
+      "filterTabs",
+      "setFilterTab",
+      "filterEditorRows",
+      "filterConditionRow",
+      "filterConditionValue",
+      "filterConditionSeed",
+      "toggleFilterCondition",
+      "filterEditorNote",
+      "setFilterConditions",
+      "nudgeFilterBpm",
+      "setFilterRange",
+      "filterFromMaster",
+      "resetFilterConditions",
+      "cycleFilterValue",
+      "cycleFilterKey",
+      "cycleFilterMyTag",
+      "toggleFilterMyTagMatch",
+      "focusFilter",
+      "shortcutButtonPress",
+      "turnSelector",
+      "moveCursor",
+      "selectorPress",
+      "selectorDown",
+      "selectorUp",
+      "selectorHold",
+      "toggleSelectorMode",
+      "setZoom",
+      "startBeatLoop",
+      "confirmBrowse",
+      "loadEntry",
+      "cycleDeviceColor",
+      "notePorts",
+      "needleTo",
+      "regionAt",
+      "inBox",
+      "region",
+      "activateRegion",
+      "releaseRegion",
+      "beatLoopDown",
+      "focusSearch",
+      "touchRow",
+      "confirmRow",
+      "searchDown",
+      "searchUp",
+      "trackSearchDown",
+      "trackSearchUp",
+      "beatLoopButton",
+      "beatJumpDown",
+      "callMemory",
+      "deleteMemory",
+      "hotCuePadDown",
+      "callDeleteDown",
+      "callDeleteUp",
+      "callDeleteTap",
+      "savedPointUnderPlayhead",
+      "timeModeUp",
+      "menuDown",
+      "menuUp",
+      "menuHold",
+      "menuShortPress",
+      "utilityButtonPress",
+      "backButtonUp",
+      "utilityCategories",
+      "utilityItems",
+      "lcdItems",
+      "indicatorItems",
+      "proDjLinkItems",
+      "infoItems",
+      "unmodelledItem",
+      "setLanguage",
+      "editHistoryName",
+      "historyLabel",
+      "panelSettingItem",
+      "stepPanelSetting",
+      "cycleLoadLock",
+      "cycleHotCueAutoLoad",
+      "createPlaylistHere",
+      "systemItems",
+      "utilityItemsFor",
+      "restoreUtilityDefaults",
+      "shortcutItems",
+      "displaySettings",
+      "savedDisplaySettings",
+      "applyDisplaySettings",
+      "saveMySettings",
+      "loadMySettings",
+      "playerNumber",
+      "duplication",
+      "midiChannel",
+      "autoStandby",
+      "setPlayerNumber",
+      "setDuplication",
+      "setMidiChannel",
+      "setAutoStandby",
+      "turnShortcut",
+      "activateShortcut",
+      "setShortcutValue",
+      "turnUtility",
+      "setUtilityCategory",
+      "activateUtility",
+      "setUtilityOption",
+      "measureLayout",
+      "render",
+      "fitJog",
+      "turnJog",
+      "displayKey",
+      "jogKey",
+      "fitCanvas",
+      "advanceHolds",
+      "syncControls",
+      "selectorReadout",
+      "text",
+      "measure",
+      "box",
+      "drawButton",
+      "drawChip",
+      "drawDisplay",
+      "drawWaveScreen",
+      "drawTrackHeader",
+      "clip",
+      "drawBeatTicks",
+      "waveAnchor",
+      "drawWaveStrip",
+      "drawDetailWave",
+      "drawPointMarkers",
+      "drawPhaseMeter",
+      "drawGridRow",
+      "drawSelectorDial",
+      "drawTag",
+      "drawReadouts",
+      "drawOverview",
+      "drawDeviceIcon",
+      "drawListHeader",
+      "drawSourceScreen",
+      "drawIngestBlock",
+      "drawBrowseScreen",
+      "drawUtilityScreen",
+      "drawTrackRows",
+      "drawListFooter",
+      "drawListSelector",
+      "drawPlaylistScreen",
+      "drawPlaylistTracks",
+      "drawTagListScreen",
+      "drawHistoryScreen",
+      "drawHistoryMenu",
+      "drawHotCueBankScreen",
+      "drawHotCueBankCues",
+      "hotCueSlotText",
+      "drawTrackFilterScreen",
+      "drawFilterEditor",
+      "drawShortcutScreen",
+      "drawAlphabetStrip",
+      "drawBrightness",
+      "drawScreenSaver",
+      "visibleWindow",
+      "drawOverlay",
+      "drawKeyShift",
+      "drawBeatJump",
+      "drawBeatLoop",
+      "activateGrid",
+      "bandColors",
+      "drawOverviewWave",
+      "drawWave",
+      "drawWaveRgb",
+      "drawJog",
+      "drawJogSpin",
+      "legendWidth",
+      "jogLayers"
+    ]
+  },
+  "mixer": {
+    "fields": [
+      "mixer",
+      "rig",
+      "engine",
+      "midi",
+      "midiOut",
+      "settings",
+      "root",
+      "channelNames",
+      "strips",
+      "micBeatFxLed",
+      "micFxButtons",
+      "micButton",
+      "phantomButton",
+      "micStatus",
+      "micSettings",
+      "micParts",
+      "tapHeld",
+      "autoTapHeld",
+      "fxTypeButton",
+      "fractions",
+      "fractionButtons",
+      "lastTimeKnobValue",
+      "fxBeatDown",
+      "fxBeatUp",
+      "fxChannelButtons",
+      "fxBandButtons",
+      "fxLevel",
+      "fxDepth",
+      "fxTime",
+      "fxTap",
+      "fxBpmMode",
+      "fxQuantize",
+      "fxOn",
+      "fxStore",
+      "fxLoad",
+      "xpad",
+      "fxQuantizeReadout",
+      "fxBpmReadout",
+      "fxNameReadout",
+      "fxReadout",
+      "fxXpadReadout",
+      "fxBandReadout",
+      "fxSettingReadout",
+      "fxScreen",
+      "crossfader",
+      "crossfaderCurve",
+      "faderCurve",
+      "eqCurve",
+      "crossRow",
+      "beatFxSection",
+      "fxTimeRange",
+      "masterMeter",
+      "masterLevel",
+      "boothLevel",
+      "boothEq",
+      "masterAtt",
+      "masterFormat",
+      "boothAtt",
+      "boothFormat",
+      "boothMute",
+      "phones",
+      "linkCueButton",
+      "linkCueStatus",
+      "colorFxButtons",
+      "colorParameter",
+      "centerLock",
+      "colorFxStatus",
+      "insertButton",
+      "insertSource",
+      "insertSendChannel",
+      "insertSendLevel",
+      "insertStatus",
+      "midiButton",
+      "midiStatus",
+      "clip",
+      "boothMonitor",
+      "digitalMonitor",
+      "faceSettings",
+      "phonesRow",
+      "masterRow",
+      "colorSection",
+      "insertSection",
+      "linkSection",
+      "ioSection",
+      "utilityScreen",
+      "utilityOpen",
+      "utilityReset",
+      "utilityChoice",
+      "utilityMenuButtons",
+      "utilityLan",
+      "utilityPage",
+      "utilityHead",
+      "utilityLock",
+      "utilityItems",
+      "utilityItemButtons",
+      "utilitySignature",
+      "utilityTime",
+      "utilityBack",
+      "utilityForward",
+      "utilityTap",
+      "utilityCancel",
+      "utilityExit",
+      "utilityReadout",
+      "utilityStatus",
+      "utilityResetButton",
+      "utilityResetChoice",
+      "powerNote",
+      "masterCues",
+      "utilityLevel",
+      "utilityMenuIndex",
+      "centerLockLamp",
+      "crossfaderFace",
+      "masterMeters",
+      "masterBeatFxLed",
+      "linkCueB",
+      "eqCurveSwitch",
+      "faderCurveSwitch",
+      "crossCurveSwitch",
+      "sendChannelKnob",
+      "insertSourceSwitch",
+      "screen",
+      "screenCtx",
+      "fxTypeKnob",
+      "fxSideButtons",
+      "timeFace",
+      "onMidiMapping",
+      "onMidiStartStop",
+      "onProDjLinkRemote",
+      "onPhonesOutput",
+      "onEfxLink",
+      "onSettingsFile",
+      "screenRect",
+      "lastFrame",
+      "panelVars",
+      "micStatusHold",
+      "screenGate"
+    ],
+    "methods": [
+      "build",
+      "refreshPatch",
+      "buildStrip",
+      "buildCenter",
+      "curveSwitch",
+      "refreshTimeKnob",
+      "rebuildTimeKnob",
+      "buildMaster",
+      "linkCueDeck",
+      "buildUtility",
+      "buildPowerNote",
+      "soundCheckScreenOpen",
+      "openUtility",
+      "closeUtility",
+      "stepUtility",
+      "confirmUtility",
+      "runUtilityAction",
+      "refreshUtility",
+      "rebuildUtilityTime",
+      "applyPanelState",
+      "linkCueDeckId",
+      "buildMic",
+      "formatSwitch",
+      "ensureMicCapture",
+      "closeMicCapture",
+      "refreshColorFxStatus",
+      "refreshMidiStatus",
+      "refreshMicStatus",
+      "refreshFractions",
+      "layoutFace",
+      "layoutStrip",
+      "buildPhones",
+      "faceSwitch",
+      "stepKnob",
+      "attachEndless",
+      "lanLine",
+      "faceNote",
+      "beatButton",
+      "timeTurn",
+      "utilityInput",
+      "measureLayout",
+      "drawScreen",
+      "screenKey",
+      "drawBeatFxScreen",
+      "drawUtilityScreen",
+      "renderFace",
+      "render"
+    ]
+  },
+  "controls": [
+    {
+      "scope": null,
+      "id": "cloud-music",
+      "label": "MY MUSIC"
+    },
+    {
+      "scope": null,
+      "id": "prep-library",
+      "label": "PREP LIBRARY"
+    },
+    {
+      "scope": null,
+      "id": "cue-setup",
+      "label": "HEADPHONE SETUP"
+    },
+    {
+      "scope": null,
+      "id": "arrange-gear",
+      "label": "ARRANGE GEAR"
+    },
+    {
+      "scope": "rmx",
+      "id": "bank-files",
+      "label": "RMX-1000 bank files"
+    },
+    {
+      "scope": "djs",
+      "id": "phone-pads",
+      "label": "PADS"
+    },
+    {
+      "scope": "djs",
+      "id": "phone-sequence",
+      "label": "SEQUENCE"
+    },
+    {
+      "scope": "djs",
+      "id": "phone-track",
+      "label": "TRACK"
+    },
+    {
+      "scope": "djs",
+      "id": "phone-setup",
+      "label": "SETUP"
+    },
+    {
+      "scope": "djs",
+      "id": "play",
+      "label": "PLAY / PAUSE"
+    },
+    {
+      "scope": "djs",
+      "id": "stop",
+      "label": "STOP / GATE"
+    },
+    {
+      "scope": "djs",
+      "id": "record",
+      "label": "REC / UNDO"
+    },
+    {
+      "scope": "djs",
+      "id": "shift",
+      "label": "SHIFT"
+    },
+    {
+      "scope": "djs",
+      "id": "strip-PITCH",
+      "label": "PITCH"
+    },
+    {
+      "scope": "djs",
+      "id": "strip-REPEAT",
+      "label": "REPEAT"
+    },
+    {
+      "scope": "djs",
+      "id": "strip-USER1",
+      "label": "USER1"
+    },
+    {
+      "scope": "djs",
+      "id": "strip-USER2",
+      "label": "USER2"
+    },
+    {
+      "scope": "djs",
+      "id": "strip-hold",
+      "label": "HOLD"
+    },
+    {
+      "scope": "djs",
+      "id": "track-0",
+      "label": "TRACK 1"
+    },
+    {
+      "scope": "djs",
+      "id": "track-1",
+      "label": "TRACK 2"
+    },
+    {
+      "scope": "djs",
+      "id": "track-2",
+      "label": "TRACK 3"
+    },
+    {
+      "scope": "djs",
+      "id": "track-3",
+      "label": "TRACK 4"
+    },
+    {
+      "scope": "djs",
+      "id": "track-4",
+      "label": "TRACK 5"
+    },
+    {
+      "scope": "djs",
+      "id": "track-5",
+      "label": "TRACK 6"
+    },
+    {
+      "scope": "djs",
+      "id": "track-6",
+      "label": "TRACK 7"
+    },
+    {
+      "scope": "djs",
+      "id": "track-7",
+      "label": "TRACK 8"
+    },
+    {
+      "scope": "djs",
+      "id": "track-8",
+      "label": "TRACK 9"
+    },
+    {
+      "scope": "djs",
+      "id": "track-9",
+      "label": "TRACK 10"
+    },
+    {
+      "scope": "djs",
+      "id": "track-10",
+      "label": "TRACK 11"
+    },
+    {
+      "scope": "djs",
+      "id": "track-11",
+      "label": "TRACK 12"
+    },
+    {
+      "scope": "djs",
+      "id": "track-12",
+      "label": "TRACK 13"
+    },
+    {
+      "scope": "djs",
+      "id": "track-13",
+      "label": "TRACK 14"
+    },
+    {
+      "scope": "djs",
+      "id": "track-14",
+      "label": "TRACK 15"
+    },
+    {
+      "scope": "djs",
+      "id": "track-15",
+      "label": "TRACK 16"
+    },
+    {
+      "scope": "djs",
+      "id": "load-sample",
+      "label": "LOAD SAMPLE"
+    },
+    {
+      "scope": "djs",
+      "id": "project",
+      "label": "PROJECT"
+    },
+    {
+      "scope": "djs",
+      "id": "utility",
+      "label": "UTILITY"
+    },
+    {
+      "scope": "djs",
+      "id": "bpm",
+      "label": "BPM"
+    },
+    {
+      "scope": "djs",
+      "id": "sync",
+      "label": "BEAT SYNC"
+    },
+    {
+      "scope": "djs",
+      "id": "master",
+      "label": "SAMPLER MASTER"
+    },
+    {
+      "scope": "djs",
+      "id": "nudge-minus",
+      "label": "\u2212"
+    },
+    {
+      "scope": "djs",
+      "id": "nudge-plus",
+      "label": "+"
+    },
+    {
+      "scope": "djs",
+      "id": "quantize",
+      "label": "QUANTIZE"
+    },
+    {
+      "scope": "djs",
+      "id": "mode-TRACK",
+      "label": "TRACK"
+    },
+    {
+      "scope": "djs",
+      "id": "mode-MUTE",
+      "label": "MUTE"
+    },
+    {
+      "scope": "djs",
+      "id": "mode-HOT SLICE",
+      "label": "HOT SLICE"
+    },
+    {
+      "scope": "djs",
+      "id": "mode-SLICE",
+      "label": "SLICE"
+    },
+    {
+      "scope": "djs",
+      "id": "mode-SCALE",
+      "label": "SCALE"
+    },
+    {
+      "scope": "djs",
+      "id": "pad-0",
+      "label": "Performance pad 1"
+    },
+    {
+      "scope": "djs",
+      "id": "pad-1",
+      "label": "Performance pad 2"
+    },
+    {
+      "scope": "djs",
+      "id": "pad-2",
+      "label": "Performance pad 3"
+    },
+    {
+      "scope": "djs",
+      "id": "pad-3",
+      "label": "Performance pad 4"
+    },
+    {
+      "scope": "djs",
+      "id": "pad-4",
+      "label": "Performance pad 5"
+    },
+    {
+      "scope": "djs",
+      "id": "pad-5",
+      "label": "Performance pad 6"
+    },
+    {
+      "scope": "djs",
+      "id": "pad-6",
+      "label": "Performance pad 7"
+    },
+    {
+      "scope": "djs",
+      "id": "pad-7",
+      "label": "Performance pad 8"
+    },
+    {
+      "scope": "djs",
+      "id": "pad-8",
+      "label": "Performance pad 9"
+    },
+    {
+      "scope": "djs",
+      "id": "pad-9",
+      "label": "Performance pad 10"
+    },
+    {
+      "scope": "djs",
+      "id": "pad-10",
+      "label": "Performance pad 11"
+    },
+    {
+      "scope": "djs",
+      "id": "pad-11",
+      "label": "Performance pad 12"
+    },
+    {
+      "scope": "djs",
+      "id": "pad-12",
+      "label": "Performance pad 13"
+    },
+    {
+      "scope": "djs",
+      "id": "pad-13",
+      "label": "Performance pad 14"
+    },
+    {
+      "scope": "djs",
+      "id": "pad-14",
+      "label": "Performance pad 15"
+    },
+    {
+      "scope": "djs",
+      "id": "pad-15",
+      "label": "Performance pad 16"
+    },
+    {
+      "scope": "djs",
+      "id": "track-volume",
+      "label": "LEVEL"
+    },
+    {
+      "scope": "djs",
+      "id": "track-pan",
+      "label": "PAN"
+    },
+    {
+      "scope": "djs",
+      "id": "track-pitch",
+      "label": "PITCH"
+    },
+    {
+      "scope": "djs",
+      "id": "track-start",
+      "label": "START"
+    },
+    {
+      "scope": "djs",
+      "id": "track-end",
+      "label": "END"
+    },
+    {
+      "scope": "djs",
+      "id": "track-attack",
+      "label": "ATTACK"
+    },
+    {
+      "scope": "djs",
+      "id": "track-release",
+      "label": "RELEASE"
+    },
+    {
+      "scope": "djs",
+      "id": "track-choke",
+      "label": "CHOKE GROUP"
+    },
+    {
+      "scope": "djs",
+      "id": "copy-pattern",
+      "label": "COPY NEXT"
+    },
+    {
+      "scope": "djs",
+      "id": "clear-track",
+      "label": "CLEAR TRACK"
+    },
+    {
+      "scope": "djs",
+      "id": "length",
+      "label": "LENGTH"
+    },
+    {
+      "scope": "djs",
+      "id": "bar-0",
+      "label": "BAR 1"
+    },
+    {
+      "scope": "djs",
+      "id": "bar-1",
+      "label": "BAR 2"
+    },
+    {
+      "scope": "djs",
+      "id": "bar-2",
+      "label": "BAR 3"
+    },
+    {
+      "scope": "djs",
+      "id": "bar-3",
+      "label": "BAR 4"
+    },
+    {
+      "scope": "djs",
+      "id": "step-0",
+      "label": "1"
+    },
+    {
+      "scope": "djs",
+      "id": "step-1",
+      "label": "2"
+    },
+    {
+      "scope": "djs",
+      "id": "step-2",
+      "label": "3"
+    },
+    {
+      "scope": "djs",
+      "id": "step-3",
+      "label": "4"
+    },
+    {
+      "scope": "djs",
+      "id": "step-4",
+      "label": "5"
+    },
+    {
+      "scope": "djs",
+      "id": "step-5",
+      "label": "6"
+    },
+    {
+      "scope": "djs",
+      "id": "step-6",
+      "label": "7"
+    },
+    {
+      "scope": "djs",
+      "id": "step-7",
+      "label": "8"
+    },
+    {
+      "scope": "djs",
+      "id": "step-8",
+      "label": "9"
+    },
+    {
+      "scope": "djs",
+      "id": "step-9",
+      "label": "10"
+    },
+    {
+      "scope": "djs",
+      "id": "step-10",
+      "label": "11"
+    },
+    {
+      "scope": "djs",
+      "id": "step-11",
+      "label": "12"
+    },
+    {
+      "scope": "djs",
+      "id": "step-12",
+      "label": "13"
+    },
+    {
+      "scope": "djs",
+      "id": "step-13",
+      "label": "14"
+    },
+    {
+      "scope": "djs",
+      "id": "step-14",
+      "label": "15"
+    },
+    {
+      "scope": "djs",
+      "id": "step-15",
+      "label": "16"
+    },
+    {
+      "scope": "ignite",
+      "id": "phone-lever",
+      "label": "LEVERS"
+    },
+    {
+      "scope": "ignite",
+      "id": "phone-isolate",
+      "label": "ISOLATE"
+    },
+    {
+      "scope": "ignite",
+      "id": "phone-sampler",
+      "label": "SAMPLER"
+    },
+    {
+      "scope": "ignite",
+      "id": "phone-setup",
+      "label": "SETUP"
+    },
+    {
+      "scope": "ignite",
+      "id": "back",
+      "label": "BACK"
+    },
+    {
+      "scope": "ignite",
+      "id": "browse",
+      "label": "BROWSE"
+    },
+    {
+      "scope": "ignite",
+      "id": "utility",
+      "label": "UTILITY"
+    },
+    {
+      "scope": "ignite",
+      "id": "sync",
+      "label": "SYNC"
+    },
+    {
+      "scope": "ignite",
+      "id": "auto",
+      "label": "AUTO"
+    },
+    {
+      "scope": "ignite",
+      "id": "tap",
+      "label": "TAP"
+    },
+    {
+      "scope": "ignite",
+      "id": "midi",
+      "label": "MIDI"
+    },
+    {
+      "scope": "ignite",
+      "id": "phase-minus",
+      "label": "Delay phase"
+    },
+    {
+      "scope": "ignite",
+      "id": "phase-reset",
+      "label": "RESET"
+    },
+    {
+      "scope": "ignite",
+      "id": "phase-plus",
+      "label": "Advance phase"
+    },
+    {
+      "scope": "ignite",
+      "id": "source-input",
+      "label": "INPUT"
+    },
+    {
+      "scope": "ignite",
+      "id": "source-sampler",
+      "label": "SMPLR"
+    },
+    {
+      "scope": "ignite",
+      "id": "bypass",
+      "label": "BYPASS"
+    },
+    {
+      "scope": "ignite",
+      "id": "echo-time",
+      "label": "ECHO TIME"
+    },
+    {
+      "scope": "ignite",
+      "id": "roll-1/8",
+      "label": "Sample roll 1/8 beats"
+    },
+    {
+      "scope": "ignite",
+      "id": "roll-1/4",
+      "label": "Sample roll 1/4 beats"
+    },
+    {
+      "scope": "ignite",
+      "id": "roll-1/2",
+      "label": "Sample roll 1/2 beats"
+    },
+    {
+      "scope": "ignite",
+      "id": "roll-1",
+      "label": "Sample roll 1 beats"
+    },
+    {
+      "scope": "ignite",
+      "id": "roll-2",
+      "label": "Sample roll 2 beats"
+    },
+    {
+      "scope": "ignite",
+      "id": "roll-1/6",
+      "label": "Sample roll 1/6 beats"
+    },
+    {
+      "scope": "ignite",
+      "id": "roll-1/3",
+      "label": "Sample roll 1/3 beats"
+    },
+    {
+      "scope": "ignite",
+      "id": "roll-2/3",
+      "label": "Sample roll 2/3 beats"
+    },
+    {
+      "scope": "ignite",
+      "id": "roll-3/4",
+      "label": "Sample roll 3/4 beats"
+    },
+    {
+      "scope": "ignite",
+      "id": "roll-4",
+      "label": "Sample roll 4 beats"
+    },
+    {
+      "scope": "ignite",
+      "id": "overdub",
+      "label": "OVERDUB / DELETE"
+    },
+    {
+      "scope": "ignite",
+      "id": "hold",
+      "label": "HOLD / MUTE"
+    },
+    {
+      "scope": "ignite",
+      "id": "pad-0",
+      "label": "Sample trigger A"
+    },
+    {
+      "scope": "ignite",
+      "id": "pad-1",
+      "label": "Sample trigger B"
+    },
+    {
+      "scope": "ignite",
+      "id": "pad-2",
+      "label": "Sample trigger C"
+    },
+    {
+      "scope": "ignite",
+      "id": "pad-3",
+      "label": "Sample trigger D"
+    },
+    {
+      "scope": "ignite",
+      "id": "color-ECHO",
+      "label": "ECHO"
+    },
+    {
+      "scope": "ignite",
+      "id": "color-SPACE",
+      "label": "SPACE"
+    },
+    {
+      "scope": "ignite",
+      "id": "color-FILTER",
+      "label": "FILTER"
+    },
+    {
+      "scope": "ignite",
+      "id": "color-PITCH",
+      "label": "PITCH"
+    },
+    {
+      "scope": "ignite",
+      "id": "color-DECAY",
+      "label": "DECAY"
+    },
+    {
+      "scope": "ignite",
+      "id": "color-SWING",
+      "label": "SWING"
+    },
+    {
+      "scope": "ignite",
+      "id": "color",
+      "label": "SAMPLER COLOR FX"
+    },
+    {
+      "scope": "ignite",
+      "id": "volume",
+      "label": "SAMPLER VOLUME"
+    },
+    {
+      "scope": "ignite",
+      "id": "lever-fx-ECHO",
+      "label": "ECHO"
+    },
+    {
+      "scope": "ignite",
+      "id": "lever-fx-REVERB",
+      "label": "REVERB"
+    },
+    {
+      "scope": "ignite",
+      "id": "lever-fx-JUGGLE",
+      "label": "JUGGLE"
+    },
+    {
+      "scope": "ignite",
+      "id": "lever-fx-REVERSE",
+      "label": "REVERSE"
+    },
+    {
+      "scope": "ignite",
+      "id": "lever-fx-SOLO",
+      "label": "SOLO"
+    },
+    {
+      "scope": "ignite",
+      "id": "lever-fx-STRETCH",
+      "label": "STRETCH"
+    },
+    {
+      "scope": "ignite",
+      "id": "lever-LOW-hold",
+      "label": "HOLD"
+    },
+    {
+      "scope": "ignite",
+      "id": "lever-LOW-off",
+      "label": "OFF"
+    },
+    {
+      "scope": "ignite",
+      "id": "lever-LOW-on",
+      "label": "ON"
+    },
+    {
+      "scope": "ignite",
+      "id": "isolate-LOW",
+      "label": "LOW ISOLATE"
+    },
+    {
+      "scope": "ignite",
+      "id": "lever-MID-hold",
+      "label": "HOLD"
+    },
+    {
+      "scope": "ignite",
+      "id": "lever-MID-off",
+      "label": "OFF"
+    },
+    {
+      "scope": "ignite",
+      "id": "lever-MID-on",
+      "label": "ON"
+    },
+    {
+      "scope": "ignite",
+      "id": "isolate-MID",
+      "label": "MID ISOLATE"
+    },
+    {
+      "scope": "ignite",
+      "id": "lever-HI-hold",
+      "label": "HOLD"
+    },
+    {
+      "scope": "ignite",
+      "id": "lever-HI-off",
+      "label": "OFF"
+    },
+    {
+      "scope": "ignite",
+      "id": "lever-HI-on",
+      "label": "ON"
+    },
+    {
+      "scope": "ignite",
+      "id": "isolate-HI",
+      "label": "HI ISOLATE"
+    },
+    {
+      "scope": "ignite",
+      "id": "isolate-fx-TAPE ECHO",
+      "label": "TAPE ECHO"
+    },
+    {
+      "scope": "ignite",
+      "id": "isolate-fx-REVERB",
+      "label": "REVERB"
+    },
+    {
+      "scope": "ignite",
+      "id": "isolate-fx-DRIVE",
+      "label": "DRIVE"
+    },
+    {
+      "scope": "ignite",
+      "id": "isolate-fx-FILTER",
+      "label": "FILTER"
+    },
+    {
+      "scope": "ignite",
+      "id": "isolate-fx-DUCKER",
+      "label": "DUCKER"
+    },
+    {
+      "scope": "ignite",
+      "id": "isolate-fx-RHYTHM",
+      "label": "RHYTHM"
+    },
+    {
+      "scope": "ignite",
+      "id": "lever-sub",
+      "label": "LEVER SUB PARAMETER"
+    },
+    {
+      "scope": "ignite",
+      "id": "isolate-sub",
+      "label": "ISOLATE SUB PARAMETER"
+    },
+    {
+      "scope": "ignite",
+      "id": "release-mode",
+      "label": "DRY / MUTE"
+    },
+    {
+      "scope": "ignite",
+      "id": "release",
+      "label": "RELEASE"
+    },
+    {
+      "scope": null,
+      "id": "power-on-rig",
+      "label": "MASTER ON"
+    },
+    {
+      "scope": null,
+      "id": "power-off-rig",
+      "label": "MASTER OFF"
+    },
+    {
+      "scope": null,
+      "id": "connect-full-rig",
+      "label": "CONNECT FULL RIG"
+    },
+    {
+      "scope": null,
+      "id": "disconnect-full-rig",
+      "label": "DISCONNECT RIG"
+    },
+    {
+      "scope": null,
+      "id": "rig-presets",
+      "label": "RIG PRESETS"
+    },
+    {
+      "scope": null,
+      "id": "record-full-mix",
+      "label": "RECORD MIX"
+    }
+  ],
+  "globals": [
+    "__DJ_SKIP_BOOT",
+    "__cdjAudioPanel",
+    "__cdj",
+    "__dsLogo"
+  ],
+  "utility": [
+    [
+      {
+        "label": "LOAD LOCK",
+        "values": [
+          "UNLOCK",
+          "LOCK"
+        ],
+        "current": "UNLOCK"
+      },
+      {
+        "label": "QUANTIZE BEAT VALUE",
+        "values": [
+          "1/8",
+          "1/4",
+          "1/2",
+          "1"
+        ],
+        "current": "1"
+      },
+      {
+        "label": "BEAT JUMP BEAT VALUE",
+        "values": [
+          "1/2",
+          "1",
+          "2",
+          "4",
+          "8",
+          "16",
+          "32",
+          "64"
+        ],
+        "current": "16"
+      },
+      {
+        "label": "HOT CUE AUTO LOAD",
+        "values": [
+          "OFF",
+          "rekordbox SETTING",
+          "ON"
+        ],
+        "current": "ON"
+      },
+      {
+        "label": "HOT CUE COLOR",
+        "values": [
+          "OFF",
+          "ON"
+        ],
+        "current": "OFF"
+      },
+      {
+        "label": "AUTO CUE LEVEL",
+        "values": [
+          "-78dB",
+          "-72dB",
+          "-66dB",
+          "-60dB",
+          "-54dB",
+          "-48dB",
+          "-42dB",
+          "-36dB",
+          "MEMORY"
+        ],
+        "current": "MEMORY"
+      },
+      {
+        "label": "VINYL SPEED ADJUST",
+        "values": [
+          "TOUCH&RELEASE",
+          "TOUCH",
+          "RELEASE"
+        ],
+        "current": "TOUCH"
+      },
+      {
+        "label": "PLAY MODE",
+        "values": [
+          "CONTINUE",
+          "SINGLE"
+        ],
+        "current": "SINGLE"
+      }
+    ],
+    [
+      {
+        "label": "LCD BRIGHTNESS",
+        "values": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "current": "3"
+      },
+      {
+        "label": "JOG LCD BRIGHTNESS",
+        "values": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "current": "3"
+      },
+      {
+        "label": "LANGUAGE",
+        "values": [
+          "ENGLISH",
+          "BAHASA INDONESIA"
+        ],
+        "current": "ENGLISH"
+      },
+      {
+        "label": "SCREEN SAVER",
+        "values": [
+          "OFF",
+          "ON"
+        ],
+        "current": "ON"
+      },
+      {
+        "label": "TOUCH DISPLAY CALIBRATION",
+        "values": [],
+        "current": "--"
+      }
+    ],
+    [
+      {
+        "label": "SLIP FLASHING",
+        "values": [
+          "OFF",
+          "ON"
+        ],
+        "current": "ON"
+      },
+      {
+        "label": "ON AIR DISPLAY",
+        "values": [
+          "OFF",
+          "ON"
+        ],
+        "current": "ON"
+      },
+      {
+        "label": "JOG RING BRIGHTNESS",
+        "values": [
+          "OFF",
+          "1",
+          "2"
+        ],
+        "current": "2"
+      },
+      {
+        "label": "JOG RING INDICATOR",
+        "values": [
+          "OFF",
+          "ON"
+        ],
+        "current": "ON"
+      }
+    ],
+    [
+      {
+        "label": "PLAYER No.",
+        "values": [
+          "AUTO",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "current": "AUTO"
+      },
+      {
+        "label": "DUPLICATION",
+        "values": [
+          "ALL",
+          "PLAYER 1",
+          "PLAYER 2",
+          "PLAYER 3",
+          "PLAYER 4",
+          "PLAYER 5",
+          "PLAYER 6"
+        ],
+        "current": "ALL"
+      },
+      {
+        "label": "MIDI CHANNEL",
+        "values": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16"
+        ],
+        "current": "1"
+      },
+      {
+        "label": "LINK (BROWSER)",
+        "values": [
+          "OFF",
+          "TABS",
+          "MY DEVICES"
+        ],
+        "current": "OFF"
+      },
+      {
+        "label": "MIDI MAP (EXTRA)",
+        "values": [
+          "OFF",
+          "ON"
+        ],
+        "current": "OFF"
+      }
+    ],
+    [
+      {
+        "label": "AUTO STANDBY",
+        "values": [
+          "OFF",
+          "ON"
+        ],
+        "current": "ON"
+      },
+      {
+        "label": "OUTPUT ATT.",
+        "values": [
+          "\u221212dB",
+          "\u22129dB",
+          "\u22126dB",
+          "\u22123dB",
+          "0dB"
+        ],
+        "current": "0dB"
+      },
+      {
+        "label": "HISTORY NAME",
+        "values": [],
+        "current": "HISTORY"
+      },
+      {
+        "label": "DEFAULT",
+        "values": [],
+        "current": "RESTORE"
+      }
+    ]
+  ],
+  "layout": [
+    {
+      "scope": "deckA",
+      "width": 1090,
+      "height": 1500
+    },
+    {
+      "scope": "efx",
+      "width": 900,
+      "height": 690
+    },
+    {
+      "scope": "mixer",
+      "width": 1200,
+      "height": 1248
+    },
+    {
+      "scope": "rmx",
+      "width": 900,
+      "height": 480
+    },
+    {
+      "scope": "deckB",
+      "width": 1090,
+      "height": 1500
+    },
+    {
+      "scope": "djs",
+      "width": 1080,
+      "height": 1279
+    },
+    {
+      "scope": "ignite",
+      "width": 1080,
+      "height": 872
+    }
+  ],
+  "screens": [
+    "WAVE",
+    "WAVE"
+  ]
+}

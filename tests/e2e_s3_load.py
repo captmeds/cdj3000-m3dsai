@@ -2,7 +2,7 @@ from browser_support import CHROME, TEST_WORKSPACE, APP_URL
 # S3 clean-room: load fixture files through the app (track worker, segments, streaming blocks) in Chromium and
 # WebKit and compare what the deck gets (frames, rate, codec/decoder, duration, BPM/grid, waveform hash) and that
 # playback produces signal, with tests/fixtures/s3/load-golden.json recorded from the previous build. RECORD=1 rewrites it.
-import json, os, sys, shutil, subprocess
+import hashlib, json, os, sys, shutil, subprocess
 from playwright.sync_api import sync_playwright
 URL = APP_URL
 HERE = os.path.dirname(os.path.abspath(__file__)); GOLD = os.path.join(HERE, f'fixtures/s3/load-golden{"-darwin" if sys.platform == "darwin" else ""}.json')
@@ -30,6 +30,21 @@ with sync_playwright() as pw:
     got[name + '/errors'] = errs[:3]; b.close()
 if os.environ.get('RECORD'):
   json.dump(got, open(GOLD, 'w'), indent=1, sort_keys=True); print('recorded', json.dumps(got)[:1500]); sys.exit(0)
-want = json.load(open(GOLD)); bad = [k for k in want if k != 'webkit/long.wav' and want[k] != got.get(k)]  # WebKit skips the 70 s file: the CI runner's WebKit is killed loading it (Chromium still covers it)
+want = json.load(open(GOLD))
+# Preserve frozen S3 evidence; S4g intentionally changed only this tone's grid analysis.
+# Exact versioned expectations apply only to the verified committed Linux inputs.
+if sys.platform == 'linux':
+  overlay = json.load(open(os.path.join(HERE, 'fixtures/s3/load-analysis-s4g-v1.json')))
+  assert overlay['version'] == 1 and overlay['platform'] == 'linux'
+  allowed = {f'{browser}/{name}' for browser in ['chromium', 'webkit'] for name in ['a.flac', 'a.mp3']}
+  assert set(overlay['expectedAnalysis']) == allowed
+  assert set(overlay['fixtures']) == {'a.flac', 'a.mp3'}
+  for name, digest in overlay['fixtures'].items():
+    with open(os.path.join(FX, name), 'rb') as source:
+      assert hashlib.sha256(source.read()).hexdigest() == digest, f'S4g fixture changed: {name}'
+  for key, analysis in overlay['expectedAnalysis'].items():
+    assert set(analysis) == {'bpm', 'off'}
+    want[key] = {**want[key], **analysis}
+bad = [k for k in want if k != 'webkit/long.wav' and want[k] != got.get(k)]  # WebKit skips the 70 s file: the CI runner's WebKit is killed loading it (Chromium still covers it)
 for k in bad: print('DIFF', k, want[k], '->', got.get(k))
 print('FAIL' if bad else 'OK loads match golden', len(bad)); sys.exit(1 if bad else 0)

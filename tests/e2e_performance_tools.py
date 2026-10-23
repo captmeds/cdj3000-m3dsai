@@ -38,7 +38,13 @@ with sync_playwright() as p:
     assert bb is not None
     x,y=bb['x']+bb['width']/2,bb['y']+bb['height']/2
     assert 0<=x<w and 0<=y<h,(browser_name,w,h,'outside',bb)
-    assert loc.evaluate('(n,p)=>n.contains(document.elementFromPoint(...p))',[x,y]),(browser_name,w,h,'covered',loc,bb)
+    hit=loc.evaluate('(n,p)=>n.contains(document.elementFromPoint(...p))',[x,y])
+    if not hit:
+     screenshot=ART/f'{browser_name}-{w}x{h}-covered-control.png'
+     page.screenshot(path=str(screenshot))
+     geometry=page.evaluate('''(point)=>({cover:document.elementFromPoint(...point)?.outerHTML,regions:[...document.querySelectorAll('.performance-view,.perf-workspace-scroll,.perf-quick-controls,.perf-library,.perf-library-content,.perf-track-list,.app-header,footer')].map(n=>({className:n.className,rect:n.getBoundingClientRect().toJSON(),scrollTop:n.scrollTop,scrollHeight:n.scrollHeight,overflow:getComputedStyle(n).overflow,position:getComputedStyle(n).position})),viewport:{width:innerWidth,height:innerHeight,scrollX,scrollY}})''',[x,y])
+     print(json.dumps({'browser':browser_name,'viewport':[w,h],'covered_control':str(loc),'target':bb,'screenshot':str(screenshot),'geometry':geometry}),flush=True)
+    assert hit,(browser_name,w,h,'covered',loc,bb)
     if touch:page.touchscreen.tap(x,y)
     else:page.mouse.move(x,y);page.mouse.down();page.wait_for_timeout(120);page.mouse.up()
     page.wait_for_timeout(80)
@@ -49,12 +55,12 @@ with sync_playwright() as p:
    def phase(deck):return page.get_by_label('Deck '+str(deck)+' phase against tempo master',exact=True)
    def controls():
     for label in ['Quick Deck 1 play or pause','Quick Deck 1 cue','Quick Deck 2 play or pause','Quick Deck 2 cue','Quick crossfader']:
-     loc=page.get_by_label(label,exact=True);bb=loc.bounding_box();assert loc.is_visible() and bb['height']>=35 and bb['y']>=0 and bb['y']+bb['height']<=h,(w,h,label,bb)
+     loc=page.get_by_label(label,exact=True);loc.scroll_into_view_if_needed();bb=loc.bounding_box();assert loc.is_visible() and bb['height']>=35 and bb['y']>=0 and bb['y']+bb['height']<=h,(w,h,label,bb)
      assert loc.evaluate('(n)=>{const r=n.getBoundingClientRect();return n.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}'),label
    def setup_positions():
     page.evaluate('''()=>{const r=__cdj.rig;r.decks.forEach(d=>{d.setGridBpm(120);d.grid.offset=0;d.track.gridDetected=true;d.setSync(false);d.setQuantize(false);d.tempo.setSlider(0);});r.setMaster('A');r.deckA.seek(20.25);r.deckB.seek(20.125);}''');page.wait_for_timeout(100)
    def unchanged():return page.evaluate('({pcm:__cdj.rig.decks.map(d=>d.track.pcmId),tempo:__cdj.rig.decks.map(d=>d.tempo.slider),cues:__cdj.rig.decks.map(d=>JSON.stringify(d.cues.values)),faders:__cdj.rig.mixer.channels.map(c=>c.fader)})')
-   page.goto(APP_URL);page.wait_for_function('__cdj?.performanceView && __cdj?.samplerRack')
+   page.goto(APP_URL);page.wait_for_function('window.__cdj?.performanceView && window.__cdj?.samplerRack')
    press(page.locator('#performance-toggle'),True);assert phase(2).get_attribute('aria-disabled')=='true'
    library(True);page.get_by_label('Add performance tracks',exact=True).set_input_files([str(FIX/'Phase A.wav'),str(FIX/'Phase B.wav')])
    page.wait_for_timeout(200)

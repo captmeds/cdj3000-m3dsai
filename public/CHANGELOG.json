@@ -15,6 +15,18 @@
     },
     {
       "date": "2026-10-23",
+      "version": "0.2.0",
+      "title": "Independent decks, mixer, audio engine and interface",
+      "changed": [
+        "The remaining player, mixer, microphone, Beat FX, audio engine, deck processor and interface implementations are replaced with original M3DS AI code and artwork.",
+        "The full rig fills the workspace, named views isolate their device, and the supplied M3DS AI wallpaper and visible toolbar remain available.",
+        "Cancelling track preparation during file reading or local storage writes removes incomplete audio and metadata; retry remains available.",
+        "Completed the documented source and artwork audit and removed the replaced application source notice. Separately licensed codec and vendor notices remain.",
+        "Preserved PRODJ3000 membership, Mix Moments and Performance features; top menus wrap into view and headphone setup fits short screens."
+      ]
+    },
+    {
+      "date": "2026-10-23",
       "version": "0.1.5",
       "title": "New-account app subscriptions",
       "changed": [

@@ -12,3 +12,13 @@
 - Disclosure: none beyond the committed recorder and probes; no old source was used as a rewrite template.
 - MIT-notice rule: Dinkum header removed from settings.js in the replacing commit; no Dinkum code remains in
   settings.js. THIRD-PARTY-NOTICES keeps the Dinkum entry (mixer, deck, effects, engine, UI, worklet remain).
+
+## Final audit correction (2026-10-23)
+
+The first S5c provenance statement was too strong: a token-level audit against the imported upstream
+mirror found seven complete public methods with identical token streams. They have now been replaced
+again from runtime observations and the frozen public contract recordings, without opening their old
+bodies: MIDI field access, get/set/step and owner/MY load/save. The fresh implementation preserves
+unsupported hardware settings, utility lock, NONE headphones, optional MIDI fields, encoded storage
+and range/enum edge behavior. All 80 full-state recordings and four 150-session digest seeds match.
+This correction supersedes the earlier assertion that these methods needed no further audit.

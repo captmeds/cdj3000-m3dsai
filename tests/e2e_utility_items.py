@@ -1,5 +1,5 @@
 from browser_support import CHROME, TEST_WORKSPACE, APP_URL
-import sys
+import sys, time
 from playwright.sync_api import sync_playwright
 import fixture_tracks
 import os
@@ -9,6 +9,7 @@ fails=[]
 P="[...window.__cdj.deckPanels.values()][0]"
 with sync_playwright() as p:
   for name in ['chromium','webkit']:
+    browser_started=time.monotonic();print(name,'utility browser start',flush=True)
     b = p.chromium.launch(executable_path=CHROME) if name=='chromium' else p.webkit.launch()
     pg=b.new_page(viewport={'width':1440,'height':900}); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)))
     if name=='chromium': pg.add_init_script(MOCK)
@@ -42,7 +43,7 @@ with sync_playwright() as p:
       pg.wait_for_timeout(ms); pg.mouse.up(); pg.wait_for_timeout(200)
     scr=lambda: pg.evaluate(f"{P}.screen")
     def chk(c, m):
-      print(('ok ' if c else 'FAIL ')+name+': '+m)
+      print(('ok ' if c else 'FAIL ')+name+': '+m,flush=True)
       if not c: fails.append(name+': '+m)
     # MENU/UTILITY (p.36, p.73): short press = HISTORY, hold ~1 s = UTILITY, MENU closes from any level.
     def wait(cond, ms=4000):
@@ -78,11 +79,14 @@ with sync_playwright() as p:
       pg.evaluate(f"{P}.utilityButton.root.__midi.press()"); held(lambda: pg.evaluate(f"{P}.utilityButton.root.__midi.release()"))
       chk(scr()=='UTILITY', 'MIDI-path hold opens UTILITY (no Web MIDI here)'); click(menu)
     while scr() not in ('WAVE','BROWSE'): click(back)
+    print(name,'initial hold/input assertions seconds',round(time.monotonic()-browser_started,2),flush=True)
     cats=pg.evaluate(f"(()=>{{const p={P}; return [0,1,2,3,4].map(c=>[c,p.utilityItemsFor(c).map(i=>[i.label,i.values.length,i.current])]);}})()")
     results={}
     for c,items in cats:
+      category_started=time.monotonic();print(name,'utility category',c,'start',flush=True)
       for i,(label,n,cur) in enumerate(items):
         if n<2: continue
+        item_started=time.monotonic();print(name,'utility item',c,label,'start',flush=True)
         hold(menu)  # open UTILITY (held, p.73)
         st=pg.evaluate(f"{P}.utilityLevel"); 
         while st>0: click(back); st=pg.evaluate(f"{P}.utilityLevel")
@@ -101,6 +105,8 @@ with sync_playwright() as p:
         results[f"{c}:{label}"]=(cur,after,'OK' if str(after)!=str(cur) else 'NO CHANGE')
         if pg.evaluate("window.__cdj.midiMapMode.active"): pg.evaluate("window.__cdj.midiMapMode.setActive(false)")
         click(menu)  # close
+        print(name,'utility item',c,label,'seconds',round(time.monotonic()-item_started,2),'result',results[f'{c}:{label}'],flush=True)
+      print(name,'utility category',c,'seconds',round(time.monotonic()-category_started,2),flush=True)
     bad={k:v for k,v in results.items() if v[2]!='OK'}
     for k in ['3:PLAYER No.','3:DUPLICATION','3:MIDI CHANNEL','3:LINK (BROWSER)','3:MIDI MAP (EXTRA)']: chk(results.get(k,('','','MISSING'))[2]=='OK', f'{k} changed through MENU + selector {results.get(k)}')
     pd=pg.evaluate(f"(()=>{{const p={P}; return [p.deck.playerNumber, p.deck.midiChannel, window.__cdj.proLink.enabled, window.__cdj.playerMidi.get(p.deck.id).channel()];}})()")
@@ -109,6 +115,7 @@ with sync_playwright() as p:
     f=pg.evaluate("JSON.stringify(window.__cdj.settingsFile.build().decks)")
     chk('playerNumber' not in f and 'midiChannel' not in f and 'duplication' not in f, 'PRO DJ LINK items (no dagger) are not in MY SETTINGS')
     chk(not errs, f'no page errors {errs[:2]}')
-    print(name, len(results),'items changed via real controls; not changed:', bad, 'screen', pg.evaluate(f"{P}.screen"), 'errors', errs[:3]); b.close()
+    print(name,'utility all assertions seconds',round(time.monotonic()-browser_started,2),flush=True)
+    print(name, len(results),'items changed via real controls; not changed:', bad, 'screen', pg.evaluate(f"{P}.screen"), 'errors', errs[:3],flush=True); closing=time.monotonic();b.close();print(name,'browser close seconds',round(time.monotonic()-closing,2),flush=True)
 
 print('FAILED' if fails else 'ALL OK', fails); sys.exit(1 if fails else 0)

@@ -1,4 +1,4 @@
-"""Every toolbar action remains reachable through native container scrolling."""
+"""Every top toolbar action is visible without container scrolling in every workspace."""
 from browser_support import CHROME, APP_URL, TEST_WORKSPACE, scroll_control_into_view, close_audio_context
 from playwright.sync_api import sync_playwright
 from pathlib import Path
@@ -18,8 +18,9 @@ with sync_playwright() as p:
    g.wait_for_function("document.querySelector('.view-switch [data-view=ignite]')")
    def check():
     state=g.evaluate(JS)
+    assert g.locator('.view-switch').evaluate('(n)=>n.scrollWidth<=n.clientWidth+1'),(name,w,h,'toolbar needs horizontal scrolling')
     for loc in g.locator('.view-switch button,.header-meta>button,.help-menu>button').all():
-     scroll_control_into_view(g,loc);r=loc.bounding_box();x,y=r['x']+r['width']/2,r['y']+r['height']/2
+     r=loc.bounding_box();x,y=r['x']+r['width']/2,r['y']+r['height']/2
      assert r['width']>0 and r['height']>0 and 0<=x<=w and 0<=y<=h and loc.evaluate('(n,p)=>n.contains(document.elementFromPoint(...p))',[x,y]),(name,w,h,'toolbar action unreachable',loc.inner_text(),r)
     for label in ['PERFORMANCE','FULL RIG','DECK 1','MIXER','FX','RMX','DECK 2','MY MUSIC','PREP LIBRARY','HEADPHONE SETUP','ARRANGE GEAR','PADS','IGNITE','TRACKS','REKORDBOX','AUDIO','MULTIPLAYER','MIDI MAP','● REC','HELP ▾']:assert label in state['labels'],(label,state)
    def press(loc):
@@ -31,6 +32,7 @@ with sync_playwright() as p:
    if w in [390,1440]:g.screenshot(path=str(Path(TEST_WORKSPACE)/'cdj-mobile'/f'toolbar-visible-{name}-{w}.png'))
    for view in ['A','efx','djs','ignite']:
     press(g.locator(f'.view-switch [data-view={view}]'));g.wait_for_timeout(350);check()
+   press(g.locator('#performance-toggle'));g.wait_for_timeout(350);check();press(g.locator('[data-view=all]'));g.wait_for_timeout(350);check()
    press(g.locator('[data-control=cue-setup]'));g.get_by_role('dialog',name='Headphone cue setup').wait_for(state='visible');press(g.get_by_role('button',name='Close headphone setup',exact=True));check()
    assert not errors,errors;print(name,w,h,'all toolbar actions reachable / views / setup PASS',flush=True);close_audio_context(g);print('closing toolbar context',name,w,h,flush=True);c.close();print('closed toolbar context',name,w,h,flush=True)
    print('closing toolbar browser',name,w,h,flush=True);b.close();print('closed toolbar browser',name,w,h,flush=True)

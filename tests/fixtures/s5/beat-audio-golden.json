@@ -1,0 +1,510 @@
+{
+  "chromium": [
+    {
+      "type": "DELAY",
+      "mix": 0,
+      "rms": 0,
+      "tail": 0,
+      "peak": 0,
+      "stereo": 0,
+      "finite": true
+    },
+    {
+      "type": "DELAY",
+      "mix": 1,
+      "rms": 0.07813674834093046,
+      "tail": 0.0007928098426395865,
+      "peak": 0.2731894552707672,
+      "stereo": 0.11059829759054766,
+      "finite": true
+    },
+    {
+      "type": "ECHO",
+      "mix": 0,
+      "rms": 0,
+      "tail": 0,
+      "peak": 0,
+      "stereo": 0,
+      "finite": true
+    },
+    {
+      "type": "ECHO",
+      "mix": 1,
+      "rms": 0.10903824572476585,
+      "tail": 0.01554631357818822,
+      "peak": 0.41109976172447205,
+      "stereo": 0.15459376407051925,
+      "finite": true
+    },
+    {
+      "type": "PING PONG",
+      "mix": 0,
+      "rms": 0,
+      "tail": 0,
+      "peak": 0,
+      "stereo": 0,
+      "finite": true
+    },
+    {
+      "type": "PING PONG",
+      "mix": 1,
+      "rms": 0.11729099614313333,
+      "tail": 0.0003655398337420424,
+      "peak": 0.4685812294483185,
+      "stereo": 0.1661126970499127,
+      "finite": true
+    },
+    {
+      "type": "SPIRAL",
+      "mix": 0,
+      "rms": 0,
+      "tail": 0,
+      "peak": 0,
+      "stereo": 0,
+      "finite": true
+    },
+    {
+      "type": "SPIRAL",
+      "mix": 1,
+      "rms": 0.14905309722789314,
+      "tail": 0.09026471393210497,
+      "peak": 0.6353073120117188,
+      "stereo": 0.21152029495637742,
+      "finite": true
+    },
+    {
+      "type": "HELIX",
+      "mix": 0,
+      "rms": 0,
+      "tail": 0,
+      "peak": 0,
+      "stereo": 0,
+      "finite": true
+    },
+    {
+      "type": "HELIX",
+      "mix": 1,
+      "rms": 0.3234037932974944,
+      "tail": 0.33314443867907173,
+      "peak": 0.7676831483840942,
+      "stereo": 0.45978773076163604,
+      "finite": true
+    },
+    {
+      "type": "REVERB",
+      "mix": 0,
+      "rms": 0,
+      "tail": 0,
+      "peak": 0,
+      "stereo": 0,
+      "finite": true
+    },
+    {
+      "type": "REVERB",
+      "mix": 1,
+      "rms": 0.038600456772686635,
+      "tail": 0.02072694205357272,
+      "peak": 0.15330557525157928,
+      "stereo": 0.0545374445963052,
+      "finite": true
+    },
+    {
+      "type": "FLANGER",
+      "mix": 0,
+      "rms": 0,
+      "tail": 0,
+      "peak": 0,
+      "stereo": 0,
+      "finite": true
+    },
+    {
+      "type": "FLANGER",
+      "mix": 1,
+      "rms": 0.09436979173316822,
+      "tail": 0,
+      "peak": 0.26996728777885437,
+      "stereo": 0.1334713670939259,
+      "finite": true
+    },
+    {
+      "type": "PHASER",
+      "mix": 0,
+      "rms": 0,
+      "tail": 0,
+      "peak": 0,
+      "stereo": 0,
+      "finite": true
+    },
+    {
+      "type": "PHASER",
+      "mix": 1,
+      "rms": 0.09414300525290246,
+      "tail": 0,
+      "peak": 0.2808510959148407,
+      "stereo": 0.13314862803893412,
+      "finite": true
+    },
+    {
+      "type": "FILTER",
+      "mix": 0,
+      "rms": 0,
+      "tail": 0,
+      "peak": 0,
+      "stereo": 0,
+      "finite": true
+    },
+    {
+      "type": "FILTER",
+      "mix": 1,
+      "rms": 0.10041029034355638,
+      "tail": 0,
+      "peak": 0.29610610008239746,
+      "stereo": 0.1420056254973682,
+      "finite": true
+    },
+    {
+      "type": "TRIPLET FILTER",
+      "mix": 0,
+      "rms": 0,
+      "tail": 0,
+      "peak": 0,
+      "stereo": 0,
+      "finite": true
+    },
+    {
+      "type": "TRIPLET FILTER",
+      "mix": 1,
+      "rms": 0.10041029034355638,
+      "tail": 0,
+      "peak": 0.29610610008239746,
+      "stereo": 0.1420056254973682,
+      "finite": true
+    },
+    {
+      "type": "TRANS",
+      "mix": 0,
+      "rms": 0,
+      "tail": 0,
+      "peak": 0,
+      "stereo": 0,
+      "finite": true
+    },
+    {
+      "type": "TRANS",
+      "mix": 1,
+      "rms": 0.011921176507999169,
+      "tail": 0,
+      "peak": 0.2523808181285858,
+      "stereo": 0.015471183738182024,
+      "finite": true
+    },
+    {
+      "type": "ROLL",
+      "mix": 0,
+      "rms": 0,
+      "tail": 0,
+      "peak": 0,
+      "stereo": 0,
+      "finite": true
+    },
+    {
+      "type": "ROLL",
+      "mix": 1,
+      "rms": 0.28900075933921976,
+      "tail": 0.26965834217353457,
+      "peak": 0.7660568356513977,
+      "stereo": 0.4108533418254837,
+      "finite": true
+    },
+    {
+      "type": "TRIPLET ROLL",
+      "mix": 0,
+      "rms": 0,
+      "tail": 0,
+      "peak": 0,
+      "stereo": 0,
+      "finite": true
+    },
+    {
+      "type": "TRIPLET ROLL",
+      "mix": 1,
+      "rms": 0.28900075933921976,
+      "tail": 0.26965834217353457,
+      "peak": 0.7660568356513977,
+      "stereo": 0.4108533418254837,
+      "finite": true
+    },
+    {
+      "type": "MOBIUS",
+      "mix": 0,
+      "rms": 0,
+      "tail": 0,
+      "peak": 0,
+      "stereo": 0,
+      "finite": true
+    },
+    {
+      "type": "MOBIUS",
+      "mix": 1,
+      "rms": 0.5827309893097629,
+      "tail": 0.5867363843449409,
+      "peak": 1.1911699771881104,
+      "stereo": 0,
+      "finite": true
+    }
+  ],
+  "webkit": [
+    {
+      "type": "DELAY",
+      "mix": 0,
+      "rms": 0,
+      "tail": 0,
+      "peak": 0,
+      "stereo": 0,
+      "finite": true
+    },
+    {
+      "type": "DELAY",
+      "mix": 1,
+      "rms": 0.07813674833839925,
+      "tail": 0.0007928098423325566,
+      "peak": 0.2731894552707672,
+      "stereo": 0.11059829758635599,
+      "finite": true
+    },
+    {
+      "type": "ECHO",
+      "mix": 0,
+      "rms": 0,
+      "tail": 0,
+      "peak": 0,
+      "stereo": 0,
+      "finite": true
+    },
+    {
+      "type": "ECHO",
+      "mix": 1,
+      "rms": 0.10903824572213705,
+      "tail": 0.015546313574424632,
+      "peak": 0.41109976172447205,
+      "stereo": 0.15459376406802772,
+      "finite": true
+    },
+    {
+      "type": "PING PONG",
+      "mix": 0,
+      "rms": 0,
+      "tail": 0,
+      "peak": 0,
+      "stereo": 0,
+      "finite": true
+    },
+    {
+      "type": "PING PONG",
+      "mix": 1,
+      "rms": 0.11729099674520775,
+      "tail": 0.0003655398337438501,
+      "peak": 0.4685812294483185,
+      "stereo": 0.1661126976882499,
+      "finite": true
+    },
+    {
+      "type": "SPIRAL",
+      "mix": 0,
+      "rms": 0,
+      "tail": 0,
+      "peak": 0,
+      "stereo": 0,
+      "finite": true
+    },
+    {
+      "type": "SPIRAL",
+      "mix": 1,
+      "rms": 0.15025495405119468,
+      "tail": 0.09131056521405118,
+      "peak": 0.6416847705841064,
+      "stereo": 0.21319922522600598,
+      "finite": true
+    },
+    {
+      "type": "HELIX",
+      "mix": 0,
+      "rms": 0,
+      "tail": 0,
+      "peak": 0,
+      "stereo": 0,
+      "finite": true
+    },
+    {
+      "type": "HELIX",
+      "mix": 1,
+      "rms": 0.32342436359775883,
+      "tail": 0.333168246176919,
+      "peak": 0.7677284479141235,
+      "stereo": 0.4598170625835591,
+      "finite": true
+    },
+    {
+      "type": "REVERB",
+      "mix": 0,
+      "rms": 0,
+      "tail": 0,
+      "peak": 0,
+      "stereo": 0,
+      "finite": true
+    },
+    {
+      "type": "REVERB",
+      "mix": 1,
+      "rms": 0.046322787927342526,
+      "tail": 0.027098984543164558,
+      "peak": 0.19461801648139954,
+      "stereo": 0.06536853539434828,
+      "finite": true
+    },
+    {
+      "type": "FLANGER",
+      "mix": 0,
+      "rms": 0,
+      "tail": 0,
+      "peak": 0,
+      "stereo": 0,
+      "finite": true
+    },
+    {
+      "type": "FLANGER",
+      "mix": 1,
+      "rms": 0.09436979166892011,
+      "tail": 0,
+      "peak": 0.26996728777885437,
+      "stereo": 0.1334713670057461,
+      "finite": true
+    },
+    {
+      "type": "PHASER",
+      "mix": 0,
+      "rms": 0,
+      "tail": 0,
+      "peak": 0,
+      "stereo": 0,
+      "finite": true
+    },
+    {
+      "type": "PHASER",
+      "mix": 1,
+      "rms": 0.09414346200027843,
+      "tail": 0,
+      "peak": 0.28083837032318115,
+      "stereo": 0.1331475117532939,
+      "finite": true
+    },
+    {
+      "type": "FILTER",
+      "mix": 0,
+      "rms": 0,
+      "tail": 0,
+      "peak": 0,
+      "stereo": 0,
+      "finite": true
+    },
+    {
+      "type": "FILTER",
+      "mix": 1,
+      "rms": 0.10048098389007488,
+      "tail": 0,
+      "peak": 0.29610657691955566,
+      "stereo": 0.14210549308808992,
+      "finite": true
+    },
+    {
+      "type": "TRIPLET FILTER",
+      "mix": 0,
+      "rms": 0,
+      "tail": 0,
+      "peak": 0,
+      "stereo": 0,
+      "finite": true
+    },
+    {
+      "type": "TRIPLET FILTER",
+      "mix": 1,
+      "rms": 0.10048098389007488,
+      "tail": 0,
+      "peak": 0.29610657691955566,
+      "stereo": 0.14210549308808992,
+      "finite": true
+    },
+    {
+      "type": "TRANS",
+      "mix": 0,
+      "rms": 0,
+      "tail": 0,
+      "peak": 0,
+      "stereo": 0,
+      "finite": true
+    },
+    {
+      "type": "TRANS",
+      "mix": 1,
+      "rms": 0.011921181239423978,
+      "tail": 0,
+      "peak": 0.2523776888847351,
+      "stereo": 0.015471189562373722,
+      "finite": true
+    },
+    {
+      "type": "ROLL",
+      "mix": 0,
+      "rms": 0,
+      "tail": 0,
+      "peak": 0,
+      "stereo": 0,
+      "finite": true
+    },
+    {
+      "type": "ROLL",
+      "mix": 1,
+      "rms": 0.28900075922682117,
+      "tail": 0.269658342066849,
+      "peak": 0.7660568356513977,
+      "stereo": 0.41085334165712833,
+      "finite": true
+    },
+    {
+      "type": "TRIPLET ROLL",
+      "mix": 0,
+      "rms": 0,
+      "tail": 0,
+      "peak": 0,
+      "stereo": 0,
+      "finite": true
+    },
+    {
+      "type": "TRIPLET ROLL",
+      "mix": 1,
+      "rms": 0.28900075922682117,
+      "tail": 0.269658342066849,
+      "peak": 0.7660568356513977,
+      "stereo": 0.41085334165712833,
+      "finite": true
+    },
+    {
+      "type": "MOBIUS",
+      "mix": 0,
+      "rms": 0,
+      "tail": 0,
+      "peak": 0,
+      "stereo": 0,
+      "finite": true
+    },
+    {
+      "type": "MOBIUS",
+      "mix": 1,
+      "rms": 0.5827344229803818,
+      "tail": 0.5867363758032481,
+      "peak": 1.1911754608154297,
+      "stereo": 0,
+      "finite": true
+    }
+  ]
+}

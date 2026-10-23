@@ -50,7 +50,7 @@ with sync_playwright() as p:
     press(page.get_by_role('button',name='RESET FILTERS',exact=True));press(page.locator('.perf-filter-fields').get_by_role('button',name='DONE',exact=True),True)
    def controls():
     for label in ['Quick Deck 1 play or pause','Quick Deck 1 cue','Quick Deck 2 play or pause','Quick Deck 2 cue','Quick crossfader']:
-     loc=page.get_by_label(label,exact=True);bb=loc.bounding_box();assert loc.is_visible() and bb['height']>=35 and 0<=bb['y'] and bb['y']+bb['height']<=h,(browser_name,w,h,label,bb)
+     loc=page.get_by_label(label,exact=True);loc.scroll_into_view_if_needed();bb=loc.bounding_box();assert loc.is_visible() and bb['height']>=35 and 0<=bb['y'] and bb['y']+bb['height']<=h,(browser_name,w,h,label,bb)
      assert loc.evaluate('(n)=>{const b=n.getBoundingClientRect();return n.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));}'),label
    def snapshot():return page.evaluate('({tracks:__cdj.rig.decks.map(d=>d.track?.pcmId),faders:__cdj.rig.mixer.channels.map(c=>c.fader),positions:__cdj.rig.decks.map(d=>d.position),tempo:__cdj.rig.decks.map(d=>d.bpm),cues:__cdj.rig.decks.map(d=>JSON.stringify(d.cues.values))})')
    page.goto(APP_URL);page.wait_for_function('window.__cdj?.performanceView && window.__cdj?.cueSetup')
@@ -120,10 +120,16 @@ with sync_playwright() as p:
    saved_queue=page.evaluate('[...__cdj.performanceView.session.queue]');assert len(saved_queue)==2
    press(page.locator('[data-view=all]'),True);assert page.evaluate('__cdj.rig.decks.every(d=>d.playing)')
    press(page.locator('#performance-toggle'),True);assert page.evaluate('__cdj.performanceView.libraryOpen')
-   page.reload();page.wait_for_function('__cdj?.performanceView?.opened && document.querySelectorAll(".perf-track-row").length===2')
+   page.reload();page.wait_for_function('window.__cdj?.performanceView?.opened && window.__cdj?.samplerRack?.audio && document.querySelectorAll(".perf-track-row").length===2')
    assert page.evaluate('__cdj.performanceView.session.queue')==saved_queue
    assert page.get_by_label('Minimum set BPM',exact=True).input_value()=='123' and page.get_by_label('Set key',exact=True).input_value()=='8A'
-   assert page.evaluate('__cdj.rig.decks.every(d=>!d.playing && !d.loaded) && !__cdj.engine.ready && deviceReads===0 && __cdj.performanceView.preview.source===null')
+   # Graph readiness is structural at boot; cold recall must leave the real clock stopped.
+   def recalled_cold_state():return page.evaluate('''()=>({decks:__cdj.rig.decks.map(d=>({loaded:d.loaded,playing:d.playing})),ready:__cdj.engine.ready,contextState:__cdj.engine.ctx?.state,audioTime:__cdj.engine.ctx?.currentTime,audioRequested:__cdj.engine.audioRequested,outputEdges:__cdj.engine.outputGates.size,samplerReady:__cdj.samplerRack?.audio.ready,deviceReads,previewActive:__cdj.performanceView.preview.source!==null})''')
+   cold=recalled_cold_state()
+   assert all(not d['playing'] and not d['loaded'] for d in cold['decks']) and cold['contextState']=='suspended' and cold['audioRequested'] is False and cold['outputEdges']==0 and cold['samplerReady'] is False and cold['deviceReads']==0 and cold['previewActive'] is False,(browser_name,w,h,'metadata recall cold state',cold)
+   page.wait_for_timeout(250)
+   settled_cold=recalled_cold_state()
+   assert settled_cold==cold,(browser_name,w,h,'metadata recall clock/state changed while idle',cold,settled_cold)
    assert row('Reconnect.wav').locator('[data-load=A]').is_disabled() and 'RECONNECT AUDIO' in row('Reconnect.wav').inner_text()
    # Metadata-only recall requires an explicit reconnect of the original audio.
    page.get_by_label('Add performance tracks',exact=True).set_input_files(str(LOOSE));assert not row('Reconnect.wav').locator('[data-load=A]').is_disabled()

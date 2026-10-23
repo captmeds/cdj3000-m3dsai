@@ -42,53 +42,38 @@ export function useGovernor(g) { governing = g; return g; }
 export function renderRatio() { return governing ? governing.ratio : Math.min(MAX_RATIO, globalThis.devicePixelRatio || 1); }
 export function drawInterval() { return governing ? governing.drawInterval : QUALITY_LEVELS[0].drawInterval; }
 export function ratioFor(level, dpr) {
-  const top = Math.min(MAX_RATIO, dpr || 1);
-  return Math.min(top, Math.max(MIN_RATIO, level.scale * top));
+  const scaled = Math.min(MAX_RATIO, dpr || 1) * level.scale;
+  return Math.max(MIN_RATIO, Math.min(MAX_RATIO, scaled));
 }
 
 /** Learns the display refresh: per-window 10th percentile, minimum over the last `keep` windows. */
 export class RefreshEstimate {
   constructor({ keep = 30 } = {}) {
-    this.keep = keep;
-    this.samples = [];
-    this.windowStart = null;
-    this.windows = [];
-  }
+  Object.assign(this, { keep, samples: [], windowStart: null, windows: [] });
+}
   add(interval, now) {
-    if (this.windowStart === null) this.windowStart = now;
-    this.samples.push(interval);
-    if (now - this.windowStart < WINDOW_MS) return;
-    if (this.samples.length >= MIN_FRAMES) {
-      this.windows.push(nth(this.samples, 0.1));
-      while (this.windows.length > this.keep) this.windows.shift();
-    }
-    this.samples = [];
-    this.windowStart = now;
+  if (this.windowStart === null) this.windowStart = now;
+  this.samples.push(interval);
+  if (now - this.windowStart < WINDOW_MS) return;
+  if (this.samples.length >= MIN_FRAMES) {
+    this.windows.push(nth(this.samples, 0.1));
+    while (this.windows.length > this.keep) this.windows.shift();
   }
+  this.samples = [];
+  this.windowStart = now;
+}
   resetTo(period) { this.windows = [period]; }
   get period() { return this.windows.length ? Math.min(...this.windows) : 1000 / 60; }
 }
 
 export class QualityGovernor {
   constructor(opts = {}) {
-    const {
-      levels = QUALITY_LEVELS, devicePixelRatio = () => globalThis.devicePixelRatio || 1,
-      store = null, onChange = () => {}, log = () => {},
-    } = opts;
-    Object.assign(this, { levels, devicePixelRatio, store, onChange, log });
-    this.refresh = new RefreshEstimate();
-    this.override = null;
-    this.trial = null;
-    this.window = null;
-    this.comfortSince = null;
-    this.upWait = UP_WAIT_MS;
-    this.downHold = DOWN_HOLD_MS;
-    this.downHoldUntil = -Infinity;
-    this.keptUpAt = -Infinity;
-    this.last = null;
-    const kept = store ? store.read() : null;
-    this.level = validIndex(kept, levels.length) ? kept : 0;
-  }
+  Object.assign(this, { levels: opts.levels || QUALITY_LEVELS, devicePixelRatio: opts.devicePixelRatio || (() => globalThis.devicePixelRatio || 1), store: opts.store || null, onChange: opts.onChange || (() => {
+  }), log: opts.log || (() => {
+  }), refresh: new RefreshEstimate(), override: null, trial: null, window: null, comfortSince: null, upWait: UP_WAIT_MS, downHold: DOWN_HOLD_MS, downHoldUntil: -Infinity, keptUpAt: -Infinity, last: null });
+  const saved = this.store ? this.store.read() : null;
+  this.level = validIndex(saved, this.levels.length) ? saved : 0;
+}
 
   get active() { return this.override === null ? this.level : this.override; }
   get current() { return this.levels[this.active]; }

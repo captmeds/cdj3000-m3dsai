@@ -3,10 +3,20 @@ from browser_support import close_audio_context,CHROME,APP_URL,scroll_control_in
 from playwright.sync_api import sync_playwright
 import os,faulthandler
 if os.environ.get('CI'):faulthandler.dump_traceback_later(90,repeat=True)
+import time
 SIZES=[(390,844),(430,932),(844,390),(820,1180),(1180,820),(1440,900)]
+completed=0
+CLOSE_AUDIO="""async()=>{
+ const c=window.__cdj?.engine?.ctx;if(!c||c.state==='closed')return 'already closed';
+ let timer;try{return await Promise.race([
+  c.close().then(()=>'closed',error=>'close rejected: '+error.name),
+  new Promise(resolve=>{timer=setTimeout(()=>resolve('close deadline; disposing context'),1500);})
+ ]);}finally{clearTimeout(timer);}
+}"""
 with sync_playwright() as p:
  for name in ['chromium','webkit']:
   for w,h in SIZES:
+   started=time.monotonic()
    print('starting case',name,w,h,flush=True)
    if os.environ.get('CI'):faulthandler.dump_traceback_later(90,repeat=True)
    b=p.chromium.launch(executable_path=CHROME,args=['--autoplay-policy=no-user-gesture-required']) if name=='chromium' else p.webkit.launch()
@@ -42,6 +52,9 @@ with sync_playwright() as p:
     assert all(.001<v<1 for v in result.values()),(name,result)
     print(name,'signal through CH3, EFX, RMX, IGNITE, master',result,flush=True)
    assert not errors,errors;print(name,w,h,'power/connect native mouse + touch PASS',flush=True)
-   print("closing audio context",name,w,h,flush=True);close_audio_context(g);print("closed audio context",name,w,h,flush=True)
-   print("disposing isolated context",name,w,h,flush=True);c.close();print("disposed isolated context",name,w,h,flush=True)
+   completed+=1;verified=time.monotonic();print(name,w,h,'assertion seconds',round(verified-started,2),flush=True)
+   disposal=g.evaluate(CLOSE_AUDIO);print(name,w,h,'audio disposal',disposal,'seconds',round(time.monotonic()-verified,2),flush=True)
+   c.close();print(name,w,h,'context disposed seconds',round(time.monotonic()-verified,2),flush=True)
    print("disposing browser",name,flush=True);b.close();print("disposed browser",name,flush=True)
+
+assert completed==2*len(SIZES),f'Only {completed}/{2*len(SIZES)} full-rig cases completed'

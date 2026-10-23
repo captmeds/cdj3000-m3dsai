@@ -1,0 +1,9 @@
+import fs from 'node:fs';
+import {pathToFileURL} from 'node:url';
+const M=await import(pathToFileURL(process.argv[2]).href);
+const clean=x=>JSON.parse(JSON.stringify(x??null,(_k,v)=>typeof v==='number'&&Number.isFinite(v)?Math.round(v*1e9)/1e9:v));
+const track={name:'Reference track',artist:'Fixture',duration:180,bpm:120,offset:0,key:0};
+const operations=[['play'],['advance',.25],['pause'],['cueDown'],['cueUp'],['seek',12.3],['setCuePoint',13.2],['setQuantize',false],['seek',22.3],['setCuePoint',22.3],['play'],['startAutoLoop',4],['advance',3],['halveLoop'],['doubleLoop'],['reloop'],['reloop'],['exitLoop'],['beatJump',1],['beatJump',-1,{size:2}],['hotCueDown',0],['hotCueUp'],['seek',40],['hotCueDown',0],['hotCueUp'],['saveMemoryCue'],['seek',50],['saveMemoryCue'],['callMemoryCue',-1],['setTempoSlider',.4],['setTempoRange',6],['setMasterTempo',true],['setKeyShift',3],['setGridBpm',125],['shiftGridBeats',1],['snapGridToCue'],['resetGrid'],['setSlip',true],['touchJog'],['rotateJog',.1],['advance',.02],['releaseJog'],['setDirectionLever','SLIP_REV'],['advance',.2],['setDirectionLever','FWD'],['setAutoCue',true],['setTimeMode','ELAPSED'],['setPlayMode','CONTINUE'],['setLoadLock','LOCK'],['eject']];
+const d=new M.Deck(); const rows=[{action:['constructor'],own:clean(d),state:clean(d.state())}];rows.push({action:['loadTrack',track],result:clean(d.loadTrack(track)),own:clean(d),state:clean(d.state())});for(const [name,...args]of operations){let result;try{result=await d[name](...args);}catch(e){result={error:e.constructor.name};}rows.push({action:[name,...args],result:clean(result),own:clean(d),state:clean(d.state())});}
+const constants=Object.fromEntries(Object.entries(M).filter(([,v])=>typeof v!=='function'));
+const out={constants:clean(constants),rows};fs.writeFileSync(process.argv[3],JSON.stringify(out,null,2)+'\n');
