@@ -1,7 +1,8 @@
 // Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
+import {setProp} from './controls.js';
 import { MomentCapture } from '../audio/moment-capture.js';
 import { trimFrames } from '../audio/moment-ring.js';
-import { drawMoment, exportMoment, momentAudio, momentBrand, momentEnvelope, MOMENT_COLORS, videoMime } from '../audio/moment-video.js';
+import { drawMoment, exportMoment, momentAudio, momentBrand, momentEnvelope, MOMENT_COLORS, videoExportSupported } from '../audio/moment-video.js';
 import { LibraryPreview } from '../audio/library-preview.js';
 const el = (tag, cls = '', text = '') => Object.assign(document.createElement(tag), { className: cls, textContent: text });
 const put = (node, value) => { if (node.textContent !== value) node.textContent = value; };
@@ -45,7 +46,8 @@ export function createMixMoments(app, { session, libraryPreview }) {
   downloadButton.disabled = share.disabled = true; actions.append(play, exportButton, cancel, downloadButton, share, discard); controls.append(actions);
   const exportProgress = el('progress'); exportProgress.max = 1; exportProgress.value = 0; exportProgress.hidden = true; exportProgress.setAttribute('aria-label', 'Moment video export progress'); controls.append(exportProgress);
   controls.append(el('p', 'mm-help', '720 × 1280 · 9:16 · local export takes about the clip length. Keep this tab visible. Sharing opens your device’s share sheet when supported; download is always available after export.'));
-  const video = el('video', 'mm-video'); video.controls = true; video.playsInline = true; video.muted = true; video.preload = 'metadata'; video.hidden = true; video.setAttribute('aria-label', 'Exported Mix Moment video preview (starts muted)'); picture.append(video);
+  const makeVideo = () => { const node = el('video', 'mm-video'); node.controls = true; node.playsInline = true; node.muted = true; node.preload = 'metadata'; node.hidden = true; node.setAttribute('aria-label', 'Exported Mix Moment video preview (starts muted)'); return node; };
+  let video = makeVideo(); picture.append(video);
   const dockButton = button('SAVE 30s', saveMoment, 'mm-dock-save'); dockButton.setAttribute('aria-label', 'Save last 30 seconds as a Mix Moment');
   let reveal = () => {};
   function clearExport() {
@@ -90,13 +92,16 @@ export function createMixMoments(app, { session, libraryPreview }) {
     try {
       const blob = await exportMoment({ clip, start, end, brand: { ...brand }, signal: controller.signal, onProgress: value => { progress = value; } });
       if (controller.signal.aborted) return;
-      exportBlob = blob; exportUrl = URL.createObjectURL(blob); video.muted = true; video.src = exportUrl; video.hidden = false; canvas.hidden = true;
+      exportBlob = blob; exportUrl = URL.createObjectURL(blob);
+      // WebKit can retain an unsupported-source state after repeated empty resets.
+      // A completed take gets a fresh decoder while preserving the native controls.
+      const nextVideo = makeVideo(); video.replaceWith(nextVideo); video = nextVideo; video.muted = true; video.hidden = false; canvas.hidden = true; video.src = exportUrl; video.load();
       downloadButton.disabled = share.disabled = false;
-      say(`Vertical ${blob.type.includes('mp4') ? 'MP4' : 'WebM'} ready. Preview starts muted; download or share when ready.`);
+      say(`Vertical ${blob.type.includes('quicktime') ? 'MOV' : blob.type.includes('mp4') ? 'MP4' : 'WebM'} ready. Preview starts muted; download or share when ready.`);
     } catch (error) { say(error.name === 'AbortError' ? 'Export canceled. Your saved moment is still here.' : error.message || 'Export failed. Try again.'); }
     finally { if (exportController === controller) exportController = null; }
   }
-  function filename() { return `${brand.dj.replace(/[^a-z0-9_-]/gi, '-').slice(0, 32) || 'DJ'}-mix-moment.${exportBlob?.type.includes('mp4') ? 'mp4' : 'webm'}`; }
+  function filename() { return `${brand.dj.replace(/[^a-z0-9_-]/gi, '-').slice(0, 32) || 'DJ'}-mix-moment.${exportBlob?.type.includes('quicktime') ? 'mov' : exportBlob?.type.includes('mp4') ? 'mp4' : 'webm'}`; }
   function download() {
     if (!exportUrl) return; const a = el('a'); a.href = exportUrl; a.download = filename(); document.body.append(a); a.click(); a.remove();
     say('Video download started. You can upload it to your preferred social app.');
@@ -122,13 +127,13 @@ export function createMixMoments(app, { session, libraryPreview }) {
     if (previewing && (now - previewAt) / 1000 >= end - start) { stopPreview(); draw(end); }
     else if (previewing && now - lastDraw >= 40) { lastDraw = now; draw(start + (now - previewAt) / 1000); }
     const busy = !!exportController;
-    save.disabled = dockButton.disabled = saving || busy || !capture.ready || capture.seconds < .5;
+    const unavailable = saving || busy || !capture.ready || capture.seconds < .5; setProp(save,'disabled',unavailable); setProp(dockButton,'disabled',unavailable);
     put(buffered, capture.error || (capture.ready ? `ROLLING · ${capture.seconds.toFixed(1)} / 30 s` : cold() ? 'MASTER OFF · buffer cleared' : 'Waiting for running master audio'));
     put(dockButton, busy ? 'EXPORTING…' : 'SAVE 30s');
-    for (const input of [dj, title, color, from.input, to.input, sound]) input.disabled = busy;
-    exportButton.disabled = busy || cold() || !videoMime(); play.disabled = busy || cold(); discard.disabled = busy;
-    cancel.hidden = exportProgress.hidden = !busy; exportProgress.value = progress;
-    if (!videoMime() && clip && !busy) exportButton.title = 'This browser does not support vertical video encoding.';
+    for (const input of [dj, title, color, from.input, to.input, sound]) setProp(input,'disabled',busy);
+    setProp(exportButton,'disabled',busy || cold() || !videoExportSupported()); setProp(play,'disabled',busy || cold()); setProp(discard,'disabled',busy);
+    setProp(cancel,'hidden',!busy); setProp(exportProgress,'hidden',!busy); setProp(exportProgress,'value',progress);
+    if (!videoExportSupported() && clip && !busy) exportButton.title = 'This browser does not support vertical video encoding.';
   }
   return { root, dockButton, capture, tick, leave, save: saveMoment, get clip() { return clip; }, get exporting() { return !!exportController; }, get blob() { return exportBlob; }, setReveal(fn) { reveal = fn; } };
 }

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 import { trimFrames } from './moment-ring.js';
+import { exportJpegMov } from './moment-mov.js';
 export const MOMENT_COLORS = { Mint: '#70e6c5', Blue: '#69c8ff', Amber: '#ffb86b' };
 export function momentBrand(value = {}) {
   const clean = (v, length, fallback) => typeof v === 'string' ? v.trim().slice(0, length) || fallback : fallback;
@@ -18,6 +19,7 @@ export function momentEnvelope(clip) {
 export function videoMime(Recorder = globalThis.MediaRecorder) {
   return ['video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'].find(type => Recorder?.isTypeSupported(type)) || null;
 }
+export const videoExportSupported = () => !!videoMime() || typeof globalThis.HTMLCanvasElement?.prototype.toBlob === 'function';
 const time = v => `${Math.floor(v / 60)}:${String(Math.floor(v % 60)).padStart(2, '0')}`;
 export function drawMoment(canvas, clip, brand, offset, trim, envelope) {
   const c = canvas.getContext('2d'), w = canvas.width, h = canvas.height, accent = MOMENT_COLORS[brand.color];
@@ -57,10 +59,14 @@ export function drawMoment(canvas, clip, brand, offset, trim, envelope) {
 // MediaStreamDestination. Never enters the rig master, headphone or device graph.
 export async function exportMoment({ clip, start, end, brand, signal, onProgress = () => {} }) {
   const trim = trimFrames(clip, start, end), mime = videoMime();
-  if (!mime || !HTMLCanvasElement.prototype.captureStream) throw Error('Vertical video export is unavailable in this browser. Try a current Chrome or Safari.');
+  if (mime ? !HTMLCanvasElement.prototype.captureStream : !videoExportSupported()) throw Error('Vertical video export is unavailable in this browser. Try a current Chrome or Safari.');
   if (signal?.aborted) throw new DOMException('Export canceled', 'AbortError');
   const canvas = document.createElement('canvas'); canvas.width = 720; canvas.height = 1280;
   const envelope = momentEnvelope(clip); drawMoment(canvas, clip, brand, trim.start, trim, envelope);
+  if (!mime) {
+    try { return await exportJpegMov({ clip, trim, canvas, draw: offset => drawMoment(canvas, clip, brand, offset, trim, envelope), signal, onProgress }); }
+    finally { canvas.width = canvas.height = 1; }
+  }
   const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
   const ctx = new AC({ sampleRate: clip.rate }); let video, stream, source, recorder, timer, watchdog;
   let abortListener, hiddenListener;

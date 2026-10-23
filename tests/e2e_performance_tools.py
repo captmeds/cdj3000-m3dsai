@@ -1,7 +1,7 @@
 """Native phase/nudge/jump/cue controls with genuine audio, not physical hardware.
 Known beatgrids/cues are fixtures; tempo analysis accuracy is covered separately.
 """
-from browser_support import CHROME, APP_URL, TEST_WORKSPACE
+from browser_support import CHROME, APP_URL, TEST_WORKSPACE, scroll_control_into_view
 from playwright.sync_api import sync_playwright, Error as BrowserError
 from pathlib import Path
 import os,json,math,struct,wave
@@ -30,7 +30,7 @@ with sync_playwright() as p:
     # a completed file load may legitimately refresh the metadata row mid-scroll.
     for attempt in range(3):
      try:
-      loc.scroll_into_view_if_needed();bb=loc.bounding_box()
+      scroll_control_into_view(page,loc);bb=loc.bounding_box()
       if bb is not None:break
      except BrowserError as error:
       if 'not attached' not in str(error) or attempt==2:raise
@@ -55,7 +55,7 @@ with sync_playwright() as p:
    def phase(deck):return page.get_by_label('Deck '+str(deck)+' phase against tempo master',exact=True)
    def controls():
     for label in ['Quick Deck 1 play or pause','Quick Deck 1 cue','Quick Deck 2 play or pause','Quick Deck 2 cue','Quick crossfader']:
-     loc=page.get_by_label(label,exact=True);loc.scroll_into_view_if_needed();bb=loc.bounding_box();assert loc.is_visible() and bb['height']>=35 and bb['y']>=0 and bb['y']+bb['height']<=h,(w,h,label,bb)
+     loc=page.get_by_label(label,exact=True);scroll_control_into_view(page,loc);bb=loc.bounding_box();assert loc.is_visible() and bb['height']>=35 and bb['y']>=0 and bb['y']+bb['height']<=h,(w,h,label,bb)
      assert loc.evaluate('(n)=>{const r=n.getBoundingClientRect();return n.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}'),label
    def setup_positions():
     page.evaluate('''()=>{const r=__cdj.rig;r.decks.forEach(d=>{d.setGridBpm(120);d.grid.offset=0;d.track.gridDetected=true;d.setSync(false);d.setQuantize(false);d.tempo.setSlider(0);});r.setMaster('A');r.deckA.seek(20.25);r.deckB.seek(20.125);}''');page.wait_for_timeout(100)

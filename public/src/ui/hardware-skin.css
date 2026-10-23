@@ -1,6 +1,6 @@
 /* Copyright (c) 2026 M3DS AI. Original CSS hardware interpretation.
    No manufacturer artwork or inherited application source is used. */
-.deck,.mixer{color:#dedee0;font-family:Arial,Helvetica,sans-serif;border:2px solid #36373a;border-radius:18px;background:repeating-linear-gradient(90deg,#ffffff02 0 1px,transparent 1px 4px),linear-gradient(105deg,#242527,#101113 38%,#1b1c1e 75%,#111214);box-shadow:inset 0 2px 3px #ffffff22,inset 0 -10px 15px #0009,0 16px 32px #0008;position:relative}
+.deck,.mixer{color:#dedee0;font-family:Arial,Helvetica,sans-serif;border:2px solid #36373a;border-radius:18px;background:repeating-linear-gradient(90deg,#ffffff02 0 1px,transparent 1px 4px),linear-gradient(105deg,#242527,#101113 38%,#1b1c1e 75%,#111214);box-shadow:0 16px 32px #0008;position:relative}
 .deck::before,.mixer::before{content:'';position:absolute;inset:10px;pointer-events:none;background:radial-gradient(circle at 0 0,#747579 0 3px,#090909 4px,transparent 6px),radial-gradient(circle at 100% 0,#747579 0 3px,#090909 4px,transparent 6px),radial-gradient(circle at 0 100%,#747579 0 3px,#090909 4px,transparent 6px),radial-gradient(circle at 100% 100%,#747579 0 3px,#090909 4px,transparent 6px)}
 .deck{gap:14px;padding:28px;min-height:1500px}
 .deck .player-heading,.mixer .mixer-heading{border:0;color:#c9cacc;font-size:17px;align-items:center;padding:4px 4px 10px;letter-spacing:.06em}
@@ -130,3 +130,7 @@
 .mixer .hardware-phones>.mixer-section{justify-content:center}
 /* Reserve the full mixer height in the all-gear arrangement. */
 .stage:not(.single-view){grid-template-rows:710px 1710px 500px}
+
+/* Keep chassis inset decoration separate from live canvas descendants.
+   WebKit can stall frame delivery when both share the same shadowed box. */
+.deck::after,.mixer::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:16px;box-shadow:inset 0 2px 3px #ffffff22,inset 0 -10px 15px #0009}

@@ -1,4 +1,5 @@
 // Copyright (c) 2026 M3DS AI. Original persistent controls over the shared live rig.
+import {setAttr,setValue,setProp} from './controls.js';
 const make=(tag,cls='',text='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=text;return n;};
 export function createRigPlayback(app,{setFocus,fit}) {
  const root=make('section','rig-playback');root.setAttribute('aria-label','Full rig playback controls');root.dataset.bottomBar='';
@@ -40,10 +41,10 @@ export function createRigPlayback(app,{setFocus,fit}) {
   for(const{deck,track,cue,play,hp}of decks){
    const name=deck.track?.name||'No track';if(track.textContent!==name)track.textContent=name;
    const text=deck.playing?'PAUSE':'PLAY';if(play.textContent!==text)play.textContent=text;
-   play.setAttribute('aria-pressed',String(deck.playing));cue.setAttribute('aria-pressed',String(deck.cueSampler));hp.setAttribute('aria-pressed',String(app.rig.mixer.channels[deck.mixerChannel].cueA));
-   for(const control of [play,cue,hp])control.disabled=off;
+   setAttr(play,'aria-pressed',String(deck.playing));setAttr(cue,'aria-pressed',String(deck.cueSampler));setAttr(hp,'aria-pressed',String(app.rig.mixer.channels[deck.mixerChannel].cueA));
+   for(const control of [play,cue,hp])setProp(control,'disabled',off);
   }
-  fader.disabled=off;if(document.activeElement!==fader)fader.value=app.rig.mixer.crossfader;
+  setProp(fader,'disabled',off);if(document.activeElement!==fader)setValue(fader,app.rig.mixer.crossfader);
  }
  new MutationObserver(()=>{render();}).observe(document.body,{attributes:true,attributeFilter:['class'],childList:true});
  fit.watchBar(root);measure();render();return{root,render,releaseAll};

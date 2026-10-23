@@ -40,6 +40,19 @@ export function midiHandle(node, handle) {
 }
 
 // Cached writers: the panels push state every frame, so only real changes touch the DOM.
+export function setValue(node, value) {
+  const next = String(value);
+  if (node.value !== next) node.value = next;
+}
+export function setProp(node, name, value) {
+  if (node[name] !== value) node[name] = value;
+}
+
+export function setAttr(node, name, value) {
+  const next = String(value);
+  if (node.getAttribute(name) !== next) node.setAttribute(name, next);
+}
+
 export function setText(node, text) {
   const s = '' + text;
   if (node.__text !== s) { node.__text = s; node.textContent = s; }
@@ -72,7 +85,7 @@ export function createButton({ label, hint, size = 'normal', className = '', tog
   // from the model every frame (the EFX-1000) turns `lit` off between a real mouse's
   // down and up, and the release must still count as a press.
   let pressed = false, clickReady = false;
-  const setLed = (on) => { lit = !!on; root.classList.toggle('on', lit); };
+  const setLed = (on) => { lit = !!on; if(root.classList.contains('on')!==lit)root.classList.toggle('on', lit); };
   const press = (ev) => { pressed = true; clickReady = false; setLed(toggle ? !lit : true); onDown && onDown(ev); };
   const letGo = (ev) => {
     if (!pressed) return false;

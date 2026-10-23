@@ -1,6 +1,6 @@
 """Native master-only retrospective capture and real vertical file export."""
-from browser_support import CHROME, APP_URL, TEST_WORKSPACE
-from playwright.sync_api import sync_playwright
+from browser_support import CHROME, APP_URL, TEST_WORKSPACE, scroll_control_into_view
+from playwright.sync_api import sync_playwright, Error as BrowserError, expect
 from pathlib import Path
 import os,json,math,struct,wave,subprocess
 ART=Path(os.environ.get('MOMENTS_ARTIFACT_DIR',Path(TEST_WORKSPACE)/'mix-moments'));ART.mkdir(parents=True,exist_ok=True)
@@ -25,7 +25,16 @@ with sync_playwright() as p:
    ctx.add_init_script('''window.shareCalls=[];Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>false});Object.defineProperty(navigator,'share',{configurable:true,value:async d=>{shareCalls.push({name:d.files[0].name,size:d.files[0].size,title:d.title,text:d.text});}});''')
    page=ctx.new_page();errors=[];writes=[];page.on('pageerror',lambda e:errors.append(str(e)));page.on('request',lambda r:writes.append(r.url) if r.method in ['POST','PUT','DELETE'] else None)
    def press(loc,touch=False):
-    loc.scroll_into_view_if_needed();b=loc.bounding_box();x=b['x']+b['width']/2;y=b['y']+b['height']/2
+    expect(loc).to_be_enabled(timeout=8000)
+    for attempt in range(3):
+     try:
+      scroll_control_into_view(page,loc);b=loc.bounding_box()
+      if b is not None:break
+     except BrowserError as error:
+      if 'not attached' not in str(error) or attempt==2:raise
+     page.wait_for_timeout(80)
+    assert b is not None,('detached control',engine,w,h,str(loc))
+    x=b['x']+b['width']/2;y=b['y']+b['height']/2
     assert loc.evaluate('(n,p)=>n.contains(document.elementFromPoint(...p))',[x,y]),('covered',engine,w,h,str(loc))
     if touch:page.touchscreen.tap(x,y)
     else:page.mouse.move(x,y);page.mouse.down();page.wait_for_timeout(120);page.mouse.up()
@@ -105,11 +114,11 @@ with sync_playwright() as p:
    press(page.get_by_label('Quick Deck 1 headphone cue',exact=True),True)
    page.get_by_role('button',name='EXPORT VERTICAL VIDEO',exact=True).scroll_into_view_if_needed();page.screenshot(path=str(ART/f'{engine}-{w}x{h}.png'))
    # A constructor/encoder failure leaves the saved PCM and live decks intact.
-   page.evaluate("()=>{window.RealMomentRecorder=MediaRecorder;window.MediaRecorder=class { static isTypeSupported(t){return RealMomentRecorder.isTypeSupported(t)} constructor(){throw Error('Controlled encoder failure')}};}")
+   page.evaluate("""()=>{window.RealMomentRecorder=globalThis.MediaRecorder;window.RealMomentToBlob=HTMLCanvasElement.prototype.toBlob;if(globalThis.MediaRecorder&&['video/mp4','video/webm;codecs=vp8,opus','video/webm'].some(t=>MediaRecorder.isTypeSupported(t))){window.MediaRecorder=class {static isTypeSupported(t){return RealMomentRecorder.isTypeSupported(t)}constructor(){throw Error('Controlled encoder failure')}};}else HTMLCanvasElement.prototype.toBlob=function(){throw Error('Controlled encoder failure')};}""")
    press(page.get_by_role('button',name='EXPORT VERTICAL VIDEO',exact=True))
    page.wait_for_function('!__cdj.performanceView.moments.exporting');assert 'Controlled encoder failure' in page.locator('.mm-status').inner_text()
    assert page.evaluate('!!__cdj.performanceView.moments.clip && __cdj.rig.decks.every(d=>d.playing)')
-   page.evaluate('()=>{window.MediaRecorder=RealMomentRecorder;}')
+   page.evaluate('()=>{window.MediaRecorder=RealMomentRecorder;HTMLCanvasElement.prototype.toBlob=RealMomentToBlob;}')
    # Edit invalidates the stale download, then cancel a real second encoder.
    page.get_by_label('Moment title',exact=True).fill('Second take');assert page.get_by_role('button',name='DOWNLOAD VIDEO',exact=True).is_disabled()
    press(page.get_by_role('button',name='EXPORT VERTICAL VIDEO',exact=True));press(page.get_by_role('button',name='CANCEL EXPORT',exact=True),True)

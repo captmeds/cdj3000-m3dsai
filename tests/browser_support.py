@@ -15,6 +15,17 @@ shutil.copyfile(Path(__file__).parent / 'fixtures' / 'own-wall.png', Path(TEST_W
 APP_URL = os.environ.get('APP_URL', 'http://localhost:8766/index.html')
 
 def scroll_control_into_view(page, locator):
+    """Reacquire a metadata row if a completed file load replaces it mid-scroll."""
+    from playwright.sync_api import Error as BrowserError
+    for attempt in range(3):
+        try:
+            return _scroll_control_into_view_once(page, locator)
+        except BrowserError as error:
+            if not any(word in str(error) for word in ('not attached', 'detached')) or attempt == 2:
+                raise
+            page.wait_for_timeout(80)
+
+def _scroll_control_into_view_once(page, locator):
     """Do not wait for WebKit's scroll stability when the click point is already visible.
 
     Callers still obtain a fresh box, verify the hit target and send native input.

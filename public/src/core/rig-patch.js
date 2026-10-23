@@ -1,5 +1,6 @@
 // Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 // Original patch controller using observed public mixer and audio-bus contracts.
+import {resumeContext} from '../audio/native-context.js';
 import {awaitPowerStep} from './power-step.js';
 import {effectClock} from './effect-clock.js';
 export class RigPatch {
@@ -30,11 +31,11 @@ export class RigPatch {
   if(!ready){
    // Keep initial resume in the first ensure continuation while retaining the
    // generation/cancellation guard across both native promises.
-   if(!await step(async()=>{await audio.ensure();if(current())await this.app.engine.ctx.resume();else cancel();}))return false;
+   if(!await step(async()=>{await audio.ensure();if(current())await resumeContext(this.app.engine.ctx);else cancel();}))return false;
   }else{
    if(!await step(()=>audio.ensure()))return false;
    if(this.app.engine.ctx.state==='suspended'&&!await step(()=>new Promise(resolve=>setTimeout(resolve,0))))return false;
-   if(!await step(()=>this.app.engine.ctx.resume()))return false;
+   if(!await step(()=>resumeContext(this.app.engine.ctx)))return false;
   }
   if(!await step(()=>this.app.engine.resumeInputs?.()))return false;
   return true;
@@ -42,13 +43,24 @@ export class RigPatch {
  async powerOff(audio){
   const generation=this.powerGeneration=(this.powerGeneration||0)+1;this.poweredOff=true;this.app.engine.pauseInputs?.();this.notifyPower();
   await this.app.samplerRack?.recorder?.stop();if(generation!==this.powerGeneration)return;
+  this.stopPlayback(audio);const {engine}=this.app;
+  if(engine.ctx){if(!engine.ready)await engine.init();if(engine.ctx.state!=='suspended')await engine.ctx.suspend();}
+ }
+ // Preset recall stops every source while retaining the user's active context.
+ async prepareRecall(audio){
+  const generation=this.powerGeneration=(this.powerGeneration||0)+1;
+  this.app.engine.pauseInputs?.();this.notifyPower();
+  await this.app.samplerRack?.recorder?.stop();
+  if(generation!==this.powerGeneration||this.poweredOff)return false;
+  this.stopPlayback(audio);return true;
+ }
+ stopPlayback(audio){
   const {rig,rmx,engine}=this.app;rig.stopAll();this.djs.heldPads.clear();this.djs.repeatCursors.clear();this.djs.stop();audio.midi?.stop();audio.stopCapture?.();
   for(const key of ['rolls','rollOwners','heldRolls','cursors','replayCursors'])this.ignite[key].clear();
   this.ignite.hold=false;this.ignite.overdub=false;this.ignite.overdubStart=null;this.ignite.releasing=false;
   for(let i=0;i<4;i++){this.ignite.slots[i].playing=false;if(audio.ready)audio.event('ignite',{type:'stop',slot:`ignite-${i}`,time:engine.ctx.currentTime});}
   rmx.releasePad();rmx.padTouch=false;rmx.heldPos=null;rmx.hold=false;rmx.overdub='OFF';rmx.events.push({type:'odStop'});
   for(const track of audio.micStream?.getTracks()||[])track.stop();audio.micStream=null;audio.micSource=null;
-  if(engine.ctx){if(!engine.ready)await engine.init();if(engine.ctx.state!=='suspended')await engine.ctx.suspend();}
  }
  tick(){
   const {rig,efx,rmx,engine}=this.app,master=rig.masterDeck;

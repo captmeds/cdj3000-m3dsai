@@ -6,7 +6,7 @@
  * left and the digital jog break half on the right. Every control is built from the
  * rig's control kit, so MIDI MAP can bind it (data-midi-scope="efx").
  */
-import { el, createButton, createKnob, createRotary, setText, midiHandle } from './controls.js';
+import { el, createButton, createKnob, createRotary, setText, setData, midiHandle } from './controls.js';
 import { BEAT_EFFECTS, JOG_EFFECTS, BEAT_LABELS, BANDS, FOOT_SW, MIDI_MODES, METER_MODES, JOG_CENTER, JOG_MAX } from '../core/efx1000.js';
 import { invalidate } from './redraw.js';
 
@@ -29,7 +29,7 @@ function slideSwitch({ title, positions, get, set, className = '' }) {
   const step = () => { const i = positions.indexOf(get()); set(positions[(i + 1) % positions.length]); invalidate(); };
   body.addEventListener('click', step);
   midiHandle(body, { kind: 'button', label: title, press: step, release: () => {} });
-  return { root, render() { const i = positions.indexOf(get()); body.dataset.pos = String(i); knob.style.top = `${(i / Math.max(1, positions.length - 1)) * 100}%`; [...legend.children].forEach((n, k) => n.classList.toggle('sel', k === i)); } };
+  return { root, render() { const i = positions.indexOf(get()); setData(body,'pos',String(i)); knob.style.top = `${(i / Math.max(1, positions.length - 1)) * 100}%`; [...legend.children].forEach((n, k) => n.classList.toggle('sel', k === i)); } };
 }
 
 /** OFF / ON (momentary, pulled) / ON-LOCK (pushed) lever (p17 item 18, p18 item 38). */
@@ -47,7 +47,7 @@ function lever({ title, get, set }) {
   const up = () => { if (get() === 'ON') { set('OFF'); invalidate(); } };
   on.addEventListener('pointerup', up); on.addEventListener('pointercancel', up);
   midiHandle(track, { kind: 'button', label: title, press: () => set('ON'), release: () => { if (get() === 'ON') set('OFF'); } });
-  return { root, render() { const p = get(); handle.dataset.pos = p; lamp.classList.toggle('lit', p !== 'OFF'); } };
+  return { root, render() { const p = get(); setData(handle,'pos',p); lamp.classList.toggle('lit', p !== 'OFF'); } };
 }
 
 export class EfxPanel {
@@ -94,7 +94,7 @@ export class EfxPanel {
       const show = mode === 0 ? [[m.inL, m.inR, 'mono'], [m.outL, m.outR, 'mono']] : mode === 1 ? [[m.inL, m.inR], [0, 0, 'off']] : [[0, 0, 'off'], [m.outL, m.outR]];
       rows.forEach((row, i) => { const [a, b, kind] = show[i]; const vals = kind === 'mono' ? [Math.max(a || 0, b || 0), null] : [a, b]; row.tag.classList.toggle('lit', kind !== 'off');
         row.lr.forEach((segs, s) => { const n = vals[s] === null ? 0 : lv(vals[s]); segs.forEach((seg, k) => seg.classList.toggle('lit', k < n)); }); });
-      mm.root.dataset.mode = METER_MODES[mode];
+      setData(mm.root,'mode',METER_MODES[mode]);
     });
     root.append(top);
 

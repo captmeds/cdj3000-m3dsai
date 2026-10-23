@@ -1,5 +1,5 @@
 """Native Performance FX ownership, recall and transport reachability matrix."""
-from browser_support import CHROME, APP_URL, TEST_WORKSPACE
+from browser_support import CHROME, APP_URL, TEST_WORKSPACE, scroll_control_into_view
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import os,json,math,struct,wave
@@ -19,7 +19,7 @@ with sync_playwright() as p:
    page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
    page.goto(APP_URL);page.wait_for_function('window.__cdj?.performanceView')
    def press(loc,touch=False):
-    loc.scroll_into_view_if_needed();b=loc.bounding_box();x=b['x']+b['width']/2;y=b['y']+b['height']/2
+    scroll_control_into_view(page,loc);b=loc.bounding_box();x=b['x']+b['width']/2;y=b['y']+b['height']/2
     assert loc.evaluate('(n,p)=>n.contains(document.elementFromPoint(...p))',[x,y]),('covered',engine,w,h)
     if touch:page.touchscreen.tap(x,y)
     else:page.mouse.move(x,y);page.mouse.down();page.wait_for_timeout(120);page.mouse.up()

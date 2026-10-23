@@ -4,13 +4,16 @@
     {
       "date": "2026-10-23",
       "version": "Unreleased",
-      "title": "Audio and preparation reliability",
+      "title": "Audio, video and preparation reliability",
       "changed": [
         "Cancelling preparation while local audio or metadata is being saved now removes the cancelled import and preserves previously prepared tracks.",
         "Recording startup errors remain visible until the next attempt, and downloads are prepared before enabling the native download button.",
         "Sampler tempo master ignores stale stopped reports while playback starts, and warm MASTER ON resumes after native input dispatch returns.",
         "Full mix recording saves a local stereo WAV when no compressed recording codec is available, preserving incremental recovery and the 250 MB take cap.",
-        "Full Rig Home/End keys scroll the focused hardware region consistently across browsers. Linux runtime validation retains its decoder baseline and native-control checks."
+        "Full Rig Home/End keys scroll the focused hardware region consistently across browsers. Linux runtime validation retains its decoder baseline and native-control checks.",
+        "Mix Moments can export a local MOV with JPEG video and stereo PCM when native MP4/WebM recording is unavailable. The native formats remain preferred, with cancellation and the 64 MB video limit retained.",
+        "Sampler refreshes preserve unchanged accessibility attributes and labels instead of repeatedly rewriting the same DOM state.",
+        "Hardware view startup in WebKit keeps animation frames flowing by painting chassis inset shading separately from live displays."
       ]
     },
     {

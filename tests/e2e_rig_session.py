@@ -20,7 +20,10 @@ with sync_playwright() as p:
    trace()
    def press(sel,touch=False):
     n=g.locator(sel).first
-    expect(n).to_be_enabled(timeout=8000)
+    try:expect(n).to_be_enabled(timeout=8000)
+    except Exception:
+     print('recording control diagnostics',sel,g.evaluate("""()=>({take:__cdj.samplerRack.recorder.take,error:__cdj.samplerRack.recorder.error,active:__cdj.samplerRack.recorder.active,stopping:__cdj.samplerRack.recorder.stopping,audio:__cdj.engine.ctx.state,recorder:__cdj.samplerRack.recorder.recorder?.state,message:document.querySelector('dialog [role=status]')?.textContent})"""),errors,flush=True)
+     raise
     try:scroll_control_into_view(g,n)
     except Exception:
      g.screenshot(path=str(Path(TEST_WORKSPACE)/'cdj-mobile'/('rig-session-missing-'+name+'.png')));print('missing control',sel,'errors',errors,'dialogs',g.locator('dialog').all_text_contents(),'trace',g.evaluate('window.inputTrace'),'note',g.locator('.sampler-view-note').text_content(),flush=True);raise

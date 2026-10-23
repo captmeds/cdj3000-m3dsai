@@ -23,6 +23,7 @@ with sync_playwright() as p:
    page.evaluate('level=>__cdj.quality.setOverride(level)',level);page.wait_for_timeout(200);page.evaluate('qualityPaints.length=0');page.wait_for_timeout(1300)
    measurements.append(page.evaluate('''()=>{const q=__cdj.quality,p=__cdj.deckPanels.get('A'),gaps=qualityPaints.slice(1).map((v,i)=>v-qualityPaints[i]).sort((a,b)=>a-b);return {count:qualityPaints.length,median:gaps[Math.floor(gaps.length/2)],ratio:q.ratio,width:p.display.width,height:p.display.height,interval:q.drawInterval,loaded:qualitySamples.slice(-30).some(s=>s.loaded),frames:__cdj.diagnostics.frameStats().frames};}'''))
   full,reduced=measurements
+  print("quality diagnostics",name,page.evaluate("()=>({visibility:document.visibilityState,raf:qualityRaf.slice(-8),samples:qualitySamples.slice(-3),frames:__cdj.diagnostics.frameStats()})"),errors,flush=True)
   assert full['count']>=12 and reduced['count']>=5,(name,measurements)
   assert reduced['count']<full['count']*.85 and reduced['median']>full['median']*1.3,(name,'override did not alter real painting cadence',measurements)
   assert full['width']==round(960*full['ratio']) and reduced['width']==round(960*reduced['ratio']),(name,measurements)

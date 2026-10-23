@@ -65,7 +65,7 @@ try:
   for name in ['chromium','webkit']:
    b=p.chromium.launch(executable_path=CHROME,args=['--autoplay-policy=no-user-gesture-required']) if name=='chromium' else p.webkit.launch()
    for w,h in [(390,844),(430,932),(844,390),(820,1180),(1180,820),(1440,900)]:
-    c=b.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=name=='chromium' and w<900,ignore_https_errors=True);c.add_cookies([{'name':'__Host-m3sess','value':users[0][1],'url':BASE+'/','secure':True,'httpOnly':True,'sameSite':'Lax'}]);g=c.new_page();errors=[];g.on('pageerror',lambda e:errors.append(str(e)));g.goto(BASE+'/',wait_until='domcontentloaded');g.wait_for_function('window.__cdj?.rig');g.wait_for_selector('[data-control=cloud-music]')
+    c=b.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=name=='chromium' and w<900,ignore_https_errors=True);c.add_cookies([{'name':'__Host-m3sess','value':users[0][1],'url':BASE+'/','secure':True,'httpOnly':True,'sameSite':'Lax'}]);g=c.new_page();errors=[];g.on('pageerror',lambda e:errors.append(str(e)));g.goto(BASE+'/',wait_until='domcontentloaded');g.wait_for_function('()=>!!window.__cdj?.rig');g.wait_for_selector('[data-control=cloud-music]')
     def press(sel,touch=False):
      loc=g.locator(sel).first;loc.scroll_into_view_if_needed();bb=loc.bounding_box();x,y=bb['x']+bb['width']/2,bb['y']+bb['height']/2
      assert loc.evaluate('(n,[x,y])=>n.contains(document.elementFromPoint(x,y))',[x,y]),(name,w,h,sel,bb)

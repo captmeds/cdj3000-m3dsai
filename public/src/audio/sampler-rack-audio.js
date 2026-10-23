@@ -1,5 +1,6 @@
 // Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 // Original integration through observed engine buses; audio stays on this device.
+import {resumeContext} from './native-context.js';
 import {SamplerChannel} from './sampler-channel.js';
 import {SamplerMidi} from '../core/sampler-midi.js';
 import {LocalSamples} from './local-samples.js';
@@ -7,7 +8,7 @@ import {makePadSound} from '../core/pad-engine.js';
 const modules=new WeakMap();
 async function moduleFor(ctx,url){if(!modules.has(ctx))modules.set(ctx,new Map());const map=modules.get(ctx);if(!map.has(url))map.set(url,ctx.audioWorklet.addModule(url).catch(e=>{map.delete(url);throw e;}));return map.get(url);}
 export class SamplerRackAudio {
- constructor(app,djs,ignite,status=()=>{}){this.app=app;this.djs=djs;this.ignite=ignite;this.status=status;this.store=new LocalSamples();this.samples=new Map();this.queue=[];this.connected=true;this.ready=false;this.promise=null;this.lastState='';this.lastFx=null;this.midi=new SamplerMidi(djs,{enabled:()=>!app.samplerRack?.patch.poweredOff,audioNow:()=>app.engine.ctx?.currentTime||0,wake:()=>this.ensure().then(()=>app.engine.ctx.resume()).catch(e=>status(e.message))});this.midiTimer=setInterval(()=>{if(this.ready)this.midi.tick();},8);djs.onEvent=e=>this.event('djs',e);ignite.onEvent=e=>this.event('ignite',e);}
+ constructor(app,djs,ignite,status=()=>{}){this.app=app;this.djs=djs;this.ignite=ignite;this.status=status;this.store=new LocalSamples();this.samples=new Map();this.queue=[];this.connected=true;this.ready=false;this.promise=null;this.lastState='';this.lastFx=null;this.midi=new SamplerMidi(djs,{enabled:()=>!app.samplerRack?.patch.poweredOff,audioNow:()=>app.engine.ctx?.currentTime||0,wake:()=>this.ensure().then(()=>resumeContext(app.engine.ctx)).catch(e=>status(e.message))});this.midiTimer=setInterval(()=>{if(this.ready)this.midi.tick();},8);djs.onEvent=e=>this.event('djs',e);ignite.onEvent=e=>this.event('ignite',e);}
  event(unit,event){if(this.app.samplerRack?.patch.poweredOff&&!['stop','clear'].includes(event.type))return;const item={unit,event,wall:performance.now()/1000};if(!this.ready){if(['stop','clear'].includes(event.type)){this.queue=[];return;}this.queue.push(item);this.ensure().catch(e=>{this.queue=[];this.status(e.message);});return;}this.send(item);}
  send({unit,event},time){const ctx=this.app.engine.ctx;if(event.type==='midi'){if(!this.midi.enqueue(event))this.status('Choose a Web MIDI output in sampler settings.');return;}
   if(unit==='djs'&&event.type==='stop')this.midi.stop();
@@ -18,7 +19,7 @@ export class SamplerRackAudio {
  }
  async ensure(){if(this.promise)return this.promise;this.promise=this.build().catch(e=>{this.promise=null;throw e;});return this.promise;}
  async build(){
-  this.app.powerOn();const e=this.app.engine;for(let n=0;n<250&&!e.ready;n++)await new Promise(r=>setTimeout(r,20));if(!e.ready||!e.ctx)throw new Error('Audio could not start; press POWER and try again.');const ctx=e.ctx;await ctx.resume();
+  this.app.powerOn();const e=this.app.engine;for(let n=0;n<250&&!e.ready;n++)await new Promise(r=>setTimeout(r,20));if(!e.ready||!e.ctx)throw new Error('Audio could not start; press POWER and try again.');const ctx=e.ctx;await resumeContext(ctx);
   await moduleFor(ctx,'/src/audio/worklet/pad-processor.js');await moduleFor(ctx,'/src/audio/worklet/ignite-processor.js');
   const node=(inputs=0)=>new AudioWorkletNode(ctx,'m3ds-pad-processor',{numberOfInputs:inputs,numberOfOutputs:1,outputChannelCount:[2]});this.djsNode=node(1);this.inputGain=ctx.createGain();this.inputGain.connect(this.djsNode);this.monitorGain=ctx.createGain();this.monitorGain.gain.value=0;this.inputGain.connect(this.monitorGain);this.monitorGain.connect(e.cueSumA);this.ignitePad=node();this.preview=node();for(const n of [this.djsNode,this.ignitePad,this.preview])n.port.onmessage=({data})=>{if(data?.type==='error')this.status('Sampler audio: '+data.message);};this.preview.connect(e.cueSumA);
   this.channel=new SamplerChannel(e,this.djsNode,2);this.igniteNode=new AudioWorkletNode(ctx,'m3ds-ignite-processor',{numberOfInputs:2,numberOfOutputs:1,outputChannelCount:[2]});this.sampleGain=ctx.createGain();this.ignitePad.connect(this.sampleGain);this.sampleGain.connect(this.igniteNode,0,1);this.igniteNode.connect(e.efxReturnBus);
@@ -36,7 +37,7 @@ export class SamplerRackAudio {
  async enableMic(){await this.ensure();if(!this.micSource){const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});this.micStream=stream;this.micSource=this.app.engine.ctx.createMediaStreamSource(stream);}this.update();}
  async capture(){
   if(this.app.samplerRack?.patch.poweredOff)throw new Error('Turn MASTER ON before recording a live sample.');await this.ensure();if(this.captureSession||this.captureFinishing)throw new Error('A live sample is already recording or saving.');if(this.djs.recordSource==='INPUT'&&this.djs.inputSource==='MIC')await this.enableMic();
-  const ctx=this.app.engine.ctx;await ctx.resume();await moduleFor(ctx,'/src/audio/worklet/sampler-capture.js');
+  const ctx=this.app.engine.ctx;await resumeContext(ctx);await moduleFor(ctx,'/src/audio/worklet/sampler-capture.js');
   if(!this.captureNode){this.captureNode=new AudioWorkletNode(ctx,'m3ds-sampler-capture',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2]});this.captureNode.connect(ctx.destination);this.captureNode.port.onmessage=({data})=>{const s=this.captureSession;if(!s)return;if(data.type==='chunk')s.chunks.push(data.planes);else if(data.type==='done'){this.captureSession=null;this.captureFinishing=true;this.finishCapture(s,data).then(s.resolve,s.reject).finally(()=>this.captureFinishing=false);}};}
   const frames=this.djs.recordLength==='MANUAL'?ctx.sampleRate*32:Math.min(ctx.sampleRate*32,Math.round(this.djs.recordLength*60/Math.max(.01,this.djs.bpm)*ctx.sampleRate));
   const source=this.djs.recordSource==='MASTER'?this.app.engine.masterSum:this.djs.recordSource==='RESAMPLE'?this.djsNode:this.inputGain;source.connect(this.captureNode);const promise=new Promise((resolve,reject)=>this.captureSession={resolve,reject,chunks:[],track:this.djs.selected,loop:this.djs.loopAfterRecord,bpm:this.djs.bpm||this.djs.projectBpm,source});this.captureNode.port.postMessage({type:'start',frames,gain:1});this.status('Recording '+(this.djs.recordSource==='INPUT'?this.djs.inputSource:this.djs.recordSource)+' locally into track '+(this.djs.selected+1)+'.');return promise;

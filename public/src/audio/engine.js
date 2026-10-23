@@ -1,5 +1,6 @@
 // Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 // Independent Web Audio orchestration; see docs/rewrite-engine.md.
+import {resumeContext} from './native-context.js';
 import {assertLive} from '../core/guard.js';
 import {describeTrack,TrackIngest} from './library.js';
 import {TrackLoader} from './track-loader.js';
@@ -28,7 +29,7 @@ export class AudioEngine {
   context() {if(!this.ctx){const Context=globalThis.AudioContext||globalThis.webkitAudioContext;this.ctx=new Context({latencyHint:'interactive'});this.rawCtx=this.ctx;const wasRunning=this.ctx.state==='running',suspended=this.ctx.suspend();suspended.catch(error=>{this.initialSuspendError=error.message;});this.initialSuspend=wasRunning?suspended:Promise.resolve();this.watchContext(this.ctx);}return this.ctx;}
   watchContext(ctx) {ctx.addEventListener?.('statechange',()=>{if(ctx.state==='closed')this.ready=false;else if(this.ready)this.applyMixer();});}
   requestAudio() {this.audioRequested=true;}
-  unlock() {this.requestAudio();const ctx=this.context();return ctx.state==='suspended'?ctx.resume():Promise.resolve();}
+  unlock() {this.requestAudio();const ctx=this.context();return ctx.state==='suspended'?resumeContext(ctx):Promise.resolve();}
   init() {if(this.ready)return Promise.resolve(this);if(!this.initPromise)this.initPromise=this.build().catch(error=>{this.initPromise=null;throw error;});return this.initPromise;}
   async build() {
     const ctx=this.context();this.ctx=ctx;this.rawCtx=ctx;
@@ -38,7 +39,7 @@ export class AudioEngine {
     await this.initialSuspend;
     this.ready=true;this.loader.useRelay();this.handFeed();this.applyMixer();return this;
   }
-  async resume() {this.requestAudio();await this.init();await this.ctx.resume();return this;}
+  async resume() {this.requestAudio();await this.init();await resumeContext(this.ctx);return this;}
   gain(value=1) {const node=stereo(this.ctx.createGain());node.gain.value=value;return node;}
   filter(type,hz) {const node=this.ctx.createBiquadFilter();node.type=type;node.frequency.value=hz;node.Q.value=.7;return node;}
   set(param,value,tau=.005) {if(!param||!Number.isFinite(value))return;param.setTargetAtTime(value,this.ctx.currentTime,tau);}

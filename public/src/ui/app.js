@@ -1,6 +1,7 @@
 // Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 // Independent application coordinator. Browser extras are original M3DS modules.
 import {watchAccess} from './access-session.js';
+import {resumeContext} from '../audio/native-context.js';
 import {requireBootToken} from '../core/guard.js';
 import {Rig} from '../core/rig.js';
 import {awaitPowerStep} from '../core/power-step.js';
@@ -53,7 +54,7 @@ async function start(){
  async function powerOn(){
   const patch=app.samplerRack?.patch;if(patch?.poweredOff){patch.poweredOff=false;patch.powerGeneration=(patch.powerGeneration||0)+1;patch.notifyPower?.();}const generation=patch?.powerGeneration;
   const current=()=>!patch||(!patch.poweredOff&&patch.powerGeneration===generation);const cancelled=()=>{if(current())return false;if(patch?.poweredOff){if(engine.inputsPaused===false)engine.pauseInputs?.();if(engine.ctx?.state==='running')engine.ctx.suspend().catch(()=>{});}return true;},step=operation=>awaitPowerStep(patch,current,operation,cancelled);
-  if(cancelled())return false;if(!await step(()=>engine.unlock()))return false;if(!await step(()=>engine.init()))return false;if(!await step(()=>engine.ctx.resume()))return false;
+  if(cancelled())return false;if(app.samplerRack?.audio?.ready){if(!await step(()=>engine.init()))return false;if(engine.ctx?.state==='suspended'&&!await step(()=>new Promise(resolve=>setTimeout(resolve,0))))return false;if(!await step(()=>engine.unlock()))return false;}else{if(!await step(()=>engine.unlock()))return false;if(!await step(()=>engine.init()))return false;}if(!await step(()=>resumeContext(engine.ctx)))return false;
   if(engine.inputsPaused&&!await step(()=>engine.resumeInputs?.()))return false;if(!await step(()=>engine.attachEfx1000()))return false;if(!await step(()=>engine.attachRmx1000()))return false;
   if(app.audioPanel&&!app._audioRestored){app._audioRestored=true;if(!await step(()=>app.audioPanel.restore()))return false;}status('Audio ready');return true;
  }
