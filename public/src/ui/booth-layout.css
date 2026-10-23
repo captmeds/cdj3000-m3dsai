@@ -1,0 +1,15 @@
+/* Copyright (c) 2026 M3DS AI. Current app framing for the restored licensed faces. */
+.deck.legacy-deck-face,.mixer.legacy-mixer-face{display:block;padding:0;gap:0;min-height:0;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible}
+.mixer.legacy-mixer-face{zoom:1.1548}
+body .stage:not(.single-view){grid-template-columns:1090px 1386px 1090px}
+body .stage.classic-booth{display:grid;grid-template-columns:1090px 1386px 1090px;grid-template-rows:1500px;gap:24px;align-items:end;padding:20px}
+body .stage.classic-booth>.deck[data-midi-scope=deckA]{grid-column:1;grid-row:1}
+body .stage.classic-booth>.deck[data-midi-scope=deckB]{grid-column:3;grid-row:1}
+body .stage.classic-booth>.rig-centre>.mixer{grid-column:2;grid-row:1}
+body .stage.classic-booth>.rig-centre>:not(.mixer){display:none!important}
+.classic-booth-frame{position:absolute;inset:20px;pointer-events:none}
+.stage:not(.classic-booth)>.classic-booth-frame{display:none}
+body.classic-booth-active{background:#17141f}
+.gear-workspace .gear-content>.mixer.legacy-mixer-face{zoom:1;width:1200px!important}
+.gear-workspace .gear-content>.deck.legacy-deck-face{display:block!important;width:1090px!important}
+@media(max-width:760px){body.rig-scroll-active .stage:not(.single-view):not(.classic-booth){grid-template-columns:1386px}}
