@@ -3,12 +3,14 @@
 // are deliberately excluded; recalling a set cannot start or route audio.
 import { momentBrand } from '../audio/moment-video.js';
 import { cleanFxPads } from './performance-fx.js';
+import {cleanPlan,cleanPlanningAnalysis,cleanPlanner} from '../core/set-planner.js';
 export const SET_SESSION_KEY = 'djpro3000:performance-set:v1';
 const limit = 500;
 const string = value => typeof value === 'string' ? value.slice(0, 300) : '';
 const number = value => Number.isFinite(value) && value >= 0 ? value : null;
 const descriptor = row => ({
   rowId: string(row.rowId),fileName:string(row.fileName), name: string(row.name), title: string(row.title), artist: string(row.artist),
+  duration:number(row.duration),offset:Number.isFinite(row.offset)?row.offset:null,energy:number(row.energy),tempoConfidence:number(row.tempoConfidence),keyConfidence:number(row.keyConfidence),variableTempo:row.variableTempo===true,manual:row.manual===true,plan:cleanPlan(row.plan),planningAnalysis:cleanPlanningAnalysis(row.planningAnalysis),
   bpm: number(row.bpm), key: string(row.key), keyName: string(row.keyName),
   bytes: number(row.bytes), modified: number(row.modified), preparedId: string(row.preparedId),
 });
@@ -28,7 +30,7 @@ export function filterSet(rows, filters) {
 export class SetSession {
   constructor(storage) {
     this.storage = storage; this.warning = ''; this.catalog = []; this.queue = [];
-    this.settings = { query: '', min: '', max: '', key: '', sort: 'Added', tab: 'tracks', view: 'rig', fxPads: cleanFxPads(), momentBrand: momentBrand() };
+    this.settings = { query: '', min: '', max: '', key: '', sort: 'Added', tab: 'tracks', view: 'rig', planner:cleanPlanner(),fxPads: cleanFxPads(), momentBrand: momentBrand() };
     if (!storage) this.warning = 'Session recall is unavailable in this browser. Keep this tab open to retain your set.';
     try {
       const saved = JSON.parse(storage?.getItem(SET_SESSION_KEY) || 'null');
@@ -37,12 +39,13 @@ export class SetSession {
       this.catalog = this.catalog.filter((row, i, all) => all.findIndex(r => r.rowId === row.rowId) === i);
       this.queue = [...new Set((Array.isArray(saved.queue) ? saved.queue : []).filter(id => this.catalog.some(row => row.rowId === id)))].slice(0, limit);
       const s = saved.settings || {};
+      this.settings.planner=cleanPlanner(s.planner);
       this.settings.fxPads = cleanFxPads(s.fxPads);
       this.settings.momentBrand = momentBrand(s.momentBrand);
       for (const key of ['query', 'min', 'max', 'key']) this.settings[key] = string(s[key]);
       for (const key of ['min', 'max']) if (!Number.isFinite(Number(this.settings[key]))) this.settings[key] = '';
       if (['Added', 'Title', 'BPM', 'Key'].includes(s.sort)) this.settings.sort = s.sort;
-      if (s.tab === 'queue') this.settings.tab = 'queue';
+      if (['queue','plan'].includes(s.tab)) this.settings.tab = s.tab;
       if (s.view === 'performance') this.settings.view = s.view;
       for (const key of ['dockCompact', 'dockWide','boothFocus']) if (typeof s[key] === 'boolean') this.settings[key] = s[key];
     } catch { this.warning = 'Session recall is unavailable in this browser. You can still prepare this set.'; }
@@ -62,6 +65,8 @@ export class SetSession {
     this.save();
   }
   update(values) { Object.assign(this.settings, values); this.save(); }
+  setPlanning(id,value){const row=this.catalog.find(r=>r.rowId===id);if(!row)throw Error('Track is missing from this set');row.plan=cleanPlan(value);this.save();}
+  setPlanningAnalysis(id,value){const row=this.catalog.find(r=>r.rowId===id);if(!row)throw Error('Track is missing from this set');row.planningAnalysis=cleanPlanningAnalysis(value);this.save();}
   enqueue(id) { if (this.catalog.some(row => row.rowId === id) && !this.queue.includes(id) && this.queue.length < limit) { this.queue.push(id); this.save(); } }
   remove(id) { this.queue = this.queue.filter(value => value !== id); this.save(); }
   move(id, delta) {
