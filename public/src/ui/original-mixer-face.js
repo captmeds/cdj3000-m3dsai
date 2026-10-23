@@ -71,8 +71,25 @@ class OriginalMixerFace {
   panel.bindings.push(()=>this.drawScreen());
   panel.crossfader=this.crossfaderFace;panel.crossfaderFace=this.crossfaderFace.root;
   panel.masterMeter=this.masterMeters[0];panel.masterMeters=this.masterMeters;
-  this.strips.forEach(s=>{s.fader=s.faceFader;s.meter=s.faceMeter;});
+  this.strips.forEach((s,i)=>{s.fader=s.faceFader;s.meter=s.faceMeter;this.accessibleFader(s.fader,'CH'+(i+1)+' level',()=>s.channel.fader,'vertical');s.patchButton.root.setAttribute('aria-label','CH'+(i+1)+' deck patch');s.assignSwitch.root.setAttribute('aria-label','CH'+(i+1)+' crossfader assign');});
+  this.accessibleFader(panel.crossfader,'Crossfader',()=>(this.mixer.crossfader+1)/2,'horizontal');
+  this.insertSourceSwitch.root.setAttribute('aria-label','Insert source');
+  for(const node of panel.root.querySelectorAll('.hw'))if(node.__midi)node.classList.add('midi-mappable');
+  if(this.xpad.__midi)this.xpad.classList.add('midi-mappable');
   panel.bindings.push(()=>{this.masterMeters[1].set(this.mixer.signal||0);this.linkCueB.setLed(this.mixer.linkCue.held);for(const sw of [this.eqCurveSwitch,this.faderCurveSwitch,this.crossCurveSwitch])sw.control.root.dataset.position=String(sw.list.indexOf(sw.read()));for(const s of this.strips){s.assignSwitch.root.dataset.position=String(CROSSFADER_ASSIGN.indexOf(s.channel.crossfaderAssign));s.beatFxLed.classList.toggle('on',this.mixer.beatFx.channel==='CH'+(this.strips.indexOf(s)+1));}this.centerLockLamp.classList.toggle('on',this.mixer.centerLock);});
+ }
+ accessibleFader(control,label,read,orientation){
+  const node=control.root;
+  node.tabIndex=0;node.setAttribute('role','slider');node.setAttribute('aria-label',label);node.setAttribute('aria-orientation',orientation);node.setAttribute('aria-valuemin','0');node.setAttribute('aria-valuemax','100');
+  const update=()=>node.setAttribute('aria-valuenow',String(Math.round(Math.max(0,Math.min(1,read()))*100)));
+  node.addEventListener('keydown',event=>{
+   const delta={ArrowUp:.01,ArrowRight:.01,ArrowDown:-.01,ArrowLeft:-.01,PageUp:.1,PageDown:-.1}[event.key];
+   if(delta===undefined&&event.key!=='Home'&&event.key!=='End')return;
+   event.preventDefault();event.stopPropagation();
+   const next=event.key==='Home'?0:event.key==='End'?1:node.__midi.norm+delta;
+   node.__midi.setNorm(Math.max(0,Math.min(1,next)));update();
+  });
+  node.addEventListener('pointerup',update);node.addEventListener('pointercancel',update);this.panel.bindings.push(update);update();
  }
  faceNote(text){this.panel.fxReadout.textContent=text;}
  stepKnob(face,cx,cy,r,list,read,write){
@@ -453,6 +470,7 @@ class OriginalMixerFace {
     }
     const control = createButton({ label: '', onClick: () => write(list[(list.indexOf(read()) + 1) % list.length]) });
     control.root.classList.add('hw', 'slide-switch', list.length === 3 ? 'three' : 'two');
+    control.root.setAttribute('aria-label',title);
     face.append(place(control.root, cx - 20, y, 40, 27));
     return { control, list, read };
   }
