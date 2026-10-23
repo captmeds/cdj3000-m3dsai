@@ -1,5 +1,5 @@
 // Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
-// Independently implemented player surface. Hardware terms are functional labels.
+// Rewritten player behavior with restored, MIT-noticed historical presentation adapters.
 import {el,createButton,createKnob,createRotary,createSlider,midiHandle} from './controls.js';
 import {formatBpm,formatClock} from '../core/units.js';
 import {AUTO_CUE_LEVELS,QUANTIZE_BEATS,PLAY_MODES,PLAYER_NUMBERS,DUPLICATION_TARGETS,MIDI_CHANNELS,AUTO_STANDBY_SETTINGS,HOT_CUE_AUTO_LOAD_SETTINGS} from '../core/deck.js';
@@ -7,7 +7,8 @@ import {HOT_CUE_COLOR_SETTINGS} from '../core/hotcues.js';
 import {VINYL_SPEED_ADJUST_MODES} from '../core/transport.js';
 import {BEAT_JUMP_SIZES} from '../core/beatjump.js';
 import {invalidate} from './redraw.js';
-import {arrangePlayer} from './hardware-layout.js';
+import {restoreDeckFace,paintRestoredJog} from './legacy-deck-face.js';
+import {paintRestoredWave} from './legacy-wave-display.js';
 import {fitScale} from './fit.js';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const cycle=(list,v,d=1)=>list[(Math.max(0,list.indexOf(v))+d+list.length)%list.length];
@@ -54,10 +55,10 @@ export class DeckPanel {
   this.button(transport,'BEAT JUMP −',()=>d.beatJump(-1));this.button(transport,'BEAT JUMP +',()=>d.beatJump(1));
   this.jog=el('div','jog jog-mappable');this.jog.setAttribute('role','slider');this.jog.tabIndex=0;this.jog.setAttribute('aria-label','Jog wheel');this.jogSpin=el('canvas','jog-spin');this.jogFace=el('canvas','jog-face');this.jogSpin.width=this.jogSpin.height=360;this.jogFace.width=this.jogFace.height=360;this.jog.append(this.jogSpin,this.jogFace);body.append(this.jog);this.jogCtx=this.jogFace.getContext('2d');
   let pointer=null,last=0;this.jog.addEventListener('pointerdown',e=>{e.preventDefault();this.jog.setPointerCapture(e.pointerId);pointer=e.pointerId;last=e.clientX;d.touchJog();});this.jog.addEventListener('pointermove',e=>{if(e.pointerId!==pointer)return;const dx=e.clientX-last;last=e.clientX;d.rotateJog(dx/(360*fitScale()));});const release=()=>{pointer=null;d.releaseJog();};this.jog.addEventListener('pointerup',release);this.jog.addEventListener('pointercancel',release);this.jog.addEventListener('wheel',e=>{e.preventDefault();d.rotateJog(e.deltaY/1800);},{passive:false});this.jog.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){d.rotateJog(e.key==='ArrowLeft'?-.01:.01);e.preventDefault();}});midiHandle(this.jog,{kind:'jog',label:'JOG',nudge:n=>d.rotateJog(n/100),press:()=>d.touchJog(),release:()=>d.releaseJog()});
-  const pitch=el('div','player-pitch');body.append(pitch);this.syncButton=this.button(pitch,'BEAT SYNC',()=>this.onSync?.(d.id));this.masterButton=this.button(pitch,'MASTER',()=>this.onMaster?.(d.id),'master-key');this.keySyncButton=this.button(pitch,'KEY SYNC',()=>this.onKeySync?.(d.id));this.rangeButton=this.button(pitch,'TEMPO RANGE',()=>d.cycleTempoRange());this.masterTempoButton=this.button(pitch,'MASTER TEMPO',()=>d.setMasterTempo(!d.tempo.masterTempo));this.tempoResetButton=this.button(pitch,'TEMPO RESET',()=>d.tempoReset());this.tempoFader=createSlider({min:-1,max:1,value:0,start:14,travel:270,center:true,onInput:v=>d.setTempoSlider(v)});pitch.append(this.tempoFader.root);
+  const pitch=el('div','player-pitch');body.append(pitch);this.syncButton=this.button(pitch,'BEAT SYNC',()=>this.onSync?.(d.id));this.masterButton=this.button(pitch,'MASTER',()=>this.onMaster?.(d.id),'master-key');this.keySyncButton=this.button(pitch,'KEY SYNC',()=>this.onKeySync?.(d.id));this.rangeButton=this.button(pitch,'TEMPO RANGE',()=>d.cycleTempoRange());this.masterTempoButton=this.button(pitch,'MASTER TEMPO',()=>d.setMasterTempo(!d.tempo.masterTempo));this.tempoResetButton=this.button(pitch,'TEMPO RESET',()=>d.tempoReset());this.tempoFader=createSlider({min:-1,max:1,value:0,start:46,travel:329,detent:0,ticks:24,legend:'TEMPO',onInput:v=>d.setTempoSlider(v)});pitch.append(this.tempoFader.root);
   const bottom=el('div','player-options');this.root.append(bottom);this.button(bottom,'QUANTIZE',()=>d.setQuantize(!d.quantize));this.button(bottom,'SLIP',()=>d.toggleSlip());this.button(bottom,'VINYL',()=>d.toggleJogMode());this.button(bottom,'REVERSE',()=>d.toggleReverse());this.button(bottom,'TIME MODE',()=>d.toggleTimeMode());this.autoCueButton=this.button(bottom,'AUTO CUE',()=>{d.toggleAutoCue();this.note('AUTO CUE '+(d.autoCue?'ON':'OFF')+' · '+d.autoCueLevel);});this.vinylKnob=createKnob({label:'VINYL SPEED',min:0,max:4,value:d.vinylSpeedAdjust||0,onInput:v=>d.setVinylSpeedAdjust(v)});this.tensionKnob=createKnob({label:'JOG ADJUST',value:d.jogTension||.5,onInput:v=>d.setJogTension(v)});bottom.append(this.vinylKnob.root,this.tensionKnob.root);this.status=el('div','player-status');this.status.setAttribute('role','status');this.root.append(this.status);
   this.root.append(el('div','hardware-model','m3DS ai · MULTI PLAYER     CDJ-3000'));
-  arrangePlayer(this);
+  restoreDeckFace(this);
   this.render();
  }
  button(parent,label,fn,className=''){const b=createButton({label,className,onClick:()=>{fn();this.noteInteraction();this.render();}});parent.append(b.root);return b;}
@@ -138,13 +139,13 @@ export class DeckPanel {
  turnShortcut(n){this.shortcutCursor[0]=clamp(this.shortcutCursor[0]+n,0,this.shortcutItems().length-1);}
  activateShortcut(){const item=this.shortcutItems()[this.shortcutCursor[0]];item.set(cycle(item.values,item.current));}
  region(id,x,y,w,h,payload){this.regions.push({id,x,y,w,h,payload});}
- activateRegion(r){if(r.id==='row'){if(r.payload.list==='UTILITY'){const n=r.payload.index;if(this.utilityLevel===0){this.setUtilityCategory(n);}else if(this.utilityLevel===1){this.utilityCursor[1]=n;this.activateUtility();}else{this.utilityCursor[2]=n;this.setUtilityOption(n);}}else{this.cursor=r.payload.index;this.confirmBrowse();}}else if(r.id==='needle')this.needleTo(r.payload);this.render();}
+ activateRegion(r){if(r.id==='screen'){this.openPerformance(r.payload==='KEY_SHIFT'?'KEY':'LOOP / CUE');}else if(r.id==='row'){if(r.payload.list==='UTILITY'){const n=r.payload.index;if(this.utilityLevel===0){this.setUtilityCategory(n);}else if(this.utilityLevel===1){this.utilityCursor[1]=n;this.activateUtility();}else{this.utilityCursor[2]=n;this.setUtilityOption(n);}}else{this.cursor=r.payload.index;this.confirmBrowse();}}else if(r.id==='needle')this.needleTo(r.payload);this.render();}
  regionAt(x,y){return this.regions.findLast(r=>x>=r.x&&y>=r.y&&x<=r.x+r.w&&y<=r.y+r.h);}
- render(){if(!this.displayCtx)return;this.searchInput.hidden=this.screen!=='SEARCH';this.filterInput.hidden=this.screen!=='TRACK FILTER';this.drawDisplay();this.drawJog();this.transportButtons.play.setLed(this.deck.playing);this.autoCueButton.setLed(this.deck.autoCue);this.autoCueButton.root.setAttribute('aria-pressed',String(this.deck.autoCue));this.autoCueButton.root.title='Auto Cue '+(this.deck.autoCue?'ON':'OFF')+' · '+this.deck.autoCueLevel;this.syncButton.setLed(this.deck.syncOn);this.masterButton.setLed(this.deck.master);this.masterTempoButton.setLed(this.deck.tempo.masterTempo);for(let i=0;i<8;i++)this.hotCueButtons[i].setLed(this.deck.cues.at(i)!=null);if(this.messageUntil<performance.now())this.status.textContent=this.deck.loaded?(this.deck.track.name||'Track loaded'):'Load your own music';}
+ render(){if(!this.displayCtx)return;this.searchInput.hidden=this.screen!=='SEARCH';this.filterInput.hidden=this.screen!=='TRACK FILTER';this.searchInput.classList.toggle('shown',!this.searchInput.hidden);this.filterInput.classList.toggle('shown',!this.filterInput.hidden);this.drawDisplay();this.drawJog();this.transportButtons.play.setLed(this.deck.playing);this.autoCueButton.setLed(this.deck.autoCue);this.autoCueButton.root.setAttribute('aria-pressed',String(this.deck.autoCue));this.autoCueButton.root.title='Auto Cue '+(this.deck.autoCue?'ON':'OFF')+' · '+this.deck.autoCueLevel;this.syncButton.setLed(this.deck.syncOn);this.masterButton.setLed(this.deck.master);this.masterTempoButton.setLed(this.deck.tempo.masterTempo);for(let i=0;i<8;i++)this.hotCueButtons[i].setLed(this.deck.cues.at(i)!=null);if(this.messageUntil<performance.now())this.status.textContent=this.deck.loaded?(this.deck.track.name||'Track loaded'):'Load your own music';}
  measureLayout(){}
  drawDisplay(){const c=this.displayCtx,d=this.deck;this.regions=[];c.fillStyle='#091921';c.fillRect(0,0,960,540);c.font='bold 22px system-ui';c.fillStyle='#7ee8ef';c.fillText(this.screen+' · DECK '+d.id,20,34);c.font='18px system-ui';c.fillStyle='#f3f6fa';
   if(this.screen==='UTILITY'){const rows=this.utilityLevel===0?this.utilityCategories():this.utilityLevel===1?this.utilityItems().map(i=>i.label+'  '+i.current):(this.utilityItems()[this.utilityCursor[1]]?.values||[]);const cursor=this.utilityCursor[this.utilityLevel];const first=Math.max(0,Math.min(rows.length-9,cursor-4));for(let i=first;i<Math.min(rows.length,first+9);i++){const y=65+(i-first)*45;if(i===cursor){c.fillStyle='#245d73';c.fillRect(12,y-23,936,30);}c.fillStyle='#eef6fa';c.fillText(String(rows[i]),28,y);this.region('row',12,y-23,936,30,{list:'UTILITY',index:i});}return;}
-  if(this.screen==='WAVE'){this.drawPlayerWave();return;}
+  if(this.screen==='WAVE'){paintRestoredWave(this);return;}
 
   const list=this.activeList();if(!list.length)c.fillText(this.screen==='SOURCE'?'LOCAL FILES · load audio from your device':'No entries available',24,100);const first=Math.max(0,Math.min(list.length-9,this.cursor-4));for(let i=first;i<Math.min(list.length,first+9);i++){const y=88+(i-first)*42;if(i===this.cursor){c.fillStyle='#245d73';c.fillRect(12,y-24,936,32);}c.fillStyle='#eef6fa';c.fillText(String(list[i].name||list[i].title||'Untitled').slice(0,66),26,y);this.region('row',12,y-24,936,32,{list:this.screen,index:i});}if(this.historyMenu){c.fillStyle='#163a4b';c.fillRect(450,100,490,180);c.fillStyle='white';c.fillText('DELETE SELECTED HISTORY',470,145);c.fillText('DELETE ALL HISTORY',470,190);}
  }
@@ -176,7 +177,7 @@ export class DeckPanel {
   c.fillStyle='#ffbc6c';c.fillRect(20+(d.position-start)/span*920,438,2,88);
  }
 
- drawJog(){const c=this.jogCtx;if(!c)return;const d=this.deck;c.clearRect(0,0,360,360);c.fillStyle='#0c1017';c.beginPath();c.arc(180,180,176,0,Math.PI*2);c.fill();c.strokeStyle='#718397';c.lineWidth=13;c.beginPath();c.arc(180,180,154,0,Math.PI*2);c.stroke();c.strokeStyle='#2389e0';c.lineWidth=14;c.beginPath();c.arc(180,180,154,Math.PI*.7,Math.PI*1.35);c.stroke();c.strokeStyle='#d8dce2';c.lineWidth=3;c.beginPath();c.arc(180,180,130,0,Math.PI*2);c.stroke();c.fillStyle='#d6dde7';c.textAlign='center';c.font='bold 23px Arial';c.fillText(d.playing?'PLAY':'CUE',180,166);c.font='18px monospace';c.fillText(formatClock(d.position),180,201);c.textAlign='left';}
+ drawJog(){paintRestoredJog(this);}
 
  deleteSelectedHistory(){const entry=this.highlightedEntry();if(entry)this.deck.media.deleteHistory(entry.id);this.cursor=0;this.render();}
  deleteAllHistory(){this.deck.clearHistory();this.cursor=0;this.render();}
