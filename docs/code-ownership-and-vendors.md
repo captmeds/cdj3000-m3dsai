@@ -18,3 +18,7 @@ Full notices and pinned source/build references are shipped as `public/vendor/fl
 ## Validation of visible wording
 
 All303 Node test entries pass with zero skips. Native Chromium/WebKit Help/About checks pass at1440,1024 and390px (six cases), explicitly requiring both ownership and vendor-rights paragraphs to be visible; six Help/footer accessibility cases pass. Production build and build-disabled canonical Cloudflare dry run pass. The provenance check covers220 public files and finds only the same three allowed vendor bundles, zero unexpected blobs/complete-function matches/images/maps/parse errors. No audio decoder or DSP implementation bytes changed in this release.
+
+## Live release
+
+v0.2.2 is deployed at runtime `075f1235-5ad1-47cb-9377-5cae1818d481`, preserving v0.2.1 Auto Cue. Live login ownership wording and exact public FLAC licence bytes verified. All 12 Auto Cue browser cases also pass on this release, in addition to the ownership/accessibility cases above. Rollback: `a00297a8-9d9e-4d11-8b31-93810430736e`.
