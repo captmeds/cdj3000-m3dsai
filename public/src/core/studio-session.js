@@ -1,13 +1,16 @@
 // Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 import {validatePreset} from './rig-presets.js';
 import {performanceData} from './prepared-performance.js';
+import {TEMPO_RANGES} from './tempo.js';
+const tempoFields=['range','slider','rate','faderRate','masterTempo','keyShift','tempoResetOn','catching','outOfRange','syncLock'];
+function cleanTempo(value){if(!value)return null;const t=Object.fromEntries(tempoFields.map(k=>[k,value[k]]));if(!TEMPO_RANGES.includes(t.range)||!Number.isFinite(t.slider)||Math.abs(t.slider)>1||![t.rate,t.faderRate].every(n=>Number.isFinite(n)&&n>=0&&n<=16)||!Number.isInteger(t.keyShift)||Math.abs(t.keyShift)>12||!['masterTempo','tempoResetOn','catching','outOfRange','syncLock'].every(k=>typeof t[k]==='boolean'))throw Error('Invalid checkpoint tempo');return t;}
 export const STUDIO_SESSION_KEY='djpro3000:studio-session:v1';
 export function deckCheckpoint(deck,file){
  if(!deck.loaded||!deck.track)return null;
  const duration=deck.duration||deck.track.duration;
  if(!(duration>0))return null;
  const slots=Array.from({length:8},(_,i)=>{const at=deck.cues.at(i);if(at==null)return null;return{at,out:deck.cues.isLoop(i)?deck.cues.values[i].out:null,name:deck.cues.nameFor(i),color:deck.cues.colorFor(i)};});
- return {id:deck.id,name:deck.track.name||'Track',artist:deck.track.artist||'',duration,position:Math.max(0,Math.min(duration-.001,deck.position||0)),bpm:deck.grid.bpm,gridDetected:!!deck.track.gridDetected,offset:deck.grid.offset,preparedId:deck.track.preparedTrackId||'',file:file?{name:file.name,bytes:file.size,modified:file.lastModified}:null,performance:performanceData({slots},duration)};
+ return {id:deck.id,name:deck.track.name||'Track',artist:deck.track.artist||'',duration,position:Math.max(0,Math.min(duration-.001,deck.position||0)),tempo:cleanTempo(deck.tempo),sync:!!deck.sync,key:deck.track.key||'',keyName:deck.track.keyName||'',keySemitone:deck.track.keySemitone??null,keyDetected:!!deck.track.keyDetected,cuePoint:deck.cuePoint||0,bpm:deck.grid.bpm,gridDetected:!!deck.track.gridDetected,offset:deck.grid.offset,preparedId:deck.track.preparedTrackId||'',file:file?{name:file.name,bytes:file.size,modified:file.lastModified}:null,performance:performanceData({slots},duration)};
 }
 export function validateStudioSession(value){
  if(!value||value.format!=='m3ds-studio-session'||value.version!==1||!Array.isArray(value.decks)||value.decks.length>2||typeof value.savedAt!=='string'||!Number.isFinite(Date.parse(value.savedAt)))throw Error('Invalid studio session');
@@ -15,7 +18,8 @@ export function validateStudioSession(value){
  const preset=validatePreset(value.preset),seen=new Set();
  const decks=value.decks.map(d=>{if(!d||!['A','B'].includes(d.id)||seen.has(d.id)||typeof d.name!=='string'||d.name.length>300||!Number.isFinite(d.duration)||d.duration<=0||!Number.isFinite(d.position)||d.position<0||d.position>=d.duration||!Number.isFinite(d.bpm)||d.bpm<20||d.bpm>300||!Number.isFinite(d.offset)||Math.abs(d.offset)>d.duration)throw Error('Invalid deck checkpoint');seen.add(d.id);
   let file=null;if(d.file){const f=d.file;if(typeof f.name!=='string'||f.name.length>300||!Number.isSafeInteger(f.bytes)||f.bytes<0||!Number.isFinite(f.modified)||f.modified<0)throw Error('Invalid track file reference');file={name:f.name,bytes:f.bytes,modified:f.modified};}
-  return{id:d.id,rowId:typeof d.rowId==='string'?d.rowId.slice(0,300):'',gridDetected:d.gridDetected===true,name:d.name,artist:String(d.artist||'').slice(0,300),duration:d.duration,position:d.position,bpm:d.bpm,offset:d.offset,preparedId:typeof d.preparedId==='string'?d.preparedId.slice(0,300):'',file,performance:performanceData(d.performance,d.duration)};
+  if(d.keySemitone!=null&&(!Number.isInteger(d.keySemitone)||d.keySemitone<0||d.keySemitone>11))throw Error('Invalid checkpoint key');if(d.cuePoint!=null&&(!Number.isFinite(d.cuePoint)||d.cuePoint<0||d.cuePoint>=d.duration))throw Error('Invalid checkpoint cue');
+  return{id:d.id,tempo:cleanTempo(d.tempo),sync:d.sync===true,key:String(d.key||'').slice(0,32),keyName:String(d.keyName||'').slice(0,64),keySemitone:d.keySemitone??null,keyDetected:d.keyDetected===true,cuePoint:d.cuePoint||0,rowId:typeof d.rowId==='string'?d.rowId.slice(0,300):'',gridDetected:d.gridDetected===true,name:d.name,artist:String(d.artist||'').slice(0,300),duration:d.duration,position:d.position,bpm:d.bpm,offset:d.offset,preparedId:typeof d.preparedId==='string'?d.preparedId.slice(0,300):'',file,performance:performanceData(d.performance,d.duration)};
  });
  return{format:'m3ds-studio-session',version:1,savedAt:value.savedAt,preset,decks,set:value.set&&value.set.version===1?value.set:null};
 }

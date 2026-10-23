@@ -38,6 +38,7 @@ with sync_playwright() as p:
    g.wait_for_function('__cdj.rig.decks.every(d=>d.loaded)');g.evaluate("__cdj.rig.deckA.seek(12.5);__cdj.rig.deckA.cues.set(0,12.5);__cdj.rig.deckB.seek(7);__cdj.rig.mixer.setCrossfader(0)")
    g.evaluate("()=>{testMidi([0x90,0,127]);testMidi([0x80,0,0]);}");g.wait_for_timeout(200);assert g.evaluate('__cdj.rig.deckA.playing');g.evaluate('__cdj.rig.deckA.pause();__cdj.rig.deckA.seek(12.5)')
    g.evaluate("""()=>{const v=__cdj.performanceView,s=v.captureSet();s.settings.query='air';s.settings.sort='Title';s.settings.fxPads[0]={name:'Recovered Verb',type:'REVERB',beat:50,amount:.23,target:'B',mode:'latch'};s.settings.momentBrand={dj:'Recovered DJ',title:'My session',color:'Amber'};s.queue=s.catalog.map(r=>r.rowId).reverse();v.restoreSet(s);}""")
+   g.evaluate("()=>{const d=__cdj.rig.deckA;d.tempo.setSlider(.23);d.tempo.setKeyShift(2);Object.assign(d.track,{key:'8A',keyName:'A minor',keySemitone:9,keyDetected:true});d.cuePoint=3.25;}")
    expected=g.evaluate('__cdj.performanceView.session.snapshot()')
    press('[data-control=studio]');press(button('RECOVERY'));press(button('SAVE CHECKPOINT'));g.wait_for_function('document.querySelector(".studio-message").textContent.includes("Checkpoint saved")')
    with g.expect_download() as dl:press(button('EXPORT SESSION'))
@@ -46,6 +47,7 @@ with sync_playwright() as p:
    g.get_by_label('Reconnect original music',exact=True).set_input_files([str(x) for x in tracks]);press(button('RESTORE SESSION'));g.wait_for_function('document.querySelector(".studio-message").textContent.includes("Session restored")',timeout=60000)
    assert g.evaluate('__cdj.rig.decks.every(d=>d.loaded&&!d.playing)&&Math.abs(__cdj.rig.deckA.position-12.5)<.01&&__cdj.rig.deckA.cues.at(0)===12.5')
    assert g.evaluate('Object.keys(__cdj.midiMapMode.learn.devices["Studio test controller"]).length')==7
+   assert g.evaluate('__cdj.rig.deckA.tempo.slider===.23&&__cdj.rig.deckA.tempo.keyShift===2&&__cdj.rig.deckA.track.key==="8A"&&__cdj.rig.deckA.cuePoint===3.25')
    restored=g.evaluate('__cdj.performanceView.session.snapshot()');assert restored['queue']==expected['queue'];assert restored['settings']['query']=='air'
    assert g.get_by_label('FX pad 1 name',exact=True).input_value()=='Recovered Verb';assert g.get_by_label('FX pad 1 effect',exact=True).input_value()=='REVERB';assert g.get_by_label('DJ name',exact=True).input_value()=='Recovered DJ'
    # Recalling again uses already connected files and cannot create duplicate identities.
