@@ -4,6 +4,7 @@ from browser_support import CHROME, TEST_WORKSPACE, APP_URL
 # PCM (as 16-bit) plus frames/rate/codec. Compared with tests/fixtures/s3/decode-golden.json (recorded from the
 # previous build). RECORD=1 rewrites the golden file.
 import json, os, subprocess, sys, hashlib
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 URL = APP_URL
 HERE = os.path.dirname(os.path.abspath(__file__)); GOLD = os.path.join(HERE, f'fixtures/s3/decode-golden{"-darwin" if sys.platform == "darwin" else ""}.json')
@@ -41,6 +42,7 @@ got = {}
 with sync_playwright() as p:
   for name in os.environ.get('BROWSERS','chromium webkit').split():
     b = p.chromium.launch(executable_path=CHROME) if name == 'chromium' else p.webkit.launch()
+    print(name,'decoder browser version',b.version,flush=True)
     pg = b.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.route('**/__fx/*', serve)
     pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig', timeout=30000)
     # WebKit: the Safari path (WebAssembly MP3/FLAC + PCM); its native AAC/Vorbis decode is not exercised headless.
@@ -50,7 +52,8 @@ with sync_playwright() as p:
     got[name + '/errors'] = errs[:3]; b.close()
 if os.environ.get('RECORD'):
   json.dump(got, open(GOLD, 'w'), indent=1, sort_keys=True); print('recorded', GOLD); sys.exit(0)
+Path(TEST_WORKSPACE, 's3-decode-actual.json').write_text(json.dumps(got,indent=2,sort_keys=True))
 want = json.load(open(GOLD)); bad = [k + ':' + n for k in want for n in (want[k] if isinstance(want[k], dict) else [0]) if (want[k][n] if isinstance(want[k], dict) else want[k]) != ((got.get(k) or {}).get(n) if isinstance(want[k], dict) else got.get(k))]
 for k in bad[:12]:
-  kk, n = k.split(':'); print('DIFF', k, json.dumps(want[kk].get(n) if isinstance(want[kk], dict) else want[kk])[:200], '->', json.dumps((got.get(kk) or {}).get(n) if isinstance(want[kk], dict) else got.get(kk))[:200])
+  kk, n = k.split(':'); print('DIFF', k, json.dumps(want[kk].get(n) if isinstance(want[kk], dict) else want[kk]), '->', json.dumps((got.get(kk) or {}).get(n) if isinstance(want[kk], dict) else got.get(kk)))
 print('FAIL' if bad else 'OK all decodes match golden', len(bad)); sys.exit(1 if bad else 0)

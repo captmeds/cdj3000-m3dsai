@@ -21,7 +21,24 @@ export class RigPatch {
  disconnect(audio){this.app.samplerRack?.master?.set(false);this.disconnected=true;const m=this.app.rig.mixer;m.setInsert(false);m.setInsertSendLevel(0);m.channels[2].setInputSource('DIGITAL');this.djs.syncOn=false;this.ignite.bpmMode='TAP';this.app.efx.bpmMode='TAP';this.app.rmx.bpmMode='TAP';audio?.setConnected(false);return this.describe();}
  watchPower(listener){this.powerListeners.add(listener);return()=>this.powerListeners.delete(listener);}
  notifyPower(){for(const listener of this.powerListeners)listener();}
- async powerOn(audio){const generation=this.powerGeneration=(this.powerGeneration||0)+1;this.poweredOff=false;this.app.engine.requestAudio?.();this.notifyPower();const current=()=>!this.poweredOff&&generation===this.powerGeneration,cancel=()=>{if(this.poweredOff){if(this.app.engine.inputsPaused===false)this.app.engine.pauseInputs?.();if(this.app.engine.ctx?.state==='running')this.app.engine.ctx.suspend().catch(()=>{});}},step=operation=>awaitPowerStep(this,current,operation,cancel);if(!await step(()=>audio.ensure()))return false;if(!await step(()=>this.app.engine.ctx.resume()))return false;if(!await step(()=>this.app.engine.resumeInputs?.()))return false;return true;}
+ async powerOn(audio){
+  const ready=audio.ready,generation=this.powerGeneration=(this.powerGeneration||0)+1;
+  this.poweredOff=false;this.app.engine.requestAudio?.();this.notifyPower();
+  const current=()=>!this.poweredOff&&generation===this.powerGeneration;
+  const cancel=()=>{if(this.poweredOff){if(this.app.engine.inputsPaused===false)this.app.engine.pauseInputs?.();if(this.app.engine.ctx?.state==='running')this.app.engine.ctx.suspend().catch(()=>{});}};
+  const step=operation=>awaitPowerStep(this,current,operation,cancel);
+  if(!ready){
+   // Keep initial resume in the first ensure continuation while retaining the
+   // generation/cancellation guard across both native promises.
+   if(!await step(async()=>{await audio.ensure();if(current())await this.app.engine.ctx.resume();else cancel();}))return false;
+  }else{
+   if(!await step(()=>audio.ensure()))return false;
+   if(this.app.engine.ctx.state==='suspended'&&!await step(()=>new Promise(resolve=>setTimeout(resolve,0))))return false;
+   if(!await step(()=>this.app.engine.ctx.resume()))return false;
+  }
+  if(!await step(()=>this.app.engine.resumeInputs?.()))return false;
+  return true;
+ }
  async powerOff(audio){
   const generation=this.powerGeneration=(this.powerGeneration||0)+1;this.poweredOff=true;this.app.engine.pauseInputs?.();this.notifyPower();
   await this.app.samplerRack?.recorder?.stop();if(generation!==this.powerGeneration)return;

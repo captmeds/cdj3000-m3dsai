@@ -132,7 +132,9 @@ with sync_playwright() as p:
    loop_pad.focus();loop_pad.press('Enter');assert loop_pad.evaluate('(n)=>getComputedStyle(n).outlineColor')=='rgb(255, 255, 255)',loop_pad.evaluate('(n)=>({focused:n===document.activeElement,visible:n.matches(":focus-visible"),outline:getComputedStyle(n).outlineColor})')
    press(page.get_by_label('Quick Deck 1 play or pause',exact=True),True);page.evaluate('__cdj.rig.deckA.seek(18)');size.select_option('8');press(forward,True)
    assert page.evaluate('Math.abs(__cdj.rig.deckA.position-22)<.001 && __cdj.rig.deckA.loops.in===20 && __cdj.rig.deckA.loops.out===28')
+   page.wait_for_function('(n)=>!n.classList.contains("is-loop-active")',arg=loop_pad.element_handle(),timeout=5000)
    assert not loop_pad.evaluate('(n)=>n.classList.contains("is-loop-active")');press(back);assert page.evaluate('__cdj.rig.deckA.loops.in===16 && __cdj.rig.deckA.loops.out===24')
+   page.wait_for_function('(n)=>n.classList.contains("is-loop-active")',arg=loop_pad.element_handle(),timeout=5000)
    assert loop_pad.evaluate('(n)=>n.classList.contains("is-loop-active")')
    press(page.locator('.perf-deck[data-deck=A]').get_by_role('button',name='EXIT LOOP',exact=True));size.select_option('32');page.evaluate('__cdj.rig.deckA.seek(1)');press(back,True);assert page.evaluate('__cdj.rig.deckA.position')==0
    page.evaluate('__cdj.rig.deckA.seek(119)');press(forward);assert page.evaluate('__cdj.rig.deckA.position')==120

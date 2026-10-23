@@ -13,3 +13,43 @@ Path(TEST_WORKSPACE, 'cdj-mobile').mkdir(parents=True, exist_ok=True)
 Path(TEST_WORKSPACE, 'cdjw', 'fixtures').mkdir(parents=True, exist_ok=True)
 shutil.copyfile(Path(__file__).parent / 'fixtures' / 'own-wall.png', Path(TEST_WORKSPACE, 'cdjw', 'fixtures', 'own-wall.png'))
 APP_URL = os.environ.get('APP_URL', 'http://localhost:8766/index.html')
+
+def scroll_control_into_view(page, locator):
+    """Do not wait for WebKit's scroll stability when the click point is already visible.
+
+    Callers still obtain a fresh box, verify the hit target and send native input.
+    Off-screen or clipped controls scroll immediately without requiring stable
+    animation geometry; callers still verify the final native hit target.
+    """
+    locator.wait_for(state='visible', timeout=8000)
+    box = locator.bounding_box()
+    viewport = page.viewport_size
+    if box and viewport:
+        x = box['x'] + box['width'] / 2
+        y = box['y'] + box['height'] / 2
+        if 0 <= x < viewport['width'] and 0 <= y < viewport['height'] and locator.evaluate(
+            '(node,[x,y])=>node.contains(document.elementFromPoint(x,y))', [x,y]
+        ):
+            return
+    locator.evaluate("node=>node.scrollIntoView({block:'center',inline:'center',behavior:'instant'})")
+    page.wait_for_function("""node=>{
+      const r=node.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+      return x>=0&&x<innerWidth&&y>=0&&y<innerHeight&&node.contains(document.elementFromPoint(x,y));
+    }""", arg=locator.element_handle(), timeout=8000)
+
+def close_audio_context(page):
+    """Request audio shutdown without hanging a completed case on WebKit's close promise.
+
+    The caller still closes its isolated browser context immediately afterwards.
+    Audio assertions and power-off/suspend checks belong before this cleanup.
+    """
+    settled = page.evaluate("""async () => {
+      const ctx = window.__cdj?.engine?.ctx;
+      if (!ctx) return true;
+      return await Promise.race([
+        ctx.close().then(() => true, () => true),
+        new Promise(resolve => setTimeout(() => resolve(false), 1000))
+      ]);
+    }""")
+    if not settled:
+        print('AudioContext.close is still pending after 1 s; closing the isolated browser context.', flush=True)
