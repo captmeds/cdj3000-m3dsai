@@ -23,7 +23,7 @@ export function restoreDeckFace(p){
  const extras=el('div','legacy-extra-controls');extras.hidden=true;
  extras.append(...face.children);face.append(extras);
  face.classList.remove('original-face');face.classList.add('legacy-deck-face');
- const put=(control,x,y,w,h,classes='',label)=>{const n=control?.root||control;if(!n)return; n.className=n.tagName==='BUTTON'?'btn btn-face hw '+classes:n.className; n.removeAttribute('data-face');n.style.position='absolute';place(n,x,y,w,h);if(label!==undefined){const caption=n.querySelector('.btn-label');if(caption)caption.textContent=label;}face.append(n);return n;};
+ const put=(control,x,y,w,h,classes='',label)=>{const n=control?.root||control;if(!n)return; const accessible=n.getAttribute('aria-label')||n.textContent.trim();if(accessible)n.setAttribute('aria-label',accessible); n.className=n.tagName==='BUTTON'?'btn btn-face hw '+classes:n.className; if(n.__midi)n.classList.add('midi-mappable'); n.removeAttribute('data-face');n.style.position='absolute';place(n,x,y,w,h);if(label!==undefined){const caption=n.querySelector('.btn-label');if(caption)caption.textContent=label;}face.append(n);return n;};
  const button=(label,x,y,w,h,classes,caption)=>put(existing[label],x,y,w,h,classes,caption);
  face.append(
       place(el('div', 'chassis'), 3, 100, 1084, 1372),
@@ -109,11 +109,11 @@ export function restoreDeckFace(p){
  for(const n of [p.searchInput,p.filterInput]){put(n,233,448,420,26);n.className='screen-field';}
  p.sourceLamp=put(el('div','source-lamp'),484,30,118,5);
  const media=()=>p.onInsertMedia?p.onInsertMedia():p.fileInput.click();
- const usb=createButton({label:'',className:'usb-port',onClick:media});put(usb,25,118,68,64,'usb-port');usb.root.append(el('span','usb-socket'));p.slotUsb=usb;
- p.slotSd=createButton({label:'',onClick:media});put(p.slotSd,22,240,121,72,'sd-slot');
- const stop=createButton({label:'',onClick:()=>p.note('Local music library remains connected')});put(stop,103,175,40,40,'metal-round');
+ const usb=createButton({label:'',className:'usb-port',onClick:media});put(usb,25,118,68,64,'usb-port');usb.root.append(el('span','usb-socket'));usb.root.setAttribute('aria-label','USB — load music');p.slotUsb=usb;
+ p.slotSd=createButton({label:'',onClick:media});put(p.slotSd,22,240,121,72,'sd-slot');p.slotSd.root.setAttribute('aria-label','SD — load music');
+ const stop=createButton({label:'',onClick:()=>p.note('Local music library remains connected')});put(stop,103,175,40,40,'metal-round');stop.root.setAttribute('aria-label','USB STOP');
  // The historical shared TIME MODE/AUTO CUE cap: tap for time, hold for Auto Cue.
- let timeStart=0;const time=createButton({label:'',onDown:()=>timeStart=performance.now(),onUp:()=>{if(performance.now()-timeStart>=1000)p.deck.toggleAutoCue();else p.deck.toggleTimeMode();p.render();}});put(time,67,371,32,32,'metal-round');time.root.dataset.legacyControl='auto-cue';
+ let timeStart=0;const time=createButton({label:'',onDown:()=>timeStart=performance.now(),onUp:()=>{if(performance.now()-timeStart>=1000){p.deck.toggleAutoCue();p.note('AUTO CUE '+(p.deck.autoCue?'ON':'OFF')+' · '+p.deck.autoCueLevel);}else p.deck.toggleTimeMode();p.render();}});put(time,67,371,32,32,'metal-round');time.root.dataset.legacyControl='auto-cue';time.root.setAttribute('aria-label','TIME MODE / AUTO CUE');p.hiddenAutoCueButton=p.autoCueButton;p.autoCueButton=time;
  button('SLIP',26,441,48,26,'red-key');button('QUANTIZE',92,441,48,26,'red-key');
  put(p.backButton,925,166,46,42,'pad-key');button('TAG TRACK',978,166,47,42,'pad-key tight','TAG TRACK\n/ REMOVE');
  button('TRACK FILTER',925,368,46,44,'pad-key','•TRACK\nFILTER\n—EDIT');put(p.libraryButtons.SHORTCUT,978,368,47,44,'pad-key','SHORT\nCUT');
@@ -126,7 +126,7 @@ export function restoreDeckFace(p){
  button('4 BEAT',39,706,38,38,'beat-loop','4');button('8 BEAT',123,706,38,38,'beat-loop','8');
  button('BEAT JUMP −',35,785,44,38,'jump-key','◀︎');button('BEAT JUMP +',121,785,44,38,'jump-key','▶︎');
  button('CALL −',682,623,30,30,'call-round','◀︎');button('CALL +',742,623,30,30,'call-round','▶︎');
- const del=createButton({label:'',onClick:()=>p.deck.deleteMemoryCue?.()});put(del,802,614,48,48,'metal-round');button('MEMORY',871,623,30,30,'metal-round','');
+ const del=createButton({label:'',onClick:()=>p.deck.deleteMemoryCue?.()});put(del,802,614,48,48,'metal-round');del.root.setAttribute('aria-label','DELETE MEMORY CUE');button('MEMORY',871,623,30,30,'metal-round','');
  p.jogModeLamp=put(el('div','jog-mode-lamp'),941,615,54,44);p.jogModeLamp.append(el('span','vinyl','VINYL'),el('span','cdj','CDJ'));
  button('VINYL',1003,617,48,40,'pad-key','JOG\nMODE');put(p.tensionKnob,819,711,48,48);p.tensionKnob.root.classList.add('face-knob');
  put(p.syncButton,942,717,47,37,'pad-key sync-key','BEAT\nSYNC');put(p.masterButton,1007,717,47,37,'pad-key master-key');put(p.keySyncButton,964,775,67,31,'pad-key key-sync');
