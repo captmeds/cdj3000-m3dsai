@@ -30,6 +30,34 @@ PRODJ3000 ships with the third-party components below. Each keeps its own licenc
 - Path: `/vendor/audiobox/` (modified for streaming; see `README-m3dsai.md`)
 - Copyright (c) 2026 Jose Sanchez. Licence: MIT (full text in `/vendor/audiobox/LICENSE`).
 
+## Original CDJ-3000 / DJM-A9 visual theme
+
+The restored player and mixer visual theme contains portions from "CDJ-3000 In Browser" by Dinkum, together with M3DS AI modifications. This MIT notice applies to those restored visual portions (including legacy-theme.css and the restored face modules), not to separately authored proprietary M3DS AI application code or the independently rewritten audio engine. The restored visual modules are legacy-deck-face.js, legacy-wave-display.js, original-mixer-face.js and legacy-theme.css.
+
+```text
+MIT License
+
+Copyright (c) 2026 Dinkum
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
 ## Hardware manuals
 PRODJ3000 does not host the Pioneer DJ manuals. HELP links to the official AlphaTheta downloads:
 - CDJ-3000: https://support.alphatheta.com/en-us/articles/4404617347865

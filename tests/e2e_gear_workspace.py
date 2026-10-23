@@ -29,7 +29,7 @@ with sync_playwright() as p:
  for name in ['chromium','webkit']:
   b=p.chromium.launch(executable_path=CHROME,args=['--autoplay-policy=no-user-gesture-required']) if name=='chromium' else p.webkit.launch()
   for w,h in SIZES:
-   c=b.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=name=='chromium' and w<900);g=c.new_page();errors=[];g.on('pageerror',lambda e:errors.append(str(e)));g.goto(APP_URL);g.wait_for_function('window.__cdj?.samplerRack?.workspace')
+   c=b.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=name=='chromium' and w<900);g=c.new_page();errors=[];g.on('pageerror',lambda e:errors.append(str(e)));g.goto(APP_URL);g.wait_for_function('window.__cdj?.samplerRack?.workspace');g.locator('[data-view=all]').click();g.wait_for_timeout(350)
    def press(sel,touch=False):
     loc=g.locator(sel).first;loc.scroll_into_view_if_needed();box=loc.bounding_box();x,y=box['x']+box['width']/2,box['y']+box['height']/2
     assert 0<=x<=w and 0<=y<=h,(name,w,h,sel,box)
@@ -68,7 +68,7 @@ with sync_playwright() as p:
    g.get_by_label('Focus gear',exact=True).select_option('efx');press('.gear-card[data-gear=efx] .efx-beatbtn:has-text("1/2")');assert g.evaluate('__cdj.efx.state().beat')=='1/2'
    custom=g.evaluate('__cdj.samplerRack.workspace.settings().gear')
    press('.gear-workspace button:has-text("CLOSE ARRANGEMENT")',True);g.wait_for_selector('.gear-workspace',state='detached');g.wait_for_timeout(400);assert g.evaluate('document.querySelector("footer .master-rig-controls")!==null&&document.querySelector(".stage>.deck")!==null');check_stack(g)
-   g.reload();g.wait_for_function('window.__cdj?.samplerRack?.workspace');press('[data-control=arrange-gear]');saved=g.evaluate('__cdj.samplerRack.workspace.settings().gear.deckA');assert saved==moved,(name,saved,moved)
+   g.reload();g.wait_for_function('window.__cdj?.samplerRack?.workspace');g.locator('[data-view=all]').click();g.wait_for_timeout(350);press('[data-control=arrange-gear]');saved=g.evaluate('__cdj.samplerRack.workspace.settings().gear.deckA');assert saved==moved,(name,saved,moved)
    assert g.evaluate('__cdj.samplerRack.workspace.settings().gear')==custom,(name,'all custom positions must survive reload')
    press('.gear-workspace button:has-text("RESET LAYOUT")',True);assert g.evaluate('__cdj.samplerRack.workspace.settings().gear.deckA.x')==20;check_stack(g,True)
    press('.gear-workspace button:has-text("CLOSE ARRANGEMENT")')

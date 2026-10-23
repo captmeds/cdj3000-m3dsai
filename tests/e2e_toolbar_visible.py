@@ -21,7 +21,7 @@ with sync_playwright() as p:
     for loc in g.locator('.view-switch button,.header-meta>button,.help-menu>button').all():
      r=loc.bounding_box();x,y=r['x']+r['width']/2,r['y']+r['height']/2
      assert r['width']>0 and r['height']>0 and 0<=x<=w and 0<=y<=h and loc.evaluate('(n,p)=>n.contains(document.elementFromPoint(...p))',[x,y]),(name,w,h,'toolbar action unreachable',loc.inner_text(),r)
-    for label in ['PERFORMANCE','FULL RIG','DECK 1','MIXER','FX','RMX','DECK 2','MY MUSIC','PREP LIBRARY','HEADPHONE SETUP','ARRANGE GEAR','PADS','IGNITE','TRACKS','REKORDBOX','AUDIO','MULTIPLAYER','MIDI MAP','● REC','HELP ▾']:assert label in state['labels'],(label,state)
+    for label in ['PERFORMANCE','ALL','FULL RIG','DECK 1','MIXER','FX','RMX','DECK 2','MY MUSIC','PREP LIBRARY','HEADPHONE SETUP','ARRANGE GEAR','PADS','IGNITE','TRACKS','REKORDBOX','AUDIO','MULTIPLAYER','MIDI MAP','● REC','HELP ▾']:assert label in state['labels'],(label,state)
    def press(loc):
     loc.scroll_into_view_if_needed();r=loc.bounding_box();x,y=r['x']+r['width']/2,r['y']+r['height']/2
     assert loc.evaluate('(n,p)=>n.contains(document.elementFromPoint(...p))',[x,y])

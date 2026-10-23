@@ -1,0 +1,11 @@
+/* Copyright (c) 2026 M3DS AI. Integration for the restored MIT-noticed presentation. */
+.deck.legacy-deck-face .legacy-extra-controls[hidden]{display:none!important}
+.deck.legacy-deck-face .legacy-jog{position:absolute;width:724px;height:724px;touch-action:none;background:transparent;border:0;box-shadow:none;border-radius:50%;cursor:grab}
+.deck.legacy-deck-face .legacy-jog>canvas{position:absolute;inset:0;max-width:none;max-height:none;pointer-events:none}
+.deck.legacy-deck-face .face-knob .knob-label,.deck.legacy-deck-face .face-knob .knob-value{display:none}
+.deck.legacy-deck-face .load-label{display:block;padding:0;margin:0;border:0;background:transparent}
+.deck.legacy-deck-face .face-knob{min-width:0;min-height:0;padding:0;margin:0;display:block}
+.deck.legacy-deck-face .tempo-slider{margin:0;padding:0;min-height:0}
+.deck.legacy-deck-face .screen-field.shown{display:block}
+/* Override the new control kit's important transport corner radius. */
+.deck.legacy-deck-face .hw.big-key{border-radius:50%!important}

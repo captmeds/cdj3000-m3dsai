@@ -1,6 +1,17 @@
 # HANDOFF: PRODJ3000 / prodj3000.m3dsai.com (to Codex)
 
 
+## Actual historical CDJ-3000 / DJM-A9 theme live — v0.3.2, 2026-10-23
+
+This checkpoint supersedes earlier statements about the current live UI and removal of all Dinkum implementation. The user explicitly requested the ACTUAL historical visual theme, rather than an independently reconstructed skin.
+
+- Both domains deployed at runtime `45aee18e-2159-41ab-a81f-94ea3524bb03`, source `f8413fa`, frozen build `f8413fa4-mvl7cfcw`, PR #62. Rollback `29ff30a6-503c-4ac4-8b39-7235534e6975` (v0.3.1). Release tag `live-v102-45aee18e`.
+- Restored the historical player housing/silks/controls/jog artwork/WAVE display and DJM-A9 composition/Beat FX display from `live-v96-4c740d34`, through adapters to current rewritten models. Theme-only MIT portions credited to Dinkum are intentionally restored, with the complete notice retained in both THIRD-PARTY-NOTICES files. No old engine/core/DSP or control kit was restored. Original M3DS AI code remains proprietary; no 100% ownership claim applies to the combined application/theme/vendors. Historical rewrite audit is explicitly scoped to its earlier release.
+- ALL is now the fitted two-player/wide-mixer booth shown in the supplied photo. FULL RIG and equipment views remain. Current metadata, optional platform tools and membership rules remain. Restricted-player microphone lock targets the actual restored key by reference because its historical caption is ON. Existing native keyboard/MIDI bindings retained/adapted; no physical MIDI/device verification claim.
+- Validation:309 Node entries pass, zero skips. Exact-theme integration completed40 native size cases (face/fader/view/arrangement4, Auto Cue12, hot cue12, restricted trial/free playback12), plus genuine timed logout/re-login/paid/legacy access in both engines. Circular transport styling, explicit microphone guard and per-frame painter minification refinements were followed by the relevant repeated checks:4 final packaged Chromium/WebKit desktop/mobile surface/fader/arrangement cases,12 restricted-player cases with microphone guard, and an actual two-generated-WAV playing-booth preview with zero UI frame faults. Auto Cue uses native tap for time and held pointer/keyboard for Auto Cue. Frozen final build repeats surface4 and two-deck playback after the minification-only painter change. Production build and strict keep-vars dry run pass. Hosted CI is separate; authenticated production playback and physical audio not verified.
+- Evidence: `remo/work/rewrite/exact-theme-final/` and `exact-theme-release/`; final preview `exact-theme-release/restored-original-booth.png`. Earlier approximation checkpoints and an interrupted intermediate campaign are historical, not final-build successes. No schema migration, production payment, paid-storage activation or binding/secret change. Existing trial/membership configuration preserved.
+
+
 ## Hardware appearance live — v0.3.1, 2026-10-23
 
 - Both domains deployed: runtime `29ff30a6-503c-4ac4-8b39-7235534e6975`, source `6081d06`, frozen build `6081d060-mvl54kva`, PR #61. Rollback `99527d02-d3f9-48f1-bb11-196254fe4a8a` (v0.3.0); release tag `live-v101-29ff30a6`.

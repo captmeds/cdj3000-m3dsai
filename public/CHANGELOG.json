@@ -3,6 +3,16 @@
   "entries": [
     {
       "date": "2026-10-23",
+      "version": "0.3.2",
+      "title": "Original CDJ-3000 and DJM-A9 themes restored",
+      "changed": [
+        "Restored the actual historical CDJ-3000 face, jog artwork and waveform display, and DJM-A9 face and Beat FX display.",
+        "ALL fits the original two-deck/wide-mixer booth; FULL RIG and individual equipment views retain the current platform tools.",
+        "Restored MIT-licensed visual portions retain their copyright and licence notices. The independently rewritten audio engine, original proprietary application code and membership rules remain separate."
+      ]
+    },
+    {
+      "date": "2026-10-23",
       "version": "0.3.1",
       "title": "Hardware deck and mixer appearance",
       "changed": [
