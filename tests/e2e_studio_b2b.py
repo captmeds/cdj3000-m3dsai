@@ -24,7 +24,7 @@ def wait(page,expression,timeout=30000):
  while time.monotonic()<end:
   if page.evaluate('() => Boolean('+expression+')'):return
   page.wait_for_timeout(100)
- raise AssertionError('Timed out: '+expression+' '+str(page.evaluate('()=>({state:__cdj.mpPanel.client?.state,me:__cdj.mpPanel.client?.me,error:__cdj.mpPanel.client?.error,people:__cdj.mpPanel.client?.people,button:document.querySelector("[data-mp=claimB]")?.outerHTML})')))
+ raise AssertionError('Timed out: '+expression+' '+str(page.evaluate('()=>({state:__cdj.mpPanel.client?.state,me:__cdj.mpPanel.client?.me,error:__cdj.mpPanel.client?.error,people:__cdj.mpPanel.client?.people,button:document.querySelector("[data-mp=claimB]")?.outerHTML,trace:window.testTrace})')))
 try:
  for i in range(80):
   try:
@@ -37,12 +37,18 @@ try:
    for uid,token in users:
     c=b.new_context(viewport={'width':1440,'height':1000},ignore_https_errors=True,bypass_csp=True);c.add_cookies([{'name':'__Host-m3sess','value':token,'url':BASE+'/','secure':True,'httpOnly':True,'sameSite':'Lax'}]);contexts.append(c);g=c.new_page();g.on('pageerror',lambda e:errors.append(str(e)));g.goto(BASE);wait(g,'window.__cdj?.studio');fixture_tracks.load(g);pages.append(g)
    h,g=pages
+   for page in pages:page.evaluate('''()=>{window.testTrace=[];for(const type of ['mousedown','mouseup','click'])document.addEventListener(type,e=>{testTrace.push({type,target:e.target.dataset.mp,x:e.clientX,y:e.clientY});if(testTrace.length>30)testTrace.shift();},true);}''')
    def press(page,sel):
+    if sel=='[data-mp=claimB]':page.evaluate('''()=>{const c=__cdj.mpPanel.client;if(c.traceWrapped)return;c.traceWrapped=true;const send=c.send;c.send=function(m){if(m.t==='claim')testTrace.push({send:m,state:this.ws?.readyState});return send.call(this,m);};}''')
     loc=page.locator(sel);loc.wait_for(state='visible');loc.scroll_into_view_if_needed()
     from playwright.sync_api import expect
     expect(loc).to_be_enabled();r=loc.bounding_box();x=r['x']+r['width']/2;y=r['y']+r['height']/2
     assert loc.evaluate('(n,[x,y])=>n.contains(document.elementFromPoint(x,y))',[x,y]),sel
-    page.mouse.move(x,y);page.mouse.down();page.wait_for_timeout(120);page.mouse.up()
+    if sel=='[data-mp=claimB]':loc.evaluate('n=>window.testLabel=n.firstChild')
+    page.mouse.move(x,y);page.mouse.down()
+    if sel=='[data-mp=claimB]':
+     page.evaluate('__cdj.mpPanel.client.emit("status")');assert loc.evaluate('n=>n.firstChild===testLabel'),'Status refresh replaced the pressed control label'
+    page.wait_for_timeout(120);after=loc.bounding_box();page.evaluate('r=>testTrace.push({bounds:r})',after);page.mouse.up()
    press(h,'#mp-toggle');press(h,'[data-mp=create]');wait(h,'__cdj.mpPanel.client?.state==="open"');press(h,'[data-mp=claimA]');wait(h,'__cdj.mpPanel.client.myDeck()==="A"');code=h.evaluate('__cdj.mpPanel.client.code')
    press(g,'#mp-toggle');g.locator('[data-mp=joincode]').fill(code);press(g,'[data-mp=join]');wait(g,'__cdj.mpPanel.client?.state==="open"');press(g,'[data-mp=claimB]');wait(g,'__cdj.mpPanel.client.myDeck()==="B"');wait(h,'__cdj.mpPanel.client.people.length===2')
    assert g.locator('[data-mp=claimA]').is_disabled();assert g.locator('.deck.mp-locked').count()==1
@@ -57,10 +63,10 @@ try:
     wait(h,'__cdj.rig.deckB.playing');g.evaluate('__cdj.rig.deckB.pause()');wait(h,'!__cdj.rig.deckB.playing')
    print(name,'B2B actual audio mode',mode,flush=True)
    # A real socket is closed, with no direct manipulation of client/roster state.
-   g.evaluate('__cdj.mpPanel.client.ws.close(4001,"fixture connection loss")');wait(g,'__cdj.mpPanel.client.state==="closed"');assert g.evaluate('__cdj.mpPanel.client.myDeck()===null');assert g.locator('.deck.mp-locked').count()==0;assert g.locator('[data-mp=retry]').is_visible();assert g.locator('[data-mp=claimB]').is_disabled()
-   wait(h,'__cdj.mpPanel.client.people.length===1');g.evaluate('__cdj.rig.mixer.setCrossfader(-.8)');press(g,'[data-mp=retry]');wait(g,'__cdj.mpPanel.client.state==="open"');wait(g,'Math.abs(__cdj.rig.mixer.crossfader-.33)<.001');assert g.evaluate('__cdj.mpPanel.client.myDeck()===null');assert abs(h.evaluate('__cdj.rig.mixer.crossfader')-.33)<.001
+   g.evaluate('__cdj.mpPanel.client.ws.close(4001,"fixture connection loss")');wait(g,'__cdj.mpPanel.client?.state==="closed"');assert g.evaluate('__cdj.mpPanel.client.myDeck()===null');assert g.locator('.deck.mp-locked').count()==0;assert g.locator('[data-mp=retry]').is_visible();assert g.locator('[data-mp=claimB]').is_disabled()
+   wait(h,'__cdj.mpPanel.client.people.length===1');g.evaluate('__cdj.rig.mixer.setCrossfader(-.8)');press(g,'[data-mp=retry]');wait(g,'__cdj.mpPanel.client?.state==="open"');wait(g,'Math.abs(__cdj.rig.mixer.crossfader-.33)<.001');assert g.evaluate('__cdj.mpPanel.client.myDeck()===null');assert abs(h.evaluate('__cdj.rig.mixer.crossfader')-.33)<.001
    press(g,'[data-mp=claimB]');wait(g,'__cdj.mpPanel.client.myDeck()==="B"');wait(h,'__cdj.mpPanel.client.people.length===2&&__cdj.mpPanel.client.people.some(p=>p.deck==="B")');assert len(h.evaluate('__cdj.mpPanel.client.people'))==2
-   uid=g.evaluate('__cdj.mpPanel.client.me');h.evaluate('uid=>__cdj.mpPanel.client.kick(uid)',uid);wait(g,'__cdj.mpPanel.client.state==="closed"');assert 'removed' in g.evaluate('__cdj.mpPanel.client.error');assert not g.locator('[data-mp=retry]').is_visible();press(g,'[data-mp=leave]');press(h,'[data-mp=leave]');assert not errors,errors
+   uid=g.evaluate('__cdj.mpPanel.client.me');h.evaluate('uid=>__cdj.mpPanel.client.kick(uid)',uid);wait(g,'__cdj.mpPanel.client?.state==="closed"');assert 'removed' in g.evaluate('__cdj.mpPanel.client.error');assert not g.locator('[data-mp=retry]').is_visible();press(g,'[data-mp=leave]');press(h,'[data-mp=leave]');assert not errors,errors
    for page in pages:page.evaluate('__cdj.engine.ctx.close()')
    for c in contexts:c.close()
    b.close();print(name,'real local authenticated B2B / ownership / socket loss / explicit reconnect / no stale mixer replay PASS',flush=True)

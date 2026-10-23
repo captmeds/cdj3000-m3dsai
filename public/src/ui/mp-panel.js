@@ -12,6 +12,8 @@ import { MpClient, makeRoomCode, normaliseRoomCode, roomLink, applyDeckEvent } f
 
 const MP_RTC_TIMEOUT_MS = 12000;
 const ICE = [{ urls: 'stun:stun.cloudflare.com:3478' }, { urls: 'stun:stun.l.google.com:19302' }];
+// Keep pressed text nodes and focused roster controls intact during ping/status updates.
+const put=(node,value)=>{if(node.textContent!==value)node.textContent=value;};
 const DECK_NAME = { A: 'DECK 1', B: 'DECK 2' };
 
 export function createMpPanel({ engine, rig, ensureAudio, button, deckRoots = () => new Map(), invalidate = () => {}, location = window.location }) {
@@ -203,25 +205,26 @@ export function createMpPanel({ engine, rig, ensureAudio, button, deckRoots = ()
 
   // ------------------------------------------------------------------ UI
   function paint() {
-    if (button) { button.classList.toggle('on', Boolean(st.client)); button.textContent = st.client ? `MULTI ${st.client.code}` : 'MULTIPLAYER'; }
+    if (button) { button.classList.toggle('on', Boolean(st.client)); put(button,st.client ? `MULTI ${st.client.code}` : 'MULTIPLAYER'); }
     if (!st.box || !st.box.isConnected) return;
     const c = st.client; const q = (k) => st.box.querySelector(`[data-mp="${k}"]`);
     q('solo').hidden = Boolean(c); q('room').hidden = !c;
-    q('note').textContent = st.note; q('note').hidden = !st.note;
+    put(q('note'),st.note); q('note').hidden = !st.note;
     if (!c) return;
-    q('code').textContent = c.code; q('link').value = roomLink(location.origin, c.code);
+    put(q('code'),c.code); q('link').value = roomLink(location.origin, c.code);
     const wsTxt = { open: 'connected', connecting: 'connecting…', closed: `disconnected${c.error ? ` (${c.error})` : ''}`, unsupported: 'no WebSocket' }[c.state] || c.state;
     q('retry').hidden=c.state!=='closed'||/removed|banned/i.test(c.error||'');q('release').disabled=c.state!=='open';
-    q('status').textContent = `Room: ${wsTxt} · ping ${c.rttMs != null ? `${c.rttMs} ms` : '–'} · you are ${c.host ? 'HOST (your computer plays the final mix)' : 'GUEST'} · audio: ${st.mode === 'stream' ? 'live stream' : st.mode === 'fallback' ? 'fallback (host plays both decks)' : (c.host ? 'waiting for a guest' : st.rtc)}`;
-    const list = q('people'); list.replaceChildren();
+    put(q('status'),`Room: ${wsTxt} · ping ${c.rttMs != null ? `${c.rttMs} ms` : '–'} · you are ${c.host ? 'HOST (your computer plays the final mix)' : 'GUEST'} · audio: ${st.mode === 'stream' ? 'live stream' : st.mode === 'fallback' ? 'fallback (host plays both decks)' : (c.host ? 'waiting for a guest' : st.rtc)}`);
+    const list = q('people'),signature=JSON.stringify([c.me,c.host,c.people]);
+    if(list.mpClient!==c||list.dataset.signature!==signature){list.mpClient=c;list.dataset.signature=signature;list.replaceChildren();
     for (const p of c.people) {
       const li = document.createElement('li');
       li.textContent = `${p.name || 'DJ'}${p.uid === c.me ? ' (you)' : ''}${p.host ? ' · HOST' : ''} · ${p.deck ? DECK_NAME[p.deck] : 'no deck'}`;
       if (c.host && p.uid !== c.me) { const k = document.createElement('button'); k.type = 'button'; k.className = 'meta-btn'; k.textContent = 'KICK'; k.dataset.kick = p.uid; k.onclick = () => c.kick(p.uid); li.append(' ', k); }
       list.append(li);
-    }
+    }}
     const mine = c.myDeck();
-    for (const id of ['A', 'B']) { const b = q(`claim${id}`); const taken = c.people.find((p) => p.deck === id && p.uid !== c.me); b.disabled = c.state!=='open'||!c.me||!c.people.some(p=>p.uid===c.me)||Boolean(taken) || mine === id; b.textContent = taken ? `${DECK_NAME[id]}: ${taken.name}` : (mine === id ? `${DECK_NAME[id]} (yours)` : `CLAIM ${DECK_NAME[id]}`); }
+    for (const id of ['A', 'B']) { const b = q(`claim${id}`); const taken = c.people.find((p) => p.deck === id && p.uid !== c.me); b.disabled = c.state!=='open'||!c.me||!c.people.some(p=>p.uid===c.me)||Boolean(taken) || mine === id; put(b,taken ? `${DECK_NAME[id]}: ${taken.name}` : (mine === id ? `${DECK_NAME[id]} (yours)` : `CLAIM ${DECK_NAME[id]}`)); }
   }
 
   function open() {
