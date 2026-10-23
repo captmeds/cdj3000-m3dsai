@@ -113,7 +113,11 @@ export function restoreDeckFace(p){
  p.slotSd=createButton({label:'',onClick:media});put(p.slotSd,22,240,121,72,'sd-slot');p.slotSd.root.setAttribute('aria-label','SD — load music');
  const stop=createButton({label:'',onClick:()=>p.note('Local music library remains connected')});put(stop,103,175,40,40,'metal-round');stop.root.setAttribute('aria-label','USB STOP');
  // The historical shared TIME MODE/AUTO CUE cap: tap for time, hold for Auto Cue.
- let timeStart=0;const time=createButton({label:'',onDown:()=>timeStart=performance.now(),onUp:()=>{if(performance.now()-timeStart>=1000){p.deck.toggleAutoCue();p.note('AUTO CUE '+(p.deck.autoCue?'ON':'OFF')+' · '+p.deck.autoCueLevel);}else p.deck.toggleTimeMode();p.render();}});put(time,67,371,32,32,'metal-round');time.root.dataset.legacyControl='auto-cue';time.root.setAttribute('aria-label','TIME MODE / AUTO CUE');p.hiddenAutoCueButton=p.autoCueButton;p.autoCueButton=time;
+ let timeStart=0,heldTimeKey=null,cancelTimeKey=false;const time=createButton({label:'',onDown:()=>timeStart=performance.now(),onUp:event=>{if(cancelTimeKey||event?.type==='pointercancel')return;if(performance.now()-timeStart>=1000){p.deck.toggleAutoCue();p.note('AUTO CUE '+(p.deck.autoCue?'ON':'OFF')+' · '+p.deck.autoCueLevel);}else p.deck.toggleTimeMode();p.render();}});put(time,67,371,32,32,'metal-round');time.root.dataset.legacyControl='auto-cue';time.root.setAttribute('aria-label','TIME MODE / AUTO CUE');p.hiddenAutoCueButton=p.autoCueButton;p.autoCueButton=time;
+ time.root.addEventListener('keydown',event=>{if(!['Enter',' '].includes(event.key))return;event.preventDefault();event.stopPropagation();if(!heldTimeKey&&!event.repeat){heldTimeKey=event.key;time.root.__midi.press();}});
+ time.root.addEventListener('keyup',event=>{if(event.key!==heldTimeKey)return;event.preventDefault();event.stopPropagation();heldTimeKey=null;time.root.__midi.release();});
+ time.root.addEventListener('blur',()=>{if(!heldTimeKey)return;heldTimeKey=null;cancelTimeKey=true;time.root.__midi.release();cancelTimeKey=false;p.render();});
+
  button('SLIP',26,441,48,26,'red-key');button('QUANTIZE',92,441,48,26,'red-key');
  put(p.backButton,925,166,46,42,'pad-key');button('TAG TRACK',978,166,47,42,'pad-key tight','TAG TRACK\n/ REMOVE');
  button('TRACK FILTER',925,368,46,44,'pad-key','•TRACK\nFILTER\n—EDIT');put(p.libraryButtons.SHORTCUT,978,368,47,44,'pad-key','SHORT\nCUT');
