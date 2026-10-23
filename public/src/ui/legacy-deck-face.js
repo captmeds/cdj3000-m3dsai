@@ -113,7 +113,7 @@ export function restoreDeckFace(p){
  p.slotSd=createButton({label:'',onClick:media});put(p.slotSd,22,240,121,72,'sd-slot');
  const stop=createButton({label:'',onClick:()=>p.note('Local music library remains connected')});put(stop,103,175,40,40,'metal-round');
  // The historical shared TIME MODE/AUTO CUE cap: tap for time, hold for Auto Cue.
- let timeStart=0;const time=createButton({label:'',onDown:()=>timeStart=performance.now(),onUp:()=>{if(performance.now()-timeStart>=1000)p.deck.toggleAutoCue();else p.deck.toggleTimeMode();p.render();}});put(time,67,371,32,32,'metal-round');
+ let timeStart=0;const time=createButton({label:'',onDown:()=>timeStart=performance.now(),onUp:()=>{if(performance.now()-timeStart>=1000)p.deck.toggleAutoCue();else p.deck.toggleTimeMode();p.render();}});put(time,67,371,32,32,'metal-round');time.root.dataset.legacyControl='auto-cue';
  button('SLIP',26,441,48,26,'red-key');button('QUANTIZE',92,441,48,26,'red-key');
  put(p.backButton,925,166,46,42,'pad-key');button('TAG TRACK',978,166,47,42,'pad-key tight','TAG TRACK\n/ REMOVE');
  button('TRACK FILTER',925,368,46,44,'pad-key','•TRACK\nFILTER\n—EDIT');put(p.libraryButtons.SHORTCUT,978,368,47,44,'pad-key','SHORT\nCUT');
@@ -134,7 +134,7 @@ export function restoreDeckFace(p){
  p.leverHandle=put(el('div','lever-handle'),33,900,58,30);button('REVERSE',30,879,122,76,'lever-zone','');
  button('TRACK −',34,1013,48,48,'metal-search','|◀︎◀︎');button('TRACK +',101,1013,48,48,'metal-search','▶︎▶︎|');
  button('SEARCH −',34,1103,48,48,'metal-search','◀︎◀︎');button('SEARCH +',101,1103,48,48,'metal-search','▶︎▶︎');
- put(p.transportButtons.cue,33,1194,118,118,'big-key cue-key');put(p.transportButtons.play,33,1345,118,118,'big-key play-key','▶︎/II');
+ put(p.transportButtons.cue,33,1194,118,118,'big-key cue-key transport-cue');put(p.transportButtons.play,33,1345,118,118,'big-key play-key transport-play','▶︎/II');
  put(p.jog,182,661,724,724);p.jog.className='legacy-jog';
  for(const n of [p.jogSpin,p.jogFace]){n.width=n.height=724;n.style.cssText='position:absolute;inset:0;width:724px;height:724px;pointer-events:none';}
  p.jogBase=el('canvas','jog-canvas');p.jogBase.width=p.jogBase.height=724;p.jogBase.style.cssText='position:absolute;inset:0;width:724px;height:724px;pointer-events:none';p.jog.prepend(p.jogBase);
