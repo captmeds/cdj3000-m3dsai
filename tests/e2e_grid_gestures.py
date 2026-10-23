@@ -25,5 +25,7 @@ with sync_playwright() as p:
    canvas.evaluate('n=>n.addEventListener("click",e=>{const r=n.getBoundingClientRect();window.gridClick=(e.clientX-r.left)/r.width;})');canvas.scroll_into_view_if_needed();r=canvas.bounding_box();x=r['x']+r['width']*.43;y=r['y']+50;g.mouse.click(x,y)
    record=g.evaluate('__cdj.preparationLibrary.library.records[0]');expected=(record['previewStart']+g.evaluate('gridClick')*record['previewDuration'])%(60/float(bpm.input_value()));actual=float(row.get_by_label('Grid offset (seconds)',exact=True).input_value());assert abs(actual-expected)<.001,(actual,expected)
    press(row.get_by_role('button',name='SAVE CORRECTIONS',exact=True));g.wait_for_function('document.querySelector(".prep-library [role=status]").textContent.includes("Corrections saved")');saved=g.evaluate('__cdj.preparationLibrary.library.records[0]');assert abs(saved['offset']-actual)<.001;assert saved['manual']
+   press(d.get_by_role('button',name='LOAD A',exact=True));g.wait_for_function('__cdj.rig.deckA.track?.preparedTrackId');checkpoint=g.evaluate('__cdj.studio.capture()');assert checkpoint['decks'][0]['rowId']==saved['id'];assert checkpoint['decks'][0]['preparedId']==saved['id']
+   g.evaluate('async checkpoint=>{await __cdj.studio.restore(checkpoint)}',checkpoint);assert g.evaluate('__cdj.rig.deckA.track.preparedTrackId')==saved['id'];assert not g.evaluate('__cdj.rig.deckA.playing')
    c.close();print(engine,w,'native half/double redraw, timed taps, transient alignment/save PASS',flush=True)
   b.close()
