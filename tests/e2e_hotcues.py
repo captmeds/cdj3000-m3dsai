@@ -25,6 +25,7 @@ with sync_playwright() as p:
     at=.5+slot*.5;g.evaluate('at=>{const d=__cdj.rig.deckA;d.playhead.pause();d.seek(at);}',at);press(pads.nth(slot),slot%2==0);assert abs(g.evaluate('i=>__cdj.rig.deckA.cues.at(i)',slot)-at)<.02
    g.evaluate('__cdj.rig.deckA.play();__cdj.rig.deckA.seek(7)');press(pads.nth(0),True);assert g.evaluate('__cdj.rig.deckA.playing');assert .4<g.evaluate('__cdj.rig.deckA.position')<1
    g.evaluate("()=>{const d=__cdj.rig.deckA;d.playhead.pause();d.cues.setLoop(1,{in:2,out:4});d.seek(7);}");press(pads.nth(1));assert g.evaluate('__cdj.rig.deckA.loops.active');assert 1.9<g.evaluate('__cdj.rig.deckA.position')<2.5
+   frame_errors=g.evaluate("__cdj.diagnostics.entries.filter(e=>e.event==='ui.frame')");assert not frame_errors,(name,w,h,frame_errors)
    assert not errors,(name,w,h,errors);print(name,w,h,'eight native cue writes, recall/play and loop recall PASS',flush=True)
    g.evaluate('__cdj.engine.ctx.close()');c.close()
   b.close()
