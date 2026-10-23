@@ -16,7 +16,7 @@ New PREP LIBRARY imports include sampled energy automatically. Existing prepared
 
 Energy is an original gain-sensitive level/density heuristic on sampled audio. It is not a calibrated LUFS reading, genre classifier, crowd-intensity measurement or full-song structural analysis. Silence remains unknown. Users can replace it with their own rating. Missing and low-confidence BPM/key/energy are reported rather than invented.
 
-EDIT TRACK PLANNING provides overrides for BPM, key, energy, blend length and mix-in/out markers. Blank fields use available analysis. USE DECK POSITION copies a position only when the exact selected track is loaded; SAVE PLANNING NOTES keeps it as a planning note, without moving a deck cue. Analysis cannot overwrite an unsaved draft. Cancellation/closing the browser stops its worker and late results cannot commit. Bad audio reports an error without erasing other notes or stopping playback.
+EDIT TRACK PLANNING provides overrides for BPM, key, energy, blend length and mix-in/out markers. Blank fields use available analysis. USE DECK POSITION copies a position only when the exact selected track is loaded; SAVE PLANNING NOTES keeps it as a planning note, without moving a deck cue. Use PREP LIBRARY corrections and reload the track to change the metadata/grid used in playback. Analysis cannot overwrite an unsaved draft. Cancellation/closing the browser stops its worker and late results cannot commit. Bad audio reports an error without erasing other notes or stopping playback.
 
 ## Scoring and persistence
 
@@ -31,3 +31,15 @@ Reference for the basic harmonic relationships (no artwork, software or propriet
 ## Validation
 
 Source checks: all 317 pre-existing unit entries passed before adding planner tests; the new pure-function tests cover harmonic rules, tempo interpretations, ranking, exclusions, energy, phrase limits, saved metadata, unknowns and invalid active tempo. Source native planner workflows passed 14 cases across seven sizes in Chromium/WebKit. Four source live-mix cases passed actual PCM, unchanged deck/mixer state, keyboard edits, explicit queueing, cue-position copying, genuine worker cancellation and decode failure. Final packaged checks are recorded below after completion.
+
+## v0.5.0 release
+
+Live on both domains at 100% on 2026-10-24 WIB: `8b153e45-2d31-42c4-81db-4e2bca6a194a`. Frozen build `afe861e1-mvlh4b1e`, source `afe861e`, PR #66. Rollback: v0.4.0 / `6494de37-c700-470a-9a2b-021237841471`.
+
+- All 328 unit entries pass, zero skips (317 existing plus 11 planner tests). Production build and strict keep-vars dry run pass.
+- All 60 frozen-package native cases pass in Chromium/WebKit: planner (14 across seven sizes), live analysis (4), existing set preparation (4), headphone library preview (4), track preparation (12), Studio recovery/MIDI/recording tracklist (12), Performance (4), cold audio (6).
+- Planner cases cover real local worker analysis, cold power, explanations, energy direction, tempo limits, strict key filtering, dismiss/restore, explicit queue chains, metadata-only recall, reconnected file identity, Studio restore/editor reset and marker validation.
+- Live cases preserve actual master PCM and deck/mixer/tempo/cue values while both decks play. They exercise keyboard edits, explicit queueing, position capture, an unsaved draft during a real held worker response, cancelled late results and a decode error. No mocked PCM or substituted analysis result is counted as successful analysis. The cancellation fixture deliberately modifies a late real result to prove that it cannot commit.
+- Public health/login/notices return 200 and unsigned app returns 302 on both domains. Notices are UTF8 and byte-identical to the frozen package. Existing licensed hardware skins and vendor components are untouched.
+
+Evidence, 239 frozen asset hashes and release receipt are in the projectless workspace `work/rewrite/planner-v050/final/`. Source checks and corrected development fixtures remain separately under `work/rewrite/planner-v041/` and `/tmp/planner-*.log`; only the complete frozen campaign is counted above. No authenticated production playback or physical hardware verification is claimed. Hosted GitHub CI cannot start job steps because account payments/spending limits block execution; local results are not hosted CI success.
