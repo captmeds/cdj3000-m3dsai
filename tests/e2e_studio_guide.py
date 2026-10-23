@@ -8,7 +8,7 @@ with sync_playwright() as p:
   for w,h in [(390,844),(1440,900)]:
    c=b.new_context(viewport={'width':w,'height':h},has_touch=True);g=c.new_page();g.goto(APP_URL);g.wait_for_function('window.__cdj?.studio')
    def press(text):
-    n=g.get_by_role('button',name=text,exact=True);n.scroll_into_view_if_needed();r=n.bounding_box();x=r['x']+r['width']/2;y=r['y']+r['height']/2
+    scope=g.locator('.studio-dialog') if g.locator('.studio-dialog').count() else g;n=scope.get_by_role('button',name=text,exact=True);n.scroll_into_view_if_needed();r=n.bounding_box();x=r['x']+r['width']/2;y=r['y']+r['height']/2
     assert n.evaluate('(n,[x,y])=>n.contains(document.elementFromPoint(x,y))',[x,y]);g.mouse.move(x,y);g.mouse.down();g.wait_for_timeout(120);g.mouse.up();g.wait_for_timeout(100)
    g.evaluate('()=>document.querySelector("[data-control=power-off-rig]").click()');press('STUDIO');press('I HEARD BOTH TEST OUTPUTS');assert 'Turn MASTER ON' in g.locator('.studio-message').inner_text();assert not g.evaluate('localStorage.getItem("djpro3000:headphones-heard")')
    press('MASTER ON');g.wait_for_function('__cdj.engine.ctx?.state==="running"');press('STUDIO');press('I HEARD BOTH TEST OUTPUTS');assert 'listening check' in g.locator('.studio-message').inner_text()
