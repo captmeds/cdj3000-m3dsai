@@ -29,11 +29,11 @@ No production database/schema, subscription/billing policy, paid storage, vendor
 
 ## v0.4.0 release verification
 
-Deployed on 2026-10-24 WIB to both domains at100%: `6494de37-c700-470a-9a2b-021237841471`. Source `10b4dd3`, frozen build `10b4dd32-mvlc28sw`,236 asset hashes. Rollback: v0.3.4 / `e55844e8-acb6-4589-8555-7abacce32e83`. Keep the frozen artifact; subsequent commits change tests/documentation only.
+Deployed on 2026-10-24 WIB to both domains at 100%: `6494de37-c700-470a-9a2b-021237841471`. Source `10b4dd3`, frozen build `10b4dd32-mvlc28sw`,236 asset hashes. Rollback: v0.3.4 / `e55844e8-acb6-4589-8555-7abacce32e83`. Keep the frozen artifact; subsequent commits change tests/documentation only.
 
-- 317 Node tests pass,zero skips. Production build and strict keep-vars dry run pass.
-- 54 final-package native Chromium/WebKit scenarios pass: authenticated local B2B2,grid gestures/prepared recovery4,first-mix guide4,toolbar18,recovery/MIDI/tracklist12,Performance4,Moments4,cold audio6. Toolbar cases cover nine viewport sizes and all workspace switches. Session cases cover six sizes and reload/reconnected original files, corrected key/pitch/main cue, queue/filter, FX editors, branding, paused transports and detached old MIDI inputs.
-- Actual full30-second export decodes to720×1280 /30.047333seconds. Short exports include master tone with cue-only tone below0.000004 against the0.001 test limit.
+- 317 Node tests pass, zero skips. Production build and strict keep-vars dry run pass.
+- 54 final-package native Chromium/WebKit scenarios pass: authenticated local B2B (2), grid gestures/prepared recovery (4), first-mix guide (4), toolbar (18), recovery/MIDI/tracklist (12), Performance (4), Moments (4), cold audio (6). Toolbar cases cover nine viewport sizes and all workspace switches. Session cases cover six sizes and reload/reconnected original files, corrected key/pitch/main cue, queue/filter, FX editors, branding, paused transports and detached old MIDI inputs.
+- Actual full 30-second export decodes to 720×1280 / 30.047333 seconds. Short exports include master tone with cue-only tone below 0.000004 against the 0.001 test limit.
 - Earlier packaged suites passed sync14 real PCM,rig/recording12,cue2,preparation12,Performance14 and library14. Final Performance/library/audio bytes are unchanged from their preceding candidate; new session and multiplayer modules receive the final targeted coverage above. Earlier failures are retained: negative grid validation fixed, obsolete/duplicate toolbar/control selectors corrected, and WebKit lost-click traced to status refresh replacing pressed text nodes. A forced mid-press refresh now passes without losing the claim.
 - After deployment both hostnames returned health/login/notices200 and unsigned app302; notices match the frozen UTF8 file byte for byte. No authenticated production playback or physical-device claim.
 
