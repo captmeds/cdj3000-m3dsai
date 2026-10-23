@@ -1,5 +1,12 @@
 # HANDOFF: PRODJ3000 / prodj3000.m3dsai.com (to Codex)
 
+## Studio upgrade prepared — v0.4.0, 2026-10-24 WIB (NOT DEPLOYED)
+
+- Current live remains v0.3.4 / `e55844e8-acb6-4589-8555-7abacce32e83`. Branch `feature/studio-readiness` in `remo/work/original-hardware-layout`. Product source `48ef6a9`, frozen build `48ef6a9c-mvlae4m4`. User authorized all eight improvements from the previous proposal.
+- Implemented STUDIO first-mix guide/starter sequence, 15-second local checkpoint/export/import/file reconnect/no-autoplay restore, seven-control device-specific MIDI wizard/generic map/hot-plug, tap/click grid corrections, Performance BOOTH FOCUS, persisted recording tracklists, and B2B stale state/RTC cleanup/explicit reconnect/heartbeat. Existing analysis, cues, rig presets, Moments and audio engine retained. See `docs/studio-upgrade.md` for scope and limits. No payment/resource/schema/vendor changes.
+- Baseline 309 units; current 314 units pass. Source native Studio12 and local authenticated B2B2 pass; initial source checkpoint validation rejected valid small negative detected offsets, fixed and full Studio12 rerun passed. WebKit Worker CSP required an inspector-function polling harness rather than string-compiling wait_for_function; production CSP remains unchanged. Audio sync14 real PCM cases passed both engines.
+- Final frozen campaign RUNNING: Studio12, preparation12, rig-session12, cue2, cold6, Performance14, local authenticated B2B2 (plus real stream/fallback PCM), sync14. Logs/status under `remo/work/rewrite/studio-v040/`. Earlier failed/interrupted development logs in /tmp are not final successes. No deployment yet; finalize remaining checks, inspect results, then deploy the same frozen dist with keep-vars/strict, record rollback/live status, merge/tag. Physical hardware and cross-internet/NAT validation remain separate.
+
 ## PADS / IGNITE hardware skins live — v0.3.4, 2026-10-24 WIB
 
 - Both domains deployed at 100% runtime `e55844e8-acb6-4589-8555-7abacce32e83`; frozen build `56447274-mvl8frie`, PR #64. Rollback `acdee812-9340-45ae-91b9-836a23b572b5` (v0.3.3, mixer settings/crossfader/ALL fixes preserved).
