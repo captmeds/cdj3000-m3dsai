@@ -106,10 +106,23 @@ jobs:
       - name: Start the Worker locally for auth tests (wrangler dev --local, no secrets)
         timeout-minutes: 8
         run: |
-          for f in schema.sql migrate-003.sql migrate-004.sql migrate-005.sql migrate-006.sql migrate-007.sql migrate-008.sql; do timeout 60 npx -y wrangler@4.86.0 d1 execute cdj3000-users --local --file $f > /dev/null 2>&1 || true; done
+          # Complete/verify the pinned package once before the short SQL caps.
+          # A timed-out first npx install can otherwise leave a partial cache.
+          export WRANGLER_SEND_METRICS=false
+          timeout 300 npx -y wrangler@4.86.0 --version
+          for f in schema.sql migrate-003.sql migrate-004.sql migrate-005.sql migrate-006.sql migrate-007.sql migrate-008.sql; do
+            echo "::group::Local CI schema: $f"
+            rc=0
+            timeout 60 npx -y wrangler@4.86.0 d1 execute cdj3000-users --local --file "$f" > "schema-$f.log" 2>&1 || rc=$?
+            cat "schema-$f.log"
+            echo "::endgroup::"
+            # Older additive migrations can already be represented by schema.sql.
+            # The initial schema must succeed before any later migration is useful.
+            if [ "$f" = schema.sql ] && [ "$rc" -ne 0 ]; then exit "$rc"; fi
+          done
           # Disposable CI database only: snapshot before browser tests create new registrations.
           # Never run the one-time production launch migration during ordinary deploys.
-          timeout 60 npx -y wrangler@4.86.0 d1 execute cdj3000-users --local --file migrate-009.sql > /dev/null 2>&1
+          timeout 60 npx -y wrangler@4.86.0 d1 execute cdj3000-users --local --file migrate-009.sql
           # Own process group so the teardown step can kill npx, esbuild and workerd together.
           # dist/ was built in the Build step. wrangler.jsonc's build command (watching public/ and build/,
           # where the build itself writes build/.maps) re-ran and re-triggered the build under wrangler dev,

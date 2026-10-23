@@ -11,5 +11,8 @@ RUN python -m playwright install webkit
 RUN mkdir -p browsers && curl -fLsS --retry 2 https://storage.googleapis.com/chrome-for-testing-public/155.0.8059.39/linux64/chrome-linux64.zip -o chrome.zip && unzip -q chrome.zip -d browsers && rm chrome.zip && browsers/chrome-linux64/chrome --version
 RUN mkdir actions-runner && cd actions-runner && curl -fLsS --retry 2 https://github.com/actions/runner/releases/download/v2.338.1/actions-runner-linux-x64-2.338.1.tar.gz -o runner.tar.gz
 RUN cd actions-runner && printf '%s\n' '08e9ccb3604d2462c24b5e33604dc30810296ca15cc65f23cffd4317eb144c37  runner.tar.gz' | sha256sum --check && tar xzf runner.tar.gz && rm runner.tar.gz && sudo ./bin/installdependencies.sh
+ENV npm_config_prefer_offline=true
+ENV WRANGLER_SEND_METRICS=false
+RUN npx -y wrangler@4.86.0 --version && npx --offline -y wrangler@4.86.0 --version
 WORKDIR /home/runner/actions-runner
 CMD ["./run.sh"]
