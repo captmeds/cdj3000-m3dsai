@@ -6,7 +6,7 @@ The current restoration reuses the actual historical CDJ-3000 / DJM-A9 visual co
 
 PRODJ3000's original application code is identified and licensed as proprietary M3DS AI code. The footer, About panel and account pages visibly state this and link to separate vendor rights. The existing proprietary LICENSE is unchanged. No blanket “100% M3DS AI code” claim is made over the combined application and its libraries. A copyright statement records the claimed owner; it does not establish legal title, assign contributor rights or certify copyright eligibility.
 
-The independent rewrite audit identifies no known inherited Dinkum implementation/artwork. It is an engineering provenance record, not legal certification. Third-party libraries retain their own copyright and licences; their terms must be respected independently of M3DS AI's application licence.
+The independent rewrite audit identified no known inherited Dinkum implementation/artwork in the audited v0.2.0 release; the later historical visual-theme restoration is a separate, MIT-noticed change. It is an engineering provenance record, not legal certification. Third-party libraries retain their own copyright and licences; their terms must be respected independently of M3DS AI's application licence.
 
 ## Exact FLAC verification
 

@@ -1,3 +1,5 @@
+> Historical v0.2.0 rewrite audit. The v0.3.2 exact-theme restoration intentionally reuses MIT-licensed Dinkum visual portions, with the full theme notice restored. Statements below about no inherited implementation describe the audited v0.2.0 release, not the later restored visual layer. The independently rewritten engine is unchanged.
+
 # Full replacement audit — final release gate complete
 
 ## Final decision, 2026-10-23
