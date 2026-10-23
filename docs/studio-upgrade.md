@@ -10,7 +10,7 @@ Scope follows the eight improvements authorized by the owner on 2026-10-24 WIB. 
 | Controllers | Seven-control device-specific guided mapping; generic starter-map download; existing full per-device MIDI MAP and profile exports; hot-plug rebinding | Native local MIDI input fixture, mapping/reload and actual model control; physical-device validation remains separate |
 | Performance | BOOTH FOCUS with larger waveforms/BPM/titles, keeping live deck and mixer controls | Native performance and six-size studio workflows |
 | Recording/sharing | Existing final-master audio and vertical Moments exports plus persisted, downloadable automatic tracklists | Native master PCM/recording/project tests, tracklist export and recovery |
-| B2B | Invite links/explicit deck claims retained; closed/stale transport cleanup, heartbeat timeout, explicit retry and stale-RTC guards | Real authenticated local HTTPS Worker, two-browser WebSockets, forced socket loss/rejoin, ownership, mixer state and audio stream/fallback tests |
+| B2B | Invite links/explicit deck claims retained; closed/stale transport cleanup, heartbeat timeout for unanswered pings (tolerating late background timers), explicit retry and stale-RTC guards | Real authenticated local HTTPS Worker, two-browser WebSockets, forced socket loss/rejoin, ownership, mixer state and audio stream/fallback tests |
 | Onboarding | STUDIO first-mix guide, actual runtime status, explicit headphone-listening confirmation tied to saved routing, and starter sequence for an empty pattern | Six-size Chromium/WebKit native input and dialog bounds |
 
 ## Recovery and audio behaviour
