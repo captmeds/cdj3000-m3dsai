@@ -7,3 +7,5 @@
 .deck.legacy-deck-face .face-knob{min-width:0;min-height:0;padding:0;margin:0;display:block}
 .deck.legacy-deck-face .tempo-slider{margin:0;padding:0;min-height:0}
 .deck.legacy-deck-face .screen-field.shown{display:block}
+/* Override the new control kit's important transport corner radius. */
+.deck.legacy-deck-face .hw.big-key{border-radius:50%!important}

@@ -21,6 +21,7 @@ with sync_playwright() as p:
     if view=='A':
      assert panel.locator('.legacy-jog').bounding_box()['width']/panel.bounding_box()['width']>.65
      assert panel.locator('[data-legacy-control=auto-cue]').is_visible()
+     assert panel.locator('.transport-play').evaluate("n=>getComputedStyle(n).borderTopLeftRadius")=="50%"
      assert panel.get_by_role('button',name='SD — load music from this computer').count() or panel.locator('.sd-slot').is_visible()
     else:
      circles=panel.locator('.face-knob .knob-dial').evaluate_all("nodes=>nodes.map(n=>n.getBoundingClientRect()).filter(r=>r.width&&r.height).map(r=>r.width/r.height)")
