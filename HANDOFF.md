@@ -1,5 +1,12 @@
 # HANDOFF: PRODJ3000 / prodj3000.m3dsai.com (to Codex)
 
+## Auto Cue feedback live — v0.2.1, 2026-10-23
+
+- Live both domains: Cloudflare `a00297a8-9d9e-4d11-8b31-93810430736e`, source PR #56 / merge `00cb0c2`. Frozen tested asset build `b733cec6-mvkusq1f`. Rollback `41f7ceac-830a-48a1-acbf-676be7c9cee3` (v0.2.0). Tag `live-v98-a00297a8`.
+- Auto Cue now displays model-driven enabled light, accessible pressed state, state/level tooltip and ON/OFF confirmation. Model MEMORY cue seek was already functional. No saved memory cue still selects track start. Unreleased ownership changes remain on their original branches, excluded from this deployment.
+- 303 Node tests, production build, strict keep-vars dry run, and all 12 native Chromium/WebKit cases across six sizes pass on the frozen production build. Native touch/mouse/Enter activation, memory seek and OFF position preservation verified. Both public domains independently return health/login200, protected app302 and version0.2.1. Authenticated production playback and physical audio unverified; hosted CI is separate.
+- Existing bindings/vars/secrets and billing configuration preserved; no migration or resource change.
+
 ## Live independent rewrite — v0.2.0, 2026-10-23
 
 This checkpoint supersedes all older live/rewrite/notice/CI/rollback statements below.
