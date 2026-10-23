@@ -1,5 +1,12 @@
 # HANDOFF: PRODJ3000 / prodj3000.m3dsai.com (to Codex)
 
+## PADS / IGNITE hardware skins live — v0.3.4, 2026-10-24 WIB
+
+- Both domains deployed at 100% runtime `e55844e8-acb6-4589-8555-7abacce32e83`; frozen build `56447274-mvl8frie`, PR #64. Rollback `acdee812-9340-45ae-91b9-836a23b572b5` (v0.3.3, mixer settings/crossfader/ALL fixes preserved).
+- Original M3DS AI CSS/DOM skins for PADS (DJS-1000-inspired RGB pads, recessed LCD, silver transports/step keys) and IGNITE (RMX-IGNITE-inspired chassis, knobs, right-side sampler and model-driven lever caps). Existing callbacks, MIDI IDs, audio and compact touch pages retained. No manufacturer image/logo/sample or third-party code added; previous licensed deck/mixer and vendor notices unchanged. Reference scope in `docs/sampler-hardware-skins.md`.
+- 309 Node entries pass, zero skips. Frozen-package native Chromium/WebKit: six-size rack12 (all pads, sequencer/transport, effects, knobs, bounds, 150 MIDI controls), six-size IGNITE utility12 (brightness/WHITE, MIDI clock, mono output, persistence), generated PCM/project/CH3/cue/send/IGNITE audio2, lever-cap/native hold/release and full-rig nonoverlap2. Build and strict keep-vars dry run pass. Both public domains health/login/notices200; notices byte-identical. No authenticated production playback or physical hardware verification. Hosted CI run39993862100 blocked before any steps by GitHub account billing/spending restrictions; local checks are separate.
+- Durable evidence/previews: `remo/work/rewrite/sampler-v034/`, including232 frozen asset hashes. Earlier interrupted source/first-build rack runs were superseded by the complete final frozen campaign. No schema, billing/config, paid storage, vendor or engine change.
+
 ## Mixer settings and ALL studio fixes live — v0.3.3, 2026-10-24 WIB
 
 - Both domains deployed at 100% runtime `acdee812-9340-45ae-91b9-836a23b572b5`; frozen build `cf72aed6-mvl7uame`, PR #63. Rollback `45aee18e-2159-41ab-a81f-94ea3524bb03` (v0.3.2).

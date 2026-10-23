@@ -1,0 +1,132 @@
+/* Copyright (c) 2026 M3DS AI. Original hardware-inspired vector/CSS artwork.
+   References: DJS-1000 and RMX-IGNITE product face layouts. No vendor image assets. */
+.sampler-hardware{
+ position:relative;isolation:isolate;color:#e5e5e7;border:2px solid #36383c;border-top-color:#63666b;border-radius:9px 9px 13px 13px;
+ background:repeating-linear-gradient(90deg,#ffffff02 0 1px,transparent 1px 3px),linear-gradient(115deg,#383a3d 0,#202124 24%,#141517 65%,#242527);
+ box-shadow:inset 0 2px 1px #ffffff21,inset 0 -9px 2px #08090bd9,0 9px 0 #090a0c,0 13px 3px #000a,0 23px 35px #0008;
+ font-family:Arial,Helvetica,sans-serif;padding:24px 28px 30px;
+}
+.sampler-hardware::before{content:'';position:absolute;inset:8px;border:1px solid #ffffff08;border-radius:5px;pointer-events:none;z-index:-1}
+.sampler-model-plate{display:flex;align-items:baseline;gap:14px;padding:0 8px 17px;margin-bottom:20px;border-bottom:1px solid #777b824a;text-shadow:0 2px 1px #000}
+.sampler-maker{font:bold italic 28px Arial;letter-spacing:-1px;color:#eee}
+.sampler-instrument{font-size:10px;letter-spacing:2px;color:#aaaeb5;flex:1}
+.sampler-model{font-size:24px;letter-spacing:-1px;color:#eee}
+.sampler-screw{position:absolute;width:9px;height:9px;pointer-events:none;border-radius:50%;background:linear-gradient(135deg,#55585c,#08090a 70%);box-shadow:0 0 0 2px #0b0c0d,1px 2px 2px #000}
+.sampler-screw::after{content:'';position:absolute;inset:4px 1px;background:#000;transform:rotate(-32deg);box-shadow:0 1px #7775}
+.sampler-screw.tl{top:12px;left:12px}.sampler-screw.tr{top:12px;right:12px}.sampler-screw.bl{bottom:12px;left:12px}.sampler-screw.br{bottom:12px;right:12px}
+.sampler-hardware :is(.djs-button,.ignite-button){color:#c7c9cd;border:1px solid #0a0b0d;border-top-color:#70747b;border-radius:3px;background:linear-gradient(#3b3d41 0,#202226 18%,#131519 95%);box-shadow:0 3px 2px #000b,inset 0 0 0 1px #ffffff08;font-weight:600;letter-spacing:.04em;font-size:11px;text-shadow:0 1px #000;transition:filter .06s,box-shadow .06s}
+.sampler-hardware :is(.djs-button,.ignite-button):active{filter:brightness(1.35);box-shadow:0 1px 1px #000,inset 0 2px 6px #0008}
+.sampler-hardware :is(.djs-button,.ignite-button).on{color:#eff6ff;border-color:#929aa4;box-shadow:0 2px 2px #000,inset 0 -3px var(--led),0 0 5px color-mix(in srgb,var(--led) 35%,transparent)}
+.sampler-hardware :is(.djs-button,.ignite-button):focus-visible{outline:3px solid #9acaff;outline-offset:3px}
+.sampler-hardware :is(h3,.knob-label,.djs-field){color:#c7c9ce;text-shadow:0 1px #000;font-weight:600;letter-spacing:.07em}
+.sampler-hardware :is(.djs-note,.ignite-note){color:#8c9096;font-size:10px;margin-top:20px}
+/* Sampler: recessed LCD, rubber RGB pads, silver transport keys, step input row. */
+.djs-hardware .djs-top{grid-template-columns:145px 1fr 140px;gap:18px}
+.djs-hardware .djs-brand{font-size:20px;color:#d8dadd;font-style:italic}
+.djs-hardware .djs-transport>strong{font-size:10px;letter-spacing:.12em;color:#b5b8c0}
+.djs-hardware .djs-screen{border:10px solid #08090b;border-top-color:#101114;border-bottom-color:#35383d;border-radius:4px;background:linear-gradient(#111923,#060b10);box-shadow:0 0 0 2px #51545b,inset 0 0 22px #000;color:#e9edf4;padding:16px}
+.djs-hardware .djs-project-title{color:#e3e6eb;font-size:19px}
+.djs-hardware .djs-status{color:#8fc5dd;font-size:11px;padding-bottom:12px;border-bottom:1px solid #334151}
+.djs-hardware .djs-track-grid .djs-button{background:linear-gradient(#27313e,#151b24);border:1px solid #404b5b;border-left:3px solid #5590bb;box-shadow:none;font-size:10px;color:#aebccc}
+.djs-hardware .djs-track-grid .djs-button.on{background:#32475d;border-left-color:#ffbc49;color:white}
+.djs-hardware .djs-tempo .djs-field input{font:22px monospace;text-align:center;color:#ffd27e;background:#070b0e;border-color:#62656a}
+.djs-hardware [data-control=play],.djs-hardware [data-control=stop]{border-radius:50%;width:72px;height:72px;min-height:0;align-self:center;border:4px solid #7d8185;background:radial-gradient(circle at 34% 26%,#eee,#acb0b3 28%,#64696e 66%,#a6a9ac 70%,#36393e 75%);color:#15181a;font-size:10px;text-shadow:0 1px #fff7;box-shadow:0 0 0 3px #090b0c,0 0 0 5px #3bda74,0 7px 9px #000b}
+.djs-hardware [data-control=stop]{width:57px;height:57px;box-shadow:0 0 0 3px #090b0c,0 0 0 5px #c39335,0 7px 9px #000b;margin:8px 0}
+.djs-hardware [data-control=record].on{--led:#ff4646;color:#ff8585}
+.djs-hardware .djs-strip{padding:10px;border:1px solid #53565d;border-radius:3px;background:#090b0e;box-shadow:inset 2px 3px 8px #000}
+.djs-hardware .djs-strip input{accent-color:#42c3ff;background:#07090b;cursor:ew-resize}
+.djs-hardware .djs-body{grid-template-columns:1fr 260px;gap:24px;margin:22px 0}
+.djs-hardware .djs-pads{gap:12px;padding:14px;border:2px solid #a0a2a6;border-radius:3px;background:#07080a;box-shadow:0 0 0 5px #0a0b0e,0 0 0 6px #4e5157,inset 0 3px 8px #000}
+.djs-hardware .djs-pad{height:108px;border:3px solid #16171b;border-top-color:#787a8055;border-radius:6px;background:radial-gradient(ellipse at 40% 32%,hsl(var(--pad-hue) 72% 71%),hsl(var(--pad-hue) 55% 42%) 70%,hsl(var(--pad-hue) 45% 24%));box-shadow:inset 0 0 7px #ffffff45,inset 0 -5px 8px #0008,0 2px 2px #000;color:#101218;font:bold 19px Arial;text-shadow:0 1px #fff7;letter-spacing:0}
+.djs-hardware .djs-pad.on{border-color:#c4d0df;background:radial-gradient(ellipse at 45% 32%,hsl(var(--pad-hue) 90% 90%),hsl(var(--pad-hue) 90% 63%) 75%);box-shadow:inset 0 0 7px white,0 0 12px hsl(var(--pad-hue) 80% 55% / .5);color:#111}
+.djs-hardware .djs-pad.muted{filter:saturate(.15);opacity:.4}
+.djs-hardware .djs-track-edit{border-color:#494c52;background:linear-gradient(#181a1e,#111215);box-shadow:inset 0 2px 5px #0008;border-radius:4px;padding:14px}
+.djs-hardware :is(.djs-field input,.djs-field select,.djs-row select){background:#090b10;border-color:#484e58;color:#d8e1ef;font-family:monospace}
+.djs-hardware .djs-modes{padding:10px 0;border-block:1px solid #ffffff1a}
+.djs-hardware .djs-steps{padding:15px 10px;background:linear-gradient(#0d0f12,#22252a);border:1px solid #45494f;border-radius:4px;gap:7px}
+.djs-hardware .djs-steps .djs-button{height:45px;min-width:0;background:linear-gradient(#b4b7be,#4b5059);color:#111;border:2px solid #111;box-shadow:0 3px 2px #000,inset 0 1px #fffa;text-shadow:0 1px #fffa;border-bottom:4px solid #6c8bb8}
+.djs-hardware .djs-steps .djs-button:nth-child(4n+1){border-bottom-color:#e29b49}
+.djs-hardware .djs-steps .djs-button.on{background:linear-gradient(#ffdf8c,#de9639);box-shadow:0 0 8px #ffa64677;color:#111}
+/* Effector: top LCD and sampler bank; three physical-looking lever channels. */
+.ignite-hardware .sampler-model-plate{border-bottom:2px solid #ae6741}
+.ignite-hardware .ignite-header{grid-template-columns:315px 1fr;gap:22px}
+.ignite-hardware .ignite-screen{border:8px solid #090a0c;border-bottom-color:#4b4e54;border-radius:3px;background:linear-gradient(#10161e,#05090e);box-shadow:0 0 0 1px #62656b,inset 0 0 20px #000;padding:16px;gap:12px}
+.ignite-hardware .ignite-bpm{color:#efc784;font:28px monospace;letter-spacing:-1px}
+.ignite-hardware .ignite-bank{color:#a3bfd7;font:12px/1.8 monospace;border-top:1px solid #364354;padding-top:10px}
+.ignite-hardware .ignite-brand{color:#a1a8b1;font-size:10px}
+.ignite-hardware .ignite-global{grid-template-columns:1fr 1fr 105px;gap:8px}
+.ignite-hardware .ignite-global>.knob{grid-column:3;grid-row:1/4}
+.ignite-hardware .ignite-main{grid-template-columns:350px 1fr;gap:20px}
+.ignite-hardware :is(.ignite-sampler,.ignite-effects){border:1px solid #6b6e754f;border-radius:4px;background:linear-gradient(100deg,#ffffff04,#0002);box-shadow:inset 0 1px #ffffff12;padding:14px}
+.ignite-hardware h3{font-size:11px;letter-spacing:.18em;color:#dcdee3}
+.ignite-hardware .ignite-rolls{padding:9px;background:#0b0c0e;border:1px solid #44474e;border-radius:3px;gap:3px}
+.ignite-hardware .ignite-rolls .ignite-button{border-radius:1px;height:49px;background:linear-gradient(#282b30,#111317);border-color:#555b66;color:#c8d6e9}
+.ignite-hardware .ignite-rolls .ignite-button.on{background:linear-gradient(#eee,#7f9fc1);color:#080d14;box-shadow:0 0 8px #b6d6ff66}
+.ignite-hardware .ignite-pad{height:70px;min-width:0;flex:1;background:linear-gradient(135deg,#d8c3c9,#826877 62%,#4e3543);border:3px solid #0a0b0d;border-radius:5px;color:#141116;text-shadow:0 1px #fff7;box-shadow:inset 0 2px 5px #fff7,0 0 0 1px #93848d,0 4px 5px #000}
+.ignite-hardware .ignite-pad.on{background:radial-gradient(ellipse at center,#ffe9f0,#df8cba);border-color:#cdb8cc;box-shadow:inset 0 1px 5px white,0 0 10px #f5a8d877;color:#151019}
+.ignite-hardware .knob{min-width:0;padding:4px;margin:4px;gap:8px}
+.ignite-hardware .knob-dial{width:64px;height:64px;border:3px solid #b9bdc2;border-radius:50%;background:repeating-conic-gradient(#101114 0deg 7deg,#2c2e32 8deg 11deg,#15171a 12deg 18deg);box-shadow:0 0 0 5px #08090b,0 7px 9px #000,inset 0 0 0 7px #17191d;cursor:ns-resize}
+.ignite-hardware .knob-pointer::before{background:#f0f0ed;width:3px;left:calc(50% - 1.5px);top:4px;height:22%;box-shadow:0 0 3px #fff3}
+.ignite-hardware .knob-value{color:#afbbc9;font:10px monospace}
+.ignite-hardware .knob-label{font-size:10px}
+.ignite-hardware :is(.ignite-lever-choices,.ignite-isolate-choices){display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
+.ignite-hardware :is(.ignite-lever-choices,.ignite-isolate-choices) .ignite-button{min-width:0;padding:6px 3px;font-size:9px;border-bottom:2px solid #e06332}
+.ignite-hardware .ignite-isolate-choices .ignite-button{border-bottom-color:#aab9dc}
+.ignite-hardware .ignite-bands{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}
+.ignite-hardware .ignite-band{position:relative;display:grid;grid-template-columns:1fr;grid-template-rows:22px 125px repeat(3,30px);gap:3px;padding:5px 7px 12px;border-inline:1px solid #ffffff15;background:linear-gradient(90deg,#0002,transparent,#0002)}
+.ignite-hardware .ignite-band h3{margin:0;grid-row:1}
+.ignite-hardware .ignite-band .knob{grid-row:2;align-self:center;justify-self:center}
+.ignite-hardware .ignite-band .knob-dial{width:78px;height:78px}
+.ignite-hardware .ignite-band>.ignite-button{justify-self:stretch;width:100%;min-height:30px;padding:0 45% 0 2px;border:0;border-radius:0;background:none;box-shadow:none;text-align:left;align-items:flex-start;font-size:9px;color:#959ba4}
+.ignite-hardware .ignite-band>.ignite-button.on{color:#ffae6c;box-shadow:none}
+.ignite-hardware .ignite-band>[data-control$=-hold]{grid-row:3}.ignite-hardware .ignite-band>[data-control$=-off]{grid-row:4}.ignite-hardware .ignite-band>[data-control$=-on]{grid-row:5}
+.ignite-hardware .ignite-band::before{content:'';position:absolute;top:158px;left:62%;width:7px;height:86px;background:#050607;border:1px solid #777a82;box-shadow:inset 1px 0 3px #000,0 1px #fff3;pointer-events:none}
+.ignite-hardware .ignite-band::after{content:'';position:absolute;top:190px;left:calc(62% - 20px);width:49px;height:18px;border:1px solid #b5bbc4;border-radius:2px;background:linear-gradient(#d7dbe1 0,#80858c 16%,#26292e 30%,#121416 60%,#545a64 80%,#a9afb7);box-shadow:0 5px 6px #000b;pointer-events:none;transition:top .06s}
+.ignite-hardware .ignite-band[data-lever=HOLD]::after{top:159px}.ignite-hardware .ignite-band[data-lever=ON]::after{top:221px}
+.ignite-hardware .ignite-effects-bottom{padding-top:16px;border-top:1px solid #6b6e754f}
+.ignite-hardware [data-control=release]{min-height:56px;min-width:80px;border:2px solid #9da1a9;border-radius:5px;background:linear-gradient(#555961,#191b20);box-shadow:0 0 0 4px #08090b,0 5px 5px #000}
+/* Preserve the existing compact-page navigation and touch geometry. */
+body:is(.phone-portrait,.sampler-landscape) .sampler-hardware{padding:15px;border-radius:8px}
+body:is(.phone-portrait,.sampler-landscape) .sampler-model-plate{padding:0 3px 10px;margin-bottom:10px;gap:8px}
+body:is(.phone-portrait,.sampler-landscape) .sampler-maker{font-size:19px}
+body:is(.phone-portrait,.sampler-landscape) .sampler-instrument{display:none}
+body:is(.phone-portrait,.sampler-landscape) .sampler-model{margin-left:auto;font-size:18px}
+body:is(.phone-portrait,.sampler-landscape) .djs-hardware .djs-top{display:flex;gap:8px}
+body:is(.phone-portrait,.sampler-landscape) .djs-hardware .djs-screen{border-width:5px;padding:10px}
+body:is(.phone-portrait,.sampler-landscape) .djs-hardware .djs-body{display:block;margin:10px 0}
+body:is(.phone-portrait,.sampler-landscape) .djs-hardware .djs-pads{padding:9px;gap:8px}
+body:is(.phone-portrait,.sampler-landscape) .djs-hardware .djs-pad{height:64px;font-size:17px}
+body:is(.phone-portrait,.sampler-landscape) .djs-hardware :is([data-control=play],[data-control=stop]){height:42px;width:42px;min-width:42px;min-height:0;margin:5px 8px}
+body:is(.phone-portrait,.sampler-landscape) .djs-hardware .djs-strip{padding:6px}
+body:is(.phone-portrait,.sampler-landscape) .djs-hardware .djs-track-edit{padding:9px;gap:7px}
+body:is(.phone-portrait,.sampler-landscape) .djs-hardware .djs-steps{gap:4px;padding:8px}
+body:is(.phone-portrait,.sampler-landscape) .ignite-hardware .ignite-header{grid-template-columns:1fr;gap:8px}
+body:is(.phone-portrait,.sampler-landscape) .ignite-hardware .ignite-main{display:block}
+body:is(.phone-portrait,.sampler-landscape) .ignite-hardware .ignite-global{grid-template-columns:1fr 1fr}
+body:is(.phone-portrait,.sampler-landscape) .ignite-hardware .ignite-global>.knob{grid-column:auto;grid-row:auto}
+body:is(.phone-portrait,.sampler-landscape) .ignite-hardware .ignite-screen{padding:10px;gap:6px;border-width:5px}
+body:is(.phone-portrait,.sampler-landscape) .ignite-hardware .ignite-bank{font-size:10px;padding-top:5px}
+body:is(.phone-portrait,.sampler-landscape) .ignite-hardware :is(.ignite-sampler,.ignite-effects){padding:9px}
+body:is(.phone-portrait,.sampler-landscape) .ignite-hardware .ignite-bands{gap:8px;margin:10px 0}
+body:is(.phone-portrait,.sampler-landscape) .ignite-hardware .ignite-band{display:flex;flex-direction:column;padding:3px;gap:4px}
+body:is(.phone-portrait,.sampler-landscape) .ignite-hardware .ignite-band::before,body:is(.phone-portrait,.sampler-landscape) .ignite-hardware .ignite-band::after{display:none}
+body:is(.phone-portrait,.sampler-landscape) .ignite-hardware .ignite-band>.ignite-button{padding:3px;align-items:center;border:1px solid #555b65;background:linear-gradient(#363a41,#17191e);min-height:30px}
+body:is(.phone-portrait,.sampler-landscape) .ignite-hardware :is(.ignite-lever-choices,.ignite-isolate-choices){grid-template-columns:repeat(3,1fr);gap:5px}
+body:is(.phone-portrait,.sampler-landscape) .ignite-hardware .ignite-band .knob-dial{width:42px;height:42px}
+body:is(.phone-portrait,.sampler-landscape) .ignite-hardware .knob{margin:3px;gap:4px}
+body:is(.phone-portrait,.sampler-landscape) .ignite-hardware .ignite-effects-bottom{padding-top:9px}
+body:is(.phone-portrait,.sampler-landscape) .ignite-hardware [data-control=release]{min-height:38px;min-width:66px}
+body:is(.phone-portrait,.sampler-landscape) .sampler-hardware :is(.djs-note,.ignite-note){font-size:8px;margin-top:10px}
+/* Let the LCD's track tiles occupy the display rather than leaving a blank bezel. */
+.djs-hardware .djs-screen{display:flex;flex-direction:column}
+.djs-hardware .djs-track-grid{flex:1}
+.djs-hardware .djs-track-grid .djs-button{height:auto;min-height:46px;max-width:none}
+.djs-hardware .djs-screen>.djs-row{margin-bottom:0;margin-top:16px}
+.ignite-hardware .knob-dial{background:radial-gradient(circle,#24262b 0 59%,#131518 60% 65%,transparent 66%),repeating-conic-gradient(#101114 0deg 7deg,#41444a 8deg 11deg,#15171a 12deg 18deg)}
+/* Hardware orientation: effects on the left, screen and sample bank on the right. */
+body:not(.phone-portrait):not(.sampler-landscape) .ignite-hardware .ignite-header{grid-template-columns:1fr 315px}
+body:not(.phone-portrait):not(.sampler-landscape) .ignite-hardware .ignite-screen{grid-column:2;grid-row:1}
+body:not(.phone-portrait):not(.sampler-landscape) .ignite-hardware .ignite-global{grid-column:1;grid-row:1}
+body:not(.phone-portrait):not(.sampler-landscape) .ignite-hardware .ignite-main{grid-template-columns:1fr 350px}
+body:not(.phone-portrait):not(.sampler-landscape) .ignite-hardware .ignite-sampler{grid-column:2;grid-row:1}
+body:not(.phone-portrait):not(.sampler-landscape) .ignite-hardware .ignite-effects{grid-column:1;grid-row:1}
