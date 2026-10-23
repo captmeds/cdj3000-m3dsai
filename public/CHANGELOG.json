@@ -5,7 +5,7 @@
       "date": "2026-10-23",
       "version": "0.3.1",
       "title": "Hardware deck and mixer appearance",
-      "items": [
+      "changed": [
         "Original M3DS AI hardware styling restores CDJ-3000-style players and a DJM-A9-style mixer: black panels, silver jog rings, round CUE/PLAY buttons, coloured hot cues and four native vertical channel faders.",
         "Mixer microphone, headphones, colour effects and right-side Beat FX sections remain fully interactive. Application ownership and separate vendor notices remain visible."
       ]
