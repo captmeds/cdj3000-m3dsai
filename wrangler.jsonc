@@ -7,7 +7,7 @@
   "routes": [{ "pattern": "cdj3000.m3dsai.com", "custom_domain": true }, { "pattern": "prodj3000.m3dsai.com", "custom_domain": true }],
   "d1_databases": [{ "binding": "DB", "database_name": "cdj3000-users", "database_id": "3d4c0464-bc3e-41e5-9453-8d5592ad74e2" }],
   "r2_buckets": [{ "binding": "MUSIC", "bucket_name": "djpro3000-user-music" }],
-  "vars": { "APP_BILLING_ENABLED": "1", "CRM_BASE": "https://wa.m3dsai.com", "CRM_BUSINESS_ID": "d4a8b55a-9c5d-4a61-baf4-d914610a806f" },
+  "vars": { "APP_BILLING_ENABLED": "1", "APP_TRIAL_ENABLED": "1", "CRM_BASE": "https://wa.m3dsai.com", "CRM_BUSINESS_ID": "d4a8b55a-9c5d-4a61-baf4-d914610a806f" },
   "durable_objects": { "bindings": [{ "name": "LINK", "class_name": "LinkRoom" }, { "name": "LINK_BUDGET", "class_name": "LinkBudget" }, { "name": "MP", "class_name": "MpRoom" }] },
   "migrations": [{ "tag": "v1-link-room", "new_sqlite_classes": ["LinkRoom", "LinkBudget"] }, { "tag": "v2-mp-room", "new_sqlite_classes": ["MpRoom"] }],
   "triggers": { "crons": ["* * * * *"] },

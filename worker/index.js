@@ -1,3 +1,4 @@
+import { trialEnabled, trialAccess, freeApiAllowed, paidToolAsset } from './trial-access.js';
 import { appAccess, appBillingEnabled, appCheckout } from './app-billing.js';
 import { nextParam } from './auth-redirect.js';
 import { subscriptionRoutes, subscriptionWebhook, readSubscription, subscriptionReady } from './subscription.js';
@@ -51,14 +52,14 @@ button{margin-top:18px;width:100%;padding:11px;border:0;border-radius:8px;backgr
   return new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8', ...SEC, ...extra } });
 }
 
-function loginForm(err = '', email = '', next = '/', resetOn = false) {
-  return page('Sign in', `<h1>Sign in</h1>${err ? `<div class="err">${esc(err)}</div>` : ''}<form method="post" action="/auth/login"><input type="hidden" name="next" value="${esc(next)}">
+function loginForm(err = '', email = '', next = '/', resetOn = false, notice = '') {
+  return page('Sign in', `<h1>Sign in</h1>${notice ? `<p role="status">${esc(notice)}</p>` : ''}${err ? `<div class="err">${esc(err)}</div>` : ''}<form method="post" action="/auth/login"><input type="hidden" name="next" value="${esc(next)}">
 <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="254" value="${esc(email)}">
 <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="200">
 <button type="submit">Sign in</button></form><div class="alt">${resetOn ? '<a href="/auth/forgot">Forgot password?</a>' : 'Forgot password? Contact <a href="mailto:meds@m3dsai.com">meds@m3dsai.com</a>'}</div><div class="alt">New here? <a href="/auth/register">Create an account</a></div>`, err ? 400 : 200);
 }
-function registerForm(err = '', v = {}, paid = false) {
-  return page('Create account', `<h1>Create your account</h1>${paid ? '<p><strong>$3 USD per month</strong> for new accounts. After creating your account, subscribe securely through Stripe to open the app. Renews monthly until canceled. Applicable tax is shown at checkout. Existing users keep free access.</p>' : ''}${err ? `<div class="err">${esc(err)}</div>` : ''}<form method="post" action="/auth/register">
+function registerForm(err = '', v = {}, paid = false, trial = false) {
+  return page('Create account', `<h1>Create your account</h1>${trial ? '<p><strong>Try the CDJ-3000 decks and mixer free for 3 days.</strong> No card required. Then subscribe for US$3 per month for full access, or keep using CDJs and mixer only in repeatable 30-minute signed-in free sessions. Recording and all other features are disabled on the free plan.</p>' : paid ? '<p><strong>$3 USD per month</strong> for new accounts. After creating your account, subscribe securely through Stripe to open the app. Renews monthly until canceled. Applicable tax is shown at checkout. Existing users keep free access.</p>' : ''}${err ? `<div class="err">${esc(err)}</div>` : ''}<form method="post" action="/auth/register">
 <label for="full_name">Full name *</label><input id="full_name" name="full_name" required maxlength="120" autocomplete="name" value="${esc(v.full_name)}">
 <label for="email">Email *</label><input id="email" name="email" type="email" required maxlength="254" autocomplete="email" value="${esc(v.email)}">
 ${phoneFields(v, /WhatsApp/.test(err))}
@@ -85,7 +86,7 @@ function cookieOf(req) {
 const TERMS_HTML = `<h1>PRODJ3000 terms of use</h1>
 <p style="font-size:13px">Copyright (c) 2026 M3DS AI (m3dsai.com). All rights reserved.</p>
 <p style="font-size:13px">PRODJ3000, including its source code, design, graphics and documentation (the "Software"), is the property of M3DS AI.</p>
-<p style="font-size:13px"><b>App membership:</b> New accounts require PRODJ3000 membership at US$3 per month when paid access is enabled; existing users keep free app access. Membership is US$3 per month, billed monthly and renewed until canceled. Any applicable tax is shown before payment. Manage renewal and payment details from <a href="/auth/subscription">Subscription</a>. Cancel before the next renewal to stop future charges; access continues for the paid period shown in your account. Music storage upgrades are separate. Your applicable statutory rights are unaffected.</p>
+<p style="font-size:13px"><b>App membership:</b> A 3-day CDJ-and-mixer trial requires no card. After the trial, full access is US$3 per month; unpaid accounts can sign in for repeatable 30-minute CDJ-and-mixer sessions without recording or other features. Existing accounts with free access keep their unlimited full access. Membership is US$3 per month, billed monthly and renewed until canceled. Any applicable tax is shown before payment. Manage renewal and payment details from <a href="/auth/subscription">Subscription</a>. Cancel before the next renewal to stop future charges; access continues for the paid period shown in your account. Music storage upgrades are separate. Your applicable statutory rights are unaffected.</p>
 <ol style="font-size:13px;padding-left:18px">
 <li>You may use the Software only as an end user through the service M3DS AI provides, under these terms.</li>
 <li>You may not copy, modify, adapt, translate, reverse engineer (except where the law expressly allows it), distribute, publish, sublicense, sell, rent or make any commercial use of the Software or any part of it, unless you hold a paid, written commercial licence signed by M3DS AI.</li>
@@ -99,7 +100,7 @@ const TERMS_HTML = `<h1>PRODJ3000 terms of use</h1>
 const termsPage = () => page('Terms of use', TERMS_HTML);
 async function currentUser(req, env) {
   const tok = cookieOf(req); if (!tok) return null;
-  const row = await env.DB.prepare('SELECT u.id, u.email, u.full_name, u.phone, u.email_verified_at, u.created_at, u.marketing_opt_in, u.opt_in_at, u.opt_out_at, u.crm_consent_pending, u.crm_sync_pending, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ?').bind(await sha(tok)).first();
+  const row = await env.DB.prepare('SELECT u.id, u.email, u.full_name, u.phone, u.email_verified_at, u.created_at, u.marketing_opt_in, u.opt_in_at, u.opt_out_at, u.crm_consent_pending, u.crm_sync_pending, s.expires_at, s.id_hash AS sessionHash FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ?').bind(await sha(tok)).first();
   if (!row || row.expires_at < Math.floor(Date.now() / 1000)) return null;
   return row;
 }
@@ -198,7 +199,7 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const p = url.pathname;
-    const renderRegister = (err = '', values = {}) => registerForm(err, values, appBillingEnabled(env));
+    const renderRegister = (err = '', values = {}) => registerForm(err, values, appBillingEnabled(env), trialEnabled(env));
     if(p==='/api/subscription/webhook')return subscriptionWebhook(req,env,ctx);
     if(p==='/api/music-billing/webhook')return stripeWebhook(req,env);
     const ip = req.headers.get('cf-connecting-ip') || 'unknown';
@@ -212,7 +213,7 @@ export default {
     // Uptime check (Uptime Kuma): 200 'ok', nothing else, no session read.
     if (p === '/healthz' && (req.method === 'GET' || req.method === 'HEAD')) return new Response(req.method === 'HEAD' ? null : 'ok', { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
     if (p === '/auth/login') {
-      if (req.method === 'GET') return loginForm('', '', nextParam(url.searchParams.get('next')), resetEnabled(env));
+      if (req.method === 'GET') return loginForm('', '', nextParam(url.searchParams.get('next')), resetEnabled(env), url.searchParams.get('session') === 'expired' ? 'Your 30-minute free session has ended. Sign in for another free session, or subscribe for unlimited full access.' : '');
       if (req.method !== 'POST' || !sameOrigin(req, url)) return new Response('Forbidden', { status: 403 });
       if (await limited(env, `login:${ip}`, 10, 900)) return page('Slow down', '<h1>Too many attempts</h1><p>Please wait 15 minutes and try again.</p>', 429);
       const f = await req.formData();
@@ -245,12 +246,12 @@ export default {
       await env.DB.prepare('INSERT INTO users (id, email, full_name, phone, pw_hash, pw_salt, pw_iter, marketing_opt_in, opt_in_at, crm_sync_pending) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)').bind(user.id, v.email, v.full_name, ph.e164, await pbkdf2(pw, salt, ITER), salt, ITER, user.marketing_opt_in, optAt).run();
       ctx.waitUntil(pushToCrm(env, user));
       if (verifyRequired(env)) { ctx.waitUntil(sendVerification(env, url.origin, user)); return startSession(env, user.id, '/auth/check-email'); }
-      return startSession(env, user.id, appBillingEnabled(env) ? '/auth/subscription' : '/');
+      return startSession(env, user.id, appBillingEnabled(env) && !trialEnabled(env) ? '/auth/subscription' : '/');
     }
-    if (p === '/auth/logout') {
+    if (p === '/auth/logout' || p === '/auth/session-expired') {
       const tok = cookieOf(req);
       if (tok) await env.DB.prepare('DELETE FROM sessions WHERE id_hash = ?').bind(await sha(tok)).run();
-      return new Response(null, { status: 303, headers: { location: '/auth/login', ...SEC, 'set-cookie': `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0` } });
+      return new Response(null, { status: 303, headers: { location: p === '/auth/session-expired' ? '/auth/login?session=expired' : '/auth/login', ...SEC, 'set-cookie': `${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0` } });
     }
 
     if (p === '/auth/verify') {
@@ -339,8 +340,8 @@ export default {
       const dateLabel = sub.cancelAt ? 'Access ends' : sub.renewsAt ? 'Next renewal' : sub.paidUntil ? 'Paid through' : '';
       const dateAt = sub.cancelAt ? Math.min(sub.cancelAt, sub.paidUntil) : sub.renewsAt || sub.paidUntil;
       const days = sub.renewsAt ? sub.daysUntilRenewal : sub.daysRemaining;
-      const access = appBillingEnabled(env) ? await appAccess(env, me.id) : {grandfathered:false};
-      return page('Subscription', `<h1>Your PRODJ3000 subscription</h1><p style="font-size:34px;font-weight:750;margin:16px 0">US$3 <span style="font-size:15px;color:#b9b3c7">/ month</span></p><p>Status: <b>${esc(access.grandfathered ? 'Free existing-user access' : sub.status === 'none' ? 'No paid subscription' : sub.status.replaceAll('_', ' '))}</b></p>${sub.paid ? `<p style="font-size:26px;margin:22px 0"><b>${days}</b> day${days === 1 ? '' : 's'} ${sub.renewsAt ? 'until renewal' : 'of paid access remaining'}</p>` : ''}${dateAt ? `<p>${dateLabel}: <time datetime="${new Date(dateAt*1000).toISOString()}">${date(dateAt)}</time></p>` : ''}${sub.cancelAt ? '<p>Your subscription will not renew. Paid access continues until the date shown.</p>' : sub.status === 'past_due' ? '<p>Your renewal payment needs attention. Manage your subscription to update payment details.</p>' : ''}<p class="alt">Billed monthly. Any applicable tax is shown at checkout. No music storage upgrade is included.</p>${access.grandfathered ? '<p>You registered before subscriptions launched. Your app access stays free.</p>' : subscriptionReady(env) ? `<button type="button" data-billing-action="${sub.canManage && !['none','canceled','incomplete_expired'].includes(sub.status) ? 'portal' : 'checkout'}">${sub.canManage && !['none','canceled','incomplete_expired'].includes(sub.status) ? 'Manage subscription' : 'Subscribe — US$3 / month'}</button>` : '<p class="alt">Subscriptions are US$3 per month. Online checkout is being connected; no payment can be taken here yet.</p>'}${sub.canManage && (access.grandfathered || ['none','canceled','incomplete_expired'].includes(sub.status)) ? '<button type="button" data-billing-action="portal">Manage billing account</button>' : ''}<p id="subscription-message" role="status" aria-live="polite">${url.searchParams.get('payment') === 'processing' ? 'Your payment is being verified. Refresh to see the confirmed status.' : url.searchParams.get('payment') === 'cancelled' ? 'Checkout was cancelled. Your plan has not changed.' : ''}</p><p class="alt"><a href="/auth/subscription">Refresh status</a> · <a href="/auth/account">Account</a> · <a href="/">Back to decks</a></p><script type="module" src="/subscription.js"></script>`);
+      const access = trialEnabled(env) ? await trialAccess(env,me.id,me.sessionHash) : appBillingEnabled(env) ? await appAccess(env, me.id) : {grandfathered:false};
+      return page('Subscription', `<h1>Your PRODJ3000 subscription</h1><p style="font-size:34px;font-weight:750;margin:16px 0">US$3 <span style="font-size:15px;color:#b9b3c7">/ month</span></p>${trialEnabled(env) && !access.full ? `<p>${access.mode === 'trial' ? 'CDJ + mixer trial ends: '+esc(date(access.trialEndsAt))+'.' : access.mode === 'free' ? 'Free plan: CDJs and mixer only, no recording. Each sign-in gives up to 30 minutes.' : 'Full platform membership active.'}</p><p>No card is needed for the trial. Recording and all other tools are disabled until you subscribe. After 3 days, choose full membership or repeatable 30-minute free sessions.</p>` : ''}<p>Status: <b>${esc(access.mode === 'trial' ? '3-day CDJ + mixer trial' : access.mode === 'free' ? 'Free sessions' : access.grandfathered ? 'Free existing-user access' : sub.status === 'none' ? 'No paid subscription' : sub.status.replaceAll('_', ' '))}</b></p>${sub.paid ? `<p style="font-size:26px;margin:22px 0"><b>${days}</b> day${days === 1 ? '' : 's'} ${sub.renewsAt ? 'until renewal' : 'of paid access remaining'}</p>` : ''}${dateAt ? `<p>${dateLabel}: <time datetime="${new Date(dateAt*1000).toISOString()}">${date(dateAt)}</time></p>` : ''}${sub.cancelAt ? '<p>Your subscription will not renew. Paid access continues until the date shown.</p>' : sub.status === 'past_due' ? '<p>Your renewal payment needs attention. Manage your subscription to update payment details.</p>' : ''}<p class="alt">Billed monthly. Any applicable tax is shown at checkout. No music storage upgrade is included.</p>${access.grandfathered ? '<p>You registered before subscriptions launched. Your app access stays free.</p>' : subscriptionReady(env) ? `<button type="button" data-billing-action="${sub.canManage && !['none','canceled','incomplete_expired'].includes(sub.status) ? 'portal' : 'checkout'}">${sub.canManage && !['none','canceled','incomplete_expired'].includes(sub.status) ? 'Manage subscription' : 'Subscribe — US$3 / month'}</button>` : '<p class="alt">Subscriptions are US$3 per month. Online checkout is being connected; no payment can be taken here yet.</p>'}${sub.canManage && (access.grandfathered || ['none','canceled','incomplete_expired'].includes(sub.status)) ? '<button type="button" data-billing-action="portal">Manage billing account</button>' : ''}<p id="subscription-message" role="status" aria-live="polite">${url.searchParams.get('payment') === 'processing' ? 'Your payment is being verified. Refresh to see the confirmed status.' : url.searchParams.get('payment') === 'cancelled' ? 'Checkout was cancelled. Your plan has not changed.' : ''}</p><p class="alt"><a href="/auth/subscription">Refresh status</a> · <a href="/auth/account">Account</a> · <a href="/">Back to decks</a></p><script type="module" src="/subscription.js"></script>`);
     }
     if (p === '/subscription.js') return env.ASSETS.fetch(req);
     if (p === '/auth/account') {
@@ -393,7 +394,18 @@ export default {
     }
     const membershipResponse = await subscriptionRoutes(req, env, user, url);
     if (membershipResponse) return membershipResponse;
-    if (user && appBillingEnabled(env) && (!verifyRequired(env) || isVerified(user)) && user.phone) {
+    let platformAccess = null;
+    if (user && trialEnabled(env) && (!verifyRequired(env) || isVerified(user)) && user.phone) {
+      try { platformAccess = await trialAccess(env,user.id,user.sessionHash); }
+      catch { return new Response('Access status unavailable. Please retry.',{status:503,headers:SEC}); }
+      if (!platformAccess.allowed) {
+        await env.DB.prepare('DELETE FROM sessions WHERE id_hash=?').bind(user.sessionHash).run();
+        const headers={...SEC,'set-cookie':`${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`};
+        return p.startsWith('/api/') ? Response.json({error:'session_expired',location:'/auth/login?session=expired'},{status:401,headers}) : new Response(null,{status:302,headers:{...headers,location:'/auth/login?session=expired'}});
+      }
+      if (!platformAccess.full && ((p.startsWith('/api/') && !freeApiAllowed(p)) || p.endsWith('/ws') || paidToolAsset(p))) return Response.json({error:'full_membership_required',location:'/auth/subscription'},{status:403,headers:SEC});
+    }
+    if (user && !trialEnabled(env) && appBillingEnabled(env) && (!verifyRequired(env) || isVerified(user)) && user.phone) {
       try {
         if (!(await appAccess(env, user.id)).allowed) {
           if (req.method === 'GET' && !p.startsWith('/api/') && !p.endsWith('/ws') && (req.headers.get('accept') || '').includes('text/html')) return new Response(null,{status:302,headers:{location:'/auth/subscription',...SEC}});
@@ -453,14 +465,15 @@ export default {
     if(p==='/api/music'||p.startsWith('/api/music/'))return musicRoutes(req,env,user,url);
 
     // ---- Protect APIs (signed-in only) ----
+    if (p === '/api/access' && req.method === 'GET') return Response.json(platformAccess || {mode:'legacy',full:true,allowed:true,serverNow:Math.floor(Date.now()/1000)},{headers:SEC});
     if (p === '/api/boot' && req.method === 'GET') {
       if (!hostOk(url.hostname)) return new Response('host', { status: 403, headers: SEC });
       const buildId = env.BUILD_ID || 'live';
       const boot = await mintBoot(env, user.id, buildId);
-      return new Response(JSON.stringify({ ok: true, ...boot, email: user.email }), { headers: { 'content-type': 'application/json', ...SEC } });
+      return new Response(JSON.stringify({ ok: true, ...boot, email: user.email, access: platformAccess }), { headers: { 'content-type': 'application/json', ...SEC } });
     }
     if (p === '/api/flags' && req.method === 'GET') {
-      return new Response(JSON.stringify(await featureFlags(env, user.id)), { headers: { 'content-type': 'application/json', ...SEC } });
+      return new Response(JSON.stringify(platformAccess && !platformAccess.full ? {multiplayer:false,prolink:false,cloudSettings:false,cloudMidiMaps:false,rekordboxMetaParse:false} : await featureFlags(env, user.id)), { headers: { 'content-type': 'application/json', ...SEC } });
     }
     if (p === '/api/cloud/settings' || p === '/api/cloud/midi-map') {
       const kind = p.endsWith('midi-map') ? 'midi-map' : 'my-settings';
@@ -491,6 +504,7 @@ export default {
     let out = new Response(res.body, res);
     if ((res.headers.get('content-type') || '').includes('text/html')) {
       const badge = `<span class="m3-user" style="margin-left:12px;font-size:11px;font-weight:400;letter-spacing:.02em;color:#b9b3c7;white-space:nowrap">${esc(user.email)} · <a href="/auth/account" style="color:#e8845a">Account</a> · <a href="/auth/logout" style="color:#e8845a">Sign out</a></span>`;
+      if (platformAccess && !platformAccess.full) out = new HTMLRewriter().on('link[rel=modulepreload]',{element(el){el.remove();}}).on('script[src]', {element(el){if(el.getAttribute('src')?.endsWith('/src/ui/app.js') || el.getAttribute('src')==='./src/ui/app.js')el.setAttribute('src','/src/ui/free-app.js');else el.remove();}}).transform(out);
       out = new HTMLRewriter().on('h1.wordmark', { element(el) { el.append(badge, { html: true }); } }).transform(out);
     }
     out.headers.set('cache-control', 'private, no-cache');

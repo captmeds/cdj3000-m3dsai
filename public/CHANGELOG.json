@@ -3,6 +3,16 @@
   "entries": [
     {
       "date": "2026-10-23",
+      "version": "0.3.0",
+      "title": "CDJ + mixer trial and repeatable free sessions",
+      "changed": [
+        "New accounts can try CDJ-3000 decks and mixer for 3 days without a card. Recording and all other platform tools require full membership.",
+        "After the trial, unpaid accounts get 30 minutes per sign-in. Refreshes and tabs share the same deadline; session expiry stops playback and signs out.",
+        "US$3 per month unlocks full platform membership. Existing free accounts retain unlimited full access. Paid music storage remains separate and disabled."
+      ]
+    },
+    {
+      "date": "2026-10-23",
       "version": "0.2.1",
       "title": "Auto Cue activation feedback",
       "changed": [

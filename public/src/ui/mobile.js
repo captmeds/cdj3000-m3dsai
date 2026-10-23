@@ -15,10 +15,11 @@ export function isPhonePortrait() {
   return window.innerHeight > window.innerWidth && window.innerWidth <= 760;
 }
 
-export function attachMobile({ rig, deckPanels, fit, viewPart, setFocus }) {
+export function attachMobile({ rig, deckPanels, fit, viewPart, setFocus, order = MOBILE_ORDER }) {
   let current = 'all';
   const show = (name) => {
     current = name;
+    if(name !== 'all' && !order.includes(name))return;
     if (name === 'A' || name === 'B') setFocus(name);
     fit.showView(viewPart(name));
   };
@@ -32,7 +33,7 @@ export function attachMobile({ rig, deckPanels, fit, viewPart, setFocus }) {
   }
   for (const type of ['resize', 'orientationchange']) window.addEventListener(type, apply);
   for (const button of document.querySelectorAll('.view-switch [data-view]')) {
-    button.addEventListener('click', () => { if (button.dataset.view === 'all' || ORDER.includes(button.dataset.view)) current = button.dataset.view; });
+    button.addEventListener('click', () => { if (button.dataset.view === 'all' || order.includes(button.dataset.view)) current = button.dataset.view; });
   }
 
   // Swipe between units: one finger, mostly horizontal, quick, not on a control.
@@ -49,8 +50,8 @@ export function attachMobile({ rig, deckPanels, fit, viewPart, setFocus }) {
     const quick = performance.now() - start.t < 600;
     start = null;
     if (!quick || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-    const i = ORDER.indexOf(current);
-    const next = ORDER[Math.max(0, Math.min(ORDER.length - 1, i + (dx < 0 ? 1 : -1)))];
+    const i = order.indexOf(current);
+    const next = order[Math.max(0, Math.min(order.length - 1, i + (dx < 0 ? 1 : -1)))];
     if (next !== current) show(next);
   }, { passive: true });
 

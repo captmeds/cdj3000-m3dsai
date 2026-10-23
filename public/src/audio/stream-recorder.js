@@ -49,6 +49,7 @@ export class StreamRecorder {
   }
 
   async start(setup, { handle = null, name } = {}) {
+    if (this.engine.access?.full === false) throw Error('Recording requires full membership');
     if (this.state !== 'idle') return false;
     const ctx = this.engine.ctx;
     if (!ctx || !this.supported) return false;
