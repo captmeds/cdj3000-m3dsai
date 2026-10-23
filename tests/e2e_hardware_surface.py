@@ -8,11 +8,26 @@ with sync_playwright() as p:
   for w,h in [(1440,1100),(390,844)]:
    c=b.new_context(viewport={'width':w,'height':h},has_touch=w<600);g=c.new_page();errors=[];g.on('pageerror',lambda e:errors.append(str(e)))
    g.goto(APP_URL);g.wait_for_function('window.__cdj && __cdj.rig');g.wait_for_timeout(700)
+   assert g.locator('.stage.classic-booth').count()==1
+   assert g.locator('.view-switch [data-view=booth]').get_attribute('aria-pressed')=='true'
+   assert not g.locator('.rig-playback').is_visible()
+   frame=g.locator('.classic-booth-frame').bounding_box()
+   panels=[g.locator(sel).bounding_box() for sel in ['.deck[data-midi-scope=deckA]','.mixer','.deck[data-midi-scope=deckB]']]
+   assert all(p['width']>0 and 0<=p['x'] and p['x']+p['width']<=w+1 for p in panels),(w,panels)
+   assert panels[0]['x']+panels[0]['width']<panels[1]['x'] and panels[1]['x']+panels[1]['width']<panels[2]['x']
+   assert panels[1]['width']>panels[0]['width']*1.2
+   for n in ['.efx1000','.rmx1000','.djs-unit','.ignite-unit']:
+    assert not g.locator(n).first.is_visible(),n
    for view,selector in [('A','.deck[data-midi-scope=deckA]'),('mixer','.mixer')]:
     g.locator('.view-switch [data-view="'+view+'"]').click();g.wait_for_timeout(350)
     panel=g.locator(selector)
     outside=panel.evaluate('''r=>{const b=r.getBoundingClientRect();return [...r.querySelectorAll('button,select,input:not([type=file]),.knob-dial,.jog')].filter(n=>{const s=getComputedStyle(n),a=n.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&a.width&&a.height&&(a.left<b.left-1||a.right>b.right+1||a.top<b.top-1||a.bottom>b.bottom+1)}).map(n=>n.getAttribute('aria-label')||n.textContent)}''')
     assert not outside,(name,w,view,'controls escape chassis',outside)
+    blocked=panel.evaluate("""r=>[...r.querySelectorAll('button,select,input:not([type=file]),.knob-dial,.jog,.rotary-dial')].filter(n=>{const a=n.getBoundingClientRect();if(!a.width||!a.height||getComputedStyle(n).visibility==='hidden')return false;const top=document.elementFromPoint(a.x+a.width/2,a.y+a.height/2);return !n.contains(top)}).map(n=>n.getAttribute('aria-label')||n.textContent)""")
+    assert not blocked,(name,w,view,'covered controls',blocked)
+    if view=='A':
+     geometry=panel.evaluate("""r=>{const b=r.getBoundingClientRect(),j=r.querySelector('.jog').getBoundingClientRect(),screen=r.querySelector('.player-screen-area').getBoundingClientRect(),rotary=r.querySelector('[data-face=browse]').getBoundingClientRect();return {jogFraction:j.width/b.width,screenFraction:screen.width/b.width,browseRight:rotary.left>screen.right}}""")
+     assert geometry['jogFraction']>.60 and .65<geometry['screenFraction']<.75 and geometry['browseRight'],geometry
     if view=='mixer':
      assert panel.locator('.channel-strip').count()==4
      assert panel.locator('.hardware-phones .mixer-section').count()==2
@@ -24,6 +39,12 @@ with sync_playwright() as p:
       assert f.evaluate('n=>getComputedStyle(n).writingMode')=='vertical-lr'
      fx=panel.locator('.beat-fx-hardware').bounding_box();ch=panel.locator('.mixer-channels').bounding_box();assert fx['x']>=ch['x']+ch['width']-1
     Path(TEST_WORKSPACE).mkdir(parents=True,exist_ok=True);g.screenshot(path=str(Path(TEST_WORKSPACE)/f'hardware-{name}-{w}-{view}.png'))
+   g.locator('.view-switch [data-view=all]').click();g.wait_for_timeout(250)
+   assert not g.locator('.stage').evaluate("r=>r.classList.contains('classic-booth')")
+   assert g.locator('.efx1000').is_visible()
+   g.locator('.view-switch [data-view=booth]').click();g.wait_for_timeout(250)
+   assert g.locator('.stage.classic-booth').count()==1
+   assert not g.locator('.rig-playback').is_visible()
    assert not errors,errors
    print(name,w,h,'chassis bounds, four native vertical faders, right-side effects PASS',flush=True);c.close()
   b.close()

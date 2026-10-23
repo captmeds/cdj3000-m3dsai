@@ -33,7 +33,7 @@ export function createRigPlayback(app,{setFocus,fit}) {
  function measure(){const footer=document.querySelector('footer')?.getBoundingClientRect();const visibleBottom=globalThis.visualViewport?visualViewport.offsetTop+visualViewport.height:innerHeight;root.style.bottom=`${Math.ceil(Math.max(footer?innerHeight-footer.top:0,innerHeight-visibleBottom))}px`;}
  const observer=new ResizeObserver(measure);observer.observe(document.querySelector('footer'));addEventListener('resize',measure);globalThis.visualViewport?.addEventListener('resize',measure);
  function render(){
-  const hidden=document.body.classList.contains('performance-active')||!!document.querySelector('.gear-workspace[open]');
+  const hidden=document.body.classList.contains('classic-booth-active')||document.body.classList.contains('performance-active')||!!document.querySelector('.gear-workspace[open]');
   if(root.hidden!==hidden){root.hidden=hidden;if(hidden)releaseAll();measure();}
   if(hidden)return;
   const off=cold();if(off)releaseAll();

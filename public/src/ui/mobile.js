@@ -7,7 +7,7 @@
  * "Load to Deck 1 / Deck 2" pair on every row, so loading never depends on reaching
  * the small browse screen.
  */
-export const MOBILE_ORDER = ['A', 'mixer', 'efx', 'rmx', 'B', 'djs', 'ignite'];
+export const MOBILE_ORDER = ['booth', 'A', 'mixer', 'efx', 'rmx', 'B', 'djs', 'ignite'];
 const ORDER = MOBILE_ORDER;
 const CONTROL = 'button, input, select, textarea, canvas, .knob-dial, .rotary-dial, .slider, .x-pad, .hw, [data-control]';
 
