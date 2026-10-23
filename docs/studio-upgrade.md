@@ -26,3 +26,17 @@ MIDI wizard mappings are stored per input name, re-use existing stable control I
 B2B reconnect is explicit. Decks must be claimed again; old ownership and outgoing mixer snapshots are discarded. Host-local playback remains available on loss. A streaming guest's local decks pause before its muted local output is restored. Removed guests are not offered automatic re-entry. Existing server membership and deck authorization remain authoritative.
 
 No production database/schema, subscription/billing policy, paid storage, vendor package or existing licensed deck/mixer artwork change is included. Browser-native synthetic audio/MIDI and local authenticated sessions are separate from physical headphone/controller and cross-internet/NAT verification. Hosted CI is reported separately from local checks.
+
+## v0.4.0 release verification
+
+Deployed on 2026-10-24 WIB to both domains at100%: `6494de37-c700-470a-9a2b-021237841471`. Source `10b4dd3`, frozen build `10b4dd32-mvlc28sw`,236 asset hashes. Rollback: v0.3.4 / `e55844e8-acb6-4589-8555-7abacce32e83`. Keep the frozen artifact; subsequent commits change tests/documentation only.
+
+- 317 Node tests pass,zero skips. Production build and strict keep-vars dry run pass.
+- 54 final-package native Chromium/WebKit scenarios pass: authenticated local B2B2,grid gestures/prepared recovery4,first-mix guide4,toolbar18,recovery/MIDI/tracklist12,Performance4,Moments4,cold audio6. Toolbar cases cover nine viewport sizes and all workspace switches. Session cases cover six sizes and reload/reconnected original files, corrected key/pitch/main cue, queue/filter, FX editors, branding, paused transports and detached old MIDI inputs.
+- Actual full30-second export decodes to720×1280 /30.047333seconds. Short exports include master tone with cue-only tone below0.000004 against the0.001 test limit.
+- Earlier packaged suites passed sync14 real PCM,rig/recording12,cue2,preparation12,Performance14 and library14. Final Performance/library/audio bytes are unchanged from their preceding candidate; new session and multiplayer modules receive the final targeted coverage above. Earlier failures are retained: negative grid validation fixed, obsolete/duplicate toolbar/control selectors corrected, and WebKit lost-click traced to status refresh replacing pressed text nodes. A forced mid-press refresh now passes without losing the claim.
+- After deployment both hostnames returned health/login/notices200 and unsigned app302; notices match the frozen UTF8 file byte for byte. No authenticated production playback or physical-device claim.
+
+Evidence is under the projectless workspace `work/rewrite/studio-v040/`: `final-package/` contains the frozen manifest,unit/build/dry-run/deploy/public checks and release receipt; final guide cases are in `final-package-remaining/`,and final toolbar/recovery/Performance/Moments/cold cases in `final-package-remainder2/`. Initial failures remain alongside them and are not counted as passing attempts.
+
+Hosted GitHub CI did not start job steps because account payments/spending limits block execution. It is not green. Physical headphones/MIDI and cross-internet WebRTC remain unverified; local rooms selected the existing host-playback fallback and passed ownership/controls/reconnect tests.
