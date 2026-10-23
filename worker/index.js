@@ -48,7 +48,7 @@ button{margin-top:18px;width:100%;padding:11px;border:0;border-radius:8px;backgr
 .err{background:#3b1d22;border:1px solid #7a2e3a;color:#ffb4bf;padding:9px 12px;border-radius:8px;font-size:14px;margin-bottom:6px}
 .alt{margin-top:16px;font-size:14px;color:#b9b3c7}a{color:#e8845a}.foot{margin-top:22px;padding-top:14px;border-top:1px solid #2e2939;font-size:12px;color:#8f889e}</style></head>
 <body><main class="card"><picture class="logo"><source type="image/webp" srcset="/brand/m3dsai-dj-logo-160.webp 1x, /brand/m3dsai-dj-logo-320.webp 2x"><img src="/brand/m3dsai-dj-logo-160.png" srcset="/brand/m3dsai-dj-logo-160.png 1x, /brand/m3dsai-dj-logo-320.png 2x" width="204" height="160" alt="PRODJ3000"></picture><div class="brand"><img src="/favicon.svg" width="32" height="32" alt=""></div>${body}
-<div class="foot">Need help? Contact <a href="mailto:meds@m3dsai.com">meds@m3dsai.com</a></div><div class="foot m3-disclaimer" style="font-size:10px;opacity:.8;margin-top:4px">CDJ, DJM and rekordbox are trademarks of AlphaTheta Corporation (Pioneer DJ). PRODJ3000 is an independent M3DS AI product and is not affiliated with, endorsed or sponsored by them.<br><a href="https://m3dsai.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="https://m3dsai.com/terms-of-service" target="_blank" rel="noopener">Terms</a></div></main></body></html>`;
+<div class="foot m3-ownership">© 2026 M3DS AI. All rights reserved. Proprietary application code.<br><a href="/LICENSE">Licence</a> · <a href="/THIRD-PARTY-NOTICES.md">Third-party licences</a></div><div class="foot">Need help? Contact <a href="mailto:meds@m3dsai.com">meds@m3dsai.com</a></div><div class="foot m3-disclaimer" style="font-size:10px;opacity:.8;margin-top:4px">CDJ, DJM and rekordbox are trademarks of AlphaTheta Corporation (Pioneer DJ). PRODJ3000 is an independent M3DS AI product and is not affiliated with, endorsed or sponsored by them.<br><a href="https://m3dsai.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="https://m3dsai.com/terms-of-service" target="_blank" rel="noopener">Terms</a></div></main></body></html>`;
   return new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8', ...SEC, ...extra } });
 }
 
@@ -203,7 +203,7 @@ export default {
     if(p==='/api/subscription/webhook')return subscriptionWebhook(req,env,ctx);
     if(p==='/api/music-billing/webhook')return stripeWebhook(req,env);
     const ip = req.headers.get('cf-connecting-ip') || 'unknown';
-    if (p === '/THIRD-PARTY-NOTICES.md') { const r = await env.ASSETS.fetch(req); const o = new Response(r.body, r); o.headers.set('content-type', 'text/plain; charset=utf-8'); return o; }
+    if (p === '/THIRD-PARTY-NOTICES.md' || p === '/vendor/flac-decoder-0.2.11/LICENSES.txt') { const r = await env.ASSETS.fetch(req); const o = new Response(r.body, r); o.headers.set('content-type', 'text/plain; charset=utf-8'); return o; }
     if (PUBLIC.has(p)) return env.ASSETS.fetch(req);
 
     // The Pioneer DJ manuals are no longer hosted here; old links go to the official AlphaTheta pages.
