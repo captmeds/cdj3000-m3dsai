@@ -15,4 +15,5 @@ ENV npm_config_prefer_offline=true
 ENV WRANGLER_SEND_METRICS=false
 RUN npx -y wrangler@4.86.0 --version && npx --offline -y wrangler@4.86.0 --version
 WORKDIR /home/runner/actions-runner
+RUN mkdir -p _work
 CMD ["./run.sh"]
