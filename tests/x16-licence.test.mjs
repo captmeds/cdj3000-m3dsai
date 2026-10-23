@@ -18,7 +18,7 @@ assert.deepEqual([...notices.matchAll(/^## (.+)$/gm)].map((match) => match[1]), 
   'audiobox (MP3 encoder modules)',
   'Hardware manuals',
 ], 'all codec/vendor sections and hardware manual disclosures retained');
-for (const text of ['Mozilla Public License, v. 2.0 (MPL-2.0)', 'GNU Lesser General Public License v2.1', 'Bundles libFLAC (Xiph.Org)', 'Licence: **to be confirmed.**', 'Copyright (c) 2026 Jose Sanchez. Licence: MIT', '/vendor/audiobox/LICENSE', 'trademarks of AlphaTheta Corporation', 'https://support.alphatheta.com/en-us/articles/4404617347865', 'https://support.alphatheta.com/en-us/articles/15916598774553']) {
+for (const text of ['Mozilla Public License, v. 2.0 (MPL-2.0)', 'GNU Lesser General Public License v2.1', 'Bundles libFLAC (Xiph.Org)', 'Licences: MIT', 'Copyright (c) 2026 Jose Sanchez. Licence: MIT', '/vendor/audiobox/LICENSE', 'trademarks of AlphaTheta Corporation', 'https://support.alphatheta.com/en-us/articles/4404617347865', 'https://support.alphatheta.com/en-us/articles/15916598774553']) {
   assert.ok(notices.includes(text), `retained disclosure: ${text}`);
 }
 assert.ok(rd('public/vendor/audiobox/LICENSE').includes('Permission is hereby granted'), 'audiobox retains its legitimate MIT licence');
@@ -29,3 +29,7 @@ assert.ok(rd('public/src/core/deck.js').startsWith('// Copyright (c) 2026 M3DS A
 assert.ok(rd('docs/rewrite-deck.md').includes('independent'));
 assert.ok(!rd('public/vendor/mediabunny-1.56.2/mediabunny.min.mjs').includes('M3DS'), 'vendor untouched');
 console.log('x16 licence ok');
+
+const flacLicences = rd('public/vendor/flac-decoder-0.2.11/LICENSES.txt');
+for (const text of ['Copyright (c) 2021-2026 Ethan Halsall', 'Copyright 2020-2023 Ethan Halsall', 'Josh Coalson', 'Xiph.Org Foundation', 'Mark Adler', 'GNU LESSER GENERAL PUBLIC LICENSE', 'GNU GENERAL PUBLIC LICENSE', '11530fe7d1ed6d78e6b968297e7f858c322704d2', '7834ca161922cd58f5e627d75b7dcc45dcce7e58']) assert.ok(flacLicences.includes(text), text);
+assert.ok(!notices.includes('to be confirmed'), 'FLAC rights verified against exact upstream package');

@@ -1,10 +1,10 @@
-# DJPRO3000: third-party notices
+# PRODJ3000: third-party notices
 
-DJPRO3000 is an M3DS AI product, © 2026 M3DS AI. All rights reserved. The DJPRO3000 code written by M3DS AI is licensed under the proprietary terms in `/LICENSE` (see also `/terms`).
+PRODJ3000 is an M3DS AI product, © 2026 M3DS AI. All rights reserved. The PRODJ3000 code written by M3DS AI is licensed under the proprietary terms in `/LICENSE` (see also `/terms`).
 
-CDJ, DJM and rekordbox are trademarks of AlphaTheta Corporation (Pioneer DJ). DJPRO3000 is an independent M3DS AI product and is not affiliated with, endorsed or sponsored by them.
+CDJ, DJM and rekordbox are trademarks of AlphaTheta Corporation (Pioneer DJ). PRODJ3000 is an independent M3DS AI product and is not affiliated with, endorsed or sponsored by them.
 
-DJPRO3000 ships with the third-party components below. Each keeps its own licence.
+PRODJ3000 ships with the third-party components below. Each keeps its own licence.
 
 ## mediabunny 1.56.2
 - Path: `/vendor/mediabunny-1.56.2/mediabunny.min.mjs` (shipped **unmodified**)
@@ -21,13 +21,16 @@ DJPRO3000 ships with the third-party components below. Each keeps its own licenc
 ## flac-decoder 0.2.11 (wasm-audio-decoders)
 - Path: `/vendor/flac-decoder-0.2.11/flac-decoder.min.js`
 - Copyright 2021-2026 Ethan Halsall. Part of wasm-audio-decoders: https://github.com/eshaz/wasm-audio-decoders. Bundles libFLAC (Xiph.Org).
-- Licence: **to be confirmed.** No licence file is included in this folder yet; the upstream licence of this package and of the bundled libFLAC is being verified.
+- Published package: `@wasm-audio-decoders/flac` 0.2.11; shipped bundle verified byte-identical (SHA-256 `c7c5e35a1b633f0057e6d4e5f21c6c7fcfdaf521689ac1a51b393a2fe58e6f83`).
+- Licences: MIT for the original FLAC/common wrapper; BSD-3-Clause for libFLAC; LGPL-3.0-or-later for bundled codec-parser 2.5.0; zlib for the shared puff decompressor.
+- Full copyright/licence texts and pinned corresponding-source/build links: `/vendor/flac-decoder-0.2.11/LICENSES.txt`.
+- These rights apply to the named libraries; M3DS AI's original application code remains under its separate proprietary licence.
 
 ## audiobox (MP3 encoder modules)
 - Path: `/vendor/audiobox/` (modified for streaming; see `README-m3dsai.md`)
 - Copyright (c) 2026 Jose Sanchez. Licence: MIT (full text in `/vendor/audiobox/LICENSE`).
 
 ## Hardware manuals
-DJPRO3000 does not host the Pioneer DJ manuals. HELP links to the official AlphaTheta downloads:
+PRODJ3000 does not host the Pioneer DJ manuals. HELP links to the official AlphaTheta downloads:
 - CDJ-3000: https://support.alphatheta.com/en-us/articles/4404617347865
 - DJM-A9: https://support.alphatheta.com/en-us/articles/15916598774553
