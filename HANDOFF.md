@@ -1,6 +1,13 @@
 # HANDOFF: PRODJ3000 / prodj3000.m3dsai.com (to Codex)
 
 
+## Restricted trial/free-session release prepared — v0.3.0, 2026-10-23
+
+- PR #58 / `feature/trial-free-sessions`. Frozen runtime source `09db1d7`, asset build `09db1d72-mvkvzq82`. Includes live v0.2.2 ownership/vendor notices and Auto Cue. User clarified that the 3-day trial is restricted to CDJ-3000 decks and mixer; recording and every other platform tool require paid membership. Existing free accounts retain unlimited full access.
+- 309 Node tests, production build, strict keep-vars dry run pass. Native Chromium/WebKit six-size restricted-player matrix passes actual WAV/master PCM, mixer access and absent recording/optional modules; timed logout, genuine credential re-login, and paid/legacy full tools pass in both engines. Native-form signup starts a restricted 72-hour trial without checkout. Legacy billing12 and Auto Cue12 native size cases pass. One final WebKit expiry fixture initially expired during CLI setup; fixed to use the D1 clock and rerun successfully, without relaxing the deadline assertion.
+- Production read-only count:8 accounts /8 existing free accounts /0 active memberships. Private D1 recovery export saved outside Git; additive `migrate-010.sql` applied successfully. No existing user, free entitlement, subscription or music row changed. No real payment submitted and paid storage remains disabled. Flag `APP_TRIAL_ENABLED=1` is ready for Worker deployment.
+- Current live before rollout: `075f1235-5ad1-47cb-9377-5cae1818d481` (v0.2.2); retain as rollback. Deployment not yet performed at this checkpoint. Hosted CI run39946603448 had zero started steps because account payments/spending limits blocked jobs; local evidence is separate. Physical audio and authenticated production playback remain unverified.
+
 ## Ownership and vendor notices live — v0.2.2, 2026-10-23
 
 This checkpoint supersedes older current-live statements below.
