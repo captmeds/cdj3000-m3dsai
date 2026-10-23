@@ -49,6 +49,10 @@ with sync_playwright() as p:
    g.locator('.view-switch [data-view=booth]').click();g.wait_for_timeout(250)
    assert g.locator('.stage.classic-booth').count()==1
    assert not g.locator('.rig-playback').is_visible()
+   g.locator('[data-control=arrange-gear]').click();g.get_by_role('dialog',name='Arrange DJ gear').wait_for(state='visible')
+   assert g.locator('.gear-card').evaluate_all("""cards=>cards.every(card=>{const b=card.getBoundingClientRect(),r=card.querySelector('.gear-content>*').getBoundingClientRect();return r.width<=b.width+1&&r.height+44<=b.height+2})"""),'equipment must fit arrangement cards'
+   g.get_by_role('button',name='CLOSE ARRANGEMENT',exact=True).click();g.wait_for_timeout(250)
+   assert g.locator('.stage.classic-booth').count()==1,'closing arrangement restores photographed booth'
    assert not errors,errors
    print(name,w,h,'chassis bounds, four native vertical faders, right-side effects PASS',flush=True);c.close()
   b.close()
