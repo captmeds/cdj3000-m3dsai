@@ -182,3 +182,13 @@ body.classic-booth-active .m3ds-wall,body.classic-booth-active .ds-logo{display:
 /* The reference platter is nearly all black, with two thin metallic rings. */
 .deck.original-face .jog{left:171px;top:772px;width:714px;height:714px;border:12px solid #a7acb4;background:radial-gradient(circle,#101215 0 60.5%,#d0d3d8 60.9% 61.5%,#17191d 61.9% 68%,#818791 68.4% 69.2%,#111419 69.6%);box-shadow:0 0 0 4px #30353e,0 0 0 9px #0b0e13,inset 0 0 0 5px #424954,0 8px 12px #000b}
 .deck.original-face .jog::before{inset:-13px;opacity:.4}
+/* Raised display housings and slightly lower mixer case match the supplied booth photo. */
+.deck.original-face{isolation:isolate;border:0;background:none;box-shadow:none;overflow:visible}
+.deck.original-face::before{inset:96px 0 0;z-index:-1;border:3px solid #30343a;border-radius:9px;background:repeating-linear-gradient(90deg,#ffffff02 0 1px,transparent 1px 4px),linear-gradient(105deg,#25272a,#141619 44%,#202226 75%,#101216);box-shadow:inset 0 3px 4px #ffffff18,0 10px 20px #0009}
+.deck.original-face::after{content:'';position:absolute;left:154px;top:0;width:760px;height:534px;z-index:-1;pointer-events:none;border:3px solid #32373e;border-radius:10px;background:linear-gradient(115deg,#282b2f,#15181c 65%);box-shadow:inset 0 2px 3px #ffffff1a,0 -3px 12px #0006}
+.deck.original-face .hardware-model{font-size:0;height:46px;bottom:8px}
+.deck.original-face .hardware-model::before{content:'m3DS ai';position:absolute;left:170px;bottom:3px;font:bold italic 43px Arial;color:#e2e5eb}
+.deck.original-face .hardware-model::after{content:'MULTI PLAYER  CDJ-3000';position:absolute;right:0;bottom:0;font:bold 14px Arial;color:#ccd2dc}
+.mixer.original-face{isolation:isolate;border:0;background:none;box-shadow:none}
+.mixer.original-face::before{inset:55px 0 0;z-index:-1;border:3px solid #30343a;border-radius:9px;background:repeating-linear-gradient(90deg,#ffffff02 0 1px,transparent 1px 4px),linear-gradient(105deg,#26282b,#15171a 45%,#212328 75%,#101216);box-shadow:inset 0 3px 4px #ffffff18,0 10px 20px #0009}
+.mixer-face{transform:translateY(55px) scale(1.15,.9633333333)}
