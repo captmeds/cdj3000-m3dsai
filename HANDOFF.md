@@ -1,5 +1,11 @@
 # HANDOFF: PRODJ3000 / prodj3000.m3dsai.com (to Codex)
 
+## Studio equipment rows — 2026-10-24 WIB
+
+- Full studio above 760px now uses three rows: Deck 1 / mixer / Deck 2; FX / RMX side by side; PADS / IGNITE side by side. Narrow phones retain readable stacking. Individual gear, fitted DECKS and Arrange Gear are unchanged.
+- Source and frozen-package geometry pass in Chromium/WebKit at 390, 820, 1180 and 1440px (8 cases each). Existing hardware surface suite passes all 12 cases, including individual views, native faders and arrangement. Production build and strict keep-vars dry run pass. CSS-only runtime change, no audio/vendor/billing change.
+- Pre-release runtime/rollback: `8b153e45-2d31-42c4-81db-4e2bca6a194a`. Evidence: `/tmp/studio-rows-*.log`, geometry regression `tests/e2e_studio_rows.py`.
+
 ## Smart set planner LIVE — v0.5.0, 2026-10-24 WIB
 
 - Both domains at 100% runtime `8b153e45-2d31-42c4-81db-4e2bca6a194a`; frozen build `afe861e1-mvlh4b1e`, product source `afe861e`, PR #66. Release tag `live-v106-8b153e45`. Rollback v0.4.0 / `6494de37-c700-470a-9a2b-021237841471` is in `ROLLBACK_VERSION.txt`. No vendor/DSP/engine/Worker/schema/billing changes.
