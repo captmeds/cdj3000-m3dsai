@@ -8,7 +8,7 @@ The refreshed `rewrite-release-inventory.json` hashes all **219 public files** a
 
 ## Functional evidence and limits
 
-- **302 unit tests pass with zero skips**, including physical output gating, power-generation cancellation, coherent model/DSP timestamps, codec/loading recordings, the provenance regression and the final licence checks.
+- **303 unit tests pass with zero skips**, including physical output gating, power-generation cancellation, coherent model/DSP timestamps, codec/loading recordings, the provenance regression and the final licence checks.
 - All **69 distinct browser test files** are covered by the completed serialized Chromium/WebKit campaign and targeted integration reruns. The initial frozen production build `d81f667` executed 68 files: 65 returned zero; opt-in branding, native touch targeting and the obsolete structural-ready cold assertion needed follow-up. Its help-menu log also exposed a phone bounds failure that the original test did not assert. None of those initial failures is represented as an initial pass.
 - Final integration at the rebuilt `7a45205` public artifact passed full 14-case scroll rig, strengthened six-case Help, accessible Help, 18 toolbar layouts, compact cue setup, incoming app subscriptions, music ownership/quota, multiplayer, phone and opt-in. The preparation rerun exposed an internal insert-send entry incorrectly counted as a physical output; `031b637` separates internal topology accounting without changing the actual signal graph.
 - Final immutable engine artifact `fa2c55c` has public runtime bytes identical to `031b637`: **14/14 set preparation, 6/6 cold audio, 2/2 actual-PCM cue signal and 12/12 full rig pass**. The cold recall poll waits for sampler construction before measuring its unchanged strict suspended-clock/no-output/no-device/no-preview invariants. Chromium finger hit adjustment was recorded selecting a nearby CALL/DELETE button; the scroll fixture now verifies a genuinely inert native start target with 32px control clearance, preserving its gesture and >30px threshold.
@@ -16,6 +16,12 @@ The refreshed `rewrite-release-inventory.json` hashes all **219 public files** a
 - Hosted **Linux CI is not green**: GitHub billing/spending restrictions prevent jobs from starting. Earlier Linux failures and subsequent local fixes are recorded below; local native results are not a replacement claim of Linux verification. Physical audio devices, acoustic listening and physical MIDI remain unverified.
 
 Main `f1348f5` and its v0.1.5 membership release are preserved, including the existing-user grandfather ledger, live gate configuration, subscription routes and both app domains. Only disposable local fixture databases received migration 009 during this rewrite. No production schema migration, payment or paid-storage activation was performed. Release packaging/deployment is recorded in HANDOFF.md after publishing.
+
+## Published release
+
+v0.2.0 is live at100% as Cloudflare `41f7ceac-830a-48a1-acbf-676be7c9cee3`, on both app domains. PR #48 merged as `5f892dbe`; the final Worker-only notice encoding correction is `5315a3a`. The public219-file audit inventory remains byte-current at its recorded `3f50c7e` source. Frozen asset build `16e0a281-mvk6x2o7` passed final cold6/full-rig12 packaging smoke and was deployed unchanged using a generated canonical-config copy with build disabled; all existing bindings/routes/vars/secrets were preserved.
+
+All ten final public live checks passed (health/login/protection/notices/LICENSE on each domain), including byte-identical audited notices and explicit `text/plain; charset=utf-8`. An existing public-asset dispatch had shadowed the notice encoding handler; moving the handler before that dispatch is tested failing-before/passing-after for GET/HEAD and unchanged ordinary-asset passthrough. Final full unit count is303 with no skips. Authenticated production playback and physical hardware remain unverified; the native audio/video/sync evidence above is local. Rollback `4c740d34-ad16-4d20-aa71-dd5528253d2a` preserves the preceding configured membership release; emergency billing-safe enforcement-off `87cea43a-de57-4d21-a3cd-6d9c9bd698a1` remains available. GitHub Linux billing restriction remains unresolved.
 
 ## Historical checkpoint records
 
