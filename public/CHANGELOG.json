@@ -3,6 +3,16 @@
   "entries": [
     {
       "date": "2026-10-23",
+      "version": "0.3.3",
+      "title": "Mixer settings and full studio navigation",
+      "fixed": [
+        "ALL shows the full studio rig again; DECKS selects the fitted two-player and mixer booth.",
+        "DJM-A9 SETTINGS opens an accessible screen-sized utility dialog.",
+        "Horizontal crossfader cap stays centred vertically on its track."
+      ]
+    },
+    {
+      "date": "2026-10-23",
       "version": "0.3.2",
       "title": "Original CDJ-3000 and DJM-A9 themes restored",
       "changed": [

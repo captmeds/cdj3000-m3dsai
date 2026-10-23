@@ -67,7 +67,9 @@ class OriginalMixerFace {
   this.layoutFace();
   // Keep current utility and browser-only controls available without changing the photograph's face.
   const more=el('details','mixer-browser-controls');more.append(el('summary','','MIXER SETTINGS / BROWSER CONTROLS'));
-  const storage=el('div','mixer-browser-controls-body');storage.append(...originalChildren.filter(n=>n!==panel.utilityScreen));more.append(storage);panel.utilityScreen.append(more);panel.root.append(panel.utilityScreen);
+  const storage=el('div','mixer-browser-controls-body');storage.append(...originalChildren.filter(n=>n!==panel.utilityScreen));more.append(storage);panel.utilityScreen.append(more);document.body.append(panel.utilityScreen);
+  const settingsButton=createButton({label:'DJM-A9 SETTINGS',onClick:()=>panel.openUtility()});
+  settingsButton.root.classList.add('mixer-settings-open');settingsButton.root.dataset.control='mixer-settings';panel.root.append(place(settingsButton.root,940,16,235,38));
   panel.bindings.push(()=>this.drawScreen());
   panel.crossfader=this.crossfaderFace;panel.crossfaderFace=this.crossfaderFace.root;
   panel.masterMeter=this.masterMeters[0];panel.masterMeters=this.masterMeters;
