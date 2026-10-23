@@ -15,3 +15,11 @@
 .mixer.legacy-mixer-face .face-knob{min-width:0;min-height:0;padding:0;margin:0;display:block}
 .mixer.legacy-mixer-face .slider{min-height:0;padding:0;margin:0;border:0;border-radius:0}
 :is(.deck.legacy-deck-face,.mixer.legacy-mixer-face) .face-knob .knob-pointer::before{display:none}
+
+/* Horizontal caps must not inherit the generic vertical-cap translation. */
+.mixer.legacy-mixer-face .cross-fader .slider-cap{transform:none}
+.mixer.legacy-mixer-face .cross-fader .slider-cap::after{border:0;transform:none}
+.mixer.legacy-mixer-face .mixer-settings-open{position:absolute;font-size:14px;min-height:0;padding:4px;z-index:5}
+dialog.mixer-utility{position:fixed;inset:0;margin:auto;width:min(960px,calc(100vw - 32px));height:max-content;max-height:calc(100dvh - 32px);box-sizing:border-box;color:#edf5fa;overflow:auto;zoom:1}
+dialog.mixer-utility::backdrop{background:#000a}
+@media(max-width:600px){dialog.mixer-utility .mixer-utility-items{grid-template-columns:1fr}}

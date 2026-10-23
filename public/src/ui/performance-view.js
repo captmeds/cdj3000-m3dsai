@@ -22,7 +22,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
   const toggle = make('button', '', 'PERFORMANCE'); toggle.id = 'performance-toggle'; toggle.type = 'button';
   toggle.dataset.control = 'performance-view'; toggle.setAttribute('aria-pressed', 'false'); toggle.setAttribute('aria-controls', root.id);
   document.querySelector('.view-switch').prepend(toggle);
-  const all = document.querySelector('[data-view="all"]'); all.textContent = 'FULL RIG';
+  const all = document.querySelector('[data-view="all"]'); all.textContent = 'ALL';
   document.body.append(root);
   let opened = false, lastFrame = 0, lastLibraryFrame = 0, librarySignature = '', files = [], loading = false;
   const releases = new Set(), decks = new Map(), bindings = [], fileIds = new WeakMap(), nudges = new Map();

@@ -1,5 +1,13 @@
 # HANDOFF: PRODJ3000 / prodj3000.m3dsai.com (to Codex)
 
+## Mixer settings and ALL studio fixes live — v0.3.3, 2026-10-24 WIB
+
+- Both domains deployed at 100% runtime `acdee812-9340-45ae-91b9-836a23b572b5`; frozen build `cf72aed6-mvl7uame`, PR #63. Rollback `45aee18e-2159-41ab-a81f-94ea3524bb03` (v0.3.2).
+- ALL selects the full studio (EFX/RMX/DJS/IGNITE included) and is the default full-member view. DECKS selects the fitted CDJ/mixer booth. Restricted accounts retain their limited booth. Actual licensed historical themes and rewritten engine remain.
+- DJM-A9 SETTINGS is visible on the mixer, opening a native modal outside the scaled equipment hierarchy. Utility categories, edits, exit and Escape work; settings changes survive reopening. Horizontal crossfader cap translation is reset so its tall cap aligns with the track.
+- 309 Node tests pass, zero skips; frozen-package Chromium/WebKit six-size surface/settings/fader/views/Arrange Gear matrix passes (12 cases), plus both-engine checks for all four extra units and balance edit/reopen. Production build and strict keep-vars dry run pass. Public health/login/notices200 on both domains, notice bytes unchanged. Authenticated production playback and physical hardware untested in this release. Hosted CI jobs started zero steps; inspect annotations separately, local validation is not hosted CI.
+- Evidence: `remo/work/rewrite/mixer-v033/` plus `/tmp/mixer-fix-*.log`. No schema, billing/resource or vendor change.
+
 
 ## Actual historical CDJ-3000 / DJM-A9 theme live — v0.3.2, 2026-10-23
 
