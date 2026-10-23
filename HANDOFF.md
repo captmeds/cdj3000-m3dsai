@@ -1,5 +1,10 @@
 # HANDOFF: PRODJ3000 / prodj3000.m3dsai.com (to Codex)
 
+## Mixer live meter repair — 2026-10-24 WIB
+
+- Restored mixer now reads actual engine `channelMeters` and stereo `masterMeter` RMS instead of obsolete channel/master `signal` fields. Both master ladders update independently. Visual -60..0 dBFS scaling, invalid/silent input dark, suspended context clears meters. Audio graph/gains and Beat FX LCD unchanged.
+- Native Chromium/WebKit real two-deck PCM regression verifies channel and stereo master lights, rendered LCD, master mute with pre-fader channel activity, paused silence and power-off darkness. Source and frozen-package tests pass. Build and strict keep-vars dry run pass. Rollback is paired-row runtime `4012dbdb-1457-4370-8e75-3ffd5145dcfd`; evidence `/tmp/mixer-meter-*.log`.
+
 ## Studio equipment rows — 2026-10-24 WIB
 
 - Full studio above 760px now uses three rows: Deck 1 / mixer / Deck 2; FX / RMX side by side; PADS / IGNITE side by side. Narrow phones retain readable stacking. Individual gear, fitted DECKS and Arrange Gear are unchanged.

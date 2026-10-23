@@ -78,7 +78,7 @@ class OriginalMixerFace {
   this.insertSourceSwitch.root.setAttribute('aria-label','Insert source');
   for(const node of panel.root.querySelectorAll('.hw'))if(node.__midi)node.classList.add('midi-mappable');
   if(this.xpad.__midi)this.xpad.classList.add('midi-mappable');
-  panel.bindings.push(()=>{this.masterMeters[1].set(this.mixer.signal||0);this.linkCueB.setLed(this.mixer.linkCue.held);for(const sw of [this.eqCurveSwitch,this.faderCurveSwitch,this.crossCurveSwitch])sw.control.root.dataset.position=String(sw.list.indexOf(sw.read()));for(const s of this.strips){s.assignSwitch.root.dataset.position=String(CROSSFADER_ASSIGN.indexOf(s.channel.crossfaderAssign));s.beatFxLed.classList.toggle('on',this.mixer.beatFx.channel==='CH'+(this.strips.indexOf(s)+1));}this.centerLockLamp.classList.toggle('on',this.mixer.centerLock);});
+  panel.bindings.push(()=>{this.linkCueB.setLed(this.mixer.linkCue.held);for(const sw of [this.eqCurveSwitch,this.faderCurveSwitch,this.crossCurveSwitch])sw.control.root.dataset.position=String(sw.list.indexOf(sw.read()));for(const s of this.strips){s.assignSwitch.root.dataset.position=String(CROSSFADER_ASSIGN.indexOf(s.channel.crossfaderAssign));s.beatFxLed.classList.toggle('on',this.mixer.beatFx.channel==='CH'+(this.strips.indexOf(s)+1));}this.centerLockLamp.classList.toggle('on',this.mixer.centerLock);});
  }
  accessibleFader(control,label,read,orientation){
   const node=control.root;
