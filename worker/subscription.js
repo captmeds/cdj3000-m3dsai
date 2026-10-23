@@ -15,9 +15,9 @@ export function subscriptionSummary(row, at = now()) {
     daysUntilRenewal: renewsAt > at ? Math.ceil((renewsAt - at) / 86400) : null,
     canManage: !!row?.stripe_customer, checkedAt: at };
 }
-export async function readSubscription(env, userId) {
+export async function readSubscription(env, userId, at = now()) {
   const row = await env.DB.prepare('SELECT * FROM app_subscriptions WHERE user_id = ?').bind(userId).first();
-  return subscriptionSummary(row);
+  return subscriptionSummary(row, at);
 }
 async function stripe(env, path, { method = 'GET', params, idempotency } = {}) {
   const headers = { authorization: 'Bearer ' + env.PRODJ_STRIPE_SECRET_KEY, 'stripe-version': '2025-06-30.basil' };

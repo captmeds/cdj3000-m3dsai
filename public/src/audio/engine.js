@@ -239,7 +239,7 @@ export function writeAnalysisCache(hash,track) {try{localStorage.setItem('cdj:an
 export function recordingMimeType() {return ['audio/webm;codecs=opus','audio/mp4','audio/webm'].find(type=>globalThis.MediaRecorder?.isTypeSupported(type))||'';}
 export class MixRecorder {
   constructor(engine) {this.engine=engine;this.recorder=null;this.parts=[];this.recording=false;}
-  async start() {await this.engine.init();if(this.recording)return;this.parts=[];this.destination=this.engine.ctx.createMediaStreamDestination();this.engine.masterFormat.connect(this.destination);const mime=recordingMimeType();this.recorder=new MediaRecorder(this.destination.stream,mime?{mimeType:mime}:{});this.recorder.ondataavailable=event=>{if(event.data.size)this.parts.push(event.data);};this.recorder.start(1000);this.recording=true;}
+  async start() {if(this.engine.access?.full===false)throw Error('Recording requires full membership');await this.engine.init();if(this.recording)return;this.parts=[];this.destination=this.engine.ctx.createMediaStreamDestination();this.engine.masterFormat.connect(this.destination);const mime=recordingMimeType();this.recorder=new MediaRecorder(this.destination.stream,mime?{mimeType:mime}:{});this.recorder.ondataavailable=event=>{if(event.data.size)this.parts.push(event.data);};this.recorder.start(1000);this.recording=true;}
   stop() {if(!this.recorder||!this.recording)return Promise.resolve(null);return new Promise(resolve=>{this.recorder.onstop=()=>{this.recording=false;try{this.engine.masterFormat.disconnect(this.destination);}catch{}this.destination.stream.getTracks().forEach(track=>track.stop());resolve(new Blob(this.parts,{type:this.recorder.mimeType}));};this.recorder.stop();});}
 }
 export function encodeWav(parts,rate) {
