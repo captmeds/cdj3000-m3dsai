@@ -1,6 +1,31 @@
 # HANDOFF: PRODJ3000 / prodj3000.m3dsai.com (to Codex)
 
 
+## Hardware appearance live — v0.3.1, 2026-10-23
+
+- Both domains deployed: runtime `29ff30a6-503c-4ac4-8b39-7235534e6975`, source `6081d06`, frozen build `6081d060-mvl54kva`, PR #61. Rollback `99527d02-d3f9-48f1-bb11-196254fe4a8a` (v0.3.0); release tag `live-v101-29ff30a6`.
+- Original M3DS AI CSS restores black CDJ-3000-style player panels, silver jog rings, round CUE/PLAY buttons, coloured hot cues and DJM-A9-style mixer strips/right-side Beat FX. Four channel faders now use the existing native vertical control mode. Headphone sections move to the left. Manufacturer logos/artwork and inherited code are not added. Ownership, vendor notices, DSP, trial/membership rules, resources and billing variables preserved.
+- 309 units pass, zero skips; Auto Cue12 and Help/About6 native cases pass on the release candidate. The final frozen build additionally passes hardware chassis/fader4 and full-rig nonoverlap4 cases in native Chromium/WebKit at1440×1100 and390×844. Full-rig row height is the only public-code change after the Auto Cue/Help build. Production build and strict keep-vars dry run pass. Hosted Linux CI is separate and remains account-billing constrained; authenticated live playback and physical audio unverified.
+- Evidence: `/Users/neo/Documents/Codex/2026-10-22/remo/work/rewrite/hardware-v031-validation/`. Work isolated under `remo/work/hardware-look`, preserving concurrent work in other checkouts. No production schema migration/payment/storage activation.
+
+
+## Stripe sandbox monthly upgrade validated — 2026-10-23
+
+- Completed actual Stripe sandbox Checkout at US$3/month with an official test card, then processed real signed invoice.paid and checkout.session.completed events through an isolated localhost Worker/local D1. Both callbacks200; no paid state was manually seeded. Stripe authoritative readback: checkout paid, invoice paid/300 US cents/USD, recurring month/count1, livemode=false.
+- New non-grandfathered account was restricted before payment. After webhook, app access became paid/full with no free-session deadline. Recording, sampler/IGNITE, EFX/RMX, Performance, cloud music, headphone setup, multiplayer, MIDI and rekordbox controllers/buttons and server flags unlocked. Native recording downloaded3.024s stereo16-bit WAV,533480 bytes, RMS0.0369/peak0.0521 from a generated local test tone.
+- Sandbox cancellation webhook restored free mode and recording/tool locks. Test subscription canceled, customer deleted, price/product archived. Copied test credentials/browser profile removed; original Stripe CLI credentials untouched.
+- Production accepts only live Stripe events/prices. For this run only, checkout/webhook mode checks used a guarded localhost-only sandbox adapter plus test credentials, with310 passing Node tests. Adapter patch saved privately, then removed from repository; no runtime code/config/key/deployment change. Production-source unit rerun recorded separately alongside evidence.
+- The available CLI sandbox is a different Stripe account from the recorded live merchant. This verifies real-provider sandbox payment→webhook→unlock→working recording, not a live production charge or the production merchant's webhook delivery. Existing production accounts, billing and paid-storage policy unchanged.
+- Evidence/report/audio/screenshots: `/Users/neo/.codex/private/prodj-stripe-upgrade-1792759693/`. Test method follows official Stripe sandbox guidance. Local HTTPS harness initially needed its request client to accept the generated localhost certificate; fixed in the harness and resumed the same paid sandbox session, without submitting a second payment.
+
+## Authenticated production access validation — 2026-10-23
+
+- New disposable production account was provisioned directly with verified test-only identity; actual browser credential sign-in exercised the live v0.3.0 site. No registration/verification email, CRM contact, payment or cloud audio upload was created. No deployment/code change was needed.
+- Live restricted trial and post-trial player both passed: only two CDJs and mixer; recording and other platform controls disabled; direct MixRecorder start rejected with full-membership error;12 sampled cloud/MIDI/multiplayer/recording/Moments/preparation routes/assets returned403. Real local generated WAV produced master PCM and continued looping.
+- Trial end was advanced only for this test user. The following free session used the unchanged production1,800-second deadline, from2026-10-23 19:08:39 to19:38:39 WIB. Playback remained active through the real wall-clock window; logout/login page and cookie clearing confirmed at19:38:41 WIB (including redirect/page load). Refresh and another tab preserved the same deadline.
+- Genuine re-login issued a fresh free session with a later deadline (~29m51s remained at boot after loading); trial expiry stayed unchanged, mode stayed free, and tool/recording locks passed again. No browser page errors. This supersedes older statements that authenticated production playback/access were unverified; physical audio listening/hardware and email/Stripe delivery remain untested by this run.
+- Disposable account, all its sessions/trial/free-session rows, and local test credentials removed. Remote cleanup readback:8 users and8 grandfathered free accounts, zero remaining test records. Existing users and production policy unchanged. Evidence/report/screenshots: `/Users/neo/.codex/private/prodj-live-test-1792757159/`.
+
 ## Restricted trial and free sessions LIVE — v0.3.0, 2026-10-23
 
 This checkpoint supersedes older current-live statements below.

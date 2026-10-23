@@ -26,7 +26,7 @@ export class DeckPanel {
  topLevel(){this.closeScreens();}
  back(){if(this.screen==='PLAYLIST'&&this.playlistLevel){this.playlistLevel=0;this.cursor=0;}else if(this.screen==='UTILITY'&&this.utilityLevel>0)this.utilityLevel--;else if(this.historyMenu)this.historyMenu=false;else if(this.screenStack.length>1)this.screenStack.pop();this.render();}
  build(){
-  const d=this.deck,head=el('header','player-heading');head.append(el('strong','','DJPRO3000'),el('span','','PLAYER '+d.id));this.root.append(head);
+  const d=this.deck,head=el('header','player-heading');head.append(el('strong','','m3DS ai'),el('span','','MULTI PLAYER · CDJ-3000 · '+d.id));this.root.append(head);
   const top=el('div','player-top');this.root.append(top);
   this.sourceButton=this.button(top,'SOURCE',()=>this.openScreen('SOURCE'),'source-key');
   this.browseButton=this.button(top,'BROWSE',()=>this.openScreen('BROWSE'),'screen-key');
@@ -55,6 +55,7 @@ export class DeckPanel {
   let pointer=null,last=0;this.jog.addEventListener('pointerdown',e=>{e.preventDefault();this.jog.setPointerCapture(e.pointerId);pointer=e.pointerId;last=e.clientX;d.touchJog();});this.jog.addEventListener('pointermove',e=>{if(e.pointerId!==pointer)return;const dx=e.clientX-last;last=e.clientX;d.rotateJog(dx/(360*fitScale()));});const release=()=>{pointer=null;d.releaseJog();};this.jog.addEventListener('pointerup',release);this.jog.addEventListener('pointercancel',release);this.jog.addEventListener('wheel',e=>{e.preventDefault();d.rotateJog(e.deltaY/1800);},{passive:false});this.jog.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){d.rotateJog(e.key==='ArrowLeft'?-.01:.01);e.preventDefault();}});midiHandle(this.jog,{kind:'jog',label:'JOG',nudge:n=>d.rotateJog(n/100),press:()=>d.touchJog(),release:()=>d.releaseJog()});
   const pitch=el('div','player-pitch');body.append(pitch);this.syncButton=this.button(pitch,'BEAT SYNC',()=>this.onSync?.(d.id));this.masterButton=this.button(pitch,'MASTER',()=>this.onMaster?.(d.id),'master-key');this.keySyncButton=this.button(pitch,'KEY SYNC',()=>this.onKeySync?.(d.id));this.rangeButton=this.button(pitch,'TEMPO RANGE',()=>d.cycleTempoRange());this.masterTempoButton=this.button(pitch,'MASTER TEMPO',()=>d.setMasterTempo(!d.tempo.masterTempo));this.tempoResetButton=this.button(pitch,'TEMPO RESET',()=>d.tempoReset());this.tempoFader=createSlider({min:-1,max:1,value:0,start:14,travel:175,center:true,onInput:v=>d.setTempoSlider(v)});pitch.append(this.tempoFader.root);
   const bottom=el('div','player-options');this.root.append(bottom);this.button(bottom,'QUANTIZE',()=>d.setQuantize(!d.quantize));this.button(bottom,'SLIP',()=>d.toggleSlip());this.button(bottom,'VINYL',()=>d.toggleJogMode());this.button(bottom,'REVERSE',()=>d.toggleReverse());this.button(bottom,'TIME MODE',()=>d.toggleTimeMode());this.autoCueButton=this.button(bottom,'AUTO CUE',()=>{d.toggleAutoCue();this.note('AUTO CUE '+(d.autoCue?'ON':'OFF')+' · '+d.autoCueLevel);});this.vinylKnob=createKnob({label:'VINYL SPEED',min:0,max:4,value:d.vinylSpeedAdjust||0,onInput:v=>d.setVinylSpeedAdjust(v)});this.tensionKnob=createKnob({label:'JOG ADJUST',value:d.jogTension||.5,onInput:v=>d.setJogTension(v)});bottom.append(this.vinylKnob.root,this.tensionKnob.root);this.status=el('div','player-status');this.status.setAttribute('role','status');this.root.append(this.status);
+  this.root.append(el('div','hardware-model','m3DS ai · MULTI PLAYER     CDJ-3000'));
   this.render();
  }
  button(parent,label,fn,className=''){const b=createButton({label,className,onClick:()=>{fn();this.noteInteraction();this.render();}});parent.append(b.root);return b;}
@@ -153,7 +154,7 @@ export class DeckPanel {
   c.fillStyle='#ffbc6c';c.fillRect(20+(d.position-start)/span*920,438,2,88);
  }
 
- drawJog(){const c=this.jogCtx;if(!c)return;const d=this.deck;c.clearRect(0,0,360,360);c.fillStyle='#142d38';c.beginPath();c.arc(180,180,156,0,Math.PI*2);c.fill();c.strokeStyle='#66c9d1';c.lineWidth=4;c.beginPath();c.arc(180,180,140,-Math.PI/2,-Math.PI/2+Math.PI*2*(d.position%1));c.stroke();c.fillStyle='#f4f6fb';c.textAlign='center';c.font='bold 24px system-ui';c.fillText(d.playing?'PLAY':'READY',180,178);c.font='17px monospace';c.fillText(formatClock(d.position),180,210);c.textAlign='left';}
+ drawJog(){const c=this.jogCtx;if(!c)return;const d=this.deck;c.clearRect(0,0,360,360);c.fillStyle='#101113';c.beginPath();c.arc(180,180,156,0,Math.PI*2);c.fill();c.strokeStyle='#348fff';c.lineWidth=4;c.beginPath();c.arc(180,180,140,-Math.PI/2,-Math.PI/2+Math.PI*2*(d.position%1));c.stroke();c.fillStyle='#f4f6fb';c.textAlign='center';c.font='bold 24px system-ui';c.fillText(d.playing?'PLAY':'READY',180,178);c.font='17px monospace';c.fillText(formatClock(d.position),180,210);c.textAlign='left';}
  deleteSelectedHistory(){const entry=this.highlightedEntry();if(entry)this.deck.media.deleteHistory(entry.id);this.cursor=0;this.render();}
  deleteAllHistory(){this.deck.clearHistory();this.cursor=0;this.render();}
  tagHighlightedTrack(){const e=this.highlightedEntry();if(e)this.deck.tagTrack(e.id);this.render();}
