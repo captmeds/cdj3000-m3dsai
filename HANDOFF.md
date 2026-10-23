@@ -1,6 +1,16 @@
 # HANDOFF: PRODJ3000 / prodj3000.m3dsai.com (to Codex)
 
 
+## Restricted trial and free sessions LIVE — v0.3.0, 2026-10-23
+
+This checkpoint supersedes older current-live statements below.
+
+- Both domains live at100%: `99527d02-d3f9-48f1-bb11-196254fe4a8a`, PR #58 / source merge `c2d1735`. Frozen tested build `09db1d72-mvkvzq82`. Tag `live-v100-99527d02`. Rollback `075f1235-5ad1-47cb-9377-5cae1818d481` (v0.2.2); new tables are additive and may remain during rollback.
+- `APP_TRIAL_ENABLED=1` and existing billing/configuration retained. New accounts: once-only72-hour CDJ-3000+mixer trial, then repeatable30-minute sessions per login. Trial/free in-app recording, Moments and other platform tools are unavailable. Full tools require the existing US$3/month verified membership. All8 existing free accounts keep unlimited full access.
+- 309 units, strict dry run, final frozen-build native Chromium/WebKit six-size restricted-player cases, both-engine timed logout/re-login and full paid/legacy checks, native registration, legacy billing12 and Auto Cue12 cases pass. No hosted CI green: account billing/spending blocked jobs before any step. Details and initial fixture failure are recorded below.
+- Live both domains: health/login/register200; protected root/API302; registration accurately advertises restricted3-day trial, no card, US$3/month and repeatable30-minute sessions. Public vendor-notice bytes match source. Remote readback after deployment:8 users,8 grandfather rows,0 trial rows,0 free-session rows. No synthetic production account/payment was created. Authenticated production playback and physical audio remain unverified.
+- Migration010 applied after private recovery export. No existing user/subscription/music data changed; no Stripe catalogue change or paid-storage activation. Durable release evidence is outside Git at `/Users/neo/.codex/private/prodj-trial-rollout/evidence/`; recovery export is private alongside it.
+
 ## Restricted trial/free-session release prepared — v0.3.0, 2026-10-23
 
 - PR #58 / `feature/trial-free-sessions`. Frozen runtime source `09db1d7`, asset build `09db1d72-mvkvzq82`. Includes live v0.2.2 ownership/vendor notices and Auto Cue. User clarified that the 3-day trial is restricted to CDJ-3000 decks and mixer; recording and every other platform tool require paid membership. Existing free accounts retain unlimited full access.
