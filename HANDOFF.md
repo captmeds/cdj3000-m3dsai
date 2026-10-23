@@ -14,6 +14,8 @@ This checkpoint supersedes all older live/rewrite/notice/CI/rollback statements 
 
 ## PR #50 self-hosted Linux CI — 2026-10-23
 
+- Run39880692078 reached browser setup, then both core shards failed before any browser test because the non-login runner shell has no USER variable; chown therefore received only /workspace. Resolve the executing numeric uid/gid with id instead of relying on USER. Keep every browser file and assertion unchanged; a fresh full four-shard run is required.
+
 - The first refreshed-image dispatch39880353209 failed during runner initialization before any steps: the public tool-cache COPY had created the parent _work directory as root. The exact UnauthorizedAccessException names _work/_temp. Correct the parent ownership before registration, create it as the runner user in the canonical recipe, and verify a real non-root temporary-file write plus cached Python marker and offline Wrangler launch. This is a runner-image correction; application code, goldens and all69 browser files remain unchanged.
 
 - Reconciled main PR55/b733cec after the setup repair: retain the live v0.2.0/41f7ceac and billing-safe rollback checkpoint, plus the explicit UTF-8 public-notice route and its new passing response regression. Coverage is now86 Node files and69 browser files (routing unchanged). This task performs no deployment. All four refreshed ephemeral runners are online with the ready image and complete tool caches before the next full PR run.

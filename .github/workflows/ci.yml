@@ -138,7 +138,7 @@ jobs:
         timeout-minutes: 75
         run: |
           set -o pipefail
-          sudo mkdir -p /workspace/cdj-mobile /workspace/cdjw/fixtures && sudo chown -R $USER /workspace
+          sudo mkdir -p /workspace/cdj-mobile /workspace/cdjw/fixtures && sudo chown -R "$(id -u):$(id -g)" /workspace
           cp tests/fixtures/own-wall.png /workspace/cdjw/fixtures/
           mkdir -p artifacts
           setsid python -m http.server 8766 -d dist-static > /dev/null 2>&1 < /dev/null &
