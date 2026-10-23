@@ -8,7 +8,7 @@ const limit = 500;
 const string = value => typeof value === 'string' ? value.slice(0, 300) : '';
 const number = value => Number.isFinite(value) && value >= 0 ? value : null;
 const descriptor = row => ({
-  rowId: string(row.rowId), name: string(row.name), title: string(row.title), artist: string(row.artist),
+  rowId: string(row.rowId),fileName:string(row.fileName), name: string(row.name), title: string(row.title), artist: string(row.artist),
   bpm: number(row.bpm), key: string(row.key), keyName: string(row.keyName),
   bytes: number(row.bytes), modified: number(row.modified), preparedId: string(row.preparedId),
 });

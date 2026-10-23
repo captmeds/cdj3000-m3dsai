@@ -10,7 +10,7 @@ ART=Path(TEST_WORKSPACE)/'studio';ART.mkdir(exist_ok=True)
 tracks=[]
 for name,data in fixture_tracks._files():
  f=ART/name;f.write_bytes(base64.b64decode(data));os.utime(f,(1700000000,1700000000));tracks.append(f)
-MIDI="""(()=>{const input={name:'Studio test controller',id:'test-in',state:'connected',onmidimessage:null};const access=new EventTarget();access.inputs=new Map([['test',input]]);access.outputs=new Map();Object.defineProperty(navigator,'requestMIDIAccess',{configurable:true,value:async()=>access});window.testMidi=data=>input.onmidimessage?.({data:new Uint8Array(data),timeStamp:performance.now()});window.testMidiInput=input;})();"""
+MIDI="""(()=>{window.testMidiPorts=[];Object.defineProperty(navigator,'requestMIDIAccess',{configurable:true,value:async()=>{const input={name:'Studio test controller',id:'test-in',state:'connected',onmidimessage:null};const access=new EventTarget();access.inputs=new Map([['test',input]]);access.outputs=new Map();window.testMidiPorts.push(input);window.testMidiInput=input;window.testMidi=data=>input.onmidimessage?.({data:new Uint8Array(data),timeStamp:performance.now()});return access;}});})();"""
 SIZES=[(390,844),(430,932),(844,390),(820,1180),(1180,820),(1440,900)]
 with sync_playwright() as p:
  for name in os.environ.get('BROWSERS','chromium webkit').split():
@@ -28,7 +28,7 @@ with sync_playwright() as p:
    def button(text):return g.get_by_role('button',name=text,exact=True)
    press('[data-control=studio]');dialog=g.get_by_role('dialog',name='Studio setup and recovery');assert dialog.locator('.studio-card').count()==8
    r=dialog.bounding_box();assert r['x']>=0 and r['y']>=0 and r['x']+r['width']<=w+1 and r['y']+r['height']<=h+1
-   press(button('CONTROLLERS'));press(button('CONNECT MIDI'));press(button('START GUIDED MAPPING'))
+   press(button('CONTROLLERS'));press(button('CONNECT MIDI'));assert g.evaluate('testMidiPorts.length>=2&&testMidiPorts.slice(0,-1).every(p=>p.onmidimessage===null)');press(button('START GUIDED MAPPING'))
    for i in range(4):g.evaluate('i=>{testMidi([0x90,i,127]);testMidi([0x80,i,0]);}',i);g.wait_for_timeout(60)
    for n in [20,21,22]:g.evaluate('n=>{testMidi([0xb0,n,20]);testMidi([0xb0,n,40]);testMidi([0xb0,n,60]);}',n);g.wait_for_timeout(60)
    assert 'All seven' in dialog.inner_text();assert g.evaluate('Object.keys(__cdj.midiMapMode.learn.devices["Studio test controller"]).length')==7
@@ -37,6 +37,8 @@ with sync_playwright() as p:
     g.evaluate("async ([id,name,data])=>{const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));await __cdj.loadFile(id,new File([bytes],name,{type:'audio/wav',lastModified:1700000000000}));}",['A' if i==0 else 'B',path.name,base64.b64encode(path.read_bytes()).decode()])
    g.wait_for_function('__cdj.rig.decks.every(d=>d.loaded)');g.evaluate("__cdj.rig.deckA.seek(12.5);__cdj.rig.deckA.cues.set(0,12.5);__cdj.rig.deckB.seek(7);__cdj.rig.mixer.setCrossfader(0)")
    g.evaluate("()=>{testMidi([0x90,0,127]);testMidi([0x80,0,0]);}");g.wait_for_timeout(200);assert g.evaluate('__cdj.rig.deckA.playing');g.evaluate('__cdj.rig.deckA.pause();__cdj.rig.deckA.seek(12.5)')
+   g.evaluate("""()=>{const v=__cdj.performanceView,s=v.captureSet();s.settings.query='air';s.settings.sort='Title';s.settings.fxPads[0]={name:'Recovered Verb',type:'REVERB',beat:50,amount:.23,target:'B',mode:'latch'};s.settings.momentBrand={dj:'Recovered DJ',title:'My session',color:'Amber'};s.queue=s.catalog.map(r=>r.rowId).reverse();v.restoreSet(s);}""")
+   expected=g.evaluate('__cdj.performanceView.session.snapshot()')
    press('[data-control=studio]');press(button('RECOVERY'));press(button('SAVE CHECKPOINT'));g.wait_for_function('document.querySelector(".studio-message").textContent.includes("Checkpoint saved")')
    with g.expect_download() as dl:press(button('EXPORT SESSION'))
    payload=json.loads(Path(dl.value.path()).read_text());assert len(payload['decks'])==2 and payload['decks'][0]['performance']['slots'][0]['at']==12.5;assert 'planes' not in json.dumps(payload);assert not any('playing' in d for d in payload['decks'])
@@ -44,6 +46,10 @@ with sync_playwright() as p:
    g.get_by_label('Reconnect original music',exact=True).set_input_files([str(x) for x in tracks]);press(button('RESTORE SESSION'));g.wait_for_function('document.querySelector(".studio-message").textContent.includes("Session restored")',timeout=60000)
    assert g.evaluate('__cdj.rig.decks.every(d=>d.loaded&&!d.playing)&&Math.abs(__cdj.rig.deckA.position-12.5)<.01&&__cdj.rig.deckA.cues.at(0)===12.5')
    assert g.evaluate('Object.keys(__cdj.midiMapMode.learn.devices["Studio test controller"]).length')==7
+   restored=g.evaluate('__cdj.performanceView.session.snapshot()');assert restored['queue']==expected['queue'];assert restored['settings']['query']=='air'
+   assert g.get_by_label('FX pad 1 name',exact=True).input_value()=='Recovered Verb';assert g.get_by_label('FX pad 1 effect',exact=True).input_value()=='REVERB';assert g.get_by_label('DJ name',exact=True).input_value()=='Recovered DJ'
+   # Recalling again uses already connected files and cannot create duplicate identities.
+   before=g.evaluate('__cdj.performanceView.session.catalog.length');g.evaluate('async()=>{const checkpoint=__cdj.studio.capture();await __cdj.studio.restore(checkpoint);}');assert g.evaluate('__cdj.performanceView.session.catalog.length')==before
    press(button('CLOSE'));g.evaluate('__cdj.performanceView.show()');g.wait_for_timeout(200);press('[data-control=booth-focus]');assert g.locator('.performance-view.booth-focus').is_visible()
    if w in [390,1440]:
     g.evaluate('__cdj.performanceView.hide();__cdj.rig.decks.forEach(d=>d.play())');press('[data-control=record-full-mix]');press(button('START MIX RECORDING'));g.wait_for_timeout(2400);press(button('STOP MIX RECORDING'));g.wait_for_function('__cdj.samplerRack.recorder.take?.status==="complete"');assert g.evaluate('__cdj.samplerRack.recorder.take.tracklist.length')==2

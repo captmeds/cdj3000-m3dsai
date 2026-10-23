@@ -221,7 +221,7 @@ export function createMpPanel({ engine, rig, ensureAudio, button, deckRoots = ()
       list.append(li);
     }
     const mine = c.myDeck();
-    for (const id of ['A', 'B']) { const b = q(`claim${id}`); const taken = c.people.find((p) => p.deck === id && p.uid !== c.me); b.disabled = c.state!=='open'||Boolean(taken) || mine === id; b.textContent = taken ? `${DECK_NAME[id]}: ${taken.name}` : (mine === id ? `${DECK_NAME[id]} (yours)` : `CLAIM ${DECK_NAME[id]}`); }
+    for (const id of ['A', 'B']) { const b = q(`claim${id}`); const taken = c.people.find((p) => p.deck === id && p.uid !== c.me); b.disabled = c.state!=='open'||!c.me||!c.people.some(p=>p.uid===c.me)||Boolean(taken) || mine === id; b.textContent = taken ? `${DECK_NAME[id]}: ${taken.name}` : (mine === id ? `${DECK_NAME[id]} (yours)` : `CLAIM ${DECK_NAME[id]}`); }
   }
 
   function open() {

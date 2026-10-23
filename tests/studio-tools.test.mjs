@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {tapBpm,gridOffsetAt,matchRecoveryFile,deckCheckpoint} from '../public/src/core/studio-session.js';
+import {tapBpm,gridOffsetAt,matchRecoveryFile,deckCheckpoint,validateStudioSession} from '../public/src/core/studio-session.js';
 import {MixTracklist,cleanTracklist,tracklistText} from '../public/src/core/mix-tracklist.js';
 import {Rig} from '../public/src/core/rig.js';
 import {MpClient} from '../public/src/core/mp.js';
@@ -13,3 +13,5 @@ test('B2B disconnect clears ownership, rejects stale socket messages and permits
 test('checkpoints preserve small negative detected grid offsets and exclude playback/audio',()=>{const rig=new Rig();rig.deckA.loadTrack({name:'test',duration:60,bpm:128});rig.deckA.grid.offset=-.002;const c=deckCheckpoint(rig.deckA,{name:'test.wav',size:100,lastModified:9});assert.equal(c.offset,-.002);assert.equal(c.duration,60);assert.equal('playing' in c,false);assert.equal('pcm' in c,false);});
 
 test('late background timers do not disconnect a room after an acknowledged ping',()=>{let now=0;const c=new MpClient('ABCDEF',{url:'ws://local',WebSocketImpl:WS,now:()=>now}),ws=c.open();ws.open();now=10;ws.onmessage({data:JSON.stringify({t:'pong',sent:0})});now=60000;c.ping();assert.equal(ws.readyState,1);assert.equal(c.awaitingPing,true);now=65000;ws.onmessage({data:JSON.stringify({t:'pong',sent:60000})});now=120000;c.ping();assert.equal(ws.readyState,1);now=145000;c.ping();assert.equal(ws.readyState,3);c.close();});
+
+test('checkpoint size cap counts UTF8 bytes rather than characters',()=>{const rig=new Rig();const value={format:'m3ds-studio-session',version:1,savedAt:new Date().toISOString(),decks:[],preset:{},extra:'😀'.repeat(800000)};assert.throws(()=>validateStudioSession(value),/3 MB/);});

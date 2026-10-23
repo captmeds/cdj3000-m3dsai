@@ -4,25 +4,27 @@ No production users, email, payment or external accounts. Local forced socket lo
 from browser_support import CHROME,TEST_WORKSPACE
 from playwright.sync_api import sync_playwright
 from pathlib import Path
-import os,json,re,subprocess,tempfile,time,secrets,hashlib,ssl,urllib.request,signal
+import os,json,re,subprocess,tempfile,time,secrets,hashlib,ssl,urllib.request,signal,shutil
 import fixture_tracks
 ROOT=Path(__file__).resolve().parent.parent
 STATE=Path(tempfile.mkdtemp(prefix='studio-b2b-',dir=TEST_WORKSPACE));BASE='https://localhost:8837'
-cfg=json.loads((ROOT/'.wrangler/original-booth.json').read_text());cfg['assets']['directory']=str(ROOT/os.environ.get('STUDIO_ASSETS','public'));cfg.pop('triggers',None);cfg.pop('routes',None);cfg['vars']={'APP_BILLING_ENABLED':'1','APP_TRIAL_ENABLED':'1'}
-config=ROOT/'.wrangler/studio-local.json';config.write_text(json.dumps(cfg));exe='/Users/neo/.npm/_npx/0367877225b26254/node_modules/.bin/wrangler'
+cfg=json.loads(re.sub(r'^\s*//.*$','',(ROOT/'wrangler.jsonc').read_text(),flags=re.M));cfg.pop('build',None);cfg['main']=str(ROOT/cfg['main']);cfg['assets']['directory']=str(ROOT/os.environ.get('STUDIO_ASSETS','dist'));cfg.pop('triggers',None);cfg.pop('routes',None);cfg['vars']={'APP_BILLING_ENABLED':'1','APP_TRIAL_ENABLED':'1'}
+config=STATE/'studio-local.json';config.write_text(json.dumps(cfg))
+pinned=Path('/Users/neo/.npm/_npx/0367877225b26254/node_modules/.bin/wrangler')
+exe=[os.environ['WRANGLER_BIN']] if os.environ.get('WRANGLER_BIN') else [str(pinned)] if pinned.exists() else [shutil.which('npx') or 'npx','--yes','wrangler@4.86.0']
 queries=[]
 for name in ['schema.sql','migrate-003.sql','migrate-004.sql','migrate-005.sql','migrate-006.sql','migrate-007.sql','migrate-008.sql','migrate-009.sql','migrate-010.sql']:queries.append((ROOT/name).read_text())
 users=[]
 for uid in ['studio-host','studio-guest']:
  token=secrets.token_hex(32);digest=hashlib.sha256(token.encode()).hexdigest();users.append((uid,token));queries.append(f"INSERT INTO users(id,email,full_name,phone,pw_hash,pw_salt,pw_iter,email_verified_at) VALUES('{uid}','{uid}@example.invalid','{uid}','+62800000000','fixture','fixture',100000,CURRENT_TIMESTAMP); INSERT INTO sessions(id_hash,user_id,expires_at) VALUES('{digest}','{uid}',{int(time.time())+7200}); INSERT INTO app_free_accounts(user_id) VALUES('{uid}');")
-seed=STATE/'fixture.sql';seed.write_text('\n'.join(queries));r=subprocess.run([exe,'d1','execute','cdj3000-users','-c',str(config),'--local','--persist-to',str(STATE),'--file',str(seed),'--yes'],cwd=ROOT,capture_output=True,text=True);assert r.returncode==0,(r.stdout+r.stderr)[-2000:];seed.unlink()
-log=open(STATE/'worker.log','w');server=subprocess.Popen([exe,'dev','-c',str(config),'--local','--local-protocol','https','--port','8837','--inspector-port','0','--persist-to',str(STATE)],cwd=ROOT,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+seed=STATE/'fixture.sql';seed.write_text('\n'.join(queries));r=subprocess.run([*exe,'d1','execute','cdj3000-users','-c',str(config),'--local','--persist-to',str(STATE),'--file',str(seed),'--yes'],cwd=ROOT,capture_output=True,text=True);assert r.returncode==0,(r.stdout+r.stderr)[-2000:];seed.unlink()
+log=open(STATE/'worker.log','w');server=subprocess.Popen([*exe,'dev','-c',str(config),'--local','--local-protocol','https','--port','8837','--inspector-port','0','--persist-to',str(STATE)],cwd=ROOT,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
 def wait(page,expression,timeout=30000):
  end=time.monotonic()+timeout/1000
  while time.monotonic()<end:
   if page.evaluate('() => Boolean('+expression+')'):return
   page.wait_for_timeout(100)
- raise AssertionError('Timed out: '+expression)
+ raise AssertionError('Timed out: '+expression+' '+str(page.evaluate('()=>({state:__cdj.mpPanel.client?.state,me:__cdj.mpPanel.client?.me,error:__cdj.mpPanel.client?.error,people:__cdj.mpPanel.client?.people,button:document.querySelector("[data-mp=claimB]")?.outerHTML})')))
 try:
  for i in range(80):
   try:
@@ -35,7 +37,12 @@ try:
    for uid,token in users:
     c=b.new_context(viewport={'width':1440,'height':1000},ignore_https_errors=True,bypass_csp=True);c.add_cookies([{'name':'__Host-m3sess','value':token,'url':BASE+'/','secure':True,'httpOnly':True,'sameSite':'Lax'}]);contexts.append(c);g=c.new_page();g.on('pageerror',lambda e:errors.append(str(e)));g.goto(BASE);wait(g,'window.__cdj?.studio');fixture_tracks.load(g);pages.append(g)
    h,g=pages
-   def press(page,sel):page.locator(sel).click(delay=120)
+   def press(page,sel):
+    loc=page.locator(sel);loc.wait_for(state='visible');loc.scroll_into_view_if_needed()
+    from playwright.sync_api import expect
+    expect(loc).to_be_enabled();r=loc.bounding_box();x=r['x']+r['width']/2;y=r['y']+r['height']/2
+    assert loc.evaluate('(n,[x,y])=>n.contains(document.elementFromPoint(x,y))',[x,y]),sel
+    page.mouse.move(x,y);page.mouse.down();page.wait_for_timeout(120);page.mouse.up()
    press(h,'#mp-toggle');press(h,'[data-mp=create]');wait(h,'__cdj.mpPanel.client?.state==="open"');press(h,'[data-mp=claimA]');wait(h,'__cdj.mpPanel.client.myDeck()==="A"');code=h.evaluate('__cdj.mpPanel.client.code')
    press(g,'#mp-toggle');g.locator('[data-mp=joincode]').fill(code);press(g,'[data-mp=join]');wait(g,'__cdj.mpPanel.client?.state==="open"');press(g,'[data-mp=claimB]');wait(g,'__cdj.mpPanel.client.myDeck()==="B"');wait(h,'__cdj.mpPanel.client.people.length===2')
    assert g.locator('[data-mp=claimA]').is_disabled();assert g.locator('.deck.mp-locked').count()==1

@@ -46,7 +46,7 @@ with sync_playwright() as p:
             def find(query):
                 open_library();page.get_by_label('Search performance tracks',exact=True).fill(query)
             def slider(label, key, steps=1):
-                close_library();loc=page.get_by_label(label,exact=True);loc.scroll_into_view_if_needed();loc.focus()
+                close_library();loc=page.locator(".performance-view").get_by_label(label,exact=True);loc.scroll_into_view_if_needed();loc.focus()
                 for _ in range(steps): loc.press(key)
                 page.wait_for_timeout(100)
             page.goto(APP_URL);page.wait_for_function('window.__cdj?.performanceView && window.__cdj?.samplerRack?.recorder')
