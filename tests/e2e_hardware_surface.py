@@ -5,7 +5,7 @@ from pathlib import Path
 with sync_playwright() as p:
  for name in ['chromium','webkit']:
   b=p.chromium.launch(executable_path=CHROME) if name=='chromium' else p.webkit.launch()
-  for w,h in [(1440,1100),(390,844)]:
+  for w,h in [(390,844),(430,932),(844,390),(820,1180),(1180,820),(1440,900)]:
    c=b.new_context(viewport={'width':w,'height':h},has_touch=w<600);g=c.new_page();errors=[];g.on('pageerror',lambda e:errors.append(str(e)))
    g.goto(APP_URL);g.wait_for_function('window.__cdj?.samplerRack');g.wait_for_timeout(700)
    assert g.get_by_role('button',name='ALL',exact=True).get_attribute('data-view')=='all'
@@ -37,12 +37,12 @@ with sync_playwright() as p:
       assert abs(g.evaluate(f'__cdj.rig.mixer.channels[{i}].fader')-1)<.01
       r=f.bounding_box();g.mouse.move(r['x']+r['width']/2,r['y']+r['height']*.2);g.mouse.down();g.mouse.move(r['x']+r['width']/2,r['y']+r['height']*.7,steps=8);g.mouse.up()
       assert g.evaluate(f'__cdj.rig.mixer.channels[{i}].fader')<.9
-     settings=panel.locator('[data-control=mixer-settings]');settings.click()
+     settings=panel.locator('[data-control=mixer-settings]');settings.tap() if w<600 else settings.click(delay=120)
      dialog=g.get_by_role('dialog',name='DJM-A9 settings');dialog.wait_for(state='visible')
      assert dialog.locator('.mixer-utility-items select').count()>0
      r=dialog.bounding_box();assert r['x']>=0 and r['y']>=0 and r['x']+r['width']<=w+1 and r['y']+r['height']<=h+1,r
      g.get_by_role('button',name='EXIT UTILITY',exact=True).click();assert not dialog.is_visible()
-     settings.click();g.keyboard.press('Escape');assert not dialog.is_visible()
+     settings.tap() if w<600 else settings.click(delay=120);g.keyboard.press('Escape');assert not dialog.is_visible()
      cross=panel.locator('.cross-fader');cross.focus();g.keyboard.press('Home');g.wait_for_timeout(40);assert g.evaluate('__cdj.rig.mixer.crossfader')<-.99
      g.keyboard.press('End');g.wait_for_timeout(40);assert g.evaluate('__cdj.rig.mixer.crossfader')>.99
      cap=cross.locator('.slider-cap').bounding_box();rail=cross.bounding_box()
