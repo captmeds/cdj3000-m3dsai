@@ -128,3 +128,5 @@
 .mixer .hardware-cross .mixer-select{max-width:30%;font-size:9px}
 .mixer .hardware-phones>h3{display:none}
 .mixer .hardware-phones>.mixer-section{justify-content:center}
+/* Reserve the full mixer height in the all-gear arrangement. */
+.stage:not(.single-view){grid-template-rows:710px 1710px 500px}
