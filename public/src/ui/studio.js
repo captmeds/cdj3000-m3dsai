@@ -11,7 +11,7 @@ function download(value,name,type='application/json'){const url=URL.createObject
 export function createStudio(app,rack){
  let opened=null,selected=null,files=[],saving=false,lastSaved='',learnStep=-1,controllerDevice='';
  const capture=()=>validateStudioSession({format:'m3ds-studio-session',version:1,savedAt:new Date().toISOString(),preset:rack.presets.capture('Studio checkpoint'),decks:app.rig.decks.map(d=>deckCheckpoint(d,app.deckFiles.get(d.id))).filter(Boolean),set:app.performanceView.session.snapshot()});
- const save=async()=>{if(saving)throw Error('A checkpoint is already saving.');saving=true;try{const data=capture();await rack.audio.store.put({id:STUDIO_SESSION_KEY,session:data});lastSaved=data.savedAt;return data;}finally{saving=false;}};
+ const save=async()=>{if(saving)throw Error('A checkpoint is already saving.');saving=true;try{const data=capture();await rack.audio.store.put({id:STUDIO_SESSION_KEY,session:data});lastSaved=data.savedAt;if(app.studio)app.studio.lastError='';button.textContent='STUDIO';button.dataset.saveState='saved';return data;}finally{saving=false;}};
  const restore=async value=>{
   const data=validateStudioSession(value);if(rack.recorder.active||rack.recorder.stopping||app.mixRecorder.recording)throw Error('Stop recording before restoring a session.');if(app.mpPanel.client)throw Error('Leave the B2B room before restoring a local session.');
   const prep=new PreparationLibrary();await prep.open();const plan=[];
@@ -75,6 +75,6 @@ export function createStudio(app,rack){
   box.addEventListener('close',()=>{clearInterval(refreshTimer);app.controllerLearning=null;learnStep=-1;opened=null;selected=null;files=[];message=null;box.remove();},{once:true});document.body.append(box);box.showModal();await show(tab);close.focus();
  }
  const button=el('button','STUDIO');button.type='button';button.dataset.control='studio';button.title='First mix, session recovery, controller setup and performance checks';button.addEventListener('click',()=>open().catch(e=>rack.status(e.message)));document.querySelector('.view-switch').append(button);
- setInterval(()=>{if(!opened&&!saving&&app.rig.decks.some(d=>d.loaded))save().catch(e=>{app.studio.lastError=e.message;});},15000);
+ setInterval(()=>{if(!opened&&!saving&&app.rig.decks.some(d=>d.loaded))save().catch(e=>{app.studio.lastError=e.message;button.textContent='STUDIO · SAVE FAILED';button.dataset.saveState='error';button.title='Checkpoint could not be saved: '+e.message;});},15000);
  app.studio={open,capture,save,restore,get lastSaved(){return lastSaved;},lastError:''};return app.studio;
 }

@@ -17,7 +17,7 @@ Scope follows the eight improvements authorized by the owner on 2026-10-24 WIB. 
 
 Checkpoints contain references and metadata, not music or PCM. Reconnect original files by exact name/size/modification date, or use matching prepared audio still cached in this browser. Presets that reference local sampler audio require the corresponding sampler project/bank to be present. No music is uploaded. Imported sessions are validated before recall; missing files prevent recall. A decode/changed-duration failure during recall leaves playback stopped and reports the error. Restore never restarts a deck or sampler.
 
-Automatic checkpoints run at most every 15 seconds and pause while STUDIO is open. Browser eviction or unavailable local storage can prevent saving; export a checkpoint and keep original audio/project files. The application exposes checkpoint failures in its studio state; manual save reports failures in the dialog.
+Automatic checkpoints run at most every 15 seconds and pause while STUDIO is open. Browser eviction or unavailable local storage can prevent saving; export a checkpoint and keep original audio/project files. Autosave failures mark the STUDIO button; manual save reports failures in the dialog. A successful checkpoint clears the error indicator.
 
 Tracklist times describe sustained playing decks routed to the master according to the mixer model, with a one-second debounce. They are not acoustic song recognition or proof of an audible transition. Cue-only decks are excluded. Review the text before publishing. Existing recordings without a tracklist remain recoverable.
 
