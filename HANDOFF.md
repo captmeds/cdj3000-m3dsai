@@ -1,5 +1,11 @@
 # HANDOFF: PRODJ3000 / prodj3000.m3dsai.com (to Codex)
 
+## Enlarged studio pairs — 2026-10-24 WIB
+
+- Full studio above 760px scales FX/RMX from 900px to 1798px each and PADS/IGNITE from 1080px to 1798px each. Both lower pairs now fill the top booth's 3626px width including the 30px central gap; proportional artwork, grid heights and hit targets scale together. Phone stacking and individual views unchanged. Mixer live-meter fix from PR #68 retained.
+- Source and frozen-package geometry checked in Chromium/WebKit at 390/820/1180/1440px. Packaged scrolling/native controls checked separately. The old scroll test's desktop single-column expectation was updated to paired-row nonoverlap/edges; its original failed run is retained in evidence. No assertions skipped. Build and strict keep-vars dry run pass.
+- Release evidence: `remo/work/rewrite/enlarge-studio/`. Pre-release runtime/rollback: `b063c82e-8bd3-479b-8645-1a1483769414`. No audio/vendor/billing/resource changes.
+
 ## Mixer live meter repair — 2026-10-24 WIB
 
 - Restored mixer now reads actual engine `channelMeters` and stereo `masterMeter` RMS instead of obsolete channel/master `signal` fields. Both master ladders update independently. Visual -60..0 dBFS scaling, invalid/silent input dark, suspended context clears meters. Audio graph/gains and Beat FX LCD unchanged.

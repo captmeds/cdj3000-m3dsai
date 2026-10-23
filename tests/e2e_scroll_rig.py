@@ -51,9 +51,17 @@ with sync_playwright() as p:
     assert a['width']>w*.7 and a['bottom']<=b['top'] and b['bottom']<=m['top'],boxes
    else:
     assert abs(a['top']-m['top'])<1 and abs(b['top']-m['top'])<1 and a['width']>w*.28,boxes
-   previous=m
-   for key in ['efx','rmx','djs','ignite']:
-    box=boxes[key];assert box['top']>=previous['bottom']-1 and abs(box['x']+box['width']/2-m['x']-m['width']/2)<1,(key,boxes);previous=box
+   if w<=760:
+    previous=m
+    for key in ['efx','rmx','djs','ignite']:
+     box=boxes[key];assert box['top']>=previous['bottom']-1 and abs(box['x']+box['width']/2-m['x']-m['width']/2)<1,(key,boxes);previous=box
+   else:
+    previous_bottom=max(a['bottom'],m['bottom'],b['bottom'])
+    for left,right in [('efx','rmx'),('djs','ignite')]:
+     l,r=boxes[left],boxes[right]
+     assert l['top']>=previous_bottom-1 and abs(l['top']-r['top'])<1 and l['right']<r['left'],boxes
+     assert abs(l['left']-a['left'])<1 and abs(r['right']-b['right'])<1,boxes
+     previous_bottom=max(l['bottom'],r['bottom'])
    # Genuine WAV loading reuses the existing dock and public deck path.
    press(g.locator('#performance-toggle'),True);g.get_by_label('Add performance tracks',exact=True).set_input_files(str(FIX))
    toggle=g.get_by_label('Toggle performance library',exact=True)
