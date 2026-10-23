@@ -3,7 +3,7 @@
 import { MomentRing } from './moment-ring.js';
 export class MomentCapture {
   constructor(app) { this.app = app; this.seconds = 0; this.history = []; this.pending = null; this.serial = 0; this.generation = 0; this.error = ''; this.epoch = 0; app.samplerRack?.patch.watchPower?.(() => { if (app.samplerRack.patch.poweredOff) { this.disconnect(); this.attempted = false; } }); }
-  get enabled() { return !!this.app.engine.ready && !!this.app.engine.audioRequested && !this.app.samplerRack?.patch.poweredOff; }
+  get enabled() { return this.app.engine.access?.full !== false && !!this.app.engine.ready && !!this.app.engine.audioRequested && !this.app.samplerRack?.patch.poweredOff; }
   get ready() { return this.enabled && !!this.node && this.ctx?.state === 'running'; }
   tick() {
     const ctx = this.app.engine.ctx;
@@ -19,6 +19,7 @@ export class MomentCapture {
     }
   }
   async start() {
+    if(this.app.engine.access?.full===false){this.error='Recording requires full membership';return;}
     this.starting = true; this.attempted = true; const ctx = this.ctx, generation = this.generation; this.startGeneration = generation;
     try {
       if (!ctx.audioWorklet || typeof AudioWorkletNode !== 'function') throw Error('Rolling capture is unavailable in this browser.');

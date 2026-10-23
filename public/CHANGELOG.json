@@ -15,6 +15,34 @@
     },
     {
       "date": "2026-10-23",
+      "version": "0.3.0",
+      "title": "CDJ + mixer trial and repeatable free sessions",
+      "changed": [
+        "New accounts can try CDJ-3000 decks and mixer for 3 days without a card. Recording and all other platform tools require full membership.",
+        "After the trial, unpaid accounts get 30 minutes per sign-in. Refreshes and tabs share the same deadline; session expiry stops playback and signs out.",
+        "US$3 per month unlocks full platform membership. Existing free accounts retain unlimited full access. Paid music storage remains separate and disabled."
+      ]
+    },
+    {
+      "date": "2026-10-23",
+      "version": "0.2.2",
+      "title": "Visible application ownership and library licences",
+      "changed": [
+        "Footer, About and account pages clearly identify original application code as proprietary to M3DS AI, with all rights reserved.",
+        "Separate third-party library copyrights and licences remain available to users.",
+        "Verified the exact FLAC package and added complete MIT, BSD, codec-parser LGPL and puff notices with pinned source references."
+      ]
+    },
+    {
+      "date": "2026-10-23",
+      "version": "0.2.1",
+      "title": "Auto Cue activation feedback",
+      "changed": [
+        "Auto Cue displays its enabled light, accessible pressed state, state/level tooltip and ON/OFF status confirmation."
+      ]
+    },
+    {
+      "date": "2026-10-23",
       "version": "0.2.0",
       "title": "Independent decks, mixer, audio engine and interface",
       "changed": [
@@ -126,7 +154,7 @@
       "title": "TRACKS list no longer hidden; About text",
       "changed": [
         "The TRACKS list now opens above the bottom toolbar and support footer, so its header, close button, tracks and load buttons are visible and clickable.",
-        "HELP > About reads: A Meds product. © 2026 m3dsai.com. All rights reserved."
+        "HELP > About reads: A Meds product. \u00a9 2026 m3dsai.com. All rights reserved."
       ]
     },
     {
@@ -260,7 +288,7 @@
       "title": "Original hot cue and memory-bank models",
       "changed": [
         "Replaced the hot cue and memory-bank implementation from manufacturer control descriptions and 864 recorded public states.",
-        "Preserved A–H cues/loops, memory call/delete, bank persistence and cue colours; remaining third-party attribution is retained."
+        "Preserved A\u2013H cues/loops, memory call/delete, bank persistence and cue colours; remaining third-party attribution is retained."
       ]
     },
     {
@@ -314,7 +342,7 @@
       ],
       "changed": [
         "Clean-room transport implementation validated against 2,135 black-box golden entries; zero-duration ticks and zero-tempo scratch release remain finite.",
-        "The full DJS sampler build and the remaining S4–S7 rewrites continue separately. Existing MIT attribution is retained."
+        "The full DJS sampler build and the remaining S4\u2013S7 rewrites continue separately. Existing MIT attribution is retained."
       ]
     },
     {
@@ -414,7 +442,7 @@
       "title": "Product updates opt-in",
       "changed": [
         "Sign-up has an optional, unticked box to get DJPRO3000 product updates and news.",
-        "New Account page (next to Sign out, and in HELP › About) to subscribe or unsubscribe anytime. Existing accounts are not subscribed."
+        "New Account page (next to Sign out, and in HELP \u203a About) to subscribe or unsubscribe anytime. Existing accounts are not subscribed."
       ]
     },
     {
@@ -462,7 +490,7 @@
       "version": "0.0.63",
       "title": "DJPRO3000 is now under the M3DS AI licence",
       "added": [
-        "Terms of use at /terms, linked from HELP › About."
+        "Terms of use at /terms, linked from HELP \u203a About."
       ],
       "changed": [
         "DJPRO3000 is now licensed under M3DS AI's proprietary licence: all rights reserved, and commercial use needs a paid written licence (contact meds@m3dsai.com). The open-source notices for third-party parts and for the original Dinkum code are in Third-party notices."
@@ -493,7 +521,7 @@
         "New wallpaper: Deck Society, the owner's logo centred on a near-black background, with sizes for desktop, 4K screens and phones held upright."
       ],
       "changed": [
-        "Deck Society is now the default wallpaper for new users and anyone who hasn't picked one. A wallpaper you already chose is kept, and Astronaut DJ, Club Crowd, None and Upload your own are still in HELP › Wallpaper."
+        "Deck Society is now the default wallpaper for new users and anyone who hasn't picked one. A wallpaper you already chose is kept, and Astronaut DJ, Club Crowd, None and Upload your own are still in HELP \u203a Wallpaper."
       ]
     },
     {
@@ -524,11 +552,11 @@
       "version": "0.0.57",
       "title": "DJM-A9: MIDI clock, Multi I/O, Bluetooth and LAN made active",
       "added": [
-        "MIDI clock (DJM-A9 p.57–58): AUDIO › DJM-A9 I/O sends timing clock (24 per beat) at the master BPM to the MIDI output you choose; the mixer's MIDI START/STOP button sends Start/Stop on it.",
+        "MIDI clock (DJM-A9 p.57\u201358): AUDIO \u203a DJM-A9 I/O sends timing clock (24 per beat) at the master BPM to the MIDI output you choose; the mixer's MIDI START/STOP button sends Start/Stop on it.",
         "External MIDI clock in: the Beat FX BPM can follow a clock from a chosen MIDI input.",
-        "Multi I/O made audible (p.42–45): SEND goes to an audio output you choose (e.g. a USB interface to an FX unit) and RETURN comes back from an input you choose, unprocessed (no echo cancellation, noise suppression or auto gain). SEND CH, SEND LEVEL, INSERT and the auto-off rules work as on the mixer. Input permission is asked only when RETURN is first turned on.",
+        "Multi I/O made audible (p.42\u201345): SEND goes to an audio output you choose (e.g. a USB interface to an FX unit) and RETURN comes back from an input you choose, unprocessed (no echo cancellation, noise suppression or auto gain). SEND CH, SEND LEVEL, INSERT and the auto-off rules work as on the mixer. Input permission is asked only when RETURN is first turned on.",
         "Bluetooth (p.59): a Bluetooth (or any) audio input plays on channels whose INPUT SELECTOR is on BLUETOOTH; Bluetooth outputs are listed for MASTER/HEADPHONES.",
-        "Wi-Fi/LAN (p.60–73): the mixer's screen and the I/O panel show the live link status (connected devices, player numbers, relay)."
+        "Wi-Fi/LAN (p.60\u201373): the mixer's screen and the I/O panel show the live link status (connected devices, player numbers, relay)."
       ],
       "changed": [
         "Limits: pairing happens in the operating system's Bluetooth settings; there is no real Wi-Fi/LAN or Ethernet PRO DJ LINK in a browser; Safari cannot pick output devices or use Web MIDI, so SEND and MIDI clock are disabled there."
@@ -541,7 +569,7 @@
       "title": "MENU press/hold, PRO DJ LINK and MIDI in UTILITY",
       "added": [
         "MENU works like the CDJ-3000: a short press opens the recently played list (HISTORY), press and hold for about 1 second opens UTILITY, and MENU closes UTILITY from any level. Works with mouse, touch and a mapped MIDI note (holding the note counts as holding the button).",
-        "UTILITY › PRO DJ LINK › PLAYER No. (AUTO/1–6) is now the number the player uses on the browser link; a clash with another linked player is shown in the link status.",
+        "UTILITY \u203a PRO DJ LINK \u203a PLAYER No. (AUTO/1\u20136) is now the number the player uses on the browser link; a clash with another linked player is shown in the link status.",
         "DUPLICATION now also copies the settings to linked players in other tabs and on your other devices; a player that is playing refuses, as on the unit.",
         "MIDI CHANNEL now also sets the channel the classic MIDI mapping listens on for that deck, as well as the channel the player's MIDI output sends on.",
         "New UTILITY rows: LINK (BROWSER) OFF/TABS/MY DEVICES, and MIDI MAP (EXTRA) to turn MIDI MAP on from the deck."
@@ -556,13 +584,13 @@
       "version": "0.0.55",
       "title": "DJPRO3000: new name, disclaimer, notices, WhatsApp number required",
       "added": [
-        "HELP › About: who makes DJPRO3000, the trademark disclaimer, and links to Third-party notices, Licence, Privacy and Terms.",
+        "HELP \u203a About: who makes DJPRO3000, the trademark disclaimer, and links to Third-party notices, Licence, Privacy and Terms.",
         "THIRD-PARTY-NOTICES.md listing mediabunny (MPL-2.0, shipped unmodified), mpg123-decoder (bundles LGPL-2.1 mpg123), flac-decoder (licence to be confirmed) and audiobox (MIT)."
       ],
       "changed": [
         "The app is now called DJPRO3000 everywhere you see it: page title, header, sign-in, sign-up and verify pages, emails, app install name and footer.",
         "Footer and About now carry the full disclaimer: CDJ, DJM and rekordbox are trademarks of AlphaTheta Corporation (Pioneer DJ). DJPRO3000 is an independent M3DS AI product and is not affiliated with, endorsed or sponsored by them.",
-        "HELP › CDJ-3000 Manual and DJM-A9 Manual now open the official AlphaTheta download pages; the PDFs are no longer hosted here.",
+        "HELP \u203a CDJ-3000 Manual and DJM-A9 Manual now open the official AlphaTheta download pages; the PDFs are no longer hosted here.",
         "A WhatsApp number is now required for every account. Accounts without one are taken to a page to add it before the app opens (you can still sign out). No codes are sent by WhatsApp; verification and password resets stay on email."
       ]
     },
@@ -638,8 +666,8 @@
       "version": "0.0.49",
       "title": "Mix recording setup",
       "added": [
-        "● REC opens a setup dialog first: MP3 (320/256/192 kbps) or WAV (16/24-bit, 44.1/48 kHz), and a file name (default cdj3000-mix-date-time in WIB).",
-        "Chrome/Edge: Choose save location… writes the recording straight to that file while you record, so a long WAV does not fill memory.",
+        "\u25cf REC opens a setup dialog first: MP3 (320/256/192 kbps) or WAV (16/24-bit, 44.1/48 kHz), and a file name (default cdj3000-mix-date-time in WIB).",
+        "Chrome/Edge: Choose save location\u2026 writes the recording straight to that file while you record, so a long WAV does not fill memory.",
         "Safari/Firefox: the dialog says the file will download to your Downloads folder when you stop.",
         "MP3 is encoded on the device in the background (open-source MIT encoder, nothing is uploaded). Your last choices are remembered."
       ],
@@ -654,7 +682,7 @@
       "title": "Wallpaper picker",
       "added": [
         "A wallpaper behind the decks and mixer, darkened so the controls stay readable; a smaller picture loads on phones.",
-        "HELP › Wallpaper opens a picker: None, Astronaut DJ (default), Club Crowd, or upload your own picture.",
+        "HELP \u203a Wallpaper opens a picker: None, Astronaut DJ (default), Club Crowd, or upload your own picture.",
         "Your own picture is resized and kept only in this browser on this device; it is never uploaded.",
         "DIM slider to make the wallpaper darker or lighter. Your choice is remembered."
       ],

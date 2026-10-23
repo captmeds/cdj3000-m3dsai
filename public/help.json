@@ -4,6 +4,15 @@
     "intro": "Welcome! Here's everything you need to start mixing in a minute or two.",
     "sections": [
       {
+        "id": "membership",
+        "heading": "Trial, free sessions and membership",
+        "body": [
+          "New accounts get a 3-day trial of CDJ-3000 decks and mixer only. Recording, Mix Moments, samplers, external effects, preparation, cloud and other tools are disabled during the trial and free sessions. No card is required.",
+          "After the trial, sign in for repeatable 30-minute free sessions, or subscribe for US$3 per month for full platform access. The countdown does not reset on refresh or in another tab. Playback stops and you are signed out when the free session ends; sign in again for another 30 minutes.",
+          "Existing accounts with unlimited free access keep that access. Membership does not activate paid music storage."
+        ]
+      },
+      {
         "id": "performance-view",
         "heading": "Performance view",
         "body": [
@@ -495,6 +504,15 @@
     "title": "Cara pakai M3DS CDJ3000 kamu",
     "intro": "Selamat datang! Ini semua yang kamu perlukan untuk mulai nge-mix dalam satu-dua menit.",
     "sections": [
+      {
+        "id": "membership",
+        "heading": "Uji coba, sesi gratis, dan keanggotaan",
+        "body": [
+          "Akun baru mendapat uji coba 3 hari untuk deck CDJ-3000 dan mixer saja. Perekaman, Mix Moments, sampler, efek eksternal, persiapan trek, cloud, dan alat lain dinonaktifkan selama uji coba dan sesi gratis. Tidak memerlukan kartu pembayaran.",
+          "Setelah uji coba, masuk untuk sesi gratis 30 menit yang dapat diulang, atau berlangganan US$3 per bulan untuk akses platform lengkap. Memuat ulang halaman atau membuka tab lain tidak mengatur ulang waktu. Pemutaran berhenti dan akun keluar saat sesi gratis berakhir; masuk lagi untuk 30 menit berikutnya.",
+          "Akun lama dengan akses gratis tanpa batas tetap memiliki akses tersebut. Keanggotaan tidak mengaktifkan penyimpanan musik berbayar."
+        ]
+      },
       {
         "id": "performance-view",
         "heading": "Tampilan Performance",

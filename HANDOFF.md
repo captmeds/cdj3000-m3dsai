@@ -1,5 +1,41 @@
 # HANDOFF: PRODJ3000 / prodj3000.m3dsai.com (to Codex)
 
+
+## Restricted trial and free sessions LIVE — v0.3.0, 2026-10-23
+
+This checkpoint supersedes older current-live statements below.
+
+- Both domains live at100%: `99527d02-d3f9-48f1-bb11-196254fe4a8a`, PR #58 / source merge `c2d1735`. Frozen tested build `09db1d72-mvkvzq82`. Tag `live-v100-99527d02`. Rollback `075f1235-5ad1-47cb-9377-5cae1818d481` (v0.2.2); new tables are additive and may remain during rollback.
+- `APP_TRIAL_ENABLED=1` and existing billing/configuration retained. New accounts: once-only72-hour CDJ-3000+mixer trial, then repeatable30-minute sessions per login. Trial/free in-app recording, Moments and other platform tools are unavailable. Full tools require the existing US$3/month verified membership. All8 existing free accounts keep unlimited full access.
+- 309 units, strict dry run, final frozen-build native Chromium/WebKit six-size restricted-player cases, both-engine timed logout/re-login and full paid/legacy checks, native registration, legacy billing12 and Auto Cue12 cases pass. No hosted CI green: account billing/spending blocked jobs before any step. Details and initial fixture failure are recorded below.
+- Live both domains: health/login/register200; protected root/API302; registration accurately advertises restricted3-day trial, no card, US$3/month and repeatable30-minute sessions. Public vendor-notice bytes match source. Remote readback after deployment:8 users,8 grandfather rows,0 trial rows,0 free-session rows. No synthetic production account/payment was created. Authenticated production playback and physical audio remain unverified.
+- Migration010 applied after private recovery export. No existing user/subscription/music data changed; no Stripe catalogue change or paid-storage activation. Durable release evidence is outside Git at `/Users/neo/.codex/private/prodj-trial-rollout/evidence/`; recovery export is private alongside it.
+
+## Restricted trial/free-session release prepared — v0.3.0, 2026-10-23
+
+- PR #58 / `feature/trial-free-sessions`. Frozen runtime source `09db1d7`, asset build `09db1d72-mvkvzq82`. Includes live v0.2.2 ownership/vendor notices and Auto Cue. User clarified that the 3-day trial is restricted to CDJ-3000 decks and mixer; recording and every other platform tool require paid membership. Existing free accounts retain unlimited full access.
+- 309 Node tests, production build, strict keep-vars dry run pass. Native Chromium/WebKit six-size restricted-player matrix passes actual WAV/master PCM, mixer access and absent recording/optional modules; timed logout, genuine credential re-login, and paid/legacy full tools pass in both engines. Native-form signup starts a restricted 72-hour trial without checkout. Legacy billing12 and Auto Cue12 native size cases pass. One final WebKit expiry fixture initially expired during CLI setup; fixed to use the D1 clock and rerun successfully, without relaxing the deadline assertion.
+- Production read-only count:8 accounts /8 existing free accounts /0 active memberships. Private D1 recovery export saved outside Git; additive `migrate-010.sql` applied successfully. No existing user, free entitlement, subscription or music row changed. No real payment submitted and paid storage remains disabled. Flag `APP_TRIAL_ENABLED=1` is ready for Worker deployment.
+- Current live before rollout: `075f1235-5ad1-47cb-9377-5cae1818d481` (v0.2.2); retain as rollback. Deployment not yet performed at this checkpoint. Hosted CI run39946603448 had zero started steps because account payments/spending limits blocked jobs; local evidence is separate. Physical audio and authenticated production playback remain unverified.
+
+## Ownership and vendor notices live — v0.2.2, 2026-10-23
+
+This checkpoint supersedes older current-live statements below.
+
+- Live runtime `075f1235-5ad1-47cb-9377-5cae1818d481` at 100% on both domains. Source `3af6a08f72ac296c9e836fd323a562b6e3e51c65`, frozen build `3af6a08f-mvkv0axr`, PR #57. Rollback `a00297a8-9d9e-4d11-8b31-93810430736e` (v0.2.1); preserves the Auto Cue release. Release tag: `live-v99-075f1235`.
+- Footer, About and account pages identify original application code as proprietary M3DS AI code. Vendor rights remain separate. No blanket 100% ownership claim or legal title certification. Existing proprietary LICENSE bytes unchanged.
+- Exact FLAC bundle provenance verified; full MIT, BSD, LGPL/GPL and zlib component notices now published. The pending licence placeholder is resolved. Decoder/DSP bytes unchanged.
+- 303 unit entries pass with zero skips; 24 native Chromium/WebKit cases pass (About/Help 6, accessibility 6, Auto Cue 12). Production build and dry run pass. Provenance audit: 220 public files, three allowed vendor bundles, zero unexpected blobs or complete-function matches. Hosted Linux CI remains billing-blocked; physical hardware and authenticated live playback unverified.
+- Live health checks pass on both domains. Live login displays the ownership statement; public FLAC licence bytes match the source. Evidence: `work/rewrite/ownership-v022-*` and `ownership-live-status.txt` in the remo workspace.
+- Existing membership billing/configuration preserved, no payment or migration performed; paid storage stays disabled. Work isolated under `remo/work/ownership-release` because the shared checkout is used by another task.
+
+## Auto Cue feedback live — v0.2.1, 2026-10-23
+
+- Live both domains: Cloudflare `a00297a8-9d9e-4d11-8b31-93810430736e`, source PR #56 / merge `00cb0c2`. Frozen tested asset build `b733cec6-mvkusq1f`. Rollback `41f7ceac-830a-48a1-acbf-676be7c9cee3` (v0.2.0). Tag `live-v98-a00297a8`.
+- Auto Cue now displays model-driven enabled light, accessible pressed state, state/level tooltip and ON/OFF confirmation. Model MEMORY cue seek was already functional. No saved memory cue still selects track start. Unreleased ownership changes remain on their original branches, excluded from this deployment.
+- 303 Node tests, production build, strict keep-vars dry run, and all 12 native Chromium/WebKit cases across six sizes pass on the frozen production build. Native touch/mouse/Enter activation, memory seek and OFF position preservation verified. Both public domains independently return health/login200 and protected app302. The version.json endpoint is also auth-protected (302); live v0.2.1 is confirmed by Cloudflare deployment metadata, not anonymous asset reads. Authenticated production playback and physical audio unverified; hosted CI is separate.
+- Existing bindings/vars/secrets and billing configuration preserved; no migration or resource change.
+
 ## Live independent rewrite — v0.2.0, 2026-10-23
 
 This checkpoint supersedes all older live/rewrite/notice/CI/rollback statements below.
