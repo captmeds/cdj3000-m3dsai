@@ -2,7 +2,7 @@
 // Portions (c) Dinkum, MIT, see THIRD-PARTY-NOTICES.md.
 // Other parts Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 // Only the visual layout is historical; all controls drive the rewritten model.
-import {el,createButton,createKnob,createSlider} from './controls.js';
+import {el,createButton,createKnob,createSlider,setText} from './controls.js';
 import {INPUT_SOURCES,CROSSFADER_ASSIGN,CROSSFADER_CURVES,FADER_CURVES,EQ_CURVES,SEND_CHANNELS,INSERT_SOURCES} from '../core/mixer.js';
 import {BEAT_FX_TYPES} from '../core/fx.js';
 const FX_SCREEN_W=500,FX_SCREEN_H=408;
