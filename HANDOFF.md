@@ -1,5 +1,13 @@
 # HANDOFF: PRODJ3000 / prodj3000.m3dsai.com (to Codex)
 
+## Smart set planner LIVE — v0.5.0, 2026-10-24 WIB
+
+- Both domains at 100% runtime `8b153e45-2d31-42c4-81db-4e2bca6a194a`; frozen build `afe861e1-mvlh4b1e`, product source `afe861e`, PR #66. Release tag `live-v106-8b153e45`. Rollback v0.4.0 / `6494de37-c700-470a-9a2b-021237841471` is in `ROLLBACK_VERSION.txt`. No vendor/DSP/engine/Worker/schema/billing changes.
+- PLAN SET is inside the Performance track browser. Reference: deck, collection track or last in Up Next. Tempo tolerance, compatible keys, optional half/double BPM, energy direction, scored reasons and unknown/low-confidence warnings. Explicit queue/dismiss/preview; planning overrides and mix-in/out position capture. Sampled energy is a level/density proxy; four-beat phrase windows are grid estimates or manual markers, not structural phrase detection. No automatic playback, deck edits or queue reordering.
+- Notes, bounded analysis and controls survive local set recall and Studio checkpoints. Draft edits survive completion and late/cancelled results cannot commit. Worker finish bookkeeping is scoped to its owner. Planner/energy modules are minified on the regular render/analysis path. Formula, assumptions and usage in `docs/smart-set-planner.md`.
+- All 328 units and 60 final-package native Chromium/WebKit cases pass. Seven-size planner14, live PCM/draft/cancel4, set preparation4, library preview4, preparation12, Studio12, Performance4, cold6. Final 239-asset manifest, complete logs and receipt in `work/rewrite/planner-v050/final/`. Source development checks and corrected fixtures remain separate and are not counted as final package evidence. No assertions waived.
+- Strict keep-vars dry run/deploy pass. Both domains health/login/notices200 and unsigned app302; notices match UTF8 frozen bytes. Hosted CI is blocked before steps by account payment/spending limits, not green. Physical hardware and authenticated production playback unverified. Preserve the frozen dist, rollback and licensed notices; check current remote/live state before the next release. No required product implementation remains for this request.
+
 ## Studio upgrade LIVE — v0.4.0, 2026-10-24 WIB
 
 - Both domains at 100% runtime `6494de37-c700-470a-9a2b-021237841471`; frozen build `10b4dd32-mvlc28sw` / product source `10b4dd3`,PR #65. Rollback v0.3.4 / `e55844e8-acb6-4589-8555-7abacce32e83` is recorded in `ROLLBACK_VERSION.txt`. Release tag `live-v105-6494de37`; verify remote before the next release.

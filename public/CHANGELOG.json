@@ -3,6 +3,22 @@
   "entries": [
     {
       "date": "2026-10-24",
+      "version": "0.5.0",
+      "title": "Explainable smart set planning",
+      "added": [
+        "PLAN SET ranks your local collection using tempo, compatible keys, energy direction and blend phrase timing.",
+        "Choose a deck, track or the last item in Up Next; set tempo tolerance, key filtering and optional half/double BPM interpretation.",
+        "Analyse local files without changing playback. Review sampled energy estimates and add your own BPM, key, energy and mix-in/out notes.",
+        "Recommendations explain their scores and missing data. Queue, dismiss, preview and edit suggestions yourself; nothing starts or reorders automatically.",
+        "Planner notes, analysis and preferences persist with the local set and Studio checkpoints."
+      ],
+      "changed": [
+        "Four-beat bar timings are explicitly grid estimates unless you supply markers; they do not claim to detect song sections.",
+        "Late or cancelled analysis results cannot overwrite saved notes or an in-progress edit."
+      ]
+    },
+    {
+      "date": "2026-10-24",
       "version": "0.4.0",
       "title": "Studio setup, session recovery and B2B resilience",
       "added": [

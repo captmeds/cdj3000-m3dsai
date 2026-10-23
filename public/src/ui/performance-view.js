@@ -9,6 +9,7 @@ import { keyLabel } from '../core/track-analysis.js';
 import { SetSession, filterSet } from './set-session.js';
 import { createMixMoments } from './mix-moments.js';
 import { PerformanceFxBank, cleanFxPads } from './performance-fx.js';
+import { createSetPlanner } from './set-planner.js';
 import { NudgeHold, phaseReading, cuePadState } from './performance-tools.js';
 const make = (tag, className = '', text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
 const clock = seconds => { const n = Math.max(0, Math.floor(seconds || 0)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; };
@@ -29,6 +30,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
   let storage;
   try { storage = localStorage; } catch { /* private browsing can refuse storage */ }
   const session = new SetSession(storage), connectedIds = new Set();
+  let analysisEpoch=0;const plannerAnalyser=new PreparationLibrary();
   const preparations = new PreparationLibrary(); let preparedReady = false, preparedRefreshing = false;
   const fileIdentity = (file,label='') => {
     if (!fileIds.has(file)) {
@@ -288,6 +290,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
   const libraryContent = make('div', 'perf-library-content'); libraryContent.id = 'perf-library-content';
   const tools = make('div', 'perf-set-tools');
   const tracksTab = action('TRACKS', () => changeTab('tracks'));
+  const planTab=action('PLAN SET',()=>changeTab('plan'));planTab.setAttribute('aria-label','Open smart set planner');
   const queueTab = action('UP NEXT · 0', () => changeTab('queue')); queueTab.setAttribute('aria-label', 'Show Up Next queue');
   const filters = make('details', 'perf-set-filters'); filters.append(make('summary', '', 'FILTERS'));
   const filterFields = make('div', 'perf-filter-fields');
@@ -305,7 +308,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
   const keyFilter = selectFilter('Set key', keys), sortFilter = selectFilter('Sort set tracks', ['Added', 'Title', 'BPM', 'Key'].map(value => [value, value]));
   filterFields.append(action('RESET FILTERS', () => { search.value = minBpm.value = maxBpm.value = keyFilter.value = ''; sortFilter.value = 'Added'; updateFilters(); }));
   filterFields.append(action('DONE', () => { filters.open = false; filters.querySelector('summary').focus(); }));
-  filters.append(filterFields); tools.append(tracksTab, queueTab, filters);
+  filters.append(filterFields); tools.append(tracksTab, queueTab, planTab, filters);
   const previewScrub = make('label', 'perf-preview-scrub'); previewScrub.hidden = true;
   const previewTime = make('span', '', 'CUE PREVIEW'), previewCanvas = make('canvas'); previewCanvas.setAttribute('aria-hidden', 'true');
   const scrub = make('input'); scrub.type = 'range'; scrub.min = 0; scrub.step = .1; scrub.setAttribute('aria-label', 'Headphone preview position');
@@ -317,14 +320,14 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
   let compact = matchMedia('(max-width:1000px), (max-height:600px)').matches;
   const dockSetting = () => compact ? 'dockCompact' : 'dockWide';
   let libraryOpen = session.settings[dockSetting()] ?? !compact;
-  function changeTab(tab) { session.update({ tab }); filters.open = false; librarySignature = ''; renderLibrary(); }
+  function changeTab(tab) { if(tab!=='plan')planner.stop();session.update({ tab }); filters.open = false; librarySignature = ''; renderLibrary(); }
   function updateFilters() {
     session.update({ query: search.value, min: minBpm.value, max: maxBpm.value, key: keyFilter.value, sort: sortFilter.value });
     librarySignature = ''; renderLibrary();
   }
   for (const input of [search, minBpm, maxBpm, keyFilter, sortFilter]) input.addEventListener('input', updateFilters);
   function setLibraryOpen(open) {
-    libraryOpen = !!open; libraryContent.hidden = !libraryOpen;
+    libraryOpen = !!open;if(!libraryOpen)planner.stop(); libraryContent.hidden = !libraryOpen;
     workspace.hidden = compact && libraryOpen;
     if (workspace.hidden) { releaseAll(); moments.leave(); }
     root.classList.toggle('perf-library-open', libraryOpen); root.classList.toggle('perf-compact', compact);
@@ -374,6 +377,9 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
   const meta = item => `${item.title || item.name || 'Untitled'}${item.artist ? ' · ' + item.artist : ''}`;
   const fileFor = item => item.file || (item.record ? preparations.file(item.record) : item.sourceDeck ? app.touchPreview.fileFor(app.rig.deck(item.sourceDeck), item) : null);
   const available = item => !!(item.file || item.record || item.sourceDeck);
+  const planner=createSetPlanner({session,getDeck:plannerDeck,available,analyse:async item=>{const epoch=++analysisEpoch;const file=await fileFor(item);if(epoch!==analysisEpoch)throw Error('Planning analysis cancelled.');if(!file)throw Error('Reconnect the original audio first.');return plannerAnalyser.analyse(file);},cancelAnalysis:()=>{analysisEpoch++;plannerAnalyser.cancel();},onChange:()=>{librarySignature='';renderLibrary();},onPreview:audition,previewAllowed:()=>!cold()});
+  libraryContent.insertBefore(planner.root,list);
+  function plannerDeck(id){const deck=app.rig.deck(id);if(!deck?.loaded)return null;const file=app.deckFiles.get(id),rowId=deck.track.performanceEntryId||deck.track.preparedTrackId||(file?fileIdentity(file,deck.track.name):null);const row=entries().find(r=>r.rowId===rowId);if(!row)return null;return {...row,bpm:deck.grid.bpm,key:deck.track.key||row.key,duration:deck.track.duration,offset:deck.grid.offset,position:deck.position,effectiveBpm:deck.bpm,pitchWarning:Math.abs(deck.tempo.keyShift)>.01||!deck.tempo.masterTempo&&Math.abs(deck.rate-1)>.001};}
   const entries = () => {
     const out = [...new Map(files.map(file => {
       const rowId = fileIdentity(file);
@@ -385,7 +391,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
       const loaded = deck.loadedEntry?.id === entry.id ? deck.track : null;
       if (file && loaded?.preparedTrackId) fileIds.set(file, loaded.preparedTrackId);
       const rowId = file ? fileIdentity(file,entry.name) : loaded?.preparedTrackId || `${deck.id}:${entry.id}`;
-      const tags = loaded ? { bpm: loaded.gridDetected ? loaded.bpm : null, key: loaded.key, keyName: loaded.keyName } : {};
+      const tags = loaded ? { bpm: loaded.gridDetected ? loaded.bpm : null, key: loaded.key, keyName: loaded.keyName,duration:loaded.duration,offset:loaded.gridOffset||0,tempoConfidence:loaded.gridConfidence,keyConfidence:loaded.keyConfidence } : {};
       if (seen.has(rowId)) { Object.assign(out.find(row => row.rowId === rowId), tags); continue; }
       seen.add(rowId); out.push({ ...entry, ...tags, rowId,fileName:file?.name||'', sourceDeck: deck.id, bytes: file?.size, modified: file?.lastModified });
     }
@@ -398,6 +404,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
       if (existing) Object.assign(existing, row); else { out.push(row); seen.add(rowId); }
     }
     for (const recalled of session.catalog) if (!seen.has(recalled.rowId)) out.push({ ...recalled });
+    const remembered=new Map(session.catalog.map(r=>[r.rowId,r]));for(const row of out){const saved=remembered.get(row.rowId);if(saved){row.plan=saved.plan;row.planningAnalysis=saved.planningAnalysis;}}
     return out;
   };
   async function load(item, id) {
@@ -439,11 +446,12 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
     finally { loading = false; librarySignature = ''; renderLibrary(); }
   }
   function renderLibrary() {
-    const rows = entries(), queued = session.settings.tab === 'queue';
-    const signature = JSON.stringify([session.settings, session.queue, loading, cold(), rows.map(row => [row.rowId, meta(row), row.bpm, row.key, available(row), row.record?.performance]), app.rig.decks.map(deck => deck.track?.performanceEntryId)]);
+    const rows = entries(), queued = session.settings.tab === 'queue',planned=session.settings.tab==='plan';
+    const signature = JSON.stringify([session.settings, session.queue, loading, cold(), rows.map(row => [row.rowId, meta(row), row.bpm, row.key, available(row), row.record?.performance,row.plan,row.planningAnalysis,row.energy,row.duration,row.offset]), app.rig.decks.map(deck => deck.track?.performanceEntryId)]);
     text(count, `${rows.length} track${rows.length === 1 ? '' : 's'}`);
-    text(queueTab, `UP NEXT · ${session.queue.length}`); tracksTab.setAttribute('aria-pressed', String(!queued)); queueTab.setAttribute('aria-pressed', String(queued));
-    filters.hidden = queued;
+    text(queueTab, `UP NEXT · ${session.queue.length}`); tracksTab.setAttribute('aria-pressed', String(!queued&&!planned));planTab.setAttribute('aria-pressed',String(planned));planner.root.hidden=!planned;list.hidden=planned; queueTab.setAttribute('aria-pressed', String(queued));
+    filters.hidden = queued||planned;
+    if(planned){if(signature!==librarySignature){session.remember(rows);librarySignature=signature;}planner.render(rows);return;}
     if (signature === librarySignature) return; librarySignature = signature;
     session.remember(rows);
     if (session.warning) say(session.warning);
@@ -510,7 +518,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
     resize(); renderLibrary(); render(performance.now(), true);
   }
   function hide() {
-    if (!opened) return; moments.leave(); releaseAll(); preview.stop('', true); opened = false; root.hidden = true; stage.inert = false; stage.removeAttribute('aria-hidden');
+    if (!opened) return;planner.stop(); moments.leave(); releaseAll(); preview.stop('', true); opened = false; root.hidden = true; stage.inert = false; stage.removeAttribute('aria-hidden');
     sources.open = false; filters.open = false; session.update({ view: 'rig' });
     document.body.classList.remove('performance-browsing');
     document.body.classList.remove('performance-active'); toggle.setAttribute('aria-pressed', 'false'); app.mobile.show('all'); markView(null);
@@ -638,9 +646,9 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
   function updateHeld() {
     for (const nudge of nudges.values()) nudge.tick();
   }
-  function prepareRestore(){preview.stop('',true);moments.leave();releaseAll();}
+  function prepareRestore(){planner.stop();preview.stop('',true);moments.leave();releaseAll();}
   function restoreSet(value,reconnected=[],bindings=[]){
-    preview.stop('',true);moments.leave();session.restore(value);fileIds=new WeakMap();connectedIds.clear();files=[...new Set([...files,...reconnected])];
+    planner.reset();preview.stop('',true);moments.leave();session.restore(value);fileIds=new WeakMap();connectedIds.clear();files=[...new Set([...files,...reconnected])];
     for(const {file,rowId} of bindings)if(file&&rowId){fileIds.set(file,rowId);connectedIds.add(rowId);}
     cleanFxPads(session.settings.fxPads).forEach((next,i)=>{const {pad,editor}=bankPads[i];Object.assign(pad,next);for(const [label,value] of Object.entries({name:pad.name,effect:pad.type,target:pad.target,mode:pad.mode,amount:pad.amount})){editor.querySelector(`[aria-label="FX pad ${i+1} ${label}"]`).value=value;}const beat=editor.querySelector('select[aria-label$="beat / size"]');beat.replaceChildren(...BEAT_FX_BEATS[pad.type].map(v=>new Option(String(v),String(v))));beat.value=String(pad.beat);});
     moments.setBrand(session.settings.momentBrand);
