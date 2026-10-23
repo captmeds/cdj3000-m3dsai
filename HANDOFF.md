@@ -1,5 +1,17 @@
 # HANDOFF: PRODJ3000 / prodj3000.m3dsai.com (to Codex)
 
+
+## Ownership and vendor notices live — v0.2.2, 2026-10-23
+
+This checkpoint supersedes older current-live statements below.
+
+- Live runtime `075f1235-5ad1-47cb-9377-5cae1818d481` at 100% on both domains. Source `3af6a08f72ac296c9e836fd323a562b6e3e51c65`, frozen build `3af6a08f-mvkv0axr`, PR #57. Rollback `a00297a8-9d9e-4d11-8b31-93810430736e` (v0.2.1); preserves the Auto Cue release. Release tag: `live-v99-075f1235`.
+- Footer, About and account pages identify original application code as proprietary M3DS AI code. Vendor rights remain separate. No blanket 100% ownership claim or legal title certification. Existing proprietary LICENSE bytes unchanged.
+- Exact FLAC bundle provenance verified; full MIT, BSD, LGPL/GPL and zlib component notices now published. The pending licence placeholder is resolved. Decoder/DSP bytes unchanged.
+- 303 unit entries pass with zero skips; 24 native Chromium/WebKit cases pass (About/Help 6, accessibility 6, Auto Cue 12). Production build and dry run pass. Provenance audit: 220 public files, three allowed vendor bundles, zero unexpected blobs or complete-function matches. Hosted Linux CI remains billing-blocked; physical hardware and authenticated live playback unverified.
+- Live health checks pass on both domains. Live login displays the ownership statement; public FLAC licence bytes match the source. Evidence: `work/rewrite/ownership-v022-*` and `ownership-live-status.txt` in the remo workspace.
+- Existing membership billing/configuration preserved, no payment or migration performed; paid storage stays disabled. Work isolated under `remo/work/ownership-release` because the shared checkout is used by another task.
+
 ## Auto Cue feedback live — v0.2.1, 2026-10-23
 
 - Live both domains: Cloudflare `a00297a8-9d9e-4d11-8b31-93810430736e`, source PR #56 / merge `00cb0c2`. Frozen tested asset build `b733cec6-mvkusq1f`. Rollback `41f7ceac-830a-48a1-acbf-676be7c9cee3` (v0.2.0). Tag `live-v98-a00297a8`.

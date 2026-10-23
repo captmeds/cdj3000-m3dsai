@@ -11,19 +11,24 @@ hooks.deregister();
 
 test('public notice uses UTF-8 without changing its bytes or other asset responses', async () => {
   const notice = readFileSync(new URL('../public/THIRD-PARTY-NOTICES.md', import.meta.url), 'utf8');
+  const legalFiles = new Map([['/THIRD-PARTY-NOTICES.md', notice], ['/vendor/flac-decoder-0.2.11/LICENSES.txt', readFileSync(new URL('../public/vendor/flac-decoder-0.2.11/LICENSES.txt', import.meta.url), 'utf8')]]);
   const requests = [];
   const env = { ASSETS: { fetch: async request => {
     requests.push([new URL(request.url).pathname, request.method]);
-    return new Response(request.method === 'HEAD' ? null : notice, { headers: { 'content-type': 'text/markdown', 'cache-control': 'public, max-age=0, must-revalidate' } });
+    return new Response(request.method === 'HEAD' ? null : (legalFiles.get(new URL(request.url).pathname) ?? 'ordinary asset'), { headers: { 'content-type': 'text/markdown', 'cache-control': 'public, max-age=0, must-revalidate' } });
   } } };
-  for (const method of ['GET', 'HEAD']) {
-    const response = await worker.fetch(new Request('https://prodj3000.m3dsai.com/THIRD-PARTY-NOTICES.md', { method }), env, {});
+  for (const [path, text] of legalFiles) for (const method of ['GET', 'HEAD']) {
+    const response = await worker.fetch(new Request('https://prodj3000.m3dsai.com' + path, { method }), env, {});
     assert.equal(response.status, 200);
     assert.equal(response.headers.get('content-type'), 'text/plain; charset=utf-8');
     assert.equal(response.headers.get('cache-control'), 'public, max-age=0, must-revalidate');
-    assert.equal(await response.text(), method === 'HEAD' ? '' : notice);
+    assert.equal(await response.text(), method === 'HEAD' ? '' : text);
   }
   const ordinary = await worker.fetch(new Request('https://prodj3000.m3dsai.com/favicon.svg'), env, {});
   assert.equal(ordinary.headers.get('content-type'), 'text/markdown', 'other public assets pass through unchanged');
-  assert.deepEqual(requests, [['/THIRD-PARTY-NOTICES.md', 'GET'], ['/THIRD-PARTY-NOTICES.md', 'HEAD'], ['/favicon.svg', 'GET']]);
+  assert.equal(await ordinary.text(), 'ordinary asset');
+  const login = await worker.fetch(new Request('https://prodj3000.m3dsai.com/auth/login'), env, {});
+  assert.equal(login.status, 200);
+  assert.ok((await login.text()).includes('© 2026 M3DS AI. All rights reserved. Proprietary application code.'));
+  assert.deepEqual(requests, [...legalFiles.keys()].flatMap(path => [[path, 'GET'], [path, 'HEAD']]).concat([['/favicon.svg', 'GET']]));
 });
