@@ -2,6 +2,16 @@
   "title": "PRODJ3000 changelog",
   "entries": [
     {
+      "date": "2026-10-24",
+      "version": "0.3.4",
+      "title": "Hardware skins for PADS and IGNITE",
+      "changed": [
+        "PADS uses an original DJS-1000-inspired black chassis, recessed display, illuminated RGB pads, silver transport buttons and sequencer keys.",
+        "IGNITE uses an original RMX-IGNITE-inspired chassis, ridged knobs, sampler pads and model-driven lever indicators.",
+        "Existing controls, audio, touch pages, MIDI mapping and full-studio layout are preserved."
+      ]
+    },
+    {
       "date": "2026-10-23",
       "version": "0.3.3",
       "title": "Mixer settings and full studio navigation",
