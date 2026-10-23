@@ -1,6 +1,14 @@
 # HANDOFF: PRODJ3000 / prodj3000.m3dsai.com (to Codex)
 
 
+## Hardware appearance live — v0.3.1, 2026-10-23
+
+- Both domains deployed: runtime `29ff30a6-503c-4ac4-8b39-7235534e6975`, source `6081d06`, frozen build `6081d060-mvl54kva`, PR #61. Rollback `99527d02-d3f9-48f1-bb11-196254fe4a8a` (v0.3.0); release tag `live-v101-29ff30a6`.
+- Original M3DS AI CSS restores black CDJ-3000-style player panels, silver jog rings, round CUE/PLAY buttons, coloured hot cues and DJM-A9-style mixer strips/right-side Beat FX. Four channel faders now use the existing native vertical control mode. Headphone sections move to the left. Manufacturer logos/artwork and inherited code are not added. Ownership, vendor notices, DSP, trial/membership rules, resources and billing variables preserved.
+- 309 units pass, zero skips; Auto Cue12 and Help/About6 native cases pass on the release candidate. The final frozen build additionally passes hardware chassis/fader4 and full-rig nonoverlap4 cases in native Chromium/WebKit at1440×1100 and390×844. Full-rig row height is the only public-code change after the Auto Cue/Help build. Production build and strict keep-vars dry run pass. Hosted Linux CI is separate and remains account-billing constrained; authenticated live playback and physical audio unverified.
+- Evidence: `/Users/neo/Documents/Codex/2026-10-22/remo/work/rewrite/hardware-v031-validation/`. Work isolated under `remo/work/hardware-look`, preserving concurrent work in other checkouts. No production schema migration/payment/storage activation.
+
+
 ## Stripe sandbox monthly upgrade validated — 2026-10-23
 
 - Completed actual Stripe sandbox Checkout at US$3/month with an official test card, then processed real signed invoice.paid and checkout.session.completed events through an isolated localhost Worker/local D1. Both callbacks200; no paid state was manually seeded. Stripe authoritative readback: checkout paid, invoice paid/300 US cents/USD, recurring month/count1, livemode=false.
