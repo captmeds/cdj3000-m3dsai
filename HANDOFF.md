@@ -1,6 +1,14 @@
 # HANDOFF: PRODJ3000 / prodj3000.m3dsai.com (to Codex)
 
 
+## Authenticated production access validation — 2026-10-23
+
+- New disposable production account was provisioned directly with verified test-only identity; actual browser credential sign-in exercised the live v0.3.0 site. No registration/verification email, CRM contact, payment or cloud audio upload was created. No deployment/code change was needed.
+- Live restricted trial and post-trial player both passed: only two CDJs and mixer; recording and other platform controls disabled; direct MixRecorder start rejected with full-membership error;12 sampled cloud/MIDI/multiplayer/recording/Moments/preparation routes/assets returned403. Real local generated WAV produced master PCM and continued looping.
+- Trial end was advanced only for this test user. The following free session used the unchanged production1,800-second deadline, from2026-10-23 19:08:39 to19:38:39 WIB. Playback remained active through the real wall-clock window; logout/login page and cookie clearing confirmed at19:38:41 WIB (including redirect/page load). Refresh and another tab preserved the same deadline.
+- Genuine re-login issued a fresh free session with a later deadline (~29m51s remained at boot after loading); trial expiry stayed unchanged, mode stayed free, and tool/recording locks passed again. No browser page errors. This supersedes older statements that authenticated production playback/access were unverified; physical audio listening/hardware and email/Stripe delivery remain untested by this run.
+- Disposable account, all its sessions/trial/free-session rows, and local test credentials removed. Remote cleanup readback:8 users and8 grandfathered free accounts, zero remaining test records. Existing users and production policy unchanged. Evidence/report/screenshots: `/Users/neo/.codex/private/prodj-live-test-1792757159/`.
+
 ## Restricted trial and free sessions LIVE — v0.3.0, 2026-10-23
 
 This checkpoint supersedes older current-live statements below.
