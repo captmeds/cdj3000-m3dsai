@@ -10,3 +10,8 @@
 .mixer-browser-controls-body .mixer-body { display:flex; gap:12px; }
 .mixer-browser-controls-body .mixer-channels { display:flex; }
 .mixer.legacy-mixer-face > .mixer-utility { z-index:30; }
+
+/* Current control-kit defaults must not stretch the historical round controls. */
+.mixer.legacy-mixer-face .face-knob{min-width:0;min-height:0;padding:0;margin:0;display:block}
+.mixer.legacy-mixer-face .slider{min-height:0;padding:0;margin:0;border:0;border-radius:0}
+:is(.deck.legacy-deck-face,.mixer.legacy-mixer-face) .face-knob .knob-pointer::before{display:none}

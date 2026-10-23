@@ -23,6 +23,8 @@ with sync_playwright() as p:
      assert panel.locator('[data-legacy-control=auto-cue]').is_visible()
      assert panel.get_by_role('button',name='SD — load music from this computer').count() or panel.locator('.sd-slot').is_visible()
     else:
+     circles=panel.locator('.face-knob .knob-dial').evaluate_all("nodes=>nodes.map(n=>n.getBoundingClientRect()).filter(r=>r.width&&r.height).map(r=>r.width/r.height)")
+     assert circles and all(abs(r-1)<.03 for r in circles),('historical round knobs must not inherit generic panel minimum widths',circles)
      assert panel.locator('.channel-fader').count()==4
      for i in range(4):
       f=panel.locator('.channel-fader').nth(i);f.focus();g.keyboard.press('Home');g.wait_for_timeout(40)
