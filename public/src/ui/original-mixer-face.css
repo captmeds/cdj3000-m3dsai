@@ -1,0 +1,12 @@
+/* Adapter-only rules for the licensed 1200 × 1248 historical mixer face. */
+.mixer.legacy-mixer-face { position:relative; width:1200px; height:1248px; display:block; padding:0; gap:0; }
+.mixer.legacy-mixer-face > .restored-fx-readout { position:absolute; box-sizing:border-box; display:flex; flex-direction:column; justify-content:space-around; padding:12px 7px; background:#071018; border:1px solid #17232a; color:#d6e4eb; font:12px monospace; text-align:center; overflow:hidden; }
+.mixer.legacy-mixer-face .restored-fx-readout .fx-name { font-size:23px; font-weight:700; }
+.mixer.legacy-mixer-face .restored-fx-readout .fx-readout { font-size:12px; white-space:normal; line-height:1.6; }
+.mixer.legacy-mixer-face > .mixer-browser-controls { position:absolute; left:10px; top:1250px; width:1180px; z-index:20; font:12px sans-serif; background:#17191d; color:#ddd; }
+.mixer-browser-controls > summary { cursor:pointer; padding:6px; }
+.mixer-browser-controls-body { display:grid; gap:12px; padding:12px; }
+.mixer-browser-controls-body .mixer-section { position:static; }
+.mixer-browser-controls-body .mixer-body { display:flex; gap:12px; }
+.mixer-browser-controls-body .mixer-channels { display:flex; }
+.mixer.legacy-mixer-face > .mixer-utility { z-index:30; }
