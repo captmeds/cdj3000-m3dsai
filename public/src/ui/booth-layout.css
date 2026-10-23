@@ -25,4 +25,8 @@ body.classic-booth-active{background:#17141f}
  body.rig-scroll-active .stage:not(.single-view):not(.classic-booth) [data-midi-scope=rmx]{grid-column:4/7;grid-row:2}
  body.rig-scroll-active .stage:not(.single-view):not(.classic-booth) [data-midi-scope=djs]{grid-column:1/4;grid-row:3}
  body.rig-scroll-active .stage:not(.single-view):not(.classic-booth) [data-midi-scope=ignite]{grid-column:4/7;grid-row:3}
+ /* Each lower unit fills its 1798px half-row. Zoom scales artwork and hit targets
+    together and contributes the enlarged height to the scrolling grid. */
+ body.rig-scroll-active .stage:not(.single-view):not(.classic-booth) :is([data-midi-scope=efx],[data-midi-scope=rmx]){zoom:1.9977777778}
+ body.rig-scroll-active .stage:not(.single-view):not(.classic-booth) :is([data-midi-scope=djs],[data-midi-scope=ignite]){zoom:1.6648148148}
 }

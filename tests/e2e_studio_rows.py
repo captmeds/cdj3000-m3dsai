@@ -12,6 +12,11 @@ with sync_playwright() as p:
     for a,c in [('efx','rmx'),('djs','ignite')]:
      assert abs(boxes[a]['y']-boxes[c]['y'])<2,(name,w,boxes)
      assert boxes[a]['x']+boxes[a]['w']<=boxes[c]['x']+1,(name,w,boxes)
+    left=boxes['deckA']['x'];right=boxes['deckB']['x']+boxes['deckB']['w']
+    for a,c in [('efx','rmx'),('djs','ignite')]:
+     assert abs(boxes[a]['x']-left)<2,(name,w,a,'left edge',boxes)
+     assert abs(boxes[c]['x']+boxes[c]['w']-right)<2,(name,w,c,'right edge',boxes)
+     assert abs(boxes[a]['w']-boxes[c]['w'])<2,(name,w,'equal halves',boxes)
     assert boxes['efx']['y']>=max(boxes[k]['y']+boxes[k]['h'] for k in ['deckA','deckB','mixer'])-1
     assert boxes['djs']['y']>=max(boxes[k]['y']+boxes[k]['h'] for k in ['efx','rmx'])-1
    else:
