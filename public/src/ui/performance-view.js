@@ -45,7 +45,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
   const heading = make('div', 'perf-heading');
   const title = make('div'); title.append(make('span', 'perf-eyebrow', 'PRODJ3000 / LIVE WORKSPACE'), make('h2', '', 'Performance'));
   const audioState = make('span', 'perf-audio-state'); audioState.setAttribute('role', 'status');
-  heading.append(title, audioState); root.append(heading);
+  const boothFocus=action('BOOTH FOCUS',()=>{const on=!root.classList.contains('booth-focus');root.classList.toggle('booth-focus',on);boothFocus.setAttribute('aria-pressed',String(on));session.update({boothFocus:on});if(on)setLibraryOpen(false);});boothFocus.dataset.control='booth-focus';boothFocus.setAttribute('aria-pressed','false');heading.append(title,boothFocus,audioState); root.append(heading);
   const waves = make('section', 'perf-waves'); waves.setAttribute('aria-label', 'Stacked beat waveforms'); root.append(waves);
   const desk = make('div', 'perf-desk'); root.append(desk);
   const note = make('p', 'perf-note', session.warning || (session.catalog.length ? 'Set recalled. Reconnect loose files with ADD MUSIC. Prepared audio stays in this browser.' : 'BPM/key and saved cues come from PREP LIBRARY. Add music to begin.')); note.setAttribute('role', 'status');
@@ -506,6 +506,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
     fit.setActive(false);
     setLibraryOpen(libraryOpen);
     session.update({ view: 'performance' }); refreshPrepared();
+    if(session.settings.boothFocus){root.classList.add('booth-focus');boothFocus.setAttribute('aria-pressed','true');setLibraryOpen(false);}
     resize(); renderLibrary(); render(performance.now(), true);
   }
   function hide() {

@@ -27,8 +27,8 @@ export function createMpPanel({ engine, rig, ensureAudio, button, deckRoots = ()
     try { await ensureAudio(); } catch {}
     unlock();
     const c = new MpClient(room, { url: wsUrl(room), mixer: rig.mixer });
-    st.client = c; st.note = '';
-    c.on('status', paint).on('roster', onRoster).on('error', (m) => { st.note = `server: ${m.code.replace(/_/g, ' ')}`; paint(); })
+    st.client = c;st.lastDeck={};st.lastCount=0;st.pairAt=0;st.remoteState=null; st.note = '';
+    c.on('disconnect',({wasHost})=>{if(st.client!==c)return;const streamed=st.mode==='stream';for(const pc of st.pcs.values()){clearTimeout(pc.deadline);pc.close();}st.pcs.clear();for(const id of ['A','B'])if(engine.setRemoteDeck&&engine.chains)engine.setRemoteDeck(id,null);if(streamed&&!wasHost)for(const d of rig.decks)d.pause();if(engine.setLocalOutputMuted&&engine.localOut)engine.setLocalOutputMuted(false);if(st.audioEl){st.audioEl.pause();st.audioEl.srcObject=null;}for(const el of st.sinkEls){el.pause();el.srcObject=null;}st.sinkEls=[];st.mode='none';st.rtc='off';lockDecks(null);st.note=/removed|banned/i.test(c.error||'')?'The host removed you from the room. Leave to return to solo.':streamed&&!wasHost?'Connection lost. Local playback is paused. RECONNECT, then claim an available deck.':'Connection lost. RECONNECT, then claim an available deck. Your local mix remains available.';paint();}).on('status', paint).on('roster', onRoster).on('error', (m) => { st.note = `server: ${m.code.replace(/_/g, ' ')}`; paint(); })
       .on('rtc', (m) => onRtc(m)).on('deck', (m) => onDeckEvent(m)).on('deckstate', (m) => { st.remoteState = m; paint(); });
     c.open();
     try { history.replaceState(null, '', `?mp=${room}`); } catch {}
@@ -73,22 +73,22 @@ export function createMpPanel({ engine, rig, ensureAudio, button, deckRoots = ()
     st.lastCount = n;
     lockDecks(c.myDeck());
     for (const [uid, pc] of st.pcs) if (!c.people.some((p) => p.uid === uid)) { try { clearTimeout(pc.deadline); pc.close(); } catch {} if (pc.remoteDeck) engine.setRemoteDeck(pc.remoteDeck, null); st.pcs.delete(uid); }
-    maybeConnect().catch((e) => { st.lastRtcError = String(e && e.message || e); for (const pc of st.pcs.values()) toFallback(pc); if (!st.pcs.size) toFallback({}); }); paint();
+    maybeConnect().catch((e) => {if(st.client!==c||c.state!=='open')return; st.lastRtcError = String(e && e.message || e); for (const pc of st.pcs.values()) toFallback(pc); if (!st.pcs.size) toFallback({}); }); paint();
   }
 
   // ------------------------------------------------------------- WebRTC
   function newPc(uid) {
-    const pc = new RTCPeerConnection({ iceServers: ICE });
-    pc.onicecandidate = (e) => { if (e.candidate) st.client.send({ t: 'rtc', to: uid, cand: e.candidate.toJSON ? e.candidate.toJSON() : e.candidate }); };
+    const pc = new RTCPeerConnection({ iceServers: ICE });pc.peerUid=uid;pc.roomClient=st.client;
+    pc.onicecandidate = (e) => { if (currentPc(pc)&&e.candidate) st.client.send({ t: 'rtc', to: uid, cand: e.candidate.toJSON ? e.candidate.toJSON() : e.candidate }); };
     // Audio only switches over once the peer link is really up; until then (or if it never
     // comes up: strict NAT, no TURN, no usable network) each side keeps the fallback path.
-    pc.onconnectionstatechange = () => {
+    pc.onconnectionstatechange = () => {if(!currentPc(pc))return;
       st.rtc = pc.connectionState;
       if (pc.connectionState === 'connected') { clearTimeout(pc.deadline); useStream(pc); }
       if (pc.connectionState === 'failed') toFallback(pc);
       paint();
     };
-    pc.deadline = setTimeout(() => { if (pc.connectionState !== 'connected') toFallback(pc); }, MP_RTC_TIMEOUT_MS);
+    pc.deadline = setTimeout(() => { if (currentPc(pc)&&pc.connectionState !== 'connected') toFallback(pc); }, MP_RTC_TIMEOUT_MS);
     pc.pendingCands = []; // ICE that arrives before the remote description is queued, not dropped
     st.pcs.set(uid, pc); return pc;
   }
@@ -97,8 +97,9 @@ export function createMpPanel({ engine, rig, ensureAudio, button, deckRoots = ()
   const recvMid = (sdp) => { const x = mids(sdp).find((q) => q.dir === 'recvonly'); return x ? x.mid : null; };
   function deckMid(pc) { const x = mids(pc.remoteDescription && pc.remoteDescription.sdp).find((q) => q.dir === 'sendrecv' || q.dir === 'sendonly'); return x ? x.mid : null; }
 
+  function currentPc(pc){return st.client===pc.roomClient&&st.pcs.get(pc.peerUid)===pc;}
   function useStream(pc) {
-    if (!pc.remote) return;
+    if (!currentPc(pc)||!pc.remote) return;
     if (st.client && st.client.host) { if (pc.remoteDeck && !engine.setRemoteDeck(pc.remoteDeck, pc.remote)) { toFallback(pc); return; } }
     else {
       if (st.audioEl.srcObject !== pc.remote) { st.audioEl.srcObject = pc.remote; st.audioEl.play().catch(() => { st.note = 'Tap "ENABLE AUDIO" to hear the room'; paint(); }); }
@@ -107,6 +108,7 @@ export function createMpPanel({ engine, rig, ensureAudio, button, deckRoots = ()
     st.mode = 'stream'; st.note = ''; invalidate();
   }
   function toFallback(pc) {
+    if(pc.peerUid&&!currentPc(pc))return;
     if (pc.deadline) clearTimeout(pc.deadline);
     if (st.mode === 'stream' && (!pc.connectionState || pc.connectionState === 'connected')) return;
     if (pc.remoteDeck) engine.setRemoteDeck(pc.remoteDeck, null);
@@ -132,7 +134,7 @@ export function createMpPanel({ engine, rig, ensureAudio, button, deckRoots = ()
     };
     const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
     c.send({ t: 'rtc', to: host, sdp: pc.localDescription.toJSON ? pc.localDescription.toJSON() : { type: offer.type, sdp: offer.sdp }, deck: mine });
-    st.rtc = 'connecting'; paint();
+    if(st.client!==c||!currentPc(pc))return;st.rtc = 'connecting'; paint();
   }
 
   async function onRtc(m) {
@@ -209,6 +211,7 @@ export function createMpPanel({ engine, rig, ensureAudio, button, deckRoots = ()
     if (!c) return;
     q('code').textContent = c.code; q('link').value = roomLink(location.origin, c.code);
     const wsTxt = { open: 'connected', connecting: 'connecting…', closed: `disconnected${c.error ? ` (${c.error})` : ''}`, unsupported: 'no WebSocket' }[c.state] || c.state;
+    q('retry').hidden=c.state!=='closed'||/removed|banned/i.test(c.error||'');q('release').disabled=c.state!=='open';
     q('status').textContent = `Room: ${wsTxt} · ping ${c.rttMs != null ? `${c.rttMs} ms` : '–'} · you are ${c.host ? 'HOST (your computer plays the final mix)' : 'GUEST'} · audio: ${st.mode === 'stream' ? 'live stream' : st.mode === 'fallback' ? 'fallback (host plays both decks)' : (c.host ? 'waiting for a guest' : st.rtc)}`;
     const list = q('people'); list.replaceChildren();
     for (const p of c.people) {
@@ -218,7 +221,7 @@ export function createMpPanel({ engine, rig, ensureAudio, button, deckRoots = ()
       list.append(li);
     }
     const mine = c.myDeck();
-    for (const id of ['A', 'B']) { const b = q(`claim${id}`); const taken = c.people.find((p) => p.deck === id && p.uid !== c.me); b.disabled = Boolean(taken) || mine === id; b.textContent = taken ? `${DECK_NAME[id]}: ${taken.name}` : (mine === id ? `${DECK_NAME[id]} (yours)` : `CLAIM ${DECK_NAME[id]}`); }
+    for (const id of ['A', 'B']) { const b = q(`claim${id}`); const taken = c.people.find((p) => p.deck === id && p.uid !== c.me); b.disabled = c.state!=='open'||Boolean(taken) || mine === id; b.textContent = taken ? `${DECK_NAME[id]}: ${taken.name}` : (mine === id ? `${DECK_NAME[id]} (yours)` : `CLAIM ${DECK_NAME[id]}`); }
   }
 
   function open() {
@@ -231,15 +234,16 @@ export function createMpPanel({ engine, rig, ensureAudio, button, deckRoots = ()
         <span> or </span><input data-mp="joincode" maxlength="6" placeholder="ROOM CODE" aria-label="Room code" style="width:7em;text-transform:uppercase"><button type="button" class="meta-btn" data-mp="join">JOIN</button></div>
       <div data-mp="room" hidden>
         <p>Room <b data-mp="code"></b> · share: <input data-mp="link" readonly style="width:15em" aria-label="Room link"><button type="button" class="meta-btn" data-mp="copy">COPY</button></p>
-        <p class="ap-small" data-mp="status"></p>
+        <p class="ap-small" data-mp="status" role="status" aria-live="polite"></p>
         <ul data-mp="people" class="mp-people"></ul>
         <p><button type="button" class="meta-btn" data-mp="claimA"></button> <button type="button" class="meta-btn" data-mp="claimB"></button> <button type="button" class="meta-btn" data-mp="release">RELEASE</button>
-          <button type="button" class="meta-btn" data-mp="unlock">ENABLE AUDIO</button> <button type="button" class="meta-btn" data-mp="leave">LEAVE</button></p>
+          <button type="button" class="meta-btn" data-mp="retry" hidden>RECONNECT</button> <button type="button" class="meta-btn" data-mp="unlock">ENABLE AUDIO</button> <button type="button" class="meta-btn" data-mp="leave">LEAVE</button></p>
         <details><summary>How it works and limits</summary><p class="ap-small">The host's computer plays the final mix. Your deck's sound goes to the host directly between the two browsers (WebRTC), and the host's mix comes back to you. Expect about 100–300 ms delay for the guest, so the guest should cue in the headphones and let the host judge the mix. Music files are never uploaded. Some networks (strict company or mobile NAT) block direct audio; then the host plays both decks and your deck buttons are sent to the host (the host needs the same track loaded). On iPhone, tap ENABLE AUDIO after joining and keep the screen on.</p></details>
       </div>`;
     document.body.append(box); st.box = box;
     const q = (k) => box.querySelector(`[data-mp="${k}"]`);
     q('x').onclick = () => { box.remove(); st.box = null; };
+    q('retry').onclick=()=>{const code=st.client?.code;if(code)join(code);};
     q('create').onclick = () => join(makeRoomCode());
     q('join').onclick = () => join(q('joincode').value);
     q('copy').onclick = () => { try { navigator.clipboard.writeText(q('link').value); st.note = 'Link copied'; } catch { q('link').select(); } paint(); };

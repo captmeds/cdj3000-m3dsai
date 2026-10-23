@@ -92,18 +92,20 @@ export class MpClient {
   on(type, fn) { (this.handlers[type] ||= []).push(fn); return this; }
   emit(type, msg) { for (const fn of this.handlers[type] || []) fn(msg); }
   open() {
+    if(this.ws&&[0,1].includes(this.ws.readyState))return this.ws;
+    clearInterval(this.pinger);this.last=null;this.lastSentAt=undefined;this.error='';
     if (!this.WS) { this.state = 'unsupported'; return null; }
     this.state = 'connecting';
     const ws = new this.WS(this.url); this.ws = ws;
-    ws.onopen = () => { this.state = 'open'; this.send({ t: 'hello' }); this.ping(); this.pinger = setInterval(() => this.ping(), MP_PING_MS); this.emit('status'); };
-    ws.onmessage = (e) => this.receive(e.data);
-    ws.onclose = (e) => { clearInterval(this.pinger); this.state = 'closed'; this.error = e && e.reason ? e.reason : this.error; this.emit('status'); };
-    ws.onerror = () => { this.error = 'could not reach the room (sign in, or check the connection)'; };
+    ws.onopen = () => { if(this.ws!==ws)return;this.receivedAt=this.now();this.state = 'open'; this.send({ t: 'hello' }); this.ping(); this.pinger = setInterval(() => this.ping(), MP_PING_MS); this.emit('status'); };
+    ws.onmessage = (e) => {if(this.ws!==ws)return;this.receivedAt=this.now();this.receive(e.data);};
+    ws.onclose = (e) => {if(this.ws!==ws)return;const wasHost=this.host;clearInterval(this.pinger);this.ws=null;this.people=[];this.me=null;this.host=false;this.rttMs=null;this.last=null;this.lastSentAt=undefined;this.state = 'closed'; this.error = e && e.reason ? e.reason : this.error;this.emit('disconnect',{wasHost});this.emit('roster',{people:[]}); this.emit('status'); };
+    ws.onerror = () => {if(this.ws!==ws)return;this.error = 'could not reach the room (sign in, or check the connection)';this.emit('status'); };
     return ws;
   }
-  close() { clearInterval(this.pinger); if (this.ws) try { this.ws.close(1000, 'leave'); } catch {} this.state = 'closed'; this.emit('status'); }
+  close() { clearInterval(this.pinger);const ws=this.ws;this.ws=null;if(ws)try{ws.close(1000,'leave');}catch{}this.people=[];this.me=null;this.host=false;this.last=null;this.lastSentAt=undefined;this.state = 'closed'; this.emit('status'); }
   send(msg) { if (this.ws && this.ws.readyState === 1) { this.ws.send(JSON.stringify(msg)); return true; } return false; }
-  ping() { this.send({ t: 'ping', sent: this.now() }); }
+  ping() {if(this.state==='open'&&this.receivedAt!==undefined&&this.now()-this.receivedAt>20000){this.ws?.close(4000,'connection timed out');return;}this.send({ t: 'ping', sent: this.now() }); }
   claim(deck) { return this.send({ t: 'claim', deck }); }
   release() { return this.send({ t: 'release' }); }
   kick(uid) { return this.send({ t: 'kick', uid }); }

@@ -9,6 +9,7 @@ import {LocalSamples} from '../audio/local-samples.js';
 import {samplerTools} from './sampler-tools.js';
 import {fxBankTools} from './fx-bank-tools.js';
 import {GearWorkspace} from './gear-workspace.js';
+import {createStudio} from './studio.js';
 import {rigTools} from './rig-tools.js';
 import {SamplerMaster} from '../core/sampler-master.js';
 import {RigPatch} from '../core/rig-patch.js';
@@ -78,6 +79,7 @@ async function mount(app){
  const igniteMidiTick=()=>{const access=app.efxLink?.access;const input=ignite.utility.midiIn?[...(access?.inputs?.values()||[])].find(p=>p.name===ignite.utility.midiIn)||null:null;igniteMidi.setInput(input);const output=ignite.utility.midiOut?[...(access?.outputs?.values()||[])].find(p=>p.name===ignite.utility.midiOut)||null:null;if(output!==igniteOut){igniteOut=output;igniteClock.setPort(output);}igniteClock.enabled=!!(output&&!patch.poweredOff&&app.engine.ctx?.state==='running');igniteClock.tick();};
  app.samplerRack={djs,ignite,igniteMidi,audio,patch,master,workspace,banks,preferences,applyPreferences,views:{djs:djsPanel.root,ignite:ignitePanel.root},panels:{djs:djsPanel,ignite:ignitePanel},status};
  await rigTools(app,app.samplerRack,toolbar);
+ createStudio(app,app.samplerRack);
  for(const [name,panel] of [['djs',djsPanel],['ignite',ignitePanel]])panel.root.addEventListener('click',event=>{if(event.target.closest('[data-control^="phone-"]'))requestAnimationFrame(()=>app.mobile.show(name));});
  if(window.__samplerSettingsPending){applyPreferences(window.__samplerSettingsPending);delete window.__samplerSettingsPending;}
  const centre=document.querySelector('#stage .rig-centre');centre.append(djsPanel.root,ignitePanel.root);djsPanel.root.append(note);
