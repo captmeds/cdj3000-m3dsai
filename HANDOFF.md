@@ -1,5 +1,13 @@
 # HANDOFF: PRODJ3000 / prodj3000.m3dsai.com (to Codex)
 
+## Studio upgrade LIVE — v0.4.0, 2026-10-24 WIB
+
+- Both domains at 100% runtime `6494de37-c700-470a-9a2b-021237841471`; frozen build `10b4dd32-mvlc28sw` / product source `10b4dd3`,PR #65. Rollback v0.3.4 / `e55844e8-acb6-4589-8555-7abacce32e83` is recorded in `ROLLBACK_VERSION.txt`. Release tag `live-v105-6494de37`; verify remote before the next release.
+- All eight authorized areas implemented: STUDIO first mix/starter groove,metadata checkpoint/reconnect/paused recovery,per-device MIDI wizard/hot-plug,tap/click grid correction,BOOTH FOCUS,recording tracklists,B2B disconnect/reconnect/heartbeat,and reliability validation. Recovery retains corrected key,pitch/pickup/main cue,queue/filter,live FX/Moments editors and prepared identities. Deck-claim text/roster nodes remain intact during status refresh to prevent WebKit dropped clicks.
+- 317 units and 54 final-package native cases pass; details/earlier adjacent PCM and rig suites in `docs/studio-upgrade.md`. A genuine 30-second 720×1280 video exported/decoded. All 18 toolbar layouts show every action without container scrolling. Final 236-asset manifest and release receipt: `work/rewrite/studio-v040/final-package/`; guide (4) in `final-package-remaining/`,remaining final 44 in `final-package-remainder2/`. Initial failures retained and fixed,not reported as passes.
+- Strict keep-vars deploy/dry-run passed. Both domains health/login/notices200,unsigned app302,notice bytes match UTF8 source. Physical headphones/MIDI,cross-internet WebRTC and authenticated production playback unverified. Local B2B negotiated fallback and passed ownership/control/reclaim/kick/socket-loss tests. Hosted CI is blocked before steps by GitHub payment/spending limits,not green. No production schema/resources,billing policy,vendor or licensed hardware-theme changes.
+- Release record: PR #65 and `live-v105-6494de37`. No required product implementation remains. Preserve the tested dist, rollback and licensed notices. Recheck remote tags/live deployments before any next release. Online Wrangler uses `NODE_OPTIONS='--dns-result-order=ipv4first --no-network-family-autoselection'`.
+
 ## PADS / IGNITE hardware skins live — v0.3.4, 2026-10-24 WIB
 
 - Both domains deployed at 100% runtime `e55844e8-acb6-4589-8555-7abacce32e83`; frozen build `56447274-mvl8frie`, PR #64. Rollback `acdee812-9340-45ae-91b9-836a23b572b5` (v0.3.3, mixer settings/crossfader/ALL fixes preserved).

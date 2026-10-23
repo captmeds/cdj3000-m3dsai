@@ -8,7 +8,7 @@ const limit = 500;
 const string = value => typeof value === 'string' ? value.slice(0, 300) : '';
 const number = value => Number.isFinite(value) && value >= 0 ? value : null;
 const descriptor = row => ({
-  rowId: string(row.rowId), name: string(row.name), title: string(row.title), artist: string(row.artist),
+  rowId: string(row.rowId),fileName:string(row.fileName), name: string(row.name), title: string(row.title), artist: string(row.artist),
   bpm: number(row.bpm), key: string(row.key), keyName: string(row.keyName),
   bytes: number(row.bytes), modified: number(row.modified), preparedId: string(row.preparedId),
 });
@@ -44,9 +44,11 @@ export class SetSession {
       if (['Added', 'Title', 'BPM', 'Key'].includes(s.sort)) this.settings.sort = s.sort;
       if (s.tab === 'queue') this.settings.tab = 'queue';
       if (s.view === 'performance') this.settings.view = s.view;
-      for (const key of ['dockCompact', 'dockWide']) if (typeof s[key] === 'boolean') this.settings[key] = s[key];
+      for (const key of ['dockCompact', 'dockWide','boothFocus']) if (typeof s[key] === 'boolean') this.settings[key] = s[key];
     } catch { this.warning = 'Session recall is unavailable in this browser. You can still prepare this set.'; }
   }
+  snapshot(){return JSON.parse(JSON.stringify({version:1,catalog:this.catalog.map(descriptor),queue:this.queue,settings:this.settings}));}
+  restore(value){if(!value||value.version!==1||!Array.isArray(value.catalog)||!Array.isArray(value.queue))throw Error('Invalid set metadata');const text=JSON.stringify(value);if(text.length>1000000)throw Error('Set metadata exceeds 1 MB');const safe=new SetSession({getItem:()=>text});this.catalog=safe.catalog;this.queue=safe.queue;this.settings=safe.settings;this.save();}
   save() {
     try {
       this.storage?.setItem(SET_SESSION_KEY, JSON.stringify({ version: 1, catalog: this.catalog.map(descriptor), queue: this.queue, settings: { ...this.settings, momentBrand: momentBrand(this.settings.momentBrand) } }));

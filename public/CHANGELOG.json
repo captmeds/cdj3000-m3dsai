@@ -3,6 +3,22 @@
   "entries": [
     {
       "date": "2026-10-24",
+      "version": "0.4.0",
+      "title": "Studio setup, session recovery and B2B resilience",
+      "added": [
+        "STUDIO guides the first mix, headphone listening checks, starter patterns, preparation, performance, recording and B2B.",
+        "Local session checkpoints preserve deck references, positions, grids, cues, set queues, rig settings, MIDI profiles and sampler setup. Export/import and original-file reconnect restore with playback paused.",
+        "Guided device-specific controller mapping, a downloadable generic starter map and MIDI hot-plug rebinding.",
+        "BOOTH FOCUS enlarges Performance waveforms, track names and BPM.",
+        "Full mix recordings keep an automatic deck-activity tracklist that can be downloaded as text."
+      ],
+      "changed": [
+        "Preparation supports steady tap tempo, click-to-align beatgrids and immediate correction previews.",
+        "B2B clears stale ownership/audio state on disconnect, times out unresponsive rooms and offers explicit reconnect without replaying stale mixer changes. Removed guests return to solo."
+      ]
+    },
+    {
+      "date": "2026-10-24",
       "version": "0.3.4",
       "title": "Hardware skins for PADS and IGNITE",
       "changed": [

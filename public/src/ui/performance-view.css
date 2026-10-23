@@ -326,3 +326,11 @@ body.performance-active .master-rig-state{font-size:10px}
 .perf-library-sources[open]{flex:1 0 100%;min-width:0}
 .perf-library-sources[open]>summary{justify-content:flex-end}
 .perf-library-sources[open] .perf-library-shortcuts{position:static;width:100%;box-sizing:border-box;margin-bottom:8px;box-shadow:none}
+
+/* Large booth readouts without replacing the live deck/mixer controls. */
+.performance-view.booth-focus .perf-wave-row canvas{height:125px}
+.performance-view.booth-focus .perf-track-name{font-size:24px}
+.performance-view.booth-focus .perf-readouts strong{font-size:28px}
+.performance-view.booth-focus .perf-readouts .perf-bpm{font-size:38px}
+.performance-view.booth-focus .perf-effects{display:none}
+@media(max-width:600px){.performance-view.booth-focus .perf-wave-row canvas{height:90px}.performance-view.booth-focus .perf-track-name{font-size:20px}.performance-view.booth-focus .perf-readouts strong{font-size:23px}.perf-heading{flex-wrap:wrap}}

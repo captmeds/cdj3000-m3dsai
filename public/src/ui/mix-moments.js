@@ -130,5 +130,5 @@ export function createMixMoments(app, { session, libraryPreview }) {
     cancel.hidden = exportProgress.hidden = !busy; exportProgress.value = progress;
     if (!videoMime() && clip && !busy) exportButton.title = 'This browser does not support vertical video encoding.';
   }
-  return { root, dockButton, capture, tick, leave, save: saveMoment, get clip() { return clip; }, get exporting() { return !!exportController; }, get blob() { return exportBlob; }, setReveal(fn) { reveal = fn; } };
+  return { root, dockButton, capture, tick, leave, setBrand(value){brand=momentBrand(value);dj.value=brand.dj;title.value=brand.title;color.value=brand.color;invalidate();}, save: saveMoment, get clip() { return clip; }, get exporting() { return !!exportController; }, get blob() { return exportBlob; }, setReveal(fn) { reveal = fn; } };
 }
