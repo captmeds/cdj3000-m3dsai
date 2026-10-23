@@ -14,3 +14,7 @@ The shipped bundle SHA-256 `c7c5e35a1b633f0057e6d4e5f21c6c7fcfdaf521689ac1a51b39
 - puff: zlib licence, exact copyright/terms from the shared helper's pinned puff.h included.
 
 Full notices and pinned source/build references are shipped as `public/vendor/flac-decoder-0.2.11/LICENSES.txt` and publicly readable as UTF-8. The corrected top-level notices distinguish these library rights from the proprietary application. This verifies the named bundle's licence declarations; it is not a comprehensive legal-compliance opinion or a re-licensing of third-party code.
+
+## Validation of visible wording
+
+All303 Node test entries pass with zero skips. Native Chromium/WebKit Help/About checks pass at1440,1024 and390px (six cases), explicitly requiring both ownership and vendor-rights paragraphs to be visible; six Help/footer accessibility cases pass. Production build and build-disabled canonical Cloudflare dry run pass. The provenance check covers220 public files and finds only the same three allowed vendor bundles, zero unexpected blobs/complete-function matches/images/maps/parse errors. No audio decoder or DSP implementation bytes changed in this release.
