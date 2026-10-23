@@ -28,6 +28,10 @@ with sync_playwright() as p:
     if view=='A':
      geometry=panel.evaluate("""r=>{const b=r.getBoundingClientRect(),j=r.querySelector('.jog').getBoundingClientRect(),screen=r.querySelector('.player-screen-area').getBoundingClientRect(),rotary=r.querySelector('[data-face=browse]').getBoundingClientRect();return {jogFraction:j.width/b.width,screenFraction:screen.width/b.width,browseRight:rotary.left>screen.right}}""")
      assert geometry['jogFraction']>.60 and .65<geometry['screenFraction']<.75 and geometry['browseRight'],geometry
+     slider=panel.locator('[data-face=tempo]');r=slider.bounding_box();g.mouse.move(r['x']+r['width']/2,r['y']+r['height']/2);g.mouse.down();g.mouse.move(r['x']+r['width']/2,r['y']+r['height']*.7,steps=8);g.mouse.up()
+     feedback=g.evaluate("""()=>{const p=__cdj.deckPanels.get('A'),c=p.displayCtx,text=[],fill=c.fillText;c.fillText=function(s,...a){text.push(String(s));return fill.call(c,s,...a)};try{p.drawPlayerWave()}finally{c.fillText=fill}return {percent:p.deck.tempo.tempoPercent,text}}""")
+     assert abs(feedback['percent'])>.5 and any(str(round(feedback['percent'],2)) in t for t in feedback['text'] if '%' in t),feedback
+     panel.locator('[data-face=reset]').click();assert abs(g.evaluate('__cdj.rig.deckA.tempo.tempoPercent'))<.001
     if view=='mixer':
      assert panel.locator('.channel-strip').count()==4
      assert panel.locator('.hardware-phones .mixer-section').count()==2
