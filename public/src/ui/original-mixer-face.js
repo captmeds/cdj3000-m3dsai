@@ -5,6 +5,7 @@
 import {el,createButton,createKnob,createSlider} from './controls.js';
 import {INPUT_SOURCES,CROSSFADER_ASSIGN,CROSSFADER_CURVES,FADER_CURVES,EQ_CURVES,SEND_CHANNELS,INSERT_SOURCES} from '../core/mixer.js';
 import {BEAT_FX_TYPES} from '../core/fx.js';
+const FX_SCREEN_W=500,FX_SCREEN_H=408;
 function place(node, x, y, w, h) {
   node.style.left = `${x}px`;
   node.style.top = `${y}px`;
@@ -67,7 +68,7 @@ class OriginalMixerFace {
   // Keep current utility and browser-only controls available without changing the photograph's face.
   const more=el('details','mixer-browser-controls');more.append(el('summary','','MIXER SETTINGS / BROWSER CONTROLS'));
   const storage=el('div','mixer-browser-controls-body');storage.append(...originalChildren.filter(n=>n!==panel.utilityScreen));more.append(storage);panel.root.append(more,panel.utilityScreen);
-  const display=el('div','restored-fx-readout');display.append(panel.fxNameReadout,panel.fxReadout);place(display,984,260,172,140);this.screen.replaceWith(display);
+  panel.bindings.push(()=>this.drawScreen());
   panel.crossfader=this.crossfaderFace;panel.crossfaderFace=this.crossfaderFace.root;
   panel.masterMeter=this.masterMeters[0];panel.masterMeters=this.masterMeters;
   this.strips.forEach(s=>{s.fader=s.faceFader;s.meter=s.faceMeter;});
@@ -456,4 +457,86 @@ class OriginalMixerFace {
     return { control, list, read };
   }
 
+
+  drawScreen(){
+    const fx=this.mixer.beatFx;
+    const key=[fx.quantizeState,fx.bpmMode,fx.bpm,fx.bpmBlinking?Math.floor(performance.now()/400):0,fx.type,fx.fraction,fx.effectMillis,fx.xpadTouched,fx.xpadPosition,Object.values(fx.frequencyBands).join(','),this.settings.displayWhite,this.settings.displayBrightness].join('|');
+    if(this.screenPaintKey===key)return;this.screenPaintKey=key;
+    const ctx=this.screenCtx;ctx.setTransform(1,0,0,1,0,0);
+    const white=this.settings.displayWhite,ink=white?'#101216':'#ffffff';
+    ctx.fillStyle=white?'#f2f3f5':'#000000';ctx.fillRect(0,0,FX_SCREEN_W,FX_SCREEN_H);
+    const text=(value,x,y,size,color=ink,align='left',weight=600)=>{ctx.font=`${weight} ${size}px "Helvetica Neue", Arial, sans-serif`;ctx.fillStyle=color;ctx.textAlign=align;ctx.fillText(value,x,y);ctx.textAlign='left';};
+    this.drawBeatFxScreen(ctx,text,ink);
+    const dim=1-Math.max(.15,Math.min(1,Number(this.settings.displayBrightness)||1));if(dim>0){ctx.fillStyle=`rgba(0,0,0,${dim})`;ctx.fillRect(0,0,FX_SCREEN_W,FX_SCREEN_H);}
+  }
+  drawBeatFxScreen(ctx, text, ink) {
+    const fx = this.mixer.beatFx;
+    // QUANTIZE: red when locked, grey when on without grid information, absent off (p49).
+    if (fx.quantizeState !== 'off') {
+      const color = fx.quantizeState === 'locked' ? '#ff3b3b' : '#7a7d83';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(14, 22, 132, 38);
+      text('QUANTIZE', 80, 50, 22, color, 'center', 700);
+    }
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(156, 22, 90, 38);
+    text(fx.bpmMode, 201, 50, 22, '#000000', 'center', 700);
+    // The BPM blinks while AUTO cannot measure the input (p49).
+    const blinkOff = fx.bpmBlinking && Math.floor(performance.now() / 400) % 2 === 1;
+    if (!blinkOff) text(fx.bpm.toFixed(1), 430, 64, 54, ink, 'right', 400);
+    text('BPM', 436, 64, 18, '#9da2aa');
+    text(fx.type, 250, 130, 52, ink, 'center', 500);
+    // The beat ladder: the previous, the selected and the next beat (p49).
+    const beats = fx.fractions || [];
+    const at = beats.indexOf(fx.fraction);
+    ctx.strokeStyle = '#8a8d93';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(14, 152, 472, 64);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(176, 152, 148, 64);
+    // The screen prints a whole beat as the number alone: 1/2, 1, 2 (p49).
+    const label = (fraction) => (fraction === undefined ? '' : beatLabel(fraction, fx.spec.beats).replace(/\/1$/, ''));
+    text(label(beats[at - 1]), 95, 198, 40, ink, 'center', 400);
+    text(label(fx.fraction), 250, 198, 40, '#000000', 'center', 500);
+    text(label(beats[at + 1]), 405, 198, 40, ink, 'center', 400);
+    // TIME: the milliseconds the beat works out to, or the TIME knob's own value.
+    text('TIME', 190, 262, 18, '#7a7d83', 'right');
+    text(`${Math.round(fx.effectMillis)}`, 250, 268, 40, ink, 'center', 600);
+    text('msec', 300, 262, 18, '#7a7d83');
+    // The X-PAD bar: lit while the pad is touched, with the operation position (p49).
+    ctx.fillStyle = fx.xpadTouched ? '#8a4dff' : '#5a2de0';
+    ctx.fillRect(14, 288, 472, 40);
+    if (fx.xpadTouched) {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(14 + fx.xpadPosition * 468, 288, 4, 40);
+    }
+    const note = this.screenNote && performance.now() < this.screenNoteUntil ? this.screenNote : (this.panel.soundCheckScreenOpen() ? `X-PAD ${this.settings.soundCheckFrequencyHz}Hz` : 'X-PAD');
+    text(note.length > 34 ? `${note.slice(0, 33)}…` : note, 250, 316, 20, '#ffffff', 'center', 700);
+    // FX FREQUENCY: which bands the effect is open to, as the three filter shapes (p49).
+    const bands = [['LOW', 70], ['MID', 250], ['HI', 430]];
+    for (const [band, x] of bands) {
+      const open = fx.frequencyBands[band.toLowerCase()];
+      ctx.strokeStyle = open ? ink : '#3a3d44';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      if (band === 'LOW') { ctx.moveTo(x - 24, 380); ctx.lineTo(x - 24, 356); ctx.lineTo(x, 356); ctx.lineTo(x, 380); ctx.lineTo(x + 24, 380); ctx.lineTo(x + 24, 356); }
+      if (band === 'MID') { ctx.moveTo(x - 24, 356); ctx.lineTo(x + 24, 382); }
+      if (band === 'HI') { ctx.moveTo(x - 24, 382); ctx.lineTo(x, 356); ctx.lineTo(x + 24, 382); }
+      ctx.stroke();
+    }
+    if (fx.settingSource === 'stored') text('STORED', 250, 402, 14, '#7a7d83', 'center');
+  }
+
 }
+function beatLabel(fraction, kind) {
+  if (kind === 'level') return `${Math.round(fraction)}%`;
+  if (fraction < 0) return `-${beatLabel(-fraction, kind)}`;
+  if (Number.isInteger(fraction)) return `${fraction}/1`;
+  const denominator = [16, 12, 8, 6, 4, 3, 2].find((d) => Math.abs(fraction * d - Math.round(fraction * d)) < 1e-9) || 16;
+  const numerator = Math.round(fraction * denominator);
+  const divisor = gcd(numerator, denominator);
+  return `${numerator / divisor}/${denominator / divisor}`;
+}
+
+function gcd(a,b){while(b){const t=b;b=a%b;a=t;}return a||1;}
