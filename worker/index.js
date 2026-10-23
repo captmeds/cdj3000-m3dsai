@@ -202,11 +202,11 @@ export default {
     if(p==='/api/subscription/webhook')return subscriptionWebhook(req,env,ctx);
     if(p==='/api/music-billing/webhook')return stripeWebhook(req,env);
     const ip = req.headers.get('cf-connecting-ip') || 'unknown';
+    if (p === '/THIRD-PARTY-NOTICES.md') { const r = await env.ASSETS.fetch(req); const o = new Response(r.body, r); o.headers.set('content-type', 'text/plain; charset=utf-8'); return o; }
     if (PUBLIC.has(p)) return env.ASSETS.fetch(req);
 
     // The Pioneer DJ manuals are no longer hosted here; old links go to the official AlphaTheta pages.
     if (p.startsWith('/manuals/')) return new Response(null, { status: 301, headers: { location: /DJM/i.test(p) ? 'https://support.alphatheta.com/en-us/articles/15916598774553' : 'https://support.alphatheta.com/en-us/articles/4404617347865', ...SEC } });
-    if (p === '/THIRD-PARTY-NOTICES.md') { const r = await env.ASSETS.fetch(req); const o = new Response(r.body, r); o.headers.set('content-type', 'text/plain; charset=utf-8'); return o; }
     // In-app terms of use (public): the same proprietary terms as /LICENSE.
     if (p === '/terms' && (req.method === 'GET' || req.method === 'HEAD')) return termsPage();
     // Uptime check (Uptime Kuma): 200 'ok', nothing else, no session read.
