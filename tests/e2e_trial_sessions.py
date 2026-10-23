@@ -38,9 +38,12 @@ try:
  assert req('/api/access','expired')[0]==401
  assert req('/api/boot','expired')[0]==302
  before=json.loads(req('/api/access','free')[2]);after=json.loads(req('/api/access','free')[2]);assert before['freeEndsAt']==after['freeEndsAt']
- print('Server: restricted trial/free APIs, paid/legacy full access, immutable deadline, expired cookie revoked PASS',flush=True)
+ # Actual form registration enters the restricted trial without checkout or a card.
+ from urllib.parse import urlencode
+ conn=http.client.HTTPSConnection('localhost',8837,context=TLS,timeout=20);body=urlencode({'full_name':'New Trial Fixture','email':'new-trial@example.invalid','phone_cc':'62','phone':'81234567890','password':password});conn.request('POST','/auth/register',body=body,headers={'Origin':BASE,'Content-Type':'application/x-www-form-urlencoded'});response=conn.getresponse();response.read();assert response.status==303 and response.getheader('Location')=='/';token=response.getheader('Set-Cookie').split(';')[0].split('=',1)[1];conn.close();users['registered']=(token,hashlib.sha256(token.encode()).hexdigest());new=json.loads(req('/api/access','registered')[2]);assert new['mode']=='trial' and not new['full'] and 259190<new['trialEndsAt']-new['serverNow']<=259200;assert b'No card required' in req('/auth/register')[2]
+ print('Server: native-form registration starts restricted trial; restricted APIs, paid/legacy full access, immutable deadline, expired cookie revoked PASS',flush=True)
  with sync_playwright() as p:
-  for name in ['chromium','webkit']:
+  for name in os.environ.get('TRIAL_ENGINES','chromium,webkit').split(','):
    browser=p.chromium.launch(executable_path=CHROME,args=['--autoplay-policy=no-user-gesture-required'])if name=='chromium' else p.webkit.launch()
    for w,h in [(390,844),(430,932),(844,390),(820,1180),(1180,820),(1440,900)]:
     c=browser.new_context(viewport={'width':w,'height':h},ignore_https_errors=True,has_touch=True,is_mobile=name=='chromium' and w<900);c.add_cookies([{'name':'__Host-m3sess','value':users['free'][0],'url':BASE,'secure':True,'httpOnly':True,'sameSite':'Lax'}]);g=c.new_page();errors=[];g.on('pageerror',lambda e:errors.append(str(e)));requests=[];g.on('request',lambda r:requests.append(r.url));g.goto(BASE);g.wait_for_function('()=>window.__cdj?.access?.mode==="free"')
@@ -57,7 +60,7 @@ try:
    # Trial and free player use the same restricted coordinator; assert trial disclosure.
    c=browser.new_context(ignore_https_errors=True);c.add_cookies([{'name':'__Host-m3sess','value':users['trial'][0],'url':BASE,'secure':True}]);g=c.new_page();g.goto(BASE);g.wait_for_function('()=>window.__cdj?.access?.mode==="trial"');assert g.locator('#rec-toggle').is_disabled();assert 'CDJ + mixer trial' in g.locator('.membership-status').inner_text();g.evaluate('__cdj.engine.ctx.close()');c.close()
    # Expire an open player, verify logout, then authenticate for a new 30-minute session.
-   uid='short_'+name;until=int(time.time())+12;sql(f"INSERT INTO app_trials VALUES('{uid}',{until-100}) ON CONFLICT(user_id) DO UPDATE SET ends_at=excluded.ends_at;INSERT INTO app_free_sessions VALUES('{users[uid][1]}','{uid}',{until}) ON CONFLICT(session_hash) DO UPDATE SET ends_at=excluded.ends_at;")
+   uid='short_'+name;until=int(time.time())+12;sql(f"INSERT INTO app_trials VALUES('{uid}',unixepoch()-100) ON CONFLICT(user_id) DO UPDATE SET ends_at=excluded.ends_at;INSERT INTO app_free_sessions VALUES('{users[uid][1]}','{uid}',unixepoch()+12) ON CONFLICT(session_hash) DO UPDATE SET ends_at=excluded.ends_at;")
    c=browser.new_context(ignore_https_errors=True);c.add_cookies([{'name':'__Host-m3sess','value':users[uid][0],'url':BASE,'secure':True}]);g=c.new_page();g.goto(BASE);g.wait_for_function('()=>window.__cdj?.access?.mode==="free"');g.wait_for_url('**/auth/login?session=expired',timeout=20000);assert not any(x['name']=='__Host-m3sess' for x in c.cookies());g.locator('#email').fill(uid+'@example.invalid');g.locator('#password').fill(password);g.get_by_role('button',name='Sign in',exact=True).click();g.wait_for_function('()=>window.__cdj?.access?.mode==="free"');a=g.evaluate('__cdj.access');assert 1790<a['freeEndsAt']-a['serverNow']<=1800;g.evaluate('__cdj.engine.ctx.close()');c.close()
    for uid in ['paid','legacy']:
     c=browser.new_context(ignore_https_errors=True);c.add_cookies([{'name':'__Host-m3sess','value':users[uid][0],'url':BASE,'secure':True}]);g=c.new_page();g.goto(BASE);g.wait_for_function('()=>window.__cdj?.samplerRack');assert g.evaluate('!!__cdj.startRecording&&!!__cdj.performanceView&&!!__cdj.samplerRack');assert not g.locator('#rec-toggle').is_disabled();g.evaluate('__cdj.engine.ctx.close()');c.close()
