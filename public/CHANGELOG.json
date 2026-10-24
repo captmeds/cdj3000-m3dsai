@@ -15,6 +15,15 @@
     },
     {
       "date": "2026-10-25",
+      "version": "0.6.2",
+      "title": "Free full membership",
+      "changed": [
+        "Signup remains required. All registered users receive full platform access, including recording and all tools, while paid membership is paused.",
+        "Removed trial/session limits during free membership and disabled new paid checkout."
+      ]
+    },
+    {
+      "date": "2026-10-25",
       "version": "0.6.1",
       "title": "Tempo fader alignment",
       "fixed": [

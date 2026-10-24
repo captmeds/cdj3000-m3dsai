@@ -76,3 +76,13 @@ test('subscription sign-in returns to membership without allowing external or lo
  assert.equal(nextParam('/auth/subscription'),'/auth/subscription');assert.equal(nextParam('/auth/account'),'/auth/account');
  for(const n of ['//evil.example','/\\evil.example','/auth/login','/auth/logout','https://evil.example','/\nLocation:evil'])assert.equal(nextParam(n),'/');
 });
+
+test('paused membership blocks checkout before provider or ledger writes and reports unavailable',async t=>{
+ const f=fixture(t);f.env.APP_BILLING_ENABLED='0';
+ const saved=globalThis.fetch;globalThis.fetch=async()=>{throw Error('Provider must not be contacted');};
+ try {
+  assert.equal((await call(f,'/api/subscription/checkout','POST')).status,409);
+  assert.equal((await (await call(f,'/api/subscription')).json()).checkoutAvailable,false);
+  assert.equal(f.db.prepare('SELECT count(*) n FROM app_subscriptions').get().n,0);
+ }finally{globalThis.fetch=saved;}
+});

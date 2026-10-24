@@ -1,5 +1,20 @@
 # HANDOFF: PRODJ3000 / prodj3000.m3dsai.com (to Codex)
 
+## Free full membership LIVE — 2026-10-25
+
+- App v0.6.2 live at100% on both domains, final runtime5fc00772-0eeb-4f7a-9828-1670b9eb0944 at100%; source PR72/73, bf7a820; tag live-v112-5fc00772. Rollback92e4ee64-f4f0-45d3-9f18-2fa9e67c161f (v0.6.1). Both access flags0; new checkout disabled; auth and existing billing records/secrets retained. No active paid subscriptions at change time.
+- M3DS AI product page live via Pagesda5a8308, website PR66/68, b6ba8c56. Free membership in hero, plan, FAQ, metadata and zero-price schema.
+- 329 local units, native real-Worker full-access/recording check, strict frozen dry run, website build and4 tests pass. Hosted CI jobs have zero steps because GitHub account billing/spending blocks them; no hosted CI green claim.
+- English/Indonesian Help now matches free membership. A disposable new production account passed full tool access, recording with actual audio (13,210 bytes/1.44 seconds/peak0.0692), and checkout409. Test account cleaned; D1readback zero testusers. Concurrent website social-signup deployment initially replaced the page; latest main was integrated and final combined site republished. Production validation evidence: /Users/neo/.codex/private/prodj-free-membership-20261025/.
+
+## Free full membership prepared — 2026-10-25
+
+- v0.6.2 based on current main f030df8 and live v0.6.1. User paused paid membership. APP_BILLING_ENABLED=0 and APP_TRIAL_ENABLED=0 grant registered users full access with no trial/session countdown; signup, verification and login gates remain.
+- New subscription checkout is blocked before provider/ledger writes; existing portal/webhook support and secrets retained for later resumption. No membership rows, grandfathering snapshot or paid storage settings changed. Production readback: zero current paid memberships.
+- Signup, membership page and terms explain free full access. Matching M3DS AI product-page metadata, offer schema, FAQ and calls to action updated separately.
+- 329 unit tests and local HTTPS Worker/native Chrome pass: trial/new, expired session, legacy and paid fixtures all full; optional tool endpoints available and actual recording start/stop succeeds. Initial browser check caught missing free signup copy; corrected and rerun passed. Website build and4 tests pass. Final deployment validation follows.
+- Pre-change runtime/rollback: 92e4ee64-f4f0-45d3-9f18-2fa9e67c161f (v0.6.1).
+
 ## Tempo alignment LIVE — v0.6.1, 2026-10-25 WIB
 
 - Both domains runtime `92e4ee64-f4f0-45d3-9f18-2fa9e67c161f`; frozen `ab495a2f-mvmri28h`, PR71. Rollback `e2c63b53-4fb2-49e0-81e9-fdacbd4486af` recorded. Release tag `live-v111-92e4ee64`.
