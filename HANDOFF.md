@@ -1,5 +1,12 @@
 # HANDOFF: PRODJ3000 / prodj3000.m3dsai.com (to Codex)
 
+## Free full membership LIVE — 2026-10-25
+
+- App v0.6.2 live at100% on both domains, initial runtime4e2b775c-b044-4d32-b186-34f58b4decc4; source PR72/6032a5e. Rollback92e4ee64-f4f0-45d3-9f18-2fa9e67c161f (v0.6.1). Both access flags0; new checkout disabled; auth and existing billing records/secrets retained. No active paid subscriptions at change time.
+- M3DS AI product page live via Pages0f7e4124, website PR66/e3f27e8d. Free membership in hero, plan, FAQ, metadata and zero-price schema.
+- 329 local units, native real-Worker full-access/recording check, strict frozen dry run, website build and4 tests pass. Hosted CI jobs have zero steps because GitHub account billing/spending blocks them; no hosted CI green claim.
+- Follow-up refreshes English/Indonesian Help to match free membership. Production validation evidence: /Users/neo/.codex/private/prodj-free-membership-20261025/.
+
 ## Free full membership prepared — 2026-10-25
 
 - v0.6.2 based on current main f030df8 and live v0.6.1. User paused paid membership. APP_BILLING_ENABLED=0 and APP_TRIAL_ENABLED=0 grant registered users full access with no trial/session countdown; signup, verification and login gates remain.
