@@ -108,5 +108,14 @@ the Filter Edit selector to visible filter controls, reserve Search's query area
 font sizes, and place the native search field within that area. Native regression
 coverage now exercises rotary/keyboard filter tabs without loading a hidden track and
 12 search results with scrolling, both font sizes, textbox bounds and hit-testing.
-Syntax checks pass; the next frozen package's browser run is pending. The build4c pass
-is evidence for the tested flows, not proof that those newly identified paths were covered.
+The build4c pass is evidence for its tested flows, not proof that those newly identified
+paths were covered at that stage.
+
+Final build `685dc668-mvml0sc5` (v0.6.0) passed the extended manual suite **2/2**
+and strict Utility suite **2/2** in serial Chromium/WebKit runs. Both processes exited
+0 and all browsers closed normally. The new filter and Search regressions passed in
+both engines; all 16 editable Utility values changed and all five unavailable settings
+remained informational in each engine. No page errors or runtime changes occurred
+during this validation. Search and Filter Edit screenshots were also visually reviewed.
+The current `receipt.json`, `manual.log`, `utility.log` and `cdj-menu-audit/` screenshots
+record this final build; prior build4c evidence is retained under `build4c/`.
