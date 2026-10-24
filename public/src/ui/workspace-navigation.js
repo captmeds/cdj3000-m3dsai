@@ -102,6 +102,26 @@ export function attachWorkspaceNavigation(app) {
     link.href = href;
     account.panel.append(link);
   }
+  const themeLabel = make('label', 'workspace-theme', 'THEME');
+  const themeSelect = document.createElement('select');
+  themeSelect.setAttribute('aria-label', 'Workspace theme');
+  const themes = ['dark', 'light', 'neon'];
+  for (const [value, title] of [['light', 'Light'], ['dark', 'Dark'], ['neon', 'Cyberpunk Neon']]) themeSelect.append(new Option(title, value));
+  const applyTheme = value => {
+    const theme = themes.includes(value) ? value : 'dark';
+    document.body.dataset.uiTheme = theme;
+    themeSelect.value = theme;
+  };
+  let savedTheme = 'dark';
+  try { savedTheme = localStorage.getItem('prodj:workspace-theme') || 'dark'; } catch {}
+  applyTheme(savedTheme);
+  themeSelect.addEventListener('change', () => {
+    applyTheme(themeSelect.value);
+    try { localStorage.setItem('prodj:workspace-theme', themeSelect.value); } catch {}
+  });
+  window.addEventListener('storage', event => { if (event.key === 'prodj:workspace-theme') applyTheme(event.newValue); });
+  themeLabel.append(themeSelect);
+  header.querySelector('.header-meta').prepend(themeLabel);
   const quickRecording = make('span', 'workspace-recording-status', '● QUICK REC');
   quickRecording.setAttribute('role', 'status');
   quickRecording.hidden = true;
@@ -137,7 +157,8 @@ export function attachWorkspaceNavigation(app) {
     move('#tracks-toggle,[data-control="cloud-music"],[data-control="prep-library"],#rbx-toggle', music.panel);
     move('#audio-toggle,[data-control="cue-setup"],#midimap-toggle,[data-control="arrange-gear"],[data-control="studio"],#mp-toggle,#rec-toggle', setup.panel);
     const arrangement = app.samplerRack?.workspace.opened && document.querySelector('.gear-workspace .master-rig-controls');
-    move('[data-control="connect-full-rig"],[data-control="disconnect-full-rig"],[data-control="rig-presets"]', arrangement || setup.panel);
+    move('[data-control="connect-full-rig"],[data-control="disconnect-full-rig"]', arrangement || footer.querySelector('.master-rig-controls') || setup.panel);
+    move('[data-control="rig-presets"]', arrangement || setup.panel);
     move('.app-header .m3-user', account.panel);
     // Session expiry is actionable information for restricted users; keep their
     // countdown visible. Unlimited/paid membership details live with the account.
