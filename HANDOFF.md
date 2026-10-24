@@ -1,5 +1,13 @@
 # HANDOFF: PRODJ3000 / prodj3000.m3dsai.com (to Codex)
 
+## Free full membership prepared — 2026-10-25
+
+- v0.6.2 based on current main f030df8 and live v0.6.1. User paused paid membership. APP_BILLING_ENABLED=0 and APP_TRIAL_ENABLED=0 grant registered users full access with no trial/session countdown; signup, verification and login gates remain.
+- New subscription checkout is blocked before provider/ledger writes; existing portal/webhook support and secrets retained for later resumption. No membership rows, grandfathering snapshot or paid storage settings changed. Production readback: zero current paid memberships.
+- Signup, membership page and terms explain free full access. Matching M3DS AI product-page metadata, offer schema, FAQ and calls to action updated separately.
+- 329 unit tests and local HTTPS Worker/native Chrome pass: trial/new, expired session, legacy and paid fixtures all full; optional tool endpoints available and actual recording start/stop succeeds. Initial browser check caught missing free signup copy; corrected and rerun passed. Website build and4 tests pass. Final deployment validation follows.
+- Pre-change runtime/rollback: 92e4ee64-f4f0-45d3-9f18-2fa9e67c161f (v0.6.1).
+
 ## Tempo alignment LIVE — v0.6.1, 2026-10-25 WIB
 
 - Both domains runtime `92e4ee64-f4f0-45d3-9f18-2fa9e67c161f`; frozen `ab495a2f-mvmri28h`, PR71. Rollback `e2c63b53-4fb2-49e0-81e9-fdacbd4486af` recorded. Release tag `live-v111-92e4ee64`.

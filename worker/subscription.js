@@ -35,10 +35,11 @@ const providerUrl = (value, host) => { const u = new URL(value); if (u.protocol 
 export async function subscriptionRoutes(req, env, user, url) {
   if (!url.pathname.startsWith('/api/subscription')) return null;
   if (!user) return json({ error: 'Sign in required.' }, 401);
-  if (url.pathname === '/api/subscription' && req.method === 'GET') return json({ ...await readSubscription(env, user.id), checkoutAvailable: subscriptionReady(env) });
+  if (url.pathname === '/api/subscription' && req.method === 'GET') return json({ ...await readSubscription(env, user.id), checkoutAvailable: env.APP_BILLING_ENABLED !== '0' && subscriptionReady(env) });
   if (!['/api/subscription/checkout','/api/subscription/portal'].includes(url.pathname)) return json({ error: 'Not found' }, 404);
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
   if (req.headers.get('origin') !== url.origin) return json({ error: 'Bad origin' }, 403);
+  if (url.pathname.endsWith('/checkout') && env.APP_BILLING_ENABLED === '0') return json({ error: 'Paid membership is paused. Full platform access is free after signup.' }, 409);
   if (!subscriptionReady(env)) return json({ error: 'Membership checkout is not available yet. No payment has been taken.' }, 503);
   try {
     await env.DB.prepare('INSERT INTO app_subscriptions(user_id) VALUES (?) ON CONFLICT(user_id) DO NOTHING').bind(user.id).run();
