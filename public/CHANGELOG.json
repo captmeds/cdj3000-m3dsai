@@ -3,6 +3,18 @@
   "entries": [
     {
       "date": "2026-10-25",
+      "version": "0.7.0",
+      "title": "Three workspace themes and visible rig controls",
+      "added": [
+        "Light, Dark and Cyberpunk Neon themes, selectable at the top and remembered on this browser."
+      ],
+      "changed": [
+        "Connect Full Rig, Disconnect Rig and Master Off remain directly visible in the control bar, including Performance mode.",
+        "Theme palettes cover navigation, Performance, library and settings while retaining the original hardware artwork."
+      ]
+    },
+    {
+      "date": "2026-10-25",
       "version": "0.6.1",
       "title": "Tempo fader alignment",
       "fixed": [
