@@ -2,6 +2,14 @@
   "title": "PRODJ3000 changelog",
   "entries": [
     {
+      "date": "2026-10-25",
+      "version": "0.6.1",
+      "title": "Tempo fader alignment",
+      "fixed": [
+        "The restored CDJ tempo fader handle aligns with the zero marker; removed a duplicate visual offset without changing tempo calculations."
+      ]
+    },
+    {
       "date": "2026-10-24",
       "version": "0.6.0",
       "title": "Clearer workspace and corrected CDJ menus",
