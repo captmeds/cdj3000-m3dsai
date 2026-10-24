@@ -52,7 +52,9 @@ and Changelog now use modal dialogs with a visible return target and contained
 keyboard focus. Delayed output discovery and About metadata cannot recreate a
 dismissed dialog. Help/rekordbox overlays also contain keyboard focus. Help's scroll
 region is keyboard reachable, Audio disclosures have adequate targets, and mobile
-pinch zoom is enabled.
+pinch zoom is enabled. Tab no longer changes the active deck before a keyboard
+user can reach navigation. The restored jog wheels retain their MIDI mapping
+classes and relative-CC binding behavior.
 
 ### Validation method
 

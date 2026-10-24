@@ -103,6 +103,7 @@ with sync_playwright() as pw:
         check("p.deck.loadLock==='LOCK' && p.loadLockOn()")
         canvas.screenshot(path=str(out / f'{browser_name}-utility.png'))
         press('MENU'); check("p.screen==='WAVE'")
+        check("p.display.getAttribute('aria-label').includes('WAVE') && !p.display.getAttribute('aria-label').includes('UTILITY')")
         # Actual LOAD LOCK protects the currently playing track, not just a display label.
         press('PLAY / PAUSE'); check('p.deck.playing')
         before = read('p.deck.loadedEntryId')

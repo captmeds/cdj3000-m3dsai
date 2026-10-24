@@ -32,19 +32,22 @@ with sync_playwright() as p:
     # to an actual tool section before testing the persistent fallback.
     if not loc.is_visible() and (loc.get_attribute('aria-label') or '').startswith('Quick '):
      page.locator('.perf-tool-panel[data-tool=fx]>summary').scroll_into_view_if_needed();page.wait_for_function('!document.querySelector(".perf-quick-controls").hidden')
-    # Native geometry helpers need the same detached-node retry as Locator.click;
-    # a completed file load may legitimately refresh the metadata row mid-scroll.
+    # Like Locator.click, resolve the live target again when asynchronous track
+    # metadata replaces a row between scrolling, measuring and the hit test.
+    # A genuinely covered or out-of-bounds control must still fail below.
+    bb=None;hit=False
     for attempt in range(3):
      try:
       loc.scroll_into_view_if_needed();bb=loc.bounding_box()
-      if bb is not None:break
+      if bb is not None:
+       x,y=bb['x']+bb['width']/2,bb['y']+bb['height']/2
+       hit=loc.evaluate('(n,p)=>n.isConnected && n.contains(document.elementFromPoint(...p))',[x,y])
+       if hit:break
      except BrowserError as error:
       if 'not attached' not in str(error) or attempt==2:raise
      page.wait_for_timeout(80)
     assert bb is not None
-    x,y=bb['x']+bb['width']/2,bb['y']+bb['height']/2
     assert 0<=x<w and 0<=y<h,(browser_name,w,h,'outside',bb)
-    hit=loc.evaluate('(n,p)=>n.contains(document.elementFromPoint(...p))',[x,y])
     if not hit:
      screenshot=ART/f'{browser_name}-{w}x{h}-covered-control.png'
      page.screenshot(path=str(screenshot))
@@ -71,7 +74,7 @@ with sync_playwright() as p:
    page.goto(APP_URL);page.wait_for_function('window.__cdj?.performanceView && window.__cdj?.samplerRack')
    press(page.locator('#performance-toggle'),True);assert phase(2).get_attribute('aria-disabled')=='true'
    library(True);page.get_by_label('Add performance tracks',exact=True).set_input_files([str(FIX/'Phase A.wav'),str(FIX/'Phase B.wav')])
-   page.wait_for_timeout(200)
+   page.wait_for_function('document.querySelectorAll(".perf-track-row").length===2')
    for name,deck in [('Phase A.wav','A'),('Phase B.wav','B')]:
     press(page.locator('.perf-track-row').filter(has_text=name).locator('[data-load='+deck+']'),True);page.wait_for_function('(id)=>__cdj.rig.deck(id).loaded && !document.querySelector(".perf-track-row [data-load]").disabled',arg=deck,timeout=60000)
    library(False);page.wait_for_timeout(100);assert nudge(1).is_disabled()

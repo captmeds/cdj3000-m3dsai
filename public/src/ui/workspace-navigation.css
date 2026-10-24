@@ -75,6 +75,7 @@ body.workspace-navigation-ready.workspace-navigation-ready .m3-credit .master-ri
   min-height:40px; min-width:100px; padding:7px 12px; font:600 11px system-ui;
 }
 body.workspace-navigation-ready.workspace-navigation-ready .workspace-legal {position:relative;flex:none;text-align:left}
+body.workspace-navigation-ready.workspace-navigation-ready .m3-credit:has(.workspace-legal[open]) {z-index:85!important}
 body.workspace-navigation-ready.workspace-navigation-ready .workspace-legal > summary {
   display:flex; align-items:center; min-height:36px; cursor:pointer;
   color:#aac1d0; font:11px system-ui; padding:8px 4px; gap:6px;
