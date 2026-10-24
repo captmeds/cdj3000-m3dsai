@@ -1,6 +1,6 @@
 """CDJ menu flows from the manufacturer's pp.18–25, 35–45, 73 and 79–80.
 
-All actions use the rendered hardware controls/canvas. Test-only WAVs install the library;
+All actions use the rendered hardware controls/canvas. Test-only WAVs and metadata install the library;
 JavaScript inspection reads resulting screen/model state and hit-test coordinates only.
 """
 import os
@@ -65,7 +65,32 @@ with sync_playwright() as pw:
 
         # Query results stay isolated from the previous screen; returning restores tracks.
         press('SEARCH')
-        deck.get_by_role('textbox', name='Search tracks', exact=True).fill('128')
+        search = deck.get_by_role('textbox', name='Search tracks', exact=True)
+        # Extra metadata is fixture setup only; no action loads these entries.
+        page.evaluate(f"""() => {{ const p={P}; for(let i=0;i<12;i++) p.deck.media.push({{
+            id:'menu-search-'+i, name:'Search audit '+String(i).padStart(2,'0'), artist:'FIXTURE'
+        }}); }}""")
+        search.fill('Search audit')
+        check("p.activeList().length===12")
+        for size in ['MEDIUM', 'LARGE']:
+            check(f"p.browseFontSize==={size!r}")
+            canvas.focus()
+            for _ in range(11):
+                page.keyboard.press('ArrowDown')
+            check("p.cursor===11 && p.regions.some(r=>r.id==='row'&&r.payload.index===11)")
+            rows = read("p.regions.filter(r=>r.id==='row')")
+            assert rows and rows[0]['payload']['index'] > 0, rows
+            assert all(r['y'] >= 94 and r['y']+r['h'] <= 421 for r in rows), rows
+            bounds, field = canvas.bounding_box(), search.bounding_box()
+            strip_top = bounds['y']+421*bounds['height']/540
+            strip_bottom = bounds['y']+483*bounds['height']/540
+            assert strip_top <= field['y'] < field['y']+field['height'] <= strip_bottom, (bounds, field)
+            check("(() => {const r=p.searchInput.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===p.searchInput;})()")
+            canvas.screenshot(path=str(out / f'{browser_name}-search-{size.lower()}.png'))
+            region("r.id==='menu-command' && r.label==='A / A'")
+        # Restore the fixture library before the remaining track-action checks.
+        page.evaluate(f"() => {{const p={P};p.deck.media.entries=p.deck.media.entries.filter(e=>!e.id.startsWith('menu-search-'));}}")
+        search.fill('128')
         check("p.screen==='SEARCH' && p.deck.browseLevel==='SEARCH' && p.activeList().length===1 && p.activeList()[0].name.includes('128')")
         press('BROWSE')
         check("p.deck.browseLevel==='TRACKS' && p.activeList().length===2")
@@ -92,6 +117,16 @@ with sync_playwright() as pw:
         # Filter short/hold paths and the editor are usable without undefined lists.
         press('TRACK FILTER'); check('p.filterOn() && Array.isArray(p.activeList())')
         hold('TRACK FILTER', "p.screen==='FILTER EDIT'")
+        before_filter_track = read('p.deck.loadedEntryId')
+        check('p.activeList().length===0')
+        # Rotary and keyboard operate the visible editor, never the hidden browse list.
+        deck.locator('.rotary-dial').hover()
+        page.mouse.wheel(0, 100)
+        page.wait_for_function(f"{P}.filterControlCursor===1")
+        rotary()
+        check(f"p.screen==='FILTER EDIT' && p.filterTab==='MY TAG' && p.deck.loadedEntryId==={before_filter_track!r}")
+        canvas.focus(); page.keyboard.press('ArrowUp'); page.keyboard.press('Enter')
+        check(f"p.screen==='FILTER EDIT' && p.filterTab==='BPM/KEY' && p.deck.loadedEntryId==={before_filter_track!r}")
         canvas.screenshot(path=str(out / f'{browser_name}-filter.png'))
         press('BACK'); press('TRACK FILTER'); check('!p.filterOn()')
 

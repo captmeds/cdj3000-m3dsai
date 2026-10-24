@@ -1,5 +1,14 @@
 # HANDOFF: PRODJ3000 / prodj3000.m3dsai.com (to Codex)
 
+## Workspace cleanup release candidate — v0.6.0, 2026-10-24 WIB
+
+- PR #70 / `fix/workspace-navigation-audit`. Production remains `254e27a2-5eb4-4744-9064-623e17ab1fc5` / `live-v109-254e27a2`; this is the recorded rollback for the next release. Do not rebuild or deploy while browser fixtures are reading the frozen package.
+- Grouped navigation keeps PERFORMANCE / DECKS / ALL primary; EQUIPMENT, MUSIC, SETUP and ACCOUNT organize the remaining actions. Performance folds advanced tools and keeps transports available when needed. Original hardware faces and required licences remain. Audio/Help/About/Changelog focus and close handling, native Tab navigation, jog MIDI mapping and footer stacking fixed.
+- CDJ menus follow the manufacturer manual's source/browser, filter, contextual MENU, Shortcut and three-column Utility screens. Search/tagging/load-lock/settings adapters fixed. Unsupported hardware functions are explicitly informational. Independent final review found rotary Filter Edit fallthrough and Search field/row overlap; scoped fixes and native regressions are being completed before a final build.
+- 328 units pass with zero skips. Candidate package `06b58f1a-mvm4h4nf` passes38 Performance native cases; package `4c172252-mvm5b014` differs only in footer stacking, CDJ aria label and build metadata. Corrected package passes navigation24, trial12 plus both-engine authentication flows, CDJ4, hardware/dialog/MIDI/gear/cold44 and8 axe snapshots with zero A/AA rule violations. Music12 and local API checks pass; B2B is running. Source adjacent suites cover FX, RMX, PADS, IGNITE, cue separation and recording. Evidence and complete run receipts are outside Git in `remo/work/rewrite/workspace-v060/`.
+- Hosted CI runs40077396955 and40078840495 started zero steps due to GitHub account payment/spending restrictions; not green. Physical audio interfaces/MIDI and internet multiplayer remain unverified. No production user data, schema, billing, vendor or audio DSP changes. See `docs/workspace-browser-audit.md` and `docs/cdj-menu-manual-audit.md`.
+
+
 ## Enlarged studio pairs — 2026-10-24 WIB
 
 - Full studio above 760px scales FX/RMX from 900px to 1798px each and PADS/IGNITE from 1080px to 1798px each. Both lower pairs now fill the top booth's 3626px width including the 30px central gap; proportional artwork, grid heights and hit targets scale together. Phone stacking and individual views unchanged. Mixer live-meter fix from PR #68 retained.

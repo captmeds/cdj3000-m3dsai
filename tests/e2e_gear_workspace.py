@@ -15,12 +15,23 @@ def check_stack(g,arranging=False):
  else:
   assert abs(a['y']-m['y'])<1 and abs(b['y']-m['y'])<1,boxes
   assert a['x']+a['w']<m['x'] and m['x']+m['w']<b['x'],boxes
- above=m
- for key in ['efx','rmx','djs','ignite']:
-  unit=boxes[key]
-  assert abs(unit['x']+unit['w']/2-m['x']-m['w']/2)<1,(key,boxes)
-  assert unit['y']>=above['y']+above['h'],(key,boxes)
-  above=unit
+ if not arranging and g.evaluate('innerWidth>760 && document.body.classList.contains("rig-scroll-active")'):
+  # The full studio uses the requested paired rows; custom arrangement retains
+  # its independently saved default stack. Both layouts must remain nonoverlapping.
+  bottom=max(unit['y']+unit['h'] for unit in [a,m,b])
+  for left,right in [('efx','rmx'),('djs','ignite')]:
+   l,r=boxes[left],boxes[right]
+   assert l['y']>=bottom-1 and abs(l['y']-r['y'])<1 and l['x']+l['w']<r['x'],boxes
+   assert abs(l['w']-r['w'])<1 and l['x']>=a['x']-1 and r['x']+r['w']<=b['x']+b['w']+1,boxes
+   assert abs((l['x']+l['w']/2+r['x']+r['w']/2)/2-(m['x']+m['w']/2))<1,boxes
+   bottom=max(l['y']+l['h'],r['y']+r['h'])
+ else:
+  above=m
+  for key in ['efx','rmx','djs','ignite']:
+   unit=boxes[key]
+   assert abs(unit['x']+unit['w']/2-m['x']-m['w']/2)<1,(key,boxes)
+   assert unit['y']>=above['y']+above['h'],(key,boxes)
+   above=unit
  if arranging:
   assert g.evaluate('''()=>[...document.querySelectorAll('.gear-card')].every(card=>{
    const r=card.getBoundingClientRect(),body=card.querySelector('.gear-content>*').getBoundingClientRect();

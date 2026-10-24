@@ -85,3 +85,28 @@ under the configured `CDJ_TEST_WORKSPACE/cdj-menu-audit` directory.
 The existing Utility test now distinguishes recent-track MENU close from the separate
 History category deletion menu. Native hot-cue and preparation tests use the shared
 navigation disclosure helper to reach their controls.
+
+
+### Frozen package evidence
+
+Build `4c172252-mvm5b014` (v0.6.0) was tested at `http://127.0.0.1:9014/`
+with serial browser runs. The manual-flow suite passed **2/2** engines and the strict
+Utility suite passed **2/2** engines, both with exit code 0 and no page errors. Every
+one of the 16 editable Utility items changed through real controls in each engine;
+the five hardware-only settings were verified as non-editable UNAVAILABLE rows.
+The manual suite also verified playing Load Lock refusal, paused track loading,
+My Settings display round-trip, keyboard hold cancellation and Waveform ARIA reset.
+
+Evidence: `remo/work/rewrite/workspace-v060/final/cdj/receipt.json`, archived
+`build4c/manual.log`, `build4c/utility.log` and `build4c/screenshots/`. Earlier
+interrupted browser teardown attempts are not counted as completed final runs.
+
+A subsequent read-only code review found two paths outside that test coverage:
+Filter Edit rotary presses could fall through to the hidden browser list, and Search
+rows/input geometry overlapped its query strip/footer. Follow-up source fixes isolate
+the Filter Edit selector to visible filter controls, reserve Search's query area at both
+font sizes, and place the native search field within that area. Native regression
+coverage now exercises rotary/keyboard filter tabs without loading a hidden track and
+12 search results with scrolling, both font sizes, textbox bounds and hit-testing.
+Syntax checks pass; the next frozen package's browser run is pending. The build4c pass
+is evidence for the tested flows, not proof that those newly identified paths were covered.

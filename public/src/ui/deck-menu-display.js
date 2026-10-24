@@ -3,6 +3,9 @@
 // Device choices describe the browser's actual library, not emulated physical USB/LINK.
 import {formatBpm,formatClock} from '../core/units.js';
 
+export const SEARCH_INPUT_BOX={x:120,y:446,w:600,h:33};
+const SEARCH_LIST_BOTTOM=421;
+
 const color={bg:'#08090b',panel:'#181a1e',line:'#42464d',text:'#edf1f7',muted:'#9aabb9',blue:'#176ab8',green:'#52d780'};
 const font='Arial, sans-serif';
 function text(c,value,x,y,width=900,size=20,ink=color.text){
@@ -11,7 +14,7 @@ function text(c,value,x,y,width=900,size=20,ink=color.text){
  c.fillText(s,x,y);
 }
 function box(c,x,y,w,h,fill=color.panel){c.fillStyle=fill;c.fillRect(x,y,w,h);c.strokeStyle=color.line;c.strokeRect(x+.5,y+.5,w-1,h-1);}
-function button(p,label,x,y,w,h,run,selected=false){box(p.displayCtx,x,y,w,h,selected?color.blue:color.panel);text(p.displayCtx,label,x+9,y+h/2+7,w-18,18);p.region('menu-command',x,y,w,h,run);}
+function button(p,label,x,y,w,h,run,selected=false){box(p.displayCtx,x,y,w,h,selected?color.blue:color.panel);text(p.displayCtx,label,x+9,y+h/2+7,w-18,18);p.region('menu-command',x,y,w,h,run);p.regions.at(-1).label=label;}
 function footer(p){
  const c=p.displayCtx,d=p.deck;box(c,0,485,960,55,'#0a0d12');
  text(c,'DECK '+d.id,12,505,80,14,color.muted);text(c,d.playing?'PLAYING':'PAUSED',12,527,80,13,d.playing?color.green:color.muted);
@@ -75,7 +78,7 @@ function browse(p){
  button(p,'A / A',600,7,90,42,()=>p.browseFontSize=p.browseFontSize==='LARGE'?'MEDIUM':'LARGE');
  button(p,'INFO',698,7,90,42,()=>p.infoVisible=!p.infoVisible,p.infoVisible);
  button(p,p.screen==='PLAYLIST'&&!p.playlistLevel?'OPEN':'LOAD',796,7,153,42,()=>p.confirmBrowse(),p.loadConfirm);
- const rowSize=p.browseFontSize==='LARGE'?52:43,visible=Math.floor(388/rowSize),first=Math.max(0,Math.min(rows.length-visible,p.cursor-Math.floor(visible/2)));
+ const rowSize=p.browseFontSize==='LARGE'?52:43,visible=Math.floor(((p.screen==='SEARCH'?SEARCH_LIST_BOTTOM:482)-94)/rowSize),first=Math.max(0,Math.min(rows.length-visible,p.cursor-Math.floor(visible/2)));
  box(c,side,58,right-side,35,'#303239');
  const cols={TITLE:side+10,BPM:right-157,KEY:right-77};
  for(const [key,x] of Object.entries(cols)){text(c,key+(p.browseSort===key?' ▲':''),x,82,key==='TITLE'?right-side-180:72,16);p.region('menu-command',x-5,58,key==='TITLE'?right-side-175:75,35,()=>{p.browseSort=key;p.cursor=0;});}
@@ -132,5 +135,6 @@ export function paintDeckMenu(p){
  const c=p.displayCtx;c.setTransform(p.display.width/960,0,0,p.display.height/540,0,0);c.clearRect(0,0,960,540);c.fillStyle=color.bg;c.fillRect(0,0,960,540);
  box(c,0,0,960,56,'#17191d');text(c,['UTILITY','SHORTCUT','SOURCE','FILTER EDIT'].includes(p.screen)?p.screen:'FILE',16,36,530,25);
  if(p.screen==='UTILITY')utility(p);else if(p.screen==='SHORTCUT')shortcut(p);else if(p.screen==='SOURCE')source(p);else if(p.screen==='FILTER EDIT')filterEditor(p);else browse(p);
+ if(p.screen==='FILTER EDIT'){const controls=p.filterControls();p.filterControlCursor=Math.min(p.filterControlCursor||0,Math.max(0,controls.length-1));const focus=controls[p.filterControlCursor];if(focus){c.strokeStyle='#e6f4ff';c.lineWidth=3;c.strokeRect(focus.x+2,focus.y+2,focus.w-4,focus.h-4);c.lineWidth=1;}}
  footer(p);if(p.contextMenu||p.historyMenu)context(p);const dim=Math.max(0,(5-Number(p.lcdBrightness||3))*.08);if(dim){c.fillStyle=`rgba(0,0,0,${dim})`;c.fillRect(0,0,960,540);}
 }

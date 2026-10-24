@@ -2,6 +2,7 @@
 // Presentation restored from live-v96-4c740d34. Existing rewritten controls keep their handlers.
 import {el,createButton} from './controls.js';
 import {HOT_CUE_COLORS} from '../core/hotcues.js';
+import {SEARCH_INPUT_BOX} from './deck-menu-display.js';
 function place(node, x, y, w, h) {
   node.style.left = `${x}px`;
   node.style.top = `${y}px`;
@@ -106,7 +107,9 @@ export function restoreDeckFace(p){
  button('SEARCH',675,60,98,27,'screen-key blue');put(p.utilityButton,794,60,97,27,'screen-key');
  put(p.display,217,113,656,369);p.display.className='display-canvas';
  put(p.loadLabel,217,485,656,17);p.loadLabel.className='load-label';
- for(const n of [p.searchInput,p.filterInput]){put(n,233,448,420,26);n.className='screen-field';}
+ // Keep the native search field inside the canvas query strip in the face's design coordinates.
+ const search=SEARCH_INPUT_BOX;put(p.searchInput,217+search.x*656/960,113+search.y*369/540,search.w*656/960,search.h*369/540);p.searchInput.className='screen-field';
+ put(p.filterInput,233,448,420,26);p.filterInput.className='screen-field';
  p.sourceLamp=put(el('div','source-lamp'),484,30,118,5);
  const media=()=>p.onInsertMedia?p.onInsertMedia():p.fileInput.click();
  const usb=createButton({label:'',className:'usb-port',onClick:media});put(usb,25,118,68,64,'usb-port');usb.root.append(el('span','usb-socket'));usb.root.setAttribute('aria-label','USB — load music');p.slotUsb=usb;

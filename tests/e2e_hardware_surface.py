@@ -3,10 +3,12 @@ from navigation_support import open_navigation
 from browser_support import CHROME,APP_URL,TEST_WORKSPACE
 from playwright.sync_api import sync_playwright
 from pathlib import Path
+import os
+SIZES=[tuple(map(int,size.split('x'))) for size in os.environ.get('HARDWARE_SIZES','390x844,430x932,844x390,820x1180,1180x820,1440x900').split(',')]
 with sync_playwright() as p:
- for name in ['chromium','webkit']:
+ for name in os.environ.get('BROWSERS','chromium,webkit').split(','):
   b=p.chromium.launch(executable_path=CHROME) if name=='chromium' else p.webkit.launch()
-  for w,h in [(390,844),(430,932),(844,390),(820,1180),(1180,820),(1440,900)]:
+  for w,h in SIZES:
    c=b.new_context(viewport={'width':w,'height':h},has_touch=w<600);g=c.new_page();errors=[];g.on('pageerror',lambda e:errors.append(str(e)))
    g.goto(APP_URL);g.wait_for_function('window.__cdj?.samplerRack');g.wait_for_timeout(700)
    assert g.get_by_role('button',name='ALL',exact=True).get_attribute('data-view')=='all'

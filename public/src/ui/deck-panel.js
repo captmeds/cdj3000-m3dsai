@@ -133,6 +133,7 @@ export class DeckPanel {
  isTagged(e){return this.deck.taggedEntries.some(x=>x.id===e.id);}
  activeList(){
   if(this.screen==='SOURCE')return this.sourceItems();
+  if(this.screen==='FILTER EDIT')return [];
   if(this.screen==='HISTORY')return this.historyEntries();
   if(this.screen==='TAG LIST')return this.taggedEntries();
   if(this.screen==='PLAYLIST'&&!this.playlistLevel)return this.playlists();
@@ -148,11 +149,12 @@ export class DeckPanel {
  loadRefused(){if(this.deck.loadLockRefuses()){this.note('LOAD LOCK: pause the deck before loading');return true;}return false;}
  async loadEntry(entry){if(!entry||this.loadRefused(entry))return false;if(this.onFileEntry){const result=await this.onFileEntry(entry);if(result!==false){this.closeScreens();this.onTrackInstalled?.();return result;}}const out=await this.deck.loadEntry(entry);this.closeScreens();return out;}
  loadListEntry(entry){return this.loadEntry(entry);}
- confirmBrowse(){if(this.screen==='SOURCE'){this.sourceItems()[this.cursor]?.run();return;}if(this.screen==='PLAYLIST'&&!this.playlistLevel){const entry=this.highlightedEntry();if(entry){this.deck.selectPlaylist(entry.id);this.playlistLevel=1;this.cursor=0;this.render();}return;}return this.loadEntry(this.highlightedEntry());}
+ confirmBrowse(){if(this.screen==='FILTER EDIT')return false;if(this.screen==='SOURCE'){this.sourceItems()[this.cursor]?.run();return;}if(this.screen==='PLAYLIST'&&!this.playlistLevel){const entry=this.highlightedEntry();if(entry){this.deck.selectPlaylist(entry.id);this.playlistLevel=1;this.cursor=0;this.render();}return;}return this.loadEntry(this.highlightedEntry());}
  confirmListRow(){return this.confirmBrowse();}
- turnSelector(n){if(this.contextMenu){this.contextCursor=clamp(this.contextCursor+n,0,this.menuItems().length-1);}else if(this.historyMenu){this.historyMenuCursor=clamp(this.historyMenuCursor+n,0,this.menuItems().length-1);}else if(this.screen==='UTILITY')this.turnUtility(n);else if(this.screen==='SHORTCUT')this.turnShortcut(n);else if(this.screen==='WAVE')this.setZoom(this.zoom+n);else this.setBrowseCursor(this.cursor+n);this.render();}
+ turnSelector(n){if(this.contextMenu){this.contextCursor=clamp(this.contextCursor+n,0,this.menuItems().length-1);}else if(this.historyMenu){this.historyMenuCursor=clamp(this.historyMenuCursor+n,0,this.menuItems().length-1);}else if(this.screen==='FILTER EDIT')this.filterControlCursor=clamp((this.filterControlCursor||0)+n,0,Math.max(0,this.filterControls().length-1));else if(this.screen==='UTILITY')this.turnUtility(n);else if(this.screen==='SHORTCUT')this.turnShortcut(n);else if(this.screen==='WAVE')this.setZoom(this.zoom+n);else this.setBrowseCursor(this.cursor+n);this.render();}
  moveCursor(n){this.turnSelector(n);}
- selectorPress(){if(this.contextMenu||this.historyMenu){this.chooseMenu(this.historyMenu?this.historyMenuCursor:this.contextCursor);}else if(this.screen==='UTILITY')this.activateUtility();else if(this.screen==='SHORTCUT')this.activateShortcut();else if(this.screen==='WAVE')this.toggleSelectorMode();else this.confirmBrowse();this.render();}
+ filterControls(){return this.regions.filter(r=>r.id==='menu-command');}
+ selectorPress(){if(this.contextMenu||this.historyMenu){this.chooseMenu(this.historyMenu?this.historyMenuCursor:this.contextCursor);}else if(this.screen==='FILTER EDIT')this.filterControls()[this.filterControlCursor||0]?.payload();else if(this.screen==='UTILITY')this.activateUtility();else if(this.screen==='SHORTCUT')this.activateShortcut();else if(this.screen==='WAVE')this.toggleSelectorMode();else this.confirmBrowse();this.render();}
  setZoom(v){this.zoom=clamp(v,1,16);}
  toggleSelectorMode(){this.selectorMode=this.selectorMode==='ZOOM'?'BEAT JUMP':'ZOOM';}
  hotCuePadDown(i){if(this.callDeleteHeld)this.deck.clearHotCue(i);else this.deck.hotCueDown(i);this.render();}
@@ -242,7 +244,7 @@ export class DeckPanel {
  nudgeFilterBpm(n){this.deck.nudgeFilterBpm(n);this.render();}
  setFilterRange(n){this.deck.setFilterRange(n);this.render();}
  filterFromMaster(){this.deck.filterFromMaster(this.masterTrack());this.render();}
- openFilterEditor(){if(['TAG LIST','SEARCH'].includes(this.screen)){this.note('Track Filter is unavailable in '+this.screen);return;}this.filterTab='BPM/KEY';this.openScreen('FILTER EDIT');}
+ openFilterEditor(){if(['TAG LIST','SEARCH'].includes(this.screen)){this.note('Track Filter is unavailable in '+this.screen);return;}this.filterTab='BPM/KEY';this.filterControlCursor=0;this.openScreen('FILTER EDIT');}
  openPerformance(selected='GRID'){
   const d=this.deck,box=el('dialog','sampler-dialog player-performance-dialog');box.setAttribute('aria-label','Deck '+d.id+' performance settings');const head=el('header','player-dialog-head');head.append(el('h2','','DECK '+d.id+' · PERFORMANCE'));const close=el('button','','DONE');close.type='button';close.onclick=()=>box.close();head.append(close);box.append(head);const nav=el('nav','player-dialog-tabs'),body=el('div','player-dialog-body');box.append(nav,body);box.addEventListener('close',()=>box.remove());for(const name of ['GRID','KEY','LOOP / CUE','BROWSE','DISPLAY','INFO']){const b=el('button','',name);b.type='button';b.onclick=()=>paint(name);nav.append(b);}
   const paint=name=>{body.replaceChildren();for(const button of nav.children)button.setAttribute('aria-pressed',String(button.textContent===name));const actions=el('div','player-dialog-actions');body.append(actions);const action=(label,run)=>{const b=el('button','',label);b.type='button';b.onclick=()=>{try{run();invalidate();this.render();}catch(e){this.note(e.message);}};actions.append(b);return b;};const number=(label,value,min,max,step,run)=>{const row=el('label','',label+' '),input=el('input');input.type='number';Object.assign(input,{value:String(value??0),min:String(min),max:String(max),step:String(step)});input.setAttribute('aria-label',label);input.onchange=()=>{const v=Number(input.value);if(Number.isFinite(v)&&v>=min&&v<=max){run(v);invalidate();this.render();}};row.append(input);body.append(row);return input;};const choose=(label,values,value,run)=>{const row=el('label','',label+' '),input=el('select');input.setAttribute('aria-label',label);for(const v of values)input.append(new Option(String(v),String(v)));input.value=String(value);input.onchange=()=>{run(input.value);invalidate();this.render();};row.append(input);body.append(row);return input;};
