@@ -143,8 +143,8 @@ export class DeckPanel {
  }
  highlightedEntry(){return this.activeList()[this.cursor];}
  mediaHighlightedEntry(){return this.highlightedEntry();}
- loadLockOn(){return !!this.deck.loadLock;}
- setLoadLock(on){this.deck.setLoadLock(on);}
+ loadLockOn(){return this.deck.loadLock==='LOCK';}
+ setLoadLock(on){return this.deck.setLoadLock(typeof on==='boolean'?(on?'LOCK':'UNLOCK'):on);}
  loadRefused(){if(this.deck.loadLockRefuses()){this.note('LOAD LOCK: pause the deck before loading');return true;}return false;}
  async loadEntry(entry){if(!entry||this.loadRefused(entry))return false;if(this.onFileEntry){const result=await this.onFileEntry(entry);if(result!==false){this.closeScreens();this.onTrackInstalled?.();return result;}}const out=await this.deck.loadEntry(entry);this.closeScreens();return out;}
  loadListEntry(entry){return this.loadEntry(entry);}
@@ -169,11 +169,11 @@ export class DeckPanel {
   const vals=(label,key,values)=>item(label,values.map(String),()=>this[key],v=>this[key]=Number.isFinite(Number(v))?Number(v):v);
   const di=(label,values,get,set)=>item(label,values.map(String),get,set);
   return [
-   [di('LOAD LOCK',['UNLOCK','LOCK'],()=>d.loadLock?'LOCK':'UNLOCK',v=>d.setLoadLock(v==='LOCK')),di('QUANTIZE BEAT VALUE',['1/8','1/4','1/2','1'],()=>({'0.125':'1/8','0.25':'1/4','0.5':'1/2','1':'1'})[d.quantizeBeats]||'1',v=>d.setQuantizeBeats(v.includes('/')?1/Number(v.split('/')[1]):Number(v))),di('BEAT JUMP BEAT VALUE',BEAT_JUMP_SIZES,()=>d.beatJumpState.beats,v=>d.setBeatJumpSize(Number(v))),di('HOT CUE AUTO LOAD',HOT_CUE_AUTO_LOAD_SETTINGS,()=>d.hotCueAutoLoad,v=>d.setHotCueAutoLoad(v)),di('HOT CUE COLOR',HOT_CUE_COLOR_SETTINGS,()=>d.cues.colorSetting||'OFF',v=>d.cues.setColorSetting?.(v)),di('AUTO CUE LEVEL',AUTO_CUE_LEVELS,()=>d.autoCueLevel,v=>d.setAutoCueLevel(v)),di('VINYL SPEED ADJUST',VINYL_SPEED_ADJUST_MODES,()=>d.playhead.vinylSpeedAdjustMode,v=>d.setVinylSpeedAdjustMode(v)),di('PLAY MODE',PLAY_MODES,()=>d.playMode,v=>d.setPlayMode(v))],
-   [vals('LCD BRIGHTNESS','lcdBrightness',[1,2,3,4,5]),vals('JOG LCD BRIGHTNESS','jogLcdBrightness',[1,2,3,4,5]),di('LANGUAGE',['ENGLISH'],()=>'ENGLISH',()=>this.setLanguage('en')),bool('SCREEN SAVER','screenSaver'),di('TOUCH DISPLAY CALIBRATION',[],()=>'--',()=>this.note('Browser pointer calibration is automatic'))],
-   [bool('SLIP FLASHING','slipFlashing'),bool('ON AIR DISPLAY','onAirDisplay'),vals('JOG RING BRIGHTNESS','jogRingBrightness',['OFF',1,2]),bool('JOG RING INDICATOR','jogRingIndicator')],
-   [di('PLAYER No.',PLAYER_NUMBERS,()=>d.playerNumber,v=>d.setPlayerNumber(v)),di('DUPLICATION',DUPLICATION_TARGETS,()=>d.duplication,v=>d.setDuplication(v)),di('MIDI CHANNEL',MIDI_CHANNELS,()=>d.midiChannel,v=>d.setMidiChannel(Number(v))),di('LINK (BROWSER)',['OFF','TABS','MY DEVICES'],()=>this.onLinkState?.()||'OFF',v=>this.onLinkSet?.(v)),di('MIDI MAP (EXTRA)',boolean,()=>this.onMidiMapState?.()?'ON':'OFF',v=>this.onMidiMapSet?.(v==='ON'))],
-   [di('AUTO STANDBY',AUTO_STANDBY_SETTINGS,()=>d.autoStandby,v=>d.setAutoStandby(v)),di('OUTPUT ATT.',[],()=>'BROWSER AUDIO',()=>this.note('Use mixer channel trim and master level for browser audio')),di('HISTORY NAME',[],()=>'BROWSER HISTORY',()=>this.note('This browser keeps one track history per deck')),di('DEFAULT',[],()=>'RESTORE',()=>this.restoreUtilityDefaults())]
+   [di('LOAD LOCK',['UNLOCK','LOCK'],()=>d.loadLock,v=>d.setLoadLock(v)),di('QUANTIZE BEAT VALUE',['1/8','1/4','1/2','1'],()=>({'0.125':'1/8','0.25':'1/4','0.5':'1/2','1':'1'})[d.quantizeBeats]||'1',v=>d.setQuantizeBeats(v.includes('/')?1/Number(v.split('/')[1]):Number(v))),di('BEAT JUMP BEAT VALUE',BEAT_JUMP_SIZES,()=>d.beatJumpState.beats,v=>d.setBeatJumpSize(Number(v))),di('HOT CUE AUTO LOAD',HOT_CUE_AUTO_LOAD_SETTINGS,()=>d.hotCueAutoLoad,v=>d.setHotCueAutoLoad(v)),di('HOT CUE COLOR',HOT_CUE_COLOR_SETTINGS,()=>d.cues.colorSetting||'OFF',v=>d.cues.setColorSetting?.(v)),di('AUTO CUE LEVEL',AUTO_CUE_LEVELS,()=>d.autoCueLevel,v=>d.setAutoCueLevel(v)),di('VINYL SPEED ADJUST',VINYL_SPEED_ADJUST_MODES,()=>d.playhead.vinylSpeedAdjustMode,v=>d.setVinylSpeedAdjustMode(v)),di('PLAY MODE',PLAY_MODES,()=>d.playMode,v=>d.setPlayMode(v))],
+   [vals('LCD BRIGHTNESS','lcdBrightness',[1,2,3,4,5]),vals('JOG LCD BRIGHTNESS','jogLcdBrightness',[1,2,3,4,5]),di('LANGUAGE',['ENGLISH'],()=>'ENGLISH',()=>this.setLanguage('en')),di('SCREEN SAVER',[],()=>'UNAVAILABLE',()=>this.note('Hardware screen saver is unavailable; display sleep is managed by your browser and system')),di('TOUCH DISPLAY CALIBRATION',[],()=>'--',()=>this.note('Browser pointer calibration is automatic'))],
+   [di('SLIP FLASHING',[],()=>'UNAVAILABLE',()=>this.note('Slip playback works; hardware Slip button flashing is unavailable in this browser')),di('ON AIR DISPLAY',[],()=>'UNAVAILABLE',()=>this.note('Hardware PRO DJ LINK On Air is unavailable; use the mixer channel and master meters')),vals('JOG RING BRIGHTNESS','jogRingBrightness',['OFF',1,2]),bool('JOG RING INDICATOR','jogRingIndicator')],
+   [di('PLAYER No.',PLAYER_NUMBERS,()=>d.playerNumber,v=>d.setPlayerNumber(v)),di('DUPLICATION',[],()=>'UNAVAILABLE',()=>this.note('Hardware setting duplication is unavailable; save and load My Settings in this browser')),di('MIDI CHANNEL',MIDI_CHANNELS,()=>d.midiChannel,v=>d.setMidiChannel(Number(v))),di('LINK (BROWSER)',['OFF','TABS','MY DEVICES'],()=>this.onLinkState?.()||'OFF',v=>this.onLinkSet?.(v)),di('MIDI MAP (EXTRA)',boolean,()=>this.onMidiMapState?.()?'ON':'OFF',v=>this.onMidiMapSet?.(v==='ON'))],
+   [di('AUTO STANDBY',[],()=>'UNAVAILABLE',()=>this.note('Hardware standby is unavailable; use MASTER OFF to stop browser audio')),di('OUTPUT ATT.',[],()=>'BROWSER AUDIO',()=>this.note('Use mixer channel trim and master level for browser audio')),di('HISTORY NAME',[],()=>'BROWSER HISTORY',()=>this.note('This browser keeps one track history per deck')),di('DEFAULT',[],()=>'RESTORE',()=>this.restoreUtilityDefaults())]
   ][category]||[];
  }
  utilityItems(){return this.utilityItemsFor(this.utilityCursor[0]);}
@@ -183,7 +183,7 @@ export class DeckPanel {
  setUtilityOption(i){const item=this.utilityItems()[this.utilityCursor[1]];item?.set?.(item.values[i]);this.noteInteraction();}
  setLanguage(v){this.language=v;this.onLanguage?.(v);}
  restoreUtilityDefaults(){Object.assign(this,{lcdBrightness:3,jogLcdBrightness:3,slipFlashing:true,onAirDisplay:true,jogRingBrightness:2,jogRingIndicator:true,screenSaver:true});}
- displaySettings(){return Object.fromEntries(['lcdBrightness','jogLcdBrightness','slipFlashing','onAirDisplay','jogRingBrightness','jogRingIndicator','screenSaver','waveColor','wavePosition','language'].map(k=>[k,this[k]]));}
+ displaySettings(){return Object.fromEntries(['lcdBrightness','jogLcdBrightness','slipFlashing','onAirDisplay','jogRingBrightness','jogRingIndicator','screenSaver','waveColor','wavePosition','meterMode','language'].map(k=>[k,this[k]]));}
  savedDisplaySettings(){return this.displaySettings();}
  applyDisplaySettings(v={}){for(const k of Object.keys(this.displaySettings()))if(k in v)this[k]=v[k];this.render();}
  saveMySettings(){return this.deck.saveSettings({display:this.displaySettings()});}
@@ -204,7 +204,7 @@ export class DeckPanel {
  regionAt(x,y){return this.regions.findLast(r=>x>=r.x&&y>=r.y&&x<=r.x+r.w&&y<=r.y+r.h);}
  render(){if(!this.displayCtx)return;this.searchInput.hidden=this.screen!=='SEARCH';this.filterInput.hidden=this.screen!=='TRACK FILTER';this.searchInput.classList.toggle('shown',!this.searchInput.hidden);this.filterInput.classList.toggle('shown',!this.filterInput.hidden);this.drawDisplay();this.drawJog();this.transportButtons.play.setLed(this.deck.playing);this.autoCueButton.setLed(this.deck.autoCue);this.autoCueButton.root.setAttribute('aria-pressed',String(this.deck.autoCue));this.autoCueButton.root.title='Auto Cue '+(this.deck.autoCue?'ON':'OFF')+' · '+this.deck.autoCueLevel;this.syncButton.setLed(this.deck.syncOn);this.masterButton.setLed(this.deck.master);this.masterTempoButton.setLed(this.deck.tempo.masterTempo);for(let i=0;i<8;i++)this.hotCueButtons[i].setLed(this.deck.cues.at(i)!=null);if(this.messageUntil<performance.now())this.status.textContent=this.deck.loaded?(this.deck.track.name||'Track loaded'):'Load your own music';}
  measureLayout(){}
- drawDisplay(){this.regions=[];if(this.screen==='WAVE'){paintRestoredWave(this);return;}paintDeckMenu(this);const label='Deck '+this.deck.id+' '+this.screen+'. '+(this.highlightedEntry()?.name||'')+' Use arrow keys and Enter to select; Escape returns.';if(this.display.getAttribute('aria-label')!==label)this.display.setAttribute('aria-label',label);}
+ drawDisplay(){this.regions=[];if(this.screen==='WAVE'){paintRestoredWave(this);const dim=Math.max(0,(5-Number(this.lcdBrightness||3))*.08);if(dim){this.displayCtx.fillStyle=`rgba(0,0,0,${dim})`;this.displayCtx.fillRect(0,0,960,540);}return;}paintDeckMenu(this);const label='Deck '+this.deck.id+' '+this.screen+'. '+(this.highlightedEntry()?.name||'')+' Use arrow keys and Enter to select; Escape returns.';if(this.display.getAttribute('aria-label')!==label)this.display.setAttribute('aria-label',label);}
 
  drawJog(){paintRestoredJog(this);}
 
@@ -225,7 +225,7 @@ export class DeckPanel {
  autoStandby(){return this.deck.autoStandby;}
  hotCueAutoLoad(){return this.deck.hotCueAutoLoad;}
  setHotCueAutoLoad(v){return this.deck.setHotCueAutoLoad(v);}
- cycleLoadLock(){this.deck.setLoadLock(!this.deck.loadLock);}
+ cycleLoadLock(){this.setLoadLock(!this.loadLockOn());}
  cycleHotCueAutoLoad(){this.deck.setHotCueAutoLoad(cycle(HOT_CUE_AUTO_LOAD_SETTINGS,this.deck.hotCueAutoLoad));}
  callMemory(n=1){return this.deck.callMemoryCue(n);}
  deleteMemory(){return this.deck.deleteMemoryCue();}

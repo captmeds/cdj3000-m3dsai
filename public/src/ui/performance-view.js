@@ -264,7 +264,11 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
   const shortcuts = make('div', 'perf-library-shortcuts');
   for (const [label, selector] of [['PREP LIBRARY', '[data-control="prep-library"]'], ['MY MUSIC', '[data-control="cloud-music"]'], ['HEADPHONE SETUP', '[data-control="cue-setup"]']]) shortcuts.append(action(label, () => {
     if (label === 'HEADPHONE SETUP') preview.stop();
-    sources.open = false; document.querySelector(selector)?.click();
+    sources.open = false;
+    // The shortcut itself is folded before the native dialog opens. Remember
+    // the visible disclosure so closing the dialog preserves keyboard context.
+    sources.querySelector('summary').focus({ preventScroll: true });
+    document.querySelector(selector)?.click();
   }));
   libraryHeader.append(search, add); const list = make('div', 'perf-track-list');
   library.append(libraryHeader, shortcuts, pick, note, list); root.append(library);

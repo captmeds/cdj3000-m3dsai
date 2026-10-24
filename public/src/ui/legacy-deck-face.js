@@ -176,7 +176,7 @@ const jogPresentation={
     // layer). The jog ring illumination (p.76): JOG RING BRIGHTNESS sets how bright it
     // is, JOG RING INDICATOR blinks it through the last thirty seconds of the track,
     // and it takes the SLIP colour while Slip is on.
-    const warn = this.jogRingIndicator === 'ON' && Boolean(deck.track) && deck.remaining <= JOG_RING_WARN_SECONDS;
+    const warn = (this.jogRingIndicator === true || this.jogRingIndicator === 'ON') && Boolean(deck.track) && deck.remaining <= JOG_RING_WARN_SECONDS;
     const blink = !warn || Math.floor(performance.now() / 400) % 2 === 0;
     const ringAlpha = (JOG_RING_ALPHA[this.jogRingBrightness] ?? JOG_RING_ALPHA['2']) * (blink ? 1 : 0.12);
     if (ringAlpha > 0) {

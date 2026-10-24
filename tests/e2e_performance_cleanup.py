@@ -60,6 +60,12 @@ with sync_playwright() as p:
             assert not page.get_by_label('Deck 1 nudge faster', exact=True).is_visible()
             press(page.get_by_label('Open performance library', exact=True))
             assert page.get_by_label('Search performance tracks', exact=True).evaluate('(n)=>n===document.activeElement')
+            sources = page.locator('.perf-library-sources')
+            press(sources.locator('summary'))
+            press(sources.get_by_role('button', name='HEADPHONE SETUP', exact=True))
+            assert page.get_by_role('dialog', name='Headphone cue setup', exact=True).is_visible()
+            press(page.get_by_label('Close headphone setup', exact=True))
+            assert sources.locator('summary').evaluate('(n)=>n===document.activeElement')
             page.get_by_label('Add performance tracks', exact=True).set_input_files([str(track) for track in TRACKS])
             page.wait_for_selector('.perf-track-row')
             for deck, track in zip(['A', 'B'], TRACKS):

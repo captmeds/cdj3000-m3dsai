@@ -8,6 +8,11 @@ with sync_playwright() as p:
   for width in [390,1440]:
    c=b.new_context(viewport={'width':width,'height':900});g=c.new_page();errors=[];g.on('pageerror',lambda e:errors.append(str(e)))
    g.goto(APP_URL);g.wait_for_function('window.__cdj?.navigation && window.__cdj?.samplerRack && window.__cdj?.cueSetup');g.wait_for_function('document.querySelector("[data-view=ignite]")')
+   # Start from the document itself: Tab must enter native keyboard navigation,
+   # rather than only changing the rig's hidden deck-focus state.
+   assert g.evaluate('document.activeElement===document.body')
+   g.evaluate('window.addEventListener("keydown",e=>{if(e.key==="Tab")window.initialNavigationTabPrevented=e.defaultPrevented;})')
+   g.keyboard.press('Tab');assert g.evaluate('initialNavigationTabPrevented===false && document.activeElement!==document.body'),(name,width,'initial Tab did not enter keyboard navigation')
    equipment=g.locator('[data-nav-toggle=equipment]');equipment.focus();g.keyboard.press('ArrowDown')
    assert g.locator('[data-view=A]').evaluate('(n)=>document.activeElement===n')
    g.keyboard.press('End');assert g.locator('[data-view=ignite]').evaluate('(n)=>document.activeElement===n')
@@ -16,6 +21,7 @@ with sync_playwright() as p:
    equipment.click();g.locator('[data-nav-toggle=music]').click();assert equipment.get_attribute('aria-expanded')=='false';assert g.locator('[data-nav-toggle=music]').get_attribute('aria-expanded')=='true'
    g.locator('.wordmark').click();assert g.locator('[data-nav-toggle=music]').get_attribute('aria-expanded')=='false'
    g.locator('#help-menu-btn').click();g.keyboard.press('Escape');assert not g.locator('#help-menu-list').is_visible()
+   g.locator('#help-menu-btn').click();g.locator('#wallpaper-btn').click();g.get_by_role('dialog',name='Wallpaper',exact=True).wait_for();g.keyboard.press('Escape');assert not g.locator('.wall-picker').count()
    # A selected view is reflected in the closed Equipment disclosure.
    open_navigation(g,'[data-view=mixer]').click();assert g.locator('[data-view=mixer]').get_attribute('aria-pressed')=='true'
    assert 'has-current' in equipment.get_attribute('class')

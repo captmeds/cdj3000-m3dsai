@@ -224,7 +224,7 @@
     ],
     "keyboard": {
       "heading": "Keyboard shortcuts",
-      "note": "Shortcuts work on the focused deck. Press TAB to switch decks.",
+      "note": "Shortcuts work on the focused deck. Select a deck or click its controls to focus it. TAB and SHIFT+TAB move keyboard focus between controls.",
       "cols": [
         "Key",
         "What it does"
@@ -267,7 +267,7 @@
             },
             {
               "key": "TAB",
-              "action": "Focus the other deck"
+              "action": "Move keyboard focus to the next control (SHIFT+TAB goes back)"
             }
           ]
         },
@@ -725,7 +725,7 @@
     ],
     "keyboard": {
       "heading": "Shortcut keyboard",
-      "note": "Shortcut berlaku untuk deck yang sedang fokus. Tekan TAB untuk pindah deck.",
+      "note": "Shortcut berlaku untuk deck yang sedang fokus. Pilih deck atau klik kontrolnya untuk memfokuskan deck. TAB dan SHIFT+TAB memindahkan fokus keyboard antar kontrol.",
       "cols": [
         "Tombol",
         "Fungsinya"
@@ -768,7 +768,7 @@
             },
             {
               "key": "TAB",
-              "action": "Pindah fokus ke deck satunya"
+              "action": "Pindahkan fokus keyboard ke kontrol berikutnya (SHIFT+TAB untuk kembali)"
             }
           ]
         },

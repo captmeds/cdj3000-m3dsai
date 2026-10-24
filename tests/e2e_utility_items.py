@@ -116,7 +116,9 @@ with sync_playwright() as p:
       print(name,'utility category',c,'seconds',round(time.monotonic()-category_started,2),flush=True)
     bad={k:v for k,v in results.items() if v[2]!='OK'}
     chk(not bad, f'every editable Utility item changes its actual current value {bad}')
-    for k in ['3:PLAYER No.','3:DUPLICATION','3:MIDI CHANNEL','3:LINK (BROWSER)','3:MIDI MAP (EXTRA)']: chk(results.get(k,('','','MISSING'))[2]=='OK', f'{k} changed through MENU + selector {results.get(k)}')
+    for k in ['3:PLAYER No.','3:MIDI CHANNEL','3:LINK (BROWSER)','3:MIDI MAP (EXTRA)']: chk(results.get(k,('','','MISSING'))[2]=='OK', f'{k} changed through MENU + selector {results.get(k)}')
+    unavailable=pg.evaluate(f"(()=>{{const p={P};return [1,2,3,4].flatMap(c=>p.utilityItemsFor(c)).filter(i=>['SCREEN SAVER','SLIP FLASHING','ON AIR DISPLAY','DUPLICATION','AUTO STANDBY'].includes(i.label)).map(i=>[i.label,i.values.length,i.current]);}})()")
+    chk(len(unavailable)==5 and all(n==0 and value=='UNAVAILABLE' for _,n,value in unavailable), f'hardware-only settings are informational {unavailable}')
     pd=pg.evaluate(f"(()=>{{const p={P}; return [p.deck.playerNumber, p.deck.midiChannel, window.__cdj.proLink.enabled, window.__cdj.playerMidi.get(p.deck.id).channel()];}})()")
     chk(str(pd[3])==str(pd[1]), f'MIDI CHANNEL reaches the MIDI engine {pd}')
     chk(pd[2] is True, 'LINK row turned PRO DJ LINK on')

@@ -43,7 +43,12 @@ the browser application's deck panel. This is the CDJ-3000, not the CDJ-3000X.
   rendered and linked to their existing deck/display settings.
 - My Settings now preserves and restores the panel display settings as well as the deck
   settings. It reports a missing saved record instead of claiming one was loaded.
+- LOAD LOCK's adapter passed booleans to a core setting that accepts `LOCK`/`UNLOCK`.
+  The setting now changes correctly and the browser test verifies that a playing deck
+  refuses the selected replacement track until paused.
 - JOG RING BRIGHTNESS could turn `OFF` into `NaN`. Mixed numeric/text values are preserved.
+  The jog warning indicator accepts the panel boolean, and LCD brightness also dims the
+  waveform view. My Settings includes the waveform/phase-meter selection.
 - Output attenuation and unsupported language selection no longer appear to change audio
   or translations when they cannot. Output attenuation points to browser mixer controls;
   the available menu language is English.
@@ -56,7 +61,9 @@ mounting, hardware control mode, PRO DJ LINK device discovery, or rekordbox Clou
 Direct Play. Hardware Preview monitoring and hardware device metadata are not faked.
 Browser My Settings lives in the application's existing settings store. Search and filter
 also work on locally imported metadata, a browser convenience beyond the manual's
-rekordbox-library restriction. History is a per-deck track history rather than separate
+rekordbox-library restriction. Hardware screen-saver, standby, setting duplication, Slip flashing and network On Air behavior are shown as
+UNAVAILABLE with explanations instead of editable switches that imply working hardware. History is a per-deck
+track history rather than separate
 hardware-storage session files. Filter reset is a deliberate immediate browser action.
 
 Existing historical face/waveform adapters and their third-party attribution remain intact.

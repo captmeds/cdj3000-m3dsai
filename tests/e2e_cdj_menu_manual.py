@@ -100,9 +100,18 @@ with sync_playwright() as pw:
         check("[0,1,2].every(column=>p.regions.some(r=>r.id==='utility-column'&&r.payload.column===column))")
         region("r.id==='utility-column' && r.payload.column===1 && r.payload.index===0")
         region("r.id==='utility-column' && r.payload.column===2 && r.payload.index===1")
-        check('p.deck.loadLock')
+        check("p.deck.loadLock==='LOCK' && p.loadLockOn()")
         canvas.screenshot(path=str(out / f'{browser_name}-utility.png'))
         press('MENU'); check("p.screen==='WAVE'")
+        # Actual LOAD LOCK protects the currently playing track, not just a display label.
+        press('PLAY / PAUSE'); check('p.deck.playing')
+        before = read('p.deck.loadedEntryId')
+        press('BROWSE'); region("r.id==='row' && r.payload.index===1")
+        region("r.id==='menu-command' && r.x===796")
+        check(f"p.deck.loadedEntryId==={before!r} && p.screen==='BROWSE' && p.message.includes('LOAD LOCK')")
+        press('PLAY / PAUSE'); check('!p.deck.playing')
+        region("r.id==='menu-command' && r.x===796")
+        page.wait_for_function(f"{P}.screen==='WAVE' && {P}.deck.track.name.includes('126')")
 
         # Short MENU from Waveform opens recent tracks, pressing again closes it.
         press('MENU'); check("p.screen==='HISTORY' && p.recentList")
@@ -116,6 +125,12 @@ with sync_playwright() as pw:
         check("p.waveColor==='3 BAND'")
         region("r.id==='menu-setting' && r.payload.item===7 && r.payload.value==='LEFT'")
         check("p.wavePosition==='LEFT'")
+        region("r.id==='menu-setting' && r.payload.item===0 && r.payload.value==='WAVEFORM'")
+        region("r.id==='menu-command' && r.x===787 && r.y===386")
+        region("r.id==='menu-setting' && r.payload.item===0 && r.payload.value==='PHASE'")
+        region("r.id==='menu-setting' && r.payload.item===6 && r.payload.value==='BLUE'")
+        region("r.id==='menu-command' && r.x===615 && r.y===386")
+        check("p.meterMode==='WAVEFORM' && p.waveColor==='3 BAND' && p.wavePosition==='LEFT' && p.deck.quantizeBeats===0.5")
         canvas.screenshot(path=str(out / f'{browser_name}-shortcut.png'))
         press('SHORTCUT'); check("p.screen==='WAVE'")
 
