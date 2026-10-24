@@ -1,5 +1,13 @@
 # HANDOFF: PRODJ3000 / prodj3000.m3dsai.com (to Codex)
 
+## Workspace themes LIVE — v0.7.0, 2026-10-25 WIB
+
+- Both domains at100% runtime `679225b8-b4a4-4e07-9802-fae4e0ba7c13`; frozen `39beb61b-mvmsn74m`, PR75. Tag `live-v113-679225b8`; rollback `5fc00772-0eeb-4f7a-9828-1670b9eb0944` recorded. Current free membership PR72–74 merged before release; Worker/config match that main, both access flags remain0.
+- Top THEME selector offers Light, Dark and Cyberpunk Neon, saves per browser and synchronizes same-origin tabs. Workspace/navigation/library/common dialogs use palettes; hardware artwork stays intact with Neon accents. Existing Connect Full Rig and Disconnect Rig return to the visible control bar alongside Master Off in all views, including mobile Performance. Original handlers, access checks and arrangement toolbar preserved.
+- Final native Chrome/WebKit:8 theme/persistence/rig-state cases,4 navigation and4 real playback/compact UX cases pass; local real Worker free-full-membership/recording check passes. Seven subscription unit tests pass. Twelve final theme/Performance/Audio axe snapshots have zero A/AA violations. Short-phone sticky jump overlay uncovered during validation was removed; cue/loop native hit-test passes. Prior failed candidate and browser teardown stall retained separately; final cases exit0.
+- Strict keep-vars build/dry-run/deploy pass. All243 frozen asset hashes unchanged after checks. Both domains health/login/register/notices200; signup still advertises free full access and notices match frozen bytes. Source CI run40125750545 started zero steps due to GitHub billing/spending restrictions, not green. No audio DSP/vendor/account/schema changes or physical-hardware claims.
+- Evidence and screenshots: `remo/work/rewrite/themes-v070/`; guide `docs/workspace-themes.md`. No required implementation remains for this request. Recheck live/main before further deployment; another task may update membership independently.
+
 ## Free full membership LIVE — 2026-10-25
 
 - App v0.6.2 live at100% on both domains, final runtime5fc00772-0eeb-4f7a-9828-1670b9eb0944 at100%; source PR72/73, bf7a820; tag live-v112-5fc00772. Rollback92e4ee64-f4f0-45d3-9f18-2fa9e67c161f (v0.6.1). Both access flags0; new checkout disabled; auth and existing billing records/secrets retained. No active paid subscriptions at change time.
