@@ -1,5 +1,6 @@
 """Native Performance FX ownership, recall and transport reachability matrix."""
 from browser_support import CHROME, APP_URL, TEST_WORKSPACE
+from navigation_support import open_navigation
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import os,json,math,struct,wave
@@ -19,6 +20,9 @@ with sync_playwright() as p:
    page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
    page.goto(APP_URL);page.wait_for_function('window.__cdj?.performanceView')
    def press(loc,touch=False):
+    open_navigation(page, loc)
+    if not loc.is_visible() and (loc.get_attribute('aria-label') or '').startswith('Quick '):
+     page.locator('.perf-tool-panel[data-tool=fx]>summary').scroll_into_view_if_needed();page.wait_for_function('!document.querySelector(".perf-quick-controls").hidden')
     loc.scroll_into_view_if_needed();b=loc.bounding_box();x=b['x']+b['width']/2;y=b['y']+b['height']/2
     assert loc.evaluate('(n,p)=>n.contains(document.elementFromPoint(...p))',[x,y]),('covered',engine,w,h)
     if touch:page.touchscreen.tap(x,y)
@@ -37,7 +41,7 @@ with sync_playwright() as p:
    press(page.get_by_label('Quick Deck 1 play or pause',exact=True),True)
    page.wait_for_function('__cdj.rig.deck("A").playing')
    position=page.evaluate('__cdj.rig.deck("A").position')
-   if w<=600:press(page.get_by_role('button',name='Jump to FX',exact=True),True)
+   press(page.get_by_role('button',name='Jump to FX',exact=True),True)
    pad=page.locator('[data-fx-pad="0"]');pad.scroll_into_view_if_needed();pad.focus()
    page.keyboard.down('Space');page.wait_for_timeout(150)
    assert page.evaluate('__cdj.rig.mixer.beatFx.active && __cdj.rig.mixer.beatFx.type==="ECHO"')
@@ -75,10 +79,13 @@ with sync_playwright() as p:
    assert page.evaluate('__cdj.rig.deck("A").playing && __cdj.rig.deck("A").position')>position
    press(pad);press(page.locator('[data-view="all"]'));assert page.evaluate('!__cdj.rig.mixer.beatFx.active')
    press(page.locator('#performance-toggle'));page.reload();page.wait_for_function('window.__cdj?.performanceView?.opened')
+   if page.locator('.perf-workspace-scroll').evaluate('(n)=>n.hidden'):press(page.get_by_label('Toggle performance library',exact=True),True)
+   press(page.get_by_role('button',name='Jump to FX',exact=True),True)
    assert page.locator('[data-fx-pad="0"]').inner_text()=='My Echo'
    assert page.evaluate('JSON.stringify(__cdj.performanceView.session.settings.fxPads[0])')==json.dumps({'name':'My Echo','type':'ROLL','beat':.5,'amount':.99,'target':'B','mode':'latch'},separators=(',',':'))
    assert page.evaluate('!__cdj.rig.mixer.beatFx.engaged && __cdj.rig.decks.every(d=>!d.playing)')
    if page.locator('.perf-workspace-scroll').evaluate('(n)=>n.hidden'):press(page.get_by_label('Toggle performance library',exact=True),True)
+   press(page.get_by_role('button',name='Jump to FX',exact=True),True)
    press(page.locator('[data-fx-pad="0"]'));press(page.locator('[data-control="power-off-rig"]'))
    assert page.evaluate('!__cdj.rig.mixer.beatFx.active && __cdj.samplerRack.patch.poweredOff')
    assert page.locator('[data-fx-pad="0"]').is_disabled()

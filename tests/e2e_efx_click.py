@@ -1,3 +1,4 @@
+from navigation_support import open_navigation
 from browser_support import CHROME, TEST_WORKSPACE, APP_URL
 # EFX-1000 click-through with REAL input: mouse down, a held moment (frames pass, as with a
 # hand on a mouse or trackpad), up at the element's on-screen centre; on phones a touch
@@ -56,18 +57,18 @@ with sync_playwright() as p:
       cdp = ctx.new_cdp_session(pg) if (mob and name == 'chromium') else None
       pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.efxPanel'); pg.wait_for_timeout(1200)
       counts = {}
-      if not mob or not pg.locator('.view-switch [data-view="efx"]').is_visible():
+      if not mob:
         # Full Rig now uses width-sized hardware in a real vertical scroll area.
         pg.locator('.efx1000').scroll_into_view_if_needed(); pg.wait_for_timeout(300)
         counts['scrolled-rig'] = run(pg, name, tag + ' scrolled rig', mob, cdp, False)
-      sw = pg.locator('.view-switch [data-view="efx"]')
-      if sw.is_visible():
-        (sw.tap() if mob else sw.click()); pg.wait_for_timeout(900)
-        counts['fx-view'] = run(pg, name, tag + ' FX view', mob, cdp, True)
-        pg.screenshot(path=f'{OUT}/efx-click-{name}-{tag}.png')
+      sw = open_navigation(pg,'.view-switch [data-view="efx"]')
+      assert sw.is_visible(), 'Equipment disclosure must expose the FX view'
+      (sw.tap() if mob else sw.click()); pg.wait_for_timeout(900)
+      counts['fx-view'] = run(pg, name, tag + ' FX view', mob, cdp, True)
+      pg.screenshot(path=f'{OUT}/efx-click-{name}-{tag}.png')
       if not mob:
         # Individual hardware views retain pinch/drag zoom; Full Rig uses scrolling.
-        pg.locator('.view-switch [data-view="efx"]').click(); pg.wait_for_timeout(900)
+        open_navigation(pg,pg.locator('.view-switch [data-view="efx"]')).click(); pg.wait_for_timeout(900)
         fx = pg.locator('.efx1000').bounding_box(); cx, cy = fx['x'] + fx['width'] / 2, fx['y'] + fx['height'] / 2
         pg.mouse.move(cx, cy); pg.keyboard.down('Control'); pg.mouse.wheel(0, -100); pg.keyboard.up('Control'); pg.wait_for_timeout(500)
         counts['pinch-zoom'] = run(pg, name, tag + ' ctrl-wheel zoom', False, None, False)

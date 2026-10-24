@@ -1,4 +1,5 @@
 """Local HTTPS real Worker: restricted trial/free player, server deadlines, legacy/paid access."""
+from navigation_support import open_navigation
 from browser_support import CHROME,TEST_WORKSPACE
 from local_d1 import sql as d1_sql
 from playwright.sync_api import sync_playwright
@@ -51,6 +52,7 @@ try:
     assert g.evaluate('!__cdj.startRecording&&!__cdj.mixRecorder&&!__cdj.performanceView&&!__cdj.samplerRack&&!__cdj.musicLibrary')
     assert not any(x in url for url in requests for x in ['/stream-recorder.js','/mix-moments.js','/sampler-rack.js','/performance-view.js'])
     def press(loc):
+     open_navigation(g,loc)
      loc.scroll_into_view_if_needed();bb=loc.bounding_box();x,y=bb['x']+bb['width']/2,bb['y']+bb['height']/2;assert loc.evaluate('(n,[x,y])=>n.contains(document.elementFromPoint(x,y))',[x,y]),(name,w,'covered',bb)
      g.mouse.move(x,y);g.mouse.down();g.wait_for_timeout(120);g.mouse.up();g.wait_for_timeout(150)
     assert g.evaluate('__cdj.mixerPanel.micButton.root.disabled'), 'restricted player cannot enable microphone capture';press(g.locator('[data-view=A]'));g.locator('.deck[data-midi-scope=deckA] input[type=file]').set_input_files({'name':'own-tone.wav','mimeType':'audio/wav','buffer':wav});g.wait_for_function('()=>__cdj.rig.deckA.loaded');press(g.locator('.deck[data-midi-scope=deckA] .transport-play'));g.wait_for_function('()=>__cdj.rig.deckA.position>.15');assert g.evaluate('__cdj.engine.ctx.state==="running"')

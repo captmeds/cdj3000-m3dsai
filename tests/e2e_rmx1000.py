@@ -1,4 +1,5 @@
 """RMX real held mouse/native touch matrix, model/DSP attachment and serial loop changes."""
+from navigation_support import open_navigation
 from browser_support import CHROME, TEST_WORKSPACE, APP_URL
 from playwright.sync_api import sync_playwright
 import re,os
@@ -11,6 +12,7 @@ with sync_playwright() as p:
    c=b.new_context(viewport={'width':w,'height':h},has_touch=touch,is_mobile=touch and name=='chromium');pg=c.new_page();errors=[];pg.on('pageerror',lambda e:errors.append(str(e)));pg.goto(APP_URL);pg.wait_for_function('window.__cdj?.rmxPanel');pg.wait_for_timeout(900)
    cdp=c.new_cdp_session(pg) if touch and name=='chromium' else None
    def press(loc):
+    open_navigation(pg,loc)
     bb=loc.bounding_box();x,y=bb['x']+bb['width']/2,bb['y']+bb['height']/2
     assert 0<x<w and 0<y<h,(name,tag,'outside',loc.inner_text(),bb)
     assert loc.evaluate('(n,[x,y])=>{const t=document.elementFromPoint(x,y);return n===t||n.contains(t)}',[x,y]),(name,tag,'covered',loc.inner_text(),bb)

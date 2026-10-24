@@ -1,3 +1,4 @@
+import { restoreDialogFocus, trapDialogFocus } from './dialog-focus.js';
 // Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * HELP menu (owner request): Help, CDJ-3000 / DJM-A9 manuals (official AlphaTheta links), Changelog, Wallpaper, About.
@@ -21,7 +22,9 @@ export function attachHelpMenu({ button, list }) {
     else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setOpen(false); button.focus(); }
     else if (e.key === 'Tab') setOpen(false);
   });
-  list.addEventListener('click', (e) => { if (e.target.closest('[role="menuitem"],[role="menuitemcheckbox"]')) setOpen(false); });
+  list.addEventListener('click', (e) => {
+    if (e.target.closest('[role="menuitem"],[role="menuitemcheckbox"]')) { setOpen(false); button.focus(); }
+  }, true);
   document.addEventListener('pointerdown', (e) => { if (!list.hidden && !list.contains(e.target) && !button.contains(e.target)) setOpen(false); });
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !list.hidden) { setOpen(false); button.focus(); } });
   return { open: () => setOpen(true, true), close: () => setOpen(false), get isOpen() { return !list.hidden; } };
@@ -37,16 +40,16 @@ export function renderChangelog(data) {
 }
 
 export async function openChangelog(fetchImpl = fetch) {
+  const returnFocus = document.activeElement;
   document.querySelector('.changelog-modal')?.remove();
-  const box = document.createElement('div');
+  const box = document.createElement('dialog');
   box.className = 'changelog-modal'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Changelog');
   box.innerHTML = '<div class="cl-panel"><div class="cl-head"><b>CHANGELOG</b><button type="button" class="cl-close" aria-label="Close">✕</button></div><div class="cl-body">Loading…</div></div>';
   document.body.append(box);
-  const close = () => { box.remove(); window.removeEventListener('keydown', onKey); };
-  const onKey = (e) => { if (e.key === 'Escape') close(); };
-  window.addEventListener('keydown', onKey);
+  const close = () => box.close();
+  box.addEventListener('close', () => { box.remove(); restoreDialogFocus(returnFocus); }, { once: true });
   box.addEventListener('click', (e) => { if (e.target === box) close(); });
-  box.querySelector('.cl-close').onclick = close; box.querySelector('.cl-close').focus();
+  box.querySelector('.cl-close').onclick = close; trapDialogFocus(box); box.showModal(); box.querySelector('.cl-close').focus();
   try { const r = await fetchImpl('/CHANGELOG.json', { cache: 'no-cache' }); box.querySelector('.cl-body').innerHTML = renderChangelog(await r.json()); }
   catch { box.querySelector('.cl-body').textContent = 'Could not load the changelog.'; }
   return box;

@@ -1,5 +1,6 @@
 """Real playing decks/PCM survive planner analysis, manual overrides, errors and late cancellation."""
 from browser_support import CHROME,APP_URL,TEST_WORKSPACE
+from navigation_support import open_navigation
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import os,json,math,wave,struct
@@ -17,6 +18,7 @@ with sync_playwright() as p:
   for w,h in [(390,844),(1440,900)]:
    c=b.new_context(viewport={'width':w,'height':h},has_touch=True);g=c.new_page();errors=[];g.on('pageerror',lambda e:errors.append(str(e)));g.goto(APP_URL);g.wait_for_function('window.__cdj?.studio');fixture_tracks.load(g)
    def press(n):
+    open_navigation(g, n)
     n.scroll_into_view_if_needed();r=n.bounding_box();x=r['x']+r['width']/2;y=r['y']+r['height']/2;assert 0<x<w and 0<y<h,(engine,w,r);assert n.evaluate('(n,[x,y])=>n.contains(document.elementFromPoint(x,y))',[x,y]),(engine,w,n.inner_text(),r);g.mouse.move(x,y);g.mouse.down();g.wait_for_timeout(120);g.mouse.up();g.wait_for_timeout(80)
    press(g.locator('#performance-toggle'));toggle=g.get_by_label('Toggle performance library',exact=True)
    if toggle.get_attribute('aria-expanded')!='true':press(toggle)

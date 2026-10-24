@@ -1,5 +1,6 @@
 """Native explainable planning, local analysis, explicit queueing and no audio/transport side effects."""
 from browser_support import CHROME,APP_URL,TEST_WORKSPACE
+from navigation_support import open_navigation
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import os,json,math,wave,struct
@@ -20,6 +21,7 @@ with sync_playwright() as p:
   for w,h in json.loads(os.environ.get('PLANNER_SIZES','[[320,568],[390,844],[430,932],[844,390],[820,1180],[1180,820],[1440,900]]')):
    c=b.new_context(viewport={'width':w,'height':h},has_touch=True);g=c.new_page();errors=[];requests=[];g.on('pageerror',lambda e:errors.append(str(e)));g.on('request',lambda r:requests.append((r.method,r.url)));g.goto(APP_URL);g.wait_for_function('window.__cdj?.studio&&window.__cdj?.performanceView')
    def press(loc):
+    open_navigation(g, loc)
     loc.scroll_into_view_if_needed();r=loc.bounding_box();x=r['x']+r['width']/2;y=r['y']+r['height']/2
     assert 0<=x<=w and 0<=y<=h,(engine,w,h,loc.inner_text(),r)
     assert loc.evaluate('(n,[x,y])=>n.contains(document.elementFromPoint(x,y))',[x,y]),(engine,w,h,loc.inner_text(),r)

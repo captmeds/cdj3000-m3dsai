@@ -45,22 +45,12 @@ body.rig-workspace-ready.performance-active .app-header :is(#rbx-toggle,#mp-togg
 body.rig-workspace-ready.performance-active .app-header .wordmark{white-space:normal;overflow:visible;min-width:0;flex-wrap:wrap}
 body.rig-workspace-ready.performance-active .app-header .wordmark .m3-user{display:inline!important;white-space:normal!important;overflow-wrap:anywhere;max-width:100%}
 @media(max-width:600px),(max-height:600px){body.rig-workspace-ready .app-header{gap:3px 6px;padding:4px 6px}body.rig-workspace-ready .app-header .wordmark{gap:3px;font-size:12px;flex-basis:100%;margin:0;line-height:1.2}body.rig-workspace-ready .app-header .wordmark img{width:44px;height:22px}body.rig-workspace-ready .app-header .wordmark .m3-user{font-size:9px!important;line-height:1.15;margin-left:4px!important;margin-top:0}body.rig-workspace-ready .app-header .header-meta{gap:3px;flex:1 1 100%;justify-content:center}body.rig-workspace-ready .app-header .view-switch{gap:3px;padding:1px;flex:1 1 100%!important;width:100%}body.rig-workspace-ready .app-header .view-switch button,body.rig-workspace-ready .app-header .meta-btn{font-size:9px;min-height:28px;line-height:1.15;padding:4px 6px}body.rig-workspace-ready .app-header .status-line{font-size:9px;max-width:none;flex:1 1 100%;text-align:center;line-height:1.2}}
-/* Compact Performance uses page flow: a complete toolbar must not squeeze live controls. */
-@media(max-width:1000px),(max-height:600px){
- html:has(body.performance-active){height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
- body.rig-workspace-ready.performance-active{position:relative;inset:auto;height:auto;min-height:100dvh;overflow:visible;display:flex;flex-direction:column}
- body.rig-workspace-ready.performance-active>.app-header{order:0;flex:none}
- body.rig-workspace-ready.performance-active>.performance-view{order:1;position:relative;inset:auto!important;top:auto!important;bottom:auto!important;flex:none;min-height:520px;width:100%;overflow:visible}
- body.rig-workspace-ready.performance-active>.performance-view .perf-workspace-scroll{flex:none;overflow:auto;min-height:360px;height:max(360px,65dvh);max-height:none}
- body.rig-workspace-ready.performance-active>.performance-view .perf-quick-controls{position:static;flex:none;width:100%}
- body.rig-workspace-ready.performance-active>.performance-view .perf-library{position:relative;flex:none;min-height:44px;overflow:visible}
- body.rig-workspace-ready.performance-active>.performance-view.perf-library-open .perf-library{min-height:360px}
- body.rig-workspace-ready.performance-active .perf-library-content{min-height:280px;flex:none}
- body.rig-workspace-ready.performance-active .perf-track-list{flex:none;min-height:120px;max-height:50dvh;overflow:auto}
- body.rig-workspace-ready.performance-active>footer{order:2;position:relative!important;inset:auto!important;max-height:none;overflow:visible;flex:none;width:100%}
- body.rig-workspace-ready.performance-active .perf-jumps{position:static}
- .performance-view button,.performance-view input,.performance-view select{scroll-margin-block:30px}
-}
-
 /* Phone HELP is anchored to the full wrapping header, not its small button. */
 @media(max-width:600px){.help-menu{position:static}.help-menu-list{left:8px;right:8px;min-width:0;width:auto;max-height:min(50dvh,420px)}}
+
+/* Native modal shell keeps help and audio settings inside the keyboard focus boundary. */
+dialog.changelog-modal{margin:0;width:100vw;max-width:none;height:100dvh;max-height:100dvh}
+dialog.audio-panel::backdrop{background:#0008}
+
+.audio-panel summary{min-height:44px;padding:10px 0;cursor:pointer}
+.audio-panel summary:focus-visible{outline:3px solid #ffd68a;outline-offset:2px}

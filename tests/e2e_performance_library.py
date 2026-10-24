@@ -1,5 +1,6 @@
 """Docked library, persistent transport and genuine CUE-only audio audition."""
 from browser_support import CHROME, APP_URL, TEST_WORKSPACE
+from navigation_support import open_navigation
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import json, math, os, struct, wave, subprocess
@@ -31,6 +32,7 @@ with sync_playwright() as p:
    context.route('**/index.html',signed_in_header)
    page=context.new_page();errors=[];writes=[];page.on('pageerror',lambda e:errors.append(str(e)));page.on('request',lambda r:writes.append(r.url) if r.method in ['POST','PUT','DELETE'] else None)
    def press(loc,touch=False):
+    open_navigation(page, loc)
     loc.scroll_into_view_if_needed();bb=loc.bounding_box();x,y=bb['x']+bb['width']/2,bb['y']+bb['height']/2
     assert 0<=x<w and 0<=y<h,(browser_name,w,h,'outside',bb)
     assert loc.evaluate('(n,p)=>n.contains(document.elementFromPoint(...p))',[x,y]),(browser_name,w,h,'covered',loc,bb)

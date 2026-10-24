@@ -1,3 +1,4 @@
+from navigation_support import open_navigation
 from browser_support import CHROME, TEST_WORKSPACE, APP_URL
 # DJM-A9 I/O (browser extra): MIDI clock out/in, MULTI I/O SEND/RETURN, BLUETOOTH input, LINK status.
 import os, sys
@@ -23,7 +24,7 @@ with sync_playwright() as p:
     pg=ctx.new_page(); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig'); fixture_tracks.load(pg); pg.mouse.click(5,500)
     pg.evaluate("window.__cdj.powerOn()"); pg.wait_for_function("window.__cdj.rig.decks.every(d=>d.loaded)", timeout=60000); pg.wait_for_timeout(1000)
-    pg.locator('#audio-toggle').click(); pg.wait_for_selector('.ap-djmio')
+    open_navigation(pg,pg.locator('#audio-toggle')).click(); pg.wait_for_selector('.ap-djmio')
     pg.evaluate("document.querySelector('.ap-djmio').open=true"); pg.wait_for_timeout(1700)
     chk(pg.locator('.ap-djmio').is_visible(), f'{name}: DJM-A9 I/O section in AUDIO')
     if name=='chromium':

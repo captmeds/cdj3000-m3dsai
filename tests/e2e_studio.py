@@ -2,6 +2,7 @@
 MIDI uses a local input fixture, not physical-controller verification.
 """
 from browser_support import CHROME,APP_URL,TEST_WORKSPACE
+from navigation_support import open_navigation
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import base64,os,json
@@ -11,7 +12,7 @@ tracks=[]
 for name,data in fixture_tracks._files():
  f=ART/name;f.write_bytes(base64.b64decode(data));os.utime(f,(1700000000,1700000000));tracks.append(f)
 MIDI="""(()=>{window.testMidiPorts=[];Object.defineProperty(navigator,'requestMIDIAccess',{configurable:true,value:async()=>{const input={name:'Studio test controller',id:'test-in',state:'connected',onmidimessage:null};const access=new EventTarget();access.inputs=new Map([['test',input]]);access.outputs=new Map();window.testMidiPorts.push(input);window.testMidiInput=input;window.testMidi=data=>input.onmidimessage?.({data:new Uint8Array(data),timeStamp:performance.now()});return access;}});})();"""
-SIZES=[(390,844),(430,932),(844,390),(820,1180),(1180,820),(1440,900)]
+SIZES=json.loads(os.environ.get('STUDIO_SIZES','[[390,844],[430,932],[844,390],[820,1180],[1180,820],[1440,900]]'))
 with sync_playwright() as p:
  for name in os.environ.get('BROWSERS','chromium webkit').split():
   b=p.chromium.launch(executable_path=CHROME,args=['--autoplay-policy=no-user-gesture-required']) if name=='chromium' else p.webkit.launch()
@@ -19,6 +20,7 @@ with sync_playwright() as p:
    c=b.new_context(viewport={'width':w,'height':h},has_touch=w<1000,accept_downloads=True);c.add_init_script(MIDI);g=c.new_page();errors=[];g.on('pageerror',lambda e:errors.append(str(e)));g.goto(APP_URL);g.wait_for_function('window.__cdj?.studio');g.wait_for_timeout(500)
    def press(loc):
     if isinstance(loc,str):loc=g.locator(loc)
+    open_navigation(g, loc)
     loc.scroll_into_view_if_needed();r=loc.bounding_box();x=r['x']+r['width']/2;y=r['y']+r['height']/2
     assert 0<x<w and 0<y<h,(name,w,h,r)
     assert loc.evaluate('(n,[x,y])=>n.contains(document.elementFromPoint(x,y))',[x,y]),(name,w,h,loc.inner_text())

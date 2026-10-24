@@ -1,4 +1,5 @@
 """Auto Cue state feedback and actual memory seek; generated local PCM, no shipped music."""
+from navigation_support import open_navigation
 from browser_support import CHROME,APP_URL
 from playwright.sync_api import sync_playwright
 import base64,math,struct
@@ -13,6 +14,7 @@ with sync_playwright() as p:
    c=b.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=name=='chromium' and w<900);g=c.new_page();errors=[];g.on('pageerror',lambda e:errors.append(str(e)));g.goto(APP_URL);g.wait_for_function('window.__cdj?.samplerRack')
    g.evaluate('''async text=>{const bytes=Uint8Array.from(atob(text),x=>x.charCodeAt(0));await __cdj.loadFile('A',new File([bytes],'original-cue-tone.wav',{type:'audio/wav'}));__cdj.rig.deckA.quantize=false;}''',encoded)
    def press(loc,touch=False,hold=False):
+    open_navigation(g,loc)
     loc.scroll_into_view_if_needed();bb=loc.bounding_box();x,y=bb['x']+bb['width']/2,bb['y']+bb['height']/2
     assert 0<x<w and 0<y<h,(name,w,h,bb)
     assert loc.evaluate('(n,[x,y])=>n.contains(document.elementFromPoint(x,y))',[x,y]),(name,w,h,'covered')

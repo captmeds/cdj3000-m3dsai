@@ -1,5 +1,6 @@
 """Native held input and real audio files in both views, desktop and mobile."""
 from browser_support import CHROME, APP_URL, TEST_WORKSPACE
+from navigation_support import open_navigation
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import json, math, os, struct, wave
@@ -29,6 +30,7 @@ with sync_playwright() as p:
             page.on('pageerror', lambda error: errors.append(str(error)))
             page.on('request', lambda request: writes.append(request.url) if request.method in ['POST','PUT','DELETE'] else None)
             def press(locator, touch=False):
+                open_navigation(page, locator)
                 locator.scroll_into_view_if_needed(); box=locator.bounding_box()
                 x,y=box['x']+box['width']/2,box['y']+box['height']/2
                 assert 0<=x<=w and 0<=y<=h,(browser_name,w,h,'outside screen',box)
@@ -102,6 +104,7 @@ with sync_playwright() as p:
             page.evaluate('__cdj.rig.deck("A").tempo.setSlider(0)')
             # Hot cues share the deck's recall behavior; CUE auditions while held
             # and stops on release, including when the pointer leaves the button.
+            press(page.locator('.perf-deck[data-deck=A] .perf-deck-tools[data-tool=cues]>summary'))
             hot=page.get_by_label('Deck 1 hot cue A',exact=True)
             press(hot,True);assert page.evaluate('__cdj.rig.deck("A").cues.at(0)!==null')
             page.evaluate('__cdj.rig.stopAll()')
@@ -146,6 +149,7 @@ with sync_playwright() as p:
                 press(page.get_by_label('Deck 2 tempo master',exact=True))
             press(page.get_by_label('Deck 1 tempo master',exact=True));press(page.get_by_label('Deck 2 sync',exact=True),True)
             assert page.evaluate('__cdj.rig.deck("B").sync'),page.evaluate('__cdj.rig.syncBlocker("B")')
+            press(page.get_by_role('button',name='Jump to FX',exact=True),True)
             press(page.locator('.perf-effects summary'),True)
             page.get_by_label('Effect',exact=True).select_option('ECHO');page.get_by_label('FX channel',exact=True).select_option('CH1')
             slider('FX level / depth','End');press(page.get_by_role('button',name='FX ON / OFF',exact=True))

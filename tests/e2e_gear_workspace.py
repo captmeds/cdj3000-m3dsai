@@ -1,4 +1,5 @@
 """Move the actual live panels with native pointers; persist, reset and restore."""
+from navigation_support import open_navigation
 from browser_support import CHROME,APP_URL
 from playwright.sync_api import sync_playwright
 SIZES=[(320,568),(390,844),(430,932),(844,390),(820,1180),(1180,820),(1440,900)]
@@ -31,6 +32,7 @@ with sync_playwright() as p:
   for w,h in SIZES:
    c=b.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=name=='chromium' and w<900);g=c.new_page();errors=[];g.on('pageerror',lambda e:errors.append(str(e)));g.goto(APP_URL);g.wait_for_function('window.__cdj?.samplerRack?.workspace');g.locator('[data-view=all]').click();g.wait_for_timeout(350)
    def press(sel,touch=False):
+    open_navigation(g,g.locator(sel).first)
     loc=g.locator(sel).first;loc.scroll_into_view_if_needed();box=loc.bounding_box();x,y=box['x']+box['width']/2,box['y']+box['height']/2
     assert 0<=x<=w and 0<=y<=h,(name,w,h,sel,box)
     assert loc.evaluate('(n,[x,y])=>n.contains(document.elementFromPoint(x,y))',[x,y]),(name,w,h,'covered',sel)

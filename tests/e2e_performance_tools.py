@@ -2,6 +2,7 @@
 Known beatgrids/cues are fixtures; tempo analysis accuracy is covered separately.
 """
 from browser_support import CHROME, APP_URL, TEST_WORKSPACE
+from navigation_support import open_navigation
 from playwright.sync_api import sync_playwright, Error as BrowserError
 from pathlib import Path
 import os,json,math,struct,wave
@@ -26,6 +27,11 @@ with sync_playwright() as p:
    context.route('**/index.html',signed_in_header)
    page=context.new_page();errors=[];writes=[];page.on('pageerror',lambda e:errors.append(str(e)));page.on('request',lambda r:writes.append(r.url) if r.method in ['POST','PUT','DELETE'] else None)
    def press(loc,touch=False):
+    open_navigation(page, loc)
+    # Desktop transports collapse only when the primary pair is visible. Scroll
+    # to an actual tool section before testing the persistent fallback.
+    if not loc.is_visible() and (loc.get_attribute('aria-label') or '').startswith('Quick '):
+     page.locator('.perf-tool-panel[data-tool=fx]>summary').scroll_into_view_if_needed();page.wait_for_function('!document.querySelector(".perf-quick-controls").hidden')
     # Native geometry helpers need the same detached-node retry as Locator.click;
     # a completed file load may legitimately refresh the metadata row mid-scroll.
     for attempt in range(3):
@@ -54,6 +60,8 @@ with sync_playwright() as p:
    def nudge(direction):return page.get_by_label('Deck 1 nudge '+('faster' if direction>0 else 'slower'),exact=True)
    def phase(deck):return page.get_by_label('Deck '+str(deck)+' phase against tempo master',exact=True)
    def controls():
+    if page.locator('.perf-quick-controls').is_hidden():
+     page.locator('.perf-tool-panel[data-tool=fx]>summary').scroll_into_view_if_needed();page.wait_for_function('!document.querySelector(".perf-quick-controls").hidden')
     for label in ['Quick Deck 1 play or pause','Quick Deck 1 cue','Quick Deck 2 play or pause','Quick Deck 2 cue','Quick crossfader']:
      loc=page.get_by_label(label,exact=True);loc.scroll_into_view_if_needed();bb=loc.bounding_box();assert loc.is_visible() and bb['height']>=35 and bb['y']>=0 and bb['y']+bb['height']<=h,(w,h,label,bb)
      assert loc.evaluate('(n)=>{const r=n.getBoundingClientRect();return n.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}'),label
@@ -67,6 +75,8 @@ with sync_playwright() as p:
    for name,deck in [('Phase A.wav','A'),('Phase B.wav','B')]:
     press(page.locator('.perf-track-row').filter(has_text=name).locator('[data-load='+deck+']'),True);page.wait_for_function('(id)=>__cdj.rig.deck(id).loaded && !document.querySelector(".perf-track-row [data-load]").disabled',arg=deck,timeout=60000)
    library(False);page.wait_for_timeout(100);assert nudge(1).is_disabled()
+   for deck in ['A','B']:
+    for tool in ['match','cues']:press(page.locator(f'.perf-deck[data-deck={deck}] .perf-deck-tools[data-tool={tool}]>summary'),True)
    page.evaluate('''async()=>{const {applyPerformance}=await import('/src/core/prepared-performance.js');applyPerformance(__cdj.rig.deckA,{duration:120,performance:{slots:[{at:0,name:'Intro',color:'#ff8844'},{at:16,out:24,name:'Build loop',color:'#c090ff'},{at:32,name:'<b>Break</b>',color:'#42dfbb'}]}});}''')
    setup_positions();assert phase(1).get_attribute('data-state')=='reference' and phase(2).get_attribute('data-state')=='paused'
    assert abs(float(phase(2).get_attribute('aria-valuenow'))-.25)<.001

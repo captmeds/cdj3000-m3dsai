@@ -1,3 +1,4 @@
+from navigation_support import open_navigation
 from browser_support import CHROME, TEST_WORKSPACE, APP_URL
 # EFX-1000 in the rig: layout at the 6 sizes (no overlap with the decks/mixer, every
 # control inside the unit), the audio patch (MULTI I/O send -> unit -> insert return and
@@ -32,12 +33,12 @@ with sync_playwright() as p:
       # Phone portrait: the FX tab is tappable above the footer and frames the unit.
       portrait = pg.evaluate("document.body.classList.contains('phone-portrait')")
       if portrait:
-        pg.locator('.view-switch [data-view="efx"]').click(timeout=30000)
+        open_navigation(pg,pg.locator('.view-switch [data-view="efx"]')).click(timeout=30000)
         pg.wait_for_function("(()=>{const r=document.querySelector('.efx1000').getBoundingClientRect();return r.left>-2&&r.right<innerWidth+2&&r.width>innerWidth*0.85})()",timeout=10000)
         fr = pg.evaluate("(()=>{const r=document.querySelector('.efx1000').getBoundingClientRect();return {l:r.left,r:r.right,w:innerWidth,cur:__cdj.mobile.current}})()")
         check(fr['l'] > -2 and fr['r'] < fr['w'] + 2 and fr['r'] - fr['l'] > fr['w'] * 0.85, f'{name} {tag} FX tab frame {fr}')
       else:
-        pg.locator('.view-switch [data-view="efx"]').click(timeout=30000) if pg.locator('.view-switch [data-view="efx"]').is_visible() else None
+        open_navigation(pg,pg.locator('.view-switch [data-view="efx"]')).click(timeout=30000)
         pg.wait_for_timeout(900)
       pg.screenshot(path=f'{OUT}/efx1000-{name}-{tag}.png')
       if tag in ('desktop', 'iphone'):

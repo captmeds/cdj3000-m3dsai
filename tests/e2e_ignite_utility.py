@@ -1,4 +1,5 @@
 """IGNITE UTILITY: native real-input settings, panel brightness, MIDI tempo/clock fixture, mono output audio and reload persistence."""
+from navigation_support import open_navigation
 from browser_support import CHROME,APP_URL
 from playwright.sync_api import sync_playwright
 import os
@@ -9,6 +10,7 @@ with sync_playwright() as p:
   for w,h in SIZES:
    c=b.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=name=='chromium' and w<900);g=c.new_page();errors=[];g.on('pageerror',lambda e:errors.append(str(e)));g.goto(APP_URL);g.wait_for_function('window.__cdj?.samplerRack?.banks');g.wait_for_timeout(800)
    def press(sel,touch=False):
+    open_navigation(g,g.locator(sel).first)
     n=g.locator(sel).first;n.scroll_into_view_if_needed();g.wait_for_timeout(100);bb=n.bounding_box();x,y=bb['x']+bb['width']/2,bb['y']+bb['height']/2
     assert 0<=x<=w and 0<=y<=h,(name,w,h,sel,bb)
     assert n.evaluate('(n,[x,y])=>n.contains(document.elementFromPoint(x,y))',[x,y]),(name,w,h,'covered',sel)

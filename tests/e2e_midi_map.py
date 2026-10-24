@@ -1,3 +1,4 @@
+from navigation_support import open_navigation
 from browser_support import CHROME, TEST_WORKSPACE, APP_URL
 # MIDI MAP mode (Ableton-style): mocked Web MIDI in Chromium, no Web MIDI in WebKit.
 from playwright.sync_api import sync_playwright
@@ -26,7 +27,7 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.add_init_script(MOCK if name == 'chromium' else NOMIDI)
     pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig'); fixture_tracks.load(pg); pg.wait_for_timeout(1200)
-    pg.locator('#midimap-toggle').click()
+    open_navigation(pg,pg.locator('#midimap-toggle')).click()
     check(pg.evaluate("document.body.classList.contains('midi-map-mode')"), f'{name}: map mode on')
     n = pg.evaluate("document.querySelectorAll('[data-midi-scope] .midi-mappable').length")
     check(n > 80, f'{name}: {n} mappable controls overlaid')
@@ -44,7 +45,7 @@ with sync_playwright() as p:
       pg.evaluate("window.__mockMidi([0xb0, 7, 3])")
       lab = pg.evaluate("id => document.querySelector(`[data-midi-id=\"${id}\"] .midi-ovl`).textContent", fid)
       check(lab == 'CC 7 ch1', f'{name}: overlay label {lab}')
-      pg.locator('#midimap-toggle').click()
+      open_navigation(pg,pg.locator('#midimap-toggle')).click()
       pg.evaluate("id => document.querySelector(`[data-midi-id=\"${id}\"]`).__midi.setNorm(0.3)", fid)
       pg.evaluate("window.__mockMidi([0xb0,7,120])")
       held = pg.evaluate("id => document.querySelector(`[data-midi-id=\"${id}\"]`).__midi.norm", fid)
@@ -54,7 +55,7 @@ with sync_playwright() as p:
       model = pg.evaluate("window.__cdj.rig.mixer.channels.map(c=>c.fader)")
       check(after > 0.99 and max(model) > 0.99, f'{name}: CC drives fader 0.30->{after:.2f}, model {model}')
       # button via note: deck A PLAY-ish button
-      pg.locator('#midimap-toggle').click()
+      open_navigation(pg,pg.locator('#midimap-toggle')).click()
       bid = pg.evaluate("(() => { const n=[...document.querySelectorAll('[data-midi-scope=deckA] .midi-mappable')].find(n=>n.__midi.kind==='button'); return n.dataset.midiId; })()")
       pg.evaluate("id => window.__cdj.midiMapMode.select(id)", bid)
       pg.evaluate("window.__mockMidi([0x90, 36, 127])")

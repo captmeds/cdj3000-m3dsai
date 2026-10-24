@@ -1,3 +1,4 @@
+import { restoreDialogFocus, trapDialogFocus } from './dialog-focus.js';
 // Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 /**
  * HELP › About (M3DS AI): who makes PRODJ3000, the trademark disclaimer, and where the
@@ -7,8 +8,9 @@ export const DISCLAIMER = "CDJ, DJM and rekordbox are trademarks of AlphaTheta C
 export const OWNERSHIP = 'PRODJ3000 original application code is proprietary to M3DS AI. All rights reserved.';
 export const VENDOR_RIGHTS = 'Third-party libraries remain owned by their respective authors and are used under their own licences.';
 export function aboutHtml(version = '') {
+  const safeVersion = String(version).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   return `<div class="cl-panel"><div class="cl-head"><b>ABOUT</b><button type="button" class="cl-close" aria-label="Close">✕</button></div><div class="cl-body about-body">`
-    + `<h3>PRODJ3000</h3><p>${version ? `Version ${version} · ` : ''}A Meds product. © 2026 m3dsai.com. All rights reserved.</p>`
+    + `<h3>PRODJ3000</h3><p><span class="about-version">${safeVersion ? `Version ${safeVersion} · ` : ''}</span>A Meds product. © 2026 m3dsai.com. All rights reserved.</p>`
     + `<p class="about-ownership">${OWNERSHIP}</p><p class="about-vendors">${VENDOR_RIGHTS}</p>`
     + `<p class="about-disclaimer">${DISCLAIMER}</p>`
     + `<p>Hardware manuals: <a href="https://support.alphatheta.com/en-us/articles/4404617347865" target="_blank" rel="noopener noreferrer">CDJ-3000</a> · <a href="https://support.alphatheta.com/en-us/articles/15916598774553" target="_blank" rel="noopener noreferrer">DJM-A9</a> (official AlphaTheta downloads).</p>`
@@ -16,18 +18,20 @@ export function aboutHtml(version = '') {
     + `<p>Support: <a href="mailto:meds@m3dsai.com">meds@m3dsai.com</a></p></div></div>`;
 }
 export async function openAbout(fetchImpl = fetch) {
+  const returnFocus = document.activeElement;
   document.querySelector('.about-modal')?.remove();
-  let version = '';
-  try { version = (await (await fetchImpl('/version.json', { cache: 'no-cache' })).json()).version || ''; } catch {}
-  const box = document.createElement('div');
+  const box = document.createElement('dialog');
   box.className = 'changelog-modal about-modal'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'About PRODJ3000');
-  box.innerHTML = aboutHtml(version);
+  box.innerHTML = aboutHtml();
   document.body.append(box);
-  const close = () => { box.remove(); window.removeEventListener('keydown', onKey); };
-  const onKey = (e) => { if (e.key === 'Escape') close(); };
-  window.addEventListener('keydown', onKey);
+  const close = () => box.close();
+  box.addEventListener('close', () => { box.remove(); restoreDialogFocus(returnFocus); }, { once: true });
   box.addEventListener('click', (e) => { if (e.target === box) close(); });
-  box.querySelector('.cl-close').onclick = close; box.querySelector('.cl-close').focus();
+  box.querySelector('.cl-close').onclick = close; trapDialogFocus(box); box.showModal(); box.querySelector('.cl-close').focus();
+  try {
+    const version = (await (await fetchImpl('/version.json', { cache: 'no-cache' })).json()).version;
+    if (box.isConnected && version) box.querySelector('.about-version').textContent = `Version ${version} · `;
+  } catch {}
   return box;
 }
 export function attachAbout(btn) { btn?.addEventListener('click', () => openAbout()); }

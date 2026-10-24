@@ -1,4 +1,5 @@
 """TRACKS sheet: real click/tap opens it fully visible; nothing covers its header, rows or load buttons."""
+from navigation_support import open_navigation
 from browser_support import CHROME,APP_URL
 from playwright.sync_api import sync_playwright
 import os
@@ -10,7 +11,7 @@ with sync_playwright() as p:
   for w,h in SIZES:
    touch=w<900;c=b.new_context(viewport={'width':w,'height':h},has_touch=touch,is_mobile=touch and name=='chromium');g=c.new_page();errors=[];g.on('pageerror',lambda e:errors.append(str(e)));g.goto(APP_URL);g.wait_for_function('window.__cdj?.rig');g.wait_for_timeout(900)
    g.evaluate('''()=>{const m=__cdj.rig.deck('A').media;if(!m.entries.length){for(let i=0;i<12;i++)m.push({name:'Fixture track '+i,bpm:120+i});}}''')
-   t=g.locator('#tracks-toggle');t.scroll_into_view_if_needed();bb=t.bounding_box();x,y=bb['x']+bb['width']/2,bb['y']+bb['height']/2
+   t=open_navigation(g,'#tracks-toggle');t.scroll_into_view_if_needed();bb=t.bounding_box();x,y=bb['x']+bb['width']/2,bb['y']+bb['height']/2
    assert t.evaluate('(n,[x,y])=>n.contains(document.elementFromPoint(x,y))',[x,y]),(name,w,h,'toggle covered')
    if touch:g.touchscreen.tap(x,y)
    else:g.mouse.move(x,y);g.mouse.down();g.wait_for_timeout(120);g.mouse.up()

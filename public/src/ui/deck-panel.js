@@ -10,23 +10,32 @@ import {invalidate} from './redraw.js';
 import {restoreDeckFace,paintRestoredJog} from './legacy-deck-face.js';
 import {paintRestoredWave} from './legacy-wave-display.js';
 import {fitScale} from './fit.js';
+import {paintDeckMenu} from './deck-menu-display.js';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const cycle=(list,v,d=1)=>list[(Math.max(0,list.indexOf(v))+d+list.length)%list.length];
 const words=s=>String(s??'').replaceAll('_',' ');
 export function translateScreen(text,language='en'){return String(text??'');}
 export class DeckPanel {
  constructor(deck,engine,{onFocus=()=>{}}={}){
-  Object.assign(this,{deck,engine,onFocus,jogAngle:0,screenStack:['WAVE'],cursor:0,utilityLevel:0,utilityCursor:[0,0,0],selectorMode:'ZOOM',zoom:1,meterMode:'PHASE',browseFontSize:'MEDIUM',historyMenu:false,historyMenuCursor:0,playlistLevel:0,playlistFolder:null,filterText:'',filterEditing:false,filterTab:'BPM',alphabetMode:false,shortcutLevel:0,shortcutCursor:[0,0],slipFlashing:true,onAirDisplay:true,jogRingBrightness:2,jogRingIndicator:true,lcdBrightness:3,jogLcdBrightness:3,screenSaver:true,waveColor:'RGB',wavePosition:'CENTER',language:'en',regions:[],message:'',messageUntil:0,displayScale:1,padPressed:new Set()});
+  Object.assign(this,{deck,engine,onFocus,jogAngle:0,screenStack:['WAVE'],cursor:0,utilityLevel:0,utilityCursor:[0,0,0],selectorMode:'ZOOM',zoom:1,meterMode:'PHASE',browseFontSize:'MEDIUM',historyMenu:false,historyMenuCursor:0,contextMenu:false,contextCursor:0,infoVisible:false,browseSort:'DEFAULT',recentList:false,playlistLevel:0,playlistFolder:null,filterText:'',filterEditing:false,filterTab:'BPM',alphabetMode:false,shortcutLevel:0,shortcutCursor:[0,0],slipFlashing:true,onAirDisplay:true,jogRingBrightness:2,jogRingIndicator:true,lcdBrightness:3,jogLcdBrightness:3,screenSaver:true,waveColor:'RGB',wavePosition:'CENTER',language:'en',regions:[],message:'',messageUntil:0,displayScale:1,padPressed:new Set()});
   this.root=el('section','deck');this.root.dataset.midiScope='deck'+deck.id;this.root.setAttribute('aria-label','Deck '+deck.id);this.root.addEventListener('pointerdown',()=>{this.onFocus(deck.id);this.noteInteraction();});this.build();
  }
  get screen(){return this.screenStack.at(-1)||'WAVE';}
  get deviceColor(){return this.deck.deviceColor;}
  set deviceColor(v){this.deck.setDeviceColor(v);}
- openScreen(name){if(this.screen!==name)this.screenStack.push(name);if(name==='UTILITY'){this.utilityLevel=0;this.utilityCursor=[0,0,0];}this.render();}
- openSearchScreen(){this.openScreen('SEARCH');this.focusSearch();}
- closeScreens(){this.screenStack=['WAVE'];this.historyMenu=false;this.render();}
- topLevel(){this.closeScreens();}
- back(){if(this.screen==='PLAYLIST'&&this.playlistLevel){this.playlistLevel=0;this.cursor=0;}else if(this.screen==='UTILITY'&&this.utilityLevel>0)this.utilityLevel--;else if(this.historyMenu)this.historyMenu=false;else if(this.screenStack.length>1)this.screenStack.pop();this.render();}
+ openScreen(name){
+  if(this.screen===name&&name==='SHORTCUT'){this.closeScreens();return;}
+  if(this.screen!==name){this.screenStack.push(name);this.cursor=0;this.touchSelected=null;this.loadConfirm=false;}
+  this.contextMenu=false;this.historyMenu=false;if(name!=='HISTORY')this.recentList=false;
+  if(name==='UTILITY'){this.utilityLevel=0;this.utilityCursor=[0,0,0];}
+  this.syncBrowseMode();this.render();
+ }
+ syncBrowseMode(){const mode={'SOURCE':'SOURCE','BROWSE':'TRACKS','TRACK FILTER':'TRACKS','TAG LIST':'TAGLIST','PLAYLIST':'PLAYLIST','SEARCH':'SEARCH','HISTORY':'HISTORY'}[this.screen];if(mode)this.deck.openBrowse(mode);}
+
+ openSearchScreen(){this.openScreen('SEARCH');this.deck.searchTracks(this.searchInput.value);this.render();this.focusSearch();}
+ closeScreens(){this.screenStack=['WAVE'];this.historyMenu=false;this.contextMenu=false;this.recentList=false;this.render();}
+ topLevel(){this.screenStack=['WAVE','BROWSE'];this.playlistLevel=0;this.cursor=0;this.contextMenu=false;this.historyMenu=false;this.syncBrowseMode();this.render();}
+ back(){if(this.contextMenu||this.historyMenu){this.contextMenu=false;this.historyMenu=false;this.render();return;}if(this.screen==='PLAYLIST'&&this.playlistLevel){this.playlistLevel=0;this.cursor=0;}else if(this.screen==='UTILITY'&&this.utilityLevel>0)this.utilityLevel--;else if(this.historyMenu)this.historyMenu=false;else if(this.screenStack.length>1)this.screenStack.pop();this.cursor=0;this.syncBrowseMode();this.render();}
  build(){
   const d=this.deck,head=el('header','player-heading');head.append(el('strong','','m3DS ai'),el('span','','MULTI PLAYER · CDJ-3000 · '+d.id));this.root.append(head);
   const top=el('div','player-top');this.root.append(top);
@@ -34,13 +43,13 @@ export class DeckPanel {
   this.browseButton=this.button(top,'BROWSE',()=>this.openScreen('BROWSE'),'screen-key');
   this.libraryButtons={};for(const name of ['PLAYLIST','TAG LIST','INFO','SHORTCUT'])this.libraryButtons[name]=this.button(top,name,()=>this.openScreen(name),'screen-key');
   this.utilityButton=this.hold(top,'MENU',()=>this.menuShortPress(),()=>this.menuHold(),'screen-key');
-  this.backButton=this.button(top,'BACK',()=>this.back(),'screen-key');this.button(top,'PERFORMANCE',()=>this.openPerformance(),'screen-key');
-  const screenArea=el('div','player-screen-area');this.display=el('canvas','deck-display display-canvas');this.display.width=960;this.display.height=540;this.display.setAttribute('aria-label','Deck display');screenArea.append(this.display);this.displayCtx=this.display.getContext('2d');this.root.append(screenArea);
+  this.backButton=this.hold(top,'BACK',()=>this.back(),()=>this.topLevel(),'screen-key');this.button(top,'PERFORMANCE',()=>this.openPerformance(),'screen-key');
+  const screenArea=el('div','player-screen-area');this.display=el('canvas','deck-display display-canvas');this.display.width=960;this.display.height=540;this.display.setAttribute('aria-label','Deck display');this.display.tabIndex=0;this.display.addEventListener('keydown',e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();e.stopPropagation();this.turnSelector(e.key==='ArrowDown'?1:-1);}else if(e.key==='Enter'){e.preventDefault();e.stopPropagation();this.selectorPress();}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();this.back();}});screenArea.append(this.display);this.displayCtx=this.display.getContext('2d');this.root.append(screenArea);
   this.display.addEventListener('pointerdown',e=>{const b=this.display.getBoundingClientRect(),x=(e.clientX-b.left)*960/b.width,y=(e.clientY-b.top)*540/b.height;const r=this.regions.findLast(r=>x>=r.x&&y>=r.y&&x<=r.x+r.w&&y<=r.y+r.h);if(r){e.preventDefault();this.activateRegion(r);}});
   this.searchInput=el('input','deck-search');this.searchInput.placeholder='Search music';this.searchInput.setAttribute('aria-label','Search tracks');this.searchInput.addEventListener('input',()=>this.runSearch(this.searchInput.value));screenArea.append(this.searchInput);
   this.filterInput=el('input','deck-filter');this.filterInput.setAttribute('aria-label','Track filter');this.filterInput.addEventListener('change',()=>this.runFilter(this.filterInput.value));screenArea.append(this.filterInput);
   const browse=el('div','player-browser');this.root.append(browse);this.selector=createRotary({label:'BROWSE',onTurn:n=>this.turnSelector(n),onPress:()=>this.selectorPress()});browse.append(this.selector.root);
-  this.button(browse,'TRACK FILTER',()=>this.openScreen('TRACK FILTER'));this.button(browse,'SEARCH',()=>this.openSearchScreen());this.button(browse,'TAG TRACK',()=>d.toggleTag());
+  this.filterButton=this.hold(browse,'TRACK FILTER',()=>this.toggleTrackFilter(),()=>this.openFilterEditor());this.button(browse,'SEARCH',()=>this.openSearchScreen());this.tagButton=this.hold(browse,'TAG TRACK',()=>this.tagPress(),()=>this.tagRemove());
   const load=el('label','load-label','LOAD A TRACK');this.loadLabel=load;this.fileInput=el('input');this.fileInput.type='file';this.fileInput.accept='audio/*,.aiff,.aif,.flac,.m4a';this.fileInput.multiple=true;this.fileInput.hidden=true;load.append(this.fileInput);browse.append(load);
   const previewLabel=el('label','','Preview (s) ');this.previewPosition=el('input');this.previewPosition.type='number';this.previewPosition.min='0';this.previewPosition.step='.1';this.previewPosition.value='0';this.previewPosition.style.width='100px';this.previewPosition.setAttribute('aria-label','Touch preview position (seconds)');previewLabel.append(this.previewPosition);browse.append(previewLabel);this.touchCueButton=el('button','','HOLD TOUCH CUE');this.touchCueButton.type='button';this.touchCueButton.dataset.control='touch-cue';this.touchCueButton.setAttribute('aria-label','Hold touch cue');this.touchCueButton.setAttribute('aria-pressed','false');this.touchCueButton.style.touchAction='none';browse.append(this.touchCueButton);
   let previewHeld=false;const previewDown=()=>{if(previewHeld||!d.loaded)return;previewHeld=true;this.touchCueButton.setAttribute('aria-pressed','true');this.onTouchCue?.(Number(this.previewPosition.value)||0);};const previewUp=()=>{if(!previewHeld)return;previewHeld=false;this.touchCueButton.setAttribute('aria-pressed','false');this.onReleaseTouchCue?.();};this.touchCueButton.addEventListener('pointerdown',e=>{e.preventDefault();this.touchCueButton.focus();this.touchCueButton.setPointerCapture(e.pointerId);previewDown();});for(const type of ['pointerup','pointercancel','lostpointercapture','blur'])this.touchCueButton.addEventListener(type,previewUp);this.touchCueButton.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();previewDown();}});this.touchCueButton.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();e.stopPropagation();previewUp();}});window.addEventListener('blur',previewUp);document.addEventListener('visibilitychange',()=>{if(document.hidden)previewUp();});
@@ -62,13 +71,48 @@ export class DeckPanel {
   this.render();
  }
  button(parent,label,fn,className=''){const b=createButton({label,className,onClick:()=>{fn();this.noteInteraction();this.render();}});parent.append(b.root);return b;}
- hold(parent,label,tap,held,className=''){let timer,wasHeld;const b=createButton({label,className,onDown:()=>{wasHeld=false;timer=setTimeout(()=>{wasHeld=true;held();this.render();},1000);},onUp:()=>{clearTimeout(timer);if(!wasHeld)tap();else if(this.callDeleteHeld){this.callDeleteHeld=false;this.deck.endHotCueCall();}this.render();}});parent.append(b.root);return b;}
+ hold(parent,label,tap,held,className=''){
+  let timer=null,wasHeld=false,cancelled=false,active=false,keyHeld=null;
+  const endCall=()=>{if(label==='CALL / DELETE'&&this.callDeleteHeld){this.callDeleteHeld=false;this.deck.endHotCueCall();}};
+  const b=createButton({label,className,onDown:()=>{
+   clearTimeout(timer);cancelled=false;active=true;wasHeld=false;
+   timer=setTimeout(()=>{timer=null;wasHeld=true;held();this.render();},1000);
+  },onUp:event=>{
+   clearTimeout(timer);timer=null;active=false;
+   if(cancelled||event?.type==='pointercancel'){endCall();return;}
+   if(!wasHeld)tap();else endCall();this.render();
+  }});
+  const cancel=()=>{if(!active)return;cancelled=true;keyHeld=null;clearTimeout(timer);timer=null;b.root.__midi.release();endCall();};
+  b.root.addEventListener('keydown',event=>{if(![' ','Enter'].includes(event.key))return;event.preventDefault();event.stopPropagation();if(!event.repeat&&!keyHeld){keyHeld=event.key;b.root.__midi.press();}});
+  b.root.addEventListener('keyup',event=>{if(event.key!==keyHeld)return;event.preventDefault();event.stopPropagation();keyHeld=null;b.root.__midi.release();});
+  b.root.addEventListener('blur',cancel);window.addEventListener('blur',cancel);document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel();});
+  parent.append(b.root);return b;
+ }
+
  pressPlay(){if(!this.deck.loaded){this.onPlayEmpty?.();return;}this.deck.togglePlay();if(this.deck.playing)this.rememberTrack();}
  rememberTrack(){this.deck.recordHistory();}
  noteInteraction(){this.lastInteraction=performance.now();this.deck.noteUse();invalidate();}
  note(text){this.message=String(text);this.messageUntil=performance.now()+5000;this.status.textContent=this.message;}
  showIngest(value={}){this.note(value.message||value.name||'Reading local music…');}
- menuShortPress(){if(this.screen==='UTILITY')this.closeScreens();else if(this.screen==='HISTORY')this.historyMenu=!this.historyMenu;else this.openScreen('HISTORY');}
+ menuShortPress(){
+  if(this.screen==='UTILITY'||(this.screen==='HISTORY'&&this.recentList)){this.closeScreens();return;}
+  if(this.screen==='WAVE'){this.openScreen('HISTORY');this.recentList=true;return;}
+  if(['SOURCE','SHORTCUT','FILTER EDIT'].includes(this.screen)){this.note('Hold MENU to open Utility');return;}
+  if(this.screen==='HISTORY'){this.historyMenu=!this.historyMenu;this.historyMenuCursor=0;return;}
+  this.contextMenu=!this.contextMenu;this.contextCursor=0;
+ }
+ menuItems(){
+  if(this.historyMenu)return [{label:'DELETE',run:()=>this.deleteSelectedHistory()},{label:'ALL DELETE',run:()=>this.deleteAllHistory()}];
+  if(this.screen==='TAG LIST')return [{label:'REMOVE ALL TRACKS',run:()=>this.removeAllTagged()},{label:'CREATE PLAYLIST',run:()=>{const p=this.createPlaylistFromTagList();this.note(p?'Created '+p.name:'Tag tracks first');}}];
+  if(this.screen==='PLAYLIST'&&this.playlistLevel)return [{label:'MARK AS PLAYED',run:()=>{const e=this.highlightedEntry();if(e)this.deck.media.recordPlay(e.id,60);}}];
+  return [{label:'SORT BY TITLE',run:()=>{this.browseSort='TITLE';this.cursor=0;}},{label:'SORT BY BPM',run:()=>{this.browseSort='BPM';this.cursor=0;}},{label:'SORT BY KEY',run:()=>{this.browseSort='KEY';this.cursor=0;}}];
+ }
+ chooseMenu(index){this.menuItems()[index]?.run();this.contextMenu=false;this.historyMenu=false;this.render();}
+ tagPress(){const e=this.screen==='WAVE'?this.deck.loadedEntry:this.highlightedEntry();if(!e?.id)return;if(this.screen==='TAG LIST')this.deck.tagTrack(e.id);else this.deck.toggleTag(e.id);this.note(this.isTagged(e)?'Added to TAG LIST':'Removed from TAG LIST');}
+ tagRemove(){if(this.screen==='TAG LIST')this.removeHighlightedTag();}
+ toggleTrackFilter(){if(['TAG LIST','SEARCH'].includes(this.screen)){this.note('Track Filter is unavailable in '+this.screen);return;}this.deck.filterOn=!this.deck.filterOn;if(!['BROWSE','PLAYLIST','HISTORY','TRACK FILTER'].includes(this.screen))this.openScreen('BROWSE');this.cursor=0;this.render();}
+ sourceItems(){return [{name:'LOCAL LIBRARY',detail:this.deck.media.entries.length+' tracks available in this browser',run:()=>this.openScreen('BROWSE')},{name:'LOAD LOCAL FILES',detail:'Choose audio files from this computer',run:()=>{if(this.onInsertMedia)this.onInsertMedia();else this.fileInput.click();}}];}
+
  menuDown(){this._menuAt=performance.now();}
  menuUp(){performance.now()-this._menuAt>=1000?this.menuHold():this.menuShortPress();}
  menuHold(){this.openScreen('UTILITY');}
@@ -78,7 +122,7 @@ export class DeckPanel {
  browseEntries(){return this.deck.browseEntries();}
  browseIndex(){return this.cursor;}
  setBrowseCursor(n){this.cursor=clamp(n,0,Math.max(0,this.activeList().length-1));}
- runSearch(q){this.filterText=q;this.deck.searchTracks(q);if(this.screen!=='SEARCH')this.openScreen('SEARCH');this.cursor=0;this.render();}
+ runSearch(q){this.filterText=q;if(this.screen!=='SEARCH')this.openScreen('SEARCH');this.deck.searchTracks(q);this.cursor=0;this.render();}
  runFilter(q){this.filterText=q;this.openScreen('TRACK FILTER');this.render();}
  focusSearch(){this.searchInput.hidden=false;this.searchInput.focus();}
  playlists(){return this.deck.playlists;}
@@ -87,7 +131,16 @@ export class DeckPanel {
  historyEntries(){return this.deck.historyEntries;}
  isPlayed(e){return this.deck.isPlayed(e);}
  isTagged(e){return this.deck.taggedEntries.some(x=>x.id===e.id);}
- activeList(){if(this.screen==='HISTORY')return this.historyEntries();if(this.screen==='TAG LIST')return this.taggedEntries();if(this.screen==='TRACK FILTER')return this.deck.filteredEntries();if(this.screen==='PLAYLIST')return this.playlistLevel?this.deck.playlistEntries():this.playlists();return this.browseEntries();}
+ activeList(){
+  if(this.screen==='SOURCE')return this.sourceItems();
+  if(this.screen==='HISTORY')return this.historyEntries();
+  if(this.screen==='TAG LIST')return this.taggedEntries();
+  if(this.screen==='PLAYLIST'&&!this.playlistLevel)return this.playlists();
+  const rows=this.screen==='PLAYLIST'?this.deck.filteredEntries(this.deck.playlistEntries()):this.screen==='TRACK FILTER'?this.deck.filteredEntries(this.deck.media.entries):this.browseEntries();
+  if(this.browseSort==='DEFAULT')return rows||[];
+  const key={TITLE:'name',BPM:'bpm',KEY:'key'}[this.browseSort];
+  return [...(rows||[])].sort((a,b)=>key==='bpm'?(Number(a.bpm)||0)-(Number(b.bpm)||0):String(a[key]||'').localeCompare(String(b[key]||'')));
+ }
  highlightedEntry(){return this.activeList()[this.cursor];}
  mediaHighlightedEntry(){return this.highlightedEntry();}
  loadLockOn(){return !!this.deck.loadLock;}
@@ -95,11 +148,11 @@ export class DeckPanel {
  loadRefused(){if(this.deck.loadLockRefuses()){this.note('LOAD LOCK: pause the deck before loading');return true;}return false;}
  async loadEntry(entry){if(!entry||this.loadRefused(entry))return false;if(this.onFileEntry){const result=await this.onFileEntry(entry);if(result!==false){this.closeScreens();this.onTrackInstalled?.();return result;}}const out=await this.deck.loadEntry(entry);this.closeScreens();return out;}
  loadListEntry(entry){return this.loadEntry(entry);}
- confirmBrowse(){if(this.screen==='PLAYLIST'&&!this.playlistLevel){const entry=this.highlightedEntry();if(entry){this.deck.selectPlaylist(entry.id);this.playlistLevel=1;this.cursor=0;this.render();}return;}return this.loadEntry(this.highlightedEntry());}
+ confirmBrowse(){if(this.screen==='SOURCE'){this.sourceItems()[this.cursor]?.run();return;}if(this.screen==='PLAYLIST'&&!this.playlistLevel){const entry=this.highlightedEntry();if(entry){this.deck.selectPlaylist(entry.id);this.playlistLevel=1;this.cursor=0;this.render();}return;}return this.loadEntry(this.highlightedEntry());}
  confirmListRow(){return this.confirmBrowse();}
- turnSelector(n){if(this.historyMenu){this.historyMenuCursor=Math.max(0,Math.min(1,this.historyMenuCursor+n));}else if(this.screen==='UTILITY')this.turnUtility(n);else if(this.screen==='SHORTCUT')this.turnShortcut(n);else if(this.screen==='WAVE')this.setZoom(this.zoom+n);else this.setBrowseCursor(this.cursor+n);this.render();}
+ turnSelector(n){if(this.contextMenu){this.contextCursor=clamp(this.contextCursor+n,0,this.menuItems().length-1);}else if(this.historyMenu){this.historyMenuCursor=clamp(this.historyMenuCursor+n,0,this.menuItems().length-1);}else if(this.screen==='UTILITY')this.turnUtility(n);else if(this.screen==='SHORTCUT')this.turnShortcut(n);else if(this.screen==='WAVE')this.setZoom(this.zoom+n);else this.setBrowseCursor(this.cursor+n);this.render();}
  moveCursor(n){this.turnSelector(n);}
- selectorPress(){if(this.historyMenu){if(this.historyMenuCursor===0)this.deleteSelectedHistory();else this.deleteAllHistory();this.historyMenu=false;}else if(this.screen==='UTILITY')this.activateUtility();else if(this.screen==='SHORTCUT')this.activateShortcut();else if(this.screen==='WAVE')this.toggleSelectorMode();else this.confirmBrowse();this.render();}
+ selectorPress(){if(this.contextMenu||this.historyMenu){this.chooseMenu(this.historyMenu?this.historyMenuCursor:this.contextCursor);}else if(this.screen==='UTILITY')this.activateUtility();else if(this.screen==='SHORTCUT')this.activateShortcut();else if(this.screen==='WAVE')this.toggleSelectorMode();else this.confirmBrowse();this.render();}
  setZoom(v){this.zoom=clamp(v,1,16);}
  toggleSelectorMode(){this.selectorMode=this.selectorMode==='ZOOM'?'BEAT JUMP':'ZOOM';}
  hotCuePadDown(i){if(this.callDeleteHeld)this.deck.clearHotCue(i);else this.deck.hotCueDown(i);this.render();}
@@ -109,18 +162,18 @@ export class DeckPanel {
  masterTrack(){return this.getMasterDeck?.()?.track||null;}
  keyMatches(){return this.deck.keyMatches(this.masterTrack());}
  activeLoop(){return this.deck.loops.active;}
- utilityCategories(){return ['DJ SETTING','LCD','INDICATOR','PRO DJ LINK','SYSTEM'];}
+ utilityCategories(){return ['DJ SETTING','DISPLAY (LCD)','DISPLAY (INDICATOR)','PRO DJ LINK','SYSTEM'];}
  utilityItemsFor(category){
   const d=this.deck,boolean=['OFF','ON'];const item=(label,values,get,set)=>({label,values,current:String(get()),set});
   const bool=(label,key)=>item(label,boolean,()=>this[key]?'ON':'OFF',v=>this[key]=v==='ON');
-  const vals=(label,key,values)=>item(label,values.map(String),()=>this[key],v=>this[key]=typeof this[key]==='number'?Number(v):v);
+  const vals=(label,key,values)=>item(label,values.map(String),()=>this[key],v=>this[key]=Number.isFinite(Number(v))?Number(v):v);
   const di=(label,values,get,set)=>item(label,values.map(String),get,set);
   return [
    [di('LOAD LOCK',['UNLOCK','LOCK'],()=>d.loadLock?'LOCK':'UNLOCK',v=>d.setLoadLock(v==='LOCK')),di('QUANTIZE BEAT VALUE',['1/8','1/4','1/2','1'],()=>({'0.125':'1/8','0.25':'1/4','0.5':'1/2','1':'1'})[d.quantizeBeats]||'1',v=>d.setQuantizeBeats(v.includes('/')?1/Number(v.split('/')[1]):Number(v))),di('BEAT JUMP BEAT VALUE',BEAT_JUMP_SIZES,()=>d.beatJumpState.beats,v=>d.setBeatJumpSize(Number(v))),di('HOT CUE AUTO LOAD',HOT_CUE_AUTO_LOAD_SETTINGS,()=>d.hotCueAutoLoad,v=>d.setHotCueAutoLoad(v)),di('HOT CUE COLOR',HOT_CUE_COLOR_SETTINGS,()=>d.cues.colorSetting||'OFF',v=>d.cues.setColorSetting?.(v)),di('AUTO CUE LEVEL',AUTO_CUE_LEVELS,()=>d.autoCueLevel,v=>d.setAutoCueLevel(v)),di('VINYL SPEED ADJUST',VINYL_SPEED_ADJUST_MODES,()=>d.playhead.vinylSpeedAdjustMode,v=>d.setVinylSpeedAdjustMode(v)),di('PLAY MODE',PLAY_MODES,()=>d.playMode,v=>d.setPlayMode(v))],
-   [vals('LCD BRIGHTNESS','lcdBrightness',[1,2,3,4,5]),vals('JOG LCD BRIGHTNESS','jogLcdBrightness',[1,2,3,4,5]),di('LANGUAGE',['ENGLISH','BAHASA INDONESIA'],()=>this.language==='id'?'BAHASA INDONESIA':'ENGLISH',v=>this.setLanguage(v==='BAHASA INDONESIA'?'id':'en')),bool('SCREEN SAVER','screenSaver'),di('TOUCH DISPLAY CALIBRATION',[],()=>'--',()=>this.note('Browser pointer calibration is automatic'))],
+   [vals('LCD BRIGHTNESS','lcdBrightness',[1,2,3,4,5]),vals('JOG LCD BRIGHTNESS','jogLcdBrightness',[1,2,3,4,5]),di('LANGUAGE',['ENGLISH'],()=>'ENGLISH',()=>this.setLanguage('en')),bool('SCREEN SAVER','screenSaver'),di('TOUCH DISPLAY CALIBRATION',[],()=>'--',()=>this.note('Browser pointer calibration is automatic'))],
    [bool('SLIP FLASHING','slipFlashing'),bool('ON AIR DISPLAY','onAirDisplay'),vals('JOG RING BRIGHTNESS','jogRingBrightness',['OFF',1,2]),bool('JOG RING INDICATOR','jogRingIndicator')],
    [di('PLAYER No.',PLAYER_NUMBERS,()=>d.playerNumber,v=>d.setPlayerNumber(v)),di('DUPLICATION',DUPLICATION_TARGETS,()=>d.duplication,v=>d.setDuplication(v)),di('MIDI CHANNEL',MIDI_CHANNELS,()=>d.midiChannel,v=>d.setMidiChannel(Number(v))),di('LINK (BROWSER)',['OFF','TABS','MY DEVICES'],()=>this.onLinkState?.()||'OFF',v=>this.onLinkSet?.(v)),di('MIDI MAP (EXTRA)',boolean,()=>this.onMidiMapState?.()?'ON':'OFF',v=>this.onMidiMapSet?.(v==='ON'))],
-   [di('AUTO STANDBY',AUTO_STANDBY_SETTINGS,()=>d.autoStandby,v=>d.setAutoStandby(v)),di('OUTPUT ATT.',['−12dB','−9dB','−6dB','−3dB','0dB'],()=>this.outputAtt||'0dB',v=>this.outputAtt=v),di('HISTORY NAME',[],()=>'HISTORY',()=>{}),di('DEFAULT',[],()=>'RESTORE',()=>this.restoreUtilityDefaults())]
+   [di('AUTO STANDBY',AUTO_STANDBY_SETTINGS,()=>d.autoStandby,v=>d.setAutoStandby(v)),di('OUTPUT ATT.',[],()=>'BROWSER AUDIO',()=>this.note('Use mixer channel trim and master level for browser audio')),di('HISTORY NAME',[],()=>'BROWSER HISTORY',()=>this.note('This browser keeps one track history per deck')),di('DEFAULT',[],()=>'RESTORE',()=>this.restoreUtilityDefaults())]
   ][category]||[];
  }
  utilityItems(){return this.utilityItemsFor(this.utilityCursor[0]);}
@@ -133,22 +186,25 @@ export class DeckPanel {
  displaySettings(){return Object.fromEntries(['lcdBrightness','jogLcdBrightness','slipFlashing','onAirDisplay','jogRingBrightness','jogRingIndicator','screenSaver','waveColor','wavePosition','language'].map(k=>[k,this[k]]));}
  savedDisplaySettings(){return this.displaySettings();}
  applyDisplaySettings(v={}){for(const k of Object.keys(this.displaySettings()))if(k in v)this[k]=v[k];this.render();}
- saveMySettings(){this.deck.saveSettings();}
- loadMySettings(){this.deck.loadSettings();}
- shortcutItems(){return[{label:'WAVEFORM COLOR',values:['RGB','BLUE'],current:this.waveColor,set:v=>this.waveColor=v},{label:'WAVEFORM POSITION',values:['CENTER','LEFT'],current:this.wavePosition,set:v=>this.wavePosition=v}];}
+ saveMySettings(){return this.deck.saveSettings({display:this.displaySettings()});}
+ loadMySettings(){const settings=this.deck.readSettings();if(!settings)return false;this.deck.loadSettings();if(settings.display)this.applyDisplaySettings(settings.display);return true;}
+ shortcutItems(){return [
+  {label:'WAVEFORM / PHASE METER',values:['WAVEFORM','PHASE'],current:this.meterMode,set:v=>this.meterMode=v},
+  this.utilityItemsFor(0).find(i=>i.label==='HOT CUE AUTO LOAD'),
+  ...this.utilityItemsFor(1).slice(0,2),
+  this.utilityItemsFor(0).find(i=>i.label==='QUANTIZE BEAT VALUE'),
+  this.utilityItemsFor(0).find(i=>i.label==='BEAT JUMP BEAT VALUE'),
+  {label:'WAVEFORM COLOR',values:['BLUE','RGB','3 BAND'],current:this.waveColor,set:v=>this.waveColor=v},
+  {label:'WAVEFORM CURRENT POSITION',values:['LEFT','CENTER'],current:this.wavePosition,set:v=>this.wavePosition=v}];}
+
  turnShortcut(n){this.shortcutCursor[0]=clamp(this.shortcutCursor[0]+n,0,this.shortcutItems().length-1);}
  activateShortcut(){const item=this.shortcutItems()[this.shortcutCursor[0]];item.set(cycle(item.values,item.current));}
  region(id,x,y,w,h,payload){this.regions.push({id,x,y,w,h,payload});}
- activateRegion(r){if(r.id==='screen'){this.openPerformance(r.payload==='KEY_SHIFT'?'KEY':'LOOP / CUE');}else if(r.id==='row'){if(r.payload.list==='UTILITY'){const n=r.payload.index;if(this.utilityLevel===0){this.setUtilityCategory(n);}else if(this.utilityLevel===1){this.utilityCursor[1]=n;this.activateUtility();}else{this.utilityCursor[2]=n;this.setUtilityOption(n);}}else{this.cursor=r.payload.index;this.confirmBrowse();}}else if(r.id==='needle')this.needleTo(r.payload);this.render();}
+ activateRegion(r){if(r.id==='menu-action'){this.chooseMenu(r.payload);return;}if(r.id==='menu-setting'){const {item,value}=r.payload;this.shortcutItems()[item].set(value);this.noteInteraction();this.render();return;}if(r.id==='menu-command'){r.payload();this.render();return;}if(r.id==='utility-column'){const {column,index}=r.payload;if(column===0)this.setUtilityCategory(index);else if(column===1){this.utilityCursor[1]=index;this.utilityLevel=1;this.activateUtility();}else{this.utilityCursor[2]=index;this.setUtilityOption(index);}this.render();return;}if(r.id==='screen'){this.openPerformance(r.payload==='KEY_SHIFT'?'KEY':'LOOP / CUE');}else if(r.id==='row'){if(r.payload.list==='UTILITY'){const n=r.payload.index;if(this.utilityLevel===0){this.setUtilityCategory(n);}else if(this.utilityLevel===1){this.utilityCursor[1]=n;this.activateUtility();}else{this.utilityCursor[2]=n;this.setUtilityOption(n);}}else{const same=this.touchSelected===this.screen+':'+r.payload.index;this.cursor=r.payload.index;this.touchSelected=this.screen+':'+this.cursor;if(same&&(this.screen==='SOURCE'||(this.screen==='PLAYLIST'&&!this.playlistLevel)))this.confirmBrowse();else this.loadConfirm=same;}}else if(r.id==='needle')this.needleTo(r.payload);this.render();}
  regionAt(x,y){return this.regions.findLast(r=>x>=r.x&&y>=r.y&&x<=r.x+r.w&&y<=r.y+r.h);}
  render(){if(!this.displayCtx)return;this.searchInput.hidden=this.screen!=='SEARCH';this.filterInput.hidden=this.screen!=='TRACK FILTER';this.searchInput.classList.toggle('shown',!this.searchInput.hidden);this.filterInput.classList.toggle('shown',!this.filterInput.hidden);this.drawDisplay();this.drawJog();this.transportButtons.play.setLed(this.deck.playing);this.autoCueButton.setLed(this.deck.autoCue);this.autoCueButton.root.setAttribute('aria-pressed',String(this.deck.autoCue));this.autoCueButton.root.title='Auto Cue '+(this.deck.autoCue?'ON':'OFF')+' · '+this.deck.autoCueLevel;this.syncButton.setLed(this.deck.syncOn);this.masterButton.setLed(this.deck.master);this.masterTempoButton.setLed(this.deck.tempo.masterTempo);for(let i=0;i<8;i++)this.hotCueButtons[i].setLed(this.deck.cues.at(i)!=null);if(this.messageUntil<performance.now())this.status.textContent=this.deck.loaded?(this.deck.track.name||'Track loaded'):'Load your own music';}
  measureLayout(){}
- drawDisplay(){const c=this.displayCtx,d=this.deck;this.regions=[];c.fillStyle='#091921';c.fillRect(0,0,960,540);c.font='bold 22px system-ui';c.fillStyle='#7ee8ef';c.fillText(this.screen+' · DECK '+d.id,20,34);c.font='18px system-ui';c.fillStyle='#f3f6fa';
-  if(this.screen==='UTILITY'){const rows=this.utilityLevel===0?this.utilityCategories():this.utilityLevel===1?this.utilityItems().map(i=>i.label+'  '+i.current):(this.utilityItems()[this.utilityCursor[1]]?.values||[]);const cursor=this.utilityCursor[this.utilityLevel];const first=Math.max(0,Math.min(rows.length-9,cursor-4));for(let i=first;i<Math.min(rows.length,first+9);i++){const y=65+(i-first)*45;if(i===cursor){c.fillStyle='#245d73';c.fillRect(12,y-23,936,30);}c.fillStyle='#eef6fa';c.fillText(String(rows[i]),28,y);this.region('row',12,y-23,936,30,{list:'UTILITY',index:i});}return;}
-  if(this.screen==='WAVE'){paintRestoredWave(this);return;}
-
-  const list=this.activeList();if(!list.length)c.fillText(this.screen==='SOURCE'?'LOCAL FILES · load audio from your device':'No entries available',24,100);const first=Math.max(0,Math.min(list.length-9,this.cursor-4));for(let i=first;i<Math.min(list.length,first+9);i++){const y=88+(i-first)*42;if(i===this.cursor){c.fillStyle='#245d73';c.fillRect(12,y-24,936,32);}c.fillStyle='#eef6fa';c.fillText(String(list[i].name||list[i].title||'Untitled').slice(0,66),26,y);this.region('row',12,y-24,936,32,{list:this.screen,index:i});}if(this.historyMenu){c.fillStyle='#163a4b';c.fillRect(450,100,490,180);c.fillStyle='white';c.fillText('DELETE SELECTED HISTORY',470,145);c.fillText('DELETE ALL HISTORY',470,190);}
- }
+ drawDisplay(){this.regions=[];if(this.screen==='WAVE'){paintRestoredWave(this);return;}paintDeckMenu(this);const label='Deck '+this.deck.id+' '+this.screen+'. '+(this.highlightedEntry()?.name||'')+' Use arrow keys and Enter to select; Escape returns.';if(this.display.getAttribute('aria-label')!==label)this.display.setAttribute('aria-label',label);}
 
  drawJog(){paintRestoredJog(this);}
 
@@ -158,7 +214,7 @@ export class DeckPanel {
  removeHighlightedTag(){const e=this.highlightedEntry();if(e)this.deck.untagTrack(e.id);this.render();}
  removeAllTagged(){this.deck.clearTagList();this.render();}
  createPlaylistFromTagList(){return this.deck.createPlaylistFromTags();}
- createPlaylistFromPanel(){return this.deck.createPlaylistFromList(this.activeList());}
+ createPlaylistFromPanel(){return this.deck.selectCreatedPlaylist(this.deck.media.createPlaylist('PLAYLIST',this.activeList().map(e=>e.id)));}
  setPlayerNumber(v){return this.deck.setPlayerNumber(v);}
  setDuplication(v){return this.deck.setDuplication(v);}
  setMidiChannel(v){return this.deck.setMidiChannel(v);}
@@ -180,13 +236,13 @@ export class DeckPanel {
  jumpToLetter(letter){this.deck.alphabetJumpTo(letter);this.cursor=this.deck.media.cursorIn(this.activeList());this.render();}
  filterConditions(){return this.deck.filterConditions;}
  filterOn(){return this.deck.filterOn;}
- filterEntries(){return this.deck.filteredEntries();}
+ filterEntries(){return this.deck.filteredEntries(this.deck.media.entries);}
  setFilterConditions(v){return this.deck.setFilter(v);}
  resetFilterConditions(){this.deck.resetFilter();this.render();}
  nudgeFilterBpm(n){this.deck.nudgeFilterBpm(n);this.render();}
  setFilterRange(n){this.deck.setFilterRange(n);this.render();}
  filterFromMaster(){this.deck.filterFromMaster(this.masterTrack());this.render();}
- openFilterEditor(){this.openPerformance('BROWSE');}
+ openFilterEditor(){if(['TAG LIST','SEARCH'].includes(this.screen)){this.note('Track Filter is unavailable in '+this.screen);return;}this.filterTab='BPM/KEY';this.openScreen('FILTER EDIT');}
  openPerformance(selected='GRID'){
   const d=this.deck,box=el('dialog','sampler-dialog player-performance-dialog');box.setAttribute('aria-label','Deck '+d.id+' performance settings');const head=el('header','player-dialog-head');head.append(el('h2','','DECK '+d.id+' · PERFORMANCE'));const close=el('button','','DONE');close.type='button';close.onclick=()=>box.close();head.append(close);box.append(head);const nav=el('nav','player-dialog-tabs'),body=el('div','player-dialog-body');box.append(nav,body);box.addEventListener('close',()=>box.remove());for(const name of ['GRID','KEY','LOOP / CUE','BROWSE','DISPLAY','INFO']){const b=el('button','',name);b.type='button';b.onclick=()=>paint(name);nav.append(b);}
   const paint=name=>{body.replaceChildren();for(const button of nav.children)button.setAttribute('aria-pressed',String(button.textContent===name));const actions=el('div','player-dialog-actions');body.append(actions);const action=(label,run)=>{const b=el('button','',label);b.type='button';b.onclick=()=>{try{run();invalidate();this.render();}catch(e){this.note(e.message);}};actions.append(b);return b;};const number=(label,value,min,max,step,run)=>{const row=el('label','',label+' '),input=el('input');input.type='number';Object.assign(input,{value:String(value??0),min:String(min),max:String(max),step:String(step)});input.setAttribute('aria-label',label);input.onchange=()=>{const v=Number(input.value);if(Number.isFinite(v)&&v>=min&&v<=max){run(v);invalidate();this.render();}};row.append(input);body.append(row);return input;};const choose=(label,values,value,run)=>{const row=el('label','',label+' '),input=el('select');input.setAttribute('aria-label',label);for(const v of values)input.append(new Option(String(v),String(v)));input.value=String(value);input.onchange=()=>{run(input.value);invalidate();this.render();};row.append(input);body.append(row);return input;};

@@ -1,6 +1,7 @@
 """Disposable local HTTPS Worker: real authenticated room claims and reconnect.
 No production users, email, payment or external accounts. Local forced socket loss.
 """
+from navigation_support import open_navigation
 from browser_support import CHROME,TEST_WORKSPACE
 from playwright.sync_api import sync_playwright
 from pathlib import Path
@@ -39,6 +40,7 @@ try:
    h,g=pages
    for page in pages:page.evaluate('''()=>{window.testTrace=[];for(const type of ['mousedown','mouseup','click'])document.addEventListener(type,e=>{testTrace.push({type,target:e.target.dataset.mp,x:e.clientX,y:e.clientY});if(testTrace.length>30)testTrace.shift();},true);}''')
    def press(page,sel):
+    open_navigation(page,page.locator(sel))
     if sel=='[data-mp=claimB]':page.evaluate('''()=>{const c=__cdj.mpPanel.client;if(c.traceWrapped)return;c.traceWrapped=true;const send=c.send;c.send=function(m){if(m.t==='claim')testTrace.push({send:m,state:this.ws?.readyState});return send.call(this,m);};}''')
     loc=page.locator(sel);loc.wait_for(state='visible');loc.scroll_into_view_if_needed()
     from playwright.sync_api import expect

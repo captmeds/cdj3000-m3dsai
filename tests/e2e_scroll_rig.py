@@ -1,4 +1,5 @@
 """Width-sized live hardware, native scrolling and persistent transport on desktop/phones."""
+from navigation_support import open_navigation
 from browser_support import CHROME,APP_URL,TEST_WORKSPACE
 from playwright.sync_api import sync_playwright,Error as BrowserError
 from pathlib import Path
@@ -19,6 +20,7 @@ with sync_playwright() as p:
     route.fulfill(response=response,body=response.text().replace('</h1>',badge+'</h1>',1))
    c.route('**/index.html',header)
    def press(loc,touch=False):
+    open_navigation(g,loc)
     # Metadata refreshes can replace a row before geometry is acquired. Retry only
     # that pre-input detach; every activation below still uses native held input.
     for attempt in range(3):

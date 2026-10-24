@@ -14,7 +14,8 @@ import { NudgeHold, phaseReading, cuePadState } from './performance-tools.js';
 const make = (tag, className = '', text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
 const clock = seconds => { const n = Math.max(0, Math.floor(seconds || 0)); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`; };
 const text = (node, value) => { if (node.textContent !== String(value)) node.textContent = value; };
-const clamp = value => Math.max(0, Math.min(1, value));
+// Map actual RMS to a readable -60..0 dBFS display without changing audio gain.
+const meterLevel = value => Number.isFinite(value) && value > 0 ? Math.max(0, Math.min(1, (20 * Math.log10(value) + 60) / 60)) : 0;
 
 export function createPerformanceView(app, { setFocus, fit, markView }) {
   const stage = document.getElementById('stage');
@@ -45,13 +46,23 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
     button.addEventListener('click', fn); return button;
   };
   const heading = make('div', 'perf-heading');
-  const title = make('div'); title.append(make('span', 'perf-eyebrow', 'PRODJ3000 / LIVE WORKSPACE'), make('h2', '', 'Performance'));
+  const title = make('div', 'perf-heading-title'); title.append(make('h2', '', 'Performance'));
   const audioState = make('span', 'perf-audio-state'); audioState.setAttribute('role', 'status');
-  const boothFocus=action('BOOTH FOCUS',()=>{const on=!root.classList.contains('booth-focus');root.classList.toggle('booth-focus',on);boothFocus.setAttribute('aria-pressed',String(on));session.update({boothFocus:on});if(on)setLibraryOpen(false);});boothFocus.dataset.control='booth-focus';boothFocus.setAttribute('aria-pressed','false');heading.append(title,boothFocus,audioState); root.append(heading);
+  const boothFocus=action('LARGE READOUTS',()=>{const on=!root.classList.contains('booth-focus');root.classList.toggle('booth-focus',on);boothFocus.setAttribute('aria-pressed',String(on));session.update({boothFocus:on});if(on)setLibraryOpen(false);});boothFocus.dataset.control='booth-focus';boothFocus.setAttribute('aria-pressed','false');const workspaceActions = make('div', 'perf-workspace-actions');
+  const openTracks = action('MUSIC LIBRARY', () => { changeTab('tracks'); setLibraryOpen(true); search.focus(); }); openTracks.setAttribute('aria-label', 'Open performance library');
+  const openPlanner = action('PLAN SET', () => { changeTab('plan'); setLibraryOpen(true); planTab.focus(); }); openPlanner.setAttribute('aria-label', 'Open performance set planner');
+  workspaceActions.append(openTracks, openPlanner, boothFocus); heading.append(title, workspaceActions, audioState); root.append(heading);
   const waves = make('section', 'perf-waves'); waves.setAttribute('aria-label', 'Stacked beat waveforms'); root.append(waves);
   const desk = make('div', 'perf-desk'); root.append(desk);
   const note = make('p', 'perf-note', session.warning || (session.catalog.length ? 'Set recalled. Reconnect loose files with ADD MUSIC. Prepared audio stays in this browser.' : 'BPM/key and saved cues come from PREP LIBRARY. Add music to begin.')); note.setAttribute('role', 'status');
-  const say = message => { text(note, message); library.classList.remove('has-preview-status'); };
+  const workspaceNotice = make('div', 'perf-workspace-notice'); workspaceNotice.hidden = true;
+  const workspaceMessage = make('span'); workspaceMessage.setAttribute('role', 'status');
+  const dismissNotice = action('DISMISS', () => { workspaceNotice.hidden = true; }); dismissNotice.setAttribute('aria-label', 'Dismiss performance message');
+  workspaceNotice.append(workspaceMessage, dismissNotice);
+  const say = message => {
+    text(note, message); library.classList.remove('has-preview-status');
+    if (!root.classList.contains('perf-library-open')) { text(workspaceMessage, message); workspaceNotice.hidden = false; }
+  };
   const preview = new LibraryPreview(app, () => renderPreview());
   const moments = createMixMoments(app, { session, libraryPreview: preview });
   let previewContext = null;
@@ -110,7 +121,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
     card.addEventListener('focusin', () => setFocus(id));
     const top = make('div', 'perf-deck-top'); const focus = action(`DECK ${number}`, () => setFocus(id), 'perf-deck-focus');
     const badge = make('span', 'perf-deck-badge'); top.append(focus, badge); card.append(top);
-    const name = make('h3', 'perf-track-name', 'No track loaded'), artist = make('p', 'perf-artist', 'Choose a local track below'); card.append(name, artist);
+    const name = make('h3', 'perf-track-name', 'No track loaded'), artist = make('p', 'perf-artist', 'Open Music Library to load a track'); card.append(name, artist);
     const readouts = make('div', 'perf-readouts');
     const bpm = make('strong', 'perf-bpm', '—'), key = make('strong', '', '—'), remaining = make('strong', '', '—');
     for (const [label, value] of [['BPM', bpm], ['KEY', key], ['REMAINING', remaining]]) { const box = make('div'); box.append(make('span', '', label), value); readouts.append(box); }
@@ -145,7 +156,13 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
       const b = action(label, () => { if (!cold()) { nudge.stop(); deck.beatJump(direction); } });
       b.setAttribute('aria-label', `Deck ${number} beat jump ${direction < 0 ? 'backward' : 'forward'}`); b.dataset.jump = direction; jump.append(b);
     }
-    match.append(nudgeButtons, jump); controls.append(match);
+    match.append(nudgeButtons, jump);
+    const matching = make('details', 'perf-deck-tools'); matching.dataset.tool = 'match';
+    const matchSummary = make('summary', '', 'BEAT MATCH & JUMP'); matchSummary.setAttribute('aria-label', `Deck ${number} beat matching`); matching.append(matchSummary, match); controls.append(matching);
+    const cueTools = make('details', 'perf-deck-tools'); cueTools.dataset.tool = 'cues';
+    const cueSummary = make('summary'), cueTitle = make('span', '', 'HOT CUES & LOOPS'), cueStatus = make('span', 'perf-tool-status');
+    cueSummary.setAttribute('aria-label', `Deck ${number} hot cues and loops`); cueSummary.append(cueTitle, cueStatus); cueTools.append(cueSummary); controls.append(cueTools);
+    for (const panel of [matching, cueTools]) panel.addEventListener('toggle', () => { if (!panel.open) { for (const release of [...releases]) release(); nudge.stop(); } });
     const pads = make('div', 'perf-hotcues'); pads.setAttribute('role', 'group'); pads.setAttribute('aria-label', `Deck ${number} hot cues`);
     const hotcues = Array.from({ length: 8 }, (_, i) => {
       const button = held(String.fromCharCode(65 + i), () => deck.hotCueDown(i), () => deck.hotCueUp());
@@ -153,17 +170,17 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
       button.children[1].id = `perf-${id}-cue-${i}-name`; button.children[2].id = `perf-${id}-cue-${i}-type`;
       button.setAttribute('aria-describedby', `${button.children[1].id} ${button.children[2].id}`);
       button.setAttribute('aria-label', `Deck ${number} hot cue ${String.fromCharCode(65 + i)}`); pads.append(button); return button;
-    }); controls.append(pads);
+    }); cueTools.append(pads);
     const loops = make('div', 'perf-loops');
     for (const beats of [4, 8]) { const button = action(`${beats} BEAT LOOP`, () => { if (!cold()) deck.startAutoLoop(beats); }); button.dataset.beats = beats; loops.append(button); }
-    const exit = action('EXIT LOOP', () => { if (!cold()) deck.reloop(); }); loops.append(exit); controls.append(loops);
-    desk.append(card); decks.set(id, { deck, card, canvas, overview, waveName, name, artist, bpm, key, remaining, badge, play, sync, master, focus, tempo, hotcues, controls, exit, loops, phase, phaseValue, phaseMarker, phaseHint, nudgeButtons, jump, jumpSize });
+    const exit = action('EXIT LOOP', () => { if (!cold()) deck.reloop(); }); loops.append(exit); cueTools.append(loops);
+    desk.append(card); decks.set(id, { deck, card, canvas, overview, waveName, name, artist, bpm, key, remaining, badge, play, sync, master, focus, tempo, hotcues, controls, exit, loops, phase, phaseValue, phaseMarker, phaseHint, nudgeButtons, jump, jumpSize, transport, matching, cueTools, cueStatus });
   }
 
   const mixer = make('section', 'perf-mixer'); mixer.setAttribute('aria-label', 'Performance mixer');
   mixer.append(make('h3', '', 'MIXER')); const masterReadout = make('div', 'perf-master-readout');
   const meters = make('div', 'perf-stereo-meter'); const meterBars = ['L', 'R'].map(side => {
-    const meter = make('meter'); meter.min = 0; meter.max = 1; meter.low = .65; meter.high = .9; meter.optimum = .5; meter.value = 0; meter.setAttribute('aria-label', `Master ${side} level`); meters.append(meter); return meter;
+    const meter = make('meter'); meter.min = 0; meter.max = 1; meter.low = .8; meter.high = .95; meter.optimum = .65; meter.value = 0; meter.setAttribute('aria-label', `Master ${side} level`); meters.append(meter); return meter;
   }); const peak = make('span', 'perf-peak', 'MASTER'); masterReadout.append(peak, meters); mixer.append(masterReadout);
   const mixerControls = make('div', 'perf-mixer-controls'); mixer.append(mixerControls);
   const strips = make('div', 'perf-strips'); const cueButtons = [];
@@ -251,20 +268,26 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
   }));
   libraryHeader.append(search, add); const list = make('div', 'perf-track-list');
   library.append(libraryHeader, shortcuts, pick, note, list); root.append(library);
+  const fxPanel = make('details', 'perf-tool-panel'); fxPanel.dataset.tool = 'fx';
+  const fxSummary = make('summary'); fxSummary.setAttribute('aria-label', 'Performance effects'); fxSummary.append(make('span', '', 'EFFECTS'), make('span', 'perf-panel-description', 'Four performance pads · Beat FX')); fxPanel.append(fxSummary, bank, effects);
+  const momentsPanel = make('details', 'perf-tool-panel'); momentsPanel.dataset.tool = 'moments';
+  const momentsSummary = make('summary'); momentsSummary.setAttribute('aria-label', 'Mix Moments'); momentsSummary.append(make('span', '', 'MIX MOMENTS'), make('span', 'perf-panel-description', 'Save and export the last 30 seconds')); momentsPanel.append(momentsSummary, moments.root);
+  fxPanel.addEventListener('toggle', () => { if (!fxPanel.open) releaseAll(); });
+  momentsPanel.addEventListener('toggle', () => { if (!momentsPanel.open) moments.leave(); });
   const jumps = make('nav', 'perf-jumps'); jumps.setAttribute('aria-label', 'Performance sections');
-  for (const [label, target] of [['DECK 1', decks.get('A').card], ['MIXER', mixer], ['DECK 2', decks.get('B').card], ['FX', bank], ['MOMENTS', moments.root], ['TRACKS', library]]) {
+  for (const [label, target] of [['DECK 1', decks.get('A').card], ['MIXER', mixer], ['DECK 2', decks.get('B').card], ['FX', fxPanel], ['MOMENTS', momentsPanel], ['TRACKS', library]]) {
     const button = action(label, () => {
       setLibraryOpen(label === 'TRACKS');
       if (label === 'TRACKS') search.focus({ preventScroll: true });
-      else target.scrollIntoView({ block: 'start' });
+      else { if (target.matches('details')) target.open = true; target.scrollIntoView({ block: 'start' }); }
     });
     button.setAttribute('aria-label', `Jump to ${label}`); jumps.append(button);
   }
-  root.insertBefore(jumps, waves);
+  const workspaceHeader = make('div', 'perf-workspace-header'); workspaceHeader.append(heading, jumps);
   // Independent scroll regions keep browsing from pushing playback controls out
   // of reach. The drawer is a region, not a modal, so transport stays interactive.
   const workspace = make('div', 'perf-workspace-scroll');
-  workspace.append(heading, jumps, waves, desk, bank, effects, moments.root); root.prepend(workspace);
+  workspace.append(workspaceHeader, workspaceNotice, waves, desk, fxPanel, momentsPanel); root.prepend(workspace);
   const quick = make('section', 'perf-quick-controls'); quick.setAttribute('aria-label', 'Persistent playback controls');
   const quickDecks = [];
   for (const deck of app.rig.decks) {
@@ -283,7 +306,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
   const dockHead = make('div', 'perf-library-dock-head'), count = make('span', 'perf-library-count');
   dockHead.append(libraryHeader.querySelector('h3'), count);
   const sources = make('details', 'perf-library-sources'); sources.append(make('summary', '', 'SOURCES'), shortcuts); dockHead.append(moments.dockButton, sources);
-  moments.setReveal(() => { setLibraryOpen(false); moments.root.scrollIntoView({ block: 'start' }); });
+  moments.setReveal(() => { setLibraryOpen(false); momentsPanel.open = true; momentsPanel.scrollIntoView({ block: 'start' }); });
   const dockToggle = action('COLLAPSE', () => setLibraryOpen(!libraryOpen)); dockToggle.setAttribute('aria-label', 'Toggle performance library'); dockToggle.setAttribute('aria-controls', 'perf-library-content'); dockHead.append(dockToggle);
   const previewMessage = make('p', 'perf-preview-message'); previewMessage.setAttribute('role', 'status'); previewMessage.hidden = true;
   const stopPreview = action('STOP PREVIEW', () => preview.stop('Preview stopped.')); stopPreview.setAttribute('aria-label', 'Stop headphone preview'); stopPreview.hidden = true; libraryHeader.append(stopPreview);
@@ -319,7 +342,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
   keyFilter.value = session.settings.key; sortFilter.value = session.settings.sort;
   let compact = matchMedia('(max-width:1000px), (max-height:600px)').matches;
   const dockSetting = () => compact ? 'dockCompact' : 'dockWide';
-  let libraryOpen = session.settings[dockSetting()] ?? !compact;
+  let libraryOpen = session.settings[dockSetting()] ?? false;
   function changeTab(tab) { if(tab!=='plan')planner.stop();session.update({ tab }); filters.open = false; librarySignature = ''; renderLibrary(); }
   function updateFilters() {
     session.update({ query: search.value, min: minBpm.value, max: maxBpm.value, key: keyFilter.value, sort: sortFilter.value });
@@ -328,6 +351,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
   for (const input of [search, minBpm, maxBpm, keyFilter, sortFilter]) input.addEventListener('input', updateFilters);
   function setLibraryOpen(open) {
     libraryOpen = !!open;if(!libraryOpen)planner.stop(); libraryContent.hidden = !libraryOpen;
+    workspaceNotice.hidden = true;
     workspace.hidden = compact && libraryOpen;
     if (workspace.hidden) { releaseAll(); moments.leave(); }
     root.classList.toggle('perf-library-open', libraryOpen); root.classList.toggle('perf-compact', compact);
@@ -335,7 +359,23 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
     dockToggle.setAttribute('aria-expanded', String(libraryOpen)); text(dockToggle, libraryOpen ? 'COLLAPSE' : 'OPEN LIBRARY');
     session.update({ [dockSetting()]: libraryOpen });
     if (!libraryOpen) { sources.open = false; filters.open = false; preview.stop(); }
+    updateQuickControls();
   }
+  // Keep a transport while browsing or scrolling, but avoid duplicating the
+  // two main transports when the full desktop mixing desk is already visible.
+  function updateQuickControls() {
+    const bounds = workspace.getBoundingClientRect();
+    const transportsVisible = [...decks.values()].every(({ transport }) => {
+      const box = transport.getBoundingClientRect();
+      return box.height > 0 && box.top >= bounds.top && box.bottom <= bounds.bottom;
+    });
+    // Do not remove a focused control during a keyboard interaction.
+    quick.hidden = !compact && !libraryOpen && transportsVisible && !quick.contains(document.activeElement);
+  }
+  workspace.addEventListener('scroll', updateQuickControls, { passive: true });
+  quick.addEventListener('focusout', () => requestAnimationFrame(updateQuickControls));
+  const transportObserver = new IntersectionObserver(updateQuickControls, { root: workspace, threshold: [0, 1] });
+  for (const { transport } of decks.values()) transportObserver.observe(transport);
   async function refreshPrepared() {
     if (preparedRefreshing || document.querySelector('.prep-library')) return;
     preparedRefreshing = true;
@@ -498,11 +538,12 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
   function resize() {
     if (!opened) return;
     const nextCompact = matchMedia('(max-width:1000px), (max-height:600px)').matches;
-    if (compact !== nextCompact) { compact = nextCompact; setLibraryOpen(session.settings[dockSetting()] ?? !compact); }
+    if (compact !== nextCompact) { compact = nextCompact; setLibraryOpen(session.settings[dockSetting()] ?? false); }
     root.style.top = `${Math.ceil(document.querySelector('.app-header').getBoundingClientRect().bottom)}px`;
     const footer = document.querySelector('footer').getBoundingClientRect().height;
     const visibleBottom = globalThis.visualViewport ? visualViewport.offsetTop + visualViewport.height : innerHeight;
     root.style.bottom = `${Math.ceil(Math.max(footer, innerHeight - visibleBottom))}px`;
+    updateQuickControls();
   }
   const observer = new ResizeObserver(resize); observer.observe(document.querySelector('.app-header')); observer.observe(document.querySelector('footer'));
   addEventListener('resize', resize);
@@ -599,7 +640,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
     for (const button of document.querySelectorAll('.view-switch [data-view][aria-pressed="true"]')) button.setAttribute('aria-pressed', 'false');
     for (const entry of decks.values()) {
       const { deck } = entry; entry.controls.inert = isCold;
-      text(entry.name, deck.track?.name || 'No track loaded'); text(entry.artist, deck.track?.artist || 'Choose a local track below'); text(entry.waveName, deck.track?.name || 'EMPTY');
+      text(entry.name, deck.track?.name || 'No track loaded'); text(entry.artist, deck.track?.artist || 'Open Music Library to load a track'); text(entry.waveName, deck.track?.name || 'EMPTY');
       text(entry.bpm, deck.loaded ? deck.bpm.toFixed(2) : '—'); text(entry.key, deck.track?.key || '—'); text(entry.remaining, deck.loaded ? `−${clock(deck.remaining)}` : '—');
       text(entry.badge, isCold ? 'OFF' : deck.playing ? 'PLAYING' : deck.loaded ? 'READY' : 'EMPTY');
       text(entry.play, deck.playing ? 'PAUSE' : 'PLAY'); entry.play.setAttribute('aria-pressed', String(deck.playing)); entry.play.disabled = !deck.loaded;
@@ -618,6 +659,9 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
         text(button.children[1], pad.name); text(button.children[2], pad.set ? `${pad.active ? 'LOOP ON' : pad.loop ? 'LOOP' : 'CUE'} · ${clock(pad.at)}` : 'EMPTY');
         button.title = `${String.fromCharCode(65 + i)} · ${pad.name}${pad.set ? ' · ' + clock(pad.at) : ''}`;
       }
+      const cueCount = deck.cues.values.filter(cue => cue !== null).length;
+      text(entry.cueStatus, deck.loops.active ? 'LOOP ON' : cueCount ? `${cueCount} SAVED` : '');
+      entry.cueTools.classList.toggle('has-active-loop', deck.loops.active);
       const loopBeats = deck.loops.lengthSeconds / deck.grid.beatSeconds;
       for (const button of entry.loops.querySelectorAll('[data-beats]')) button.setAttribute('aria-pressed', String(deck.loops.active && Math.abs(Number(button.dataset.beats) - loopBeats) < .001));
       paintWave(entry.canvas, deck); paintWave(entry.overview, deck, true);
@@ -627,7 +671,11 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
       text(b.output, b.format ? b.format() : `${Number(value).toFixed(b.suffix ? 1 : 2)}${b.suffix}`);
     }
     for (const { cue, channel } of cueButtons) cue.setAttribute('aria-pressed', String(channel().cueA));
-    for (const [i, side] of ['left', 'right'].entries()) meterBars[i].value = isCold ? 0 : clamp(mixer.masterMeter?.[side] || 0);
+    for (const [i, side] of ['left', 'right'].entries()) {
+      const rms = isCold || app.engine.ctx?.state !== 'running' ? 0 : mixer.masterMeter?.[side] || 0;
+      meterBars[i].value = meterLevel(rms);
+      meterBars[i].setAttribute('aria-valuetext', rms > 0 ? `${(20 * Math.log10(rms)).toFixed(1)} dBFS` : 'Silence');
+    }
     text(peak, mixer.peakHold && !isCold ? 'LIMITER ACTIVE' : 'MASTER'); peak.classList.toggle('is-peak', !!mixer.peakHold && !isCold);
     if (isCold) releaseAll();
     if (force || now - lastLibraryFrame > 500) { lastLibraryFrame = now; renderLibrary(); }
@@ -653,7 +701,7 @@ export function createPerformanceView(app, { setFocus, fit, markView }) {
     cleanFxPads(session.settings.fxPads).forEach((next,i)=>{const {pad,editor}=bankPads[i];Object.assign(pad,next);for(const [label,value] of Object.entries({name:pad.name,effect:pad.type,target:pad.target,mode:pad.mode,amount:pad.amount})){editor.querySelector(`[aria-label="FX pad ${i+1} ${label}"]`).value=value;}const beat=editor.querySelector('select[aria-label$="beat / size"]');beat.replaceChildren(...BEAT_FX_BEATS[pad.type].map(v=>new Option(String(v),String(v))));beat.value=String(pad.beat);});
     moments.setBrand(session.settings.momentBrand);
     search.value=session.settings.query;minBpm.value=session.settings.min;maxBpm.value=session.settings.max;keyFilter.value=session.settings.key;sortFilter.value=session.settings.sort;
-    const focused=!!session.settings.boothFocus;root.classList.toggle('booth-focus',focused);boothFocus.setAttribute('aria-pressed',String(focused));librarySignature='';setLibraryOpen(focused?false:(session.settings[dockSetting()]??!compact));renderLibrary();
+    const focused=!!session.settings.boothFocus;root.classList.toggle('booth-focus',focused);boothFocus.setAttribute('aria-pressed',String(focused));librarySignature='';setLibraryOpen(focused?false:(session.settings[dockSetting()]??false));renderLibrary();
   }
   if (session.settings.view === 'performance') queueMicrotask(show);
   return { show, hide, render, updateHeld, preview, moments, session,prepareRestore,restoreSet,knownFiles(){return [...new Set([...files,...app.deckFiles.values(),...app.fileSources.values()])];},identityFor:fileIdentity,captureSet(){session.remember(entries());return session.snapshot();}, setLibraryOpen, get libraryOpen() { return libraryOpen; }, get opened() { return opened; } };
