@@ -66,6 +66,9 @@ UNAVAILABLE with explanations instead of editable switches that imply working ha
 track history rather than separate
 hardware-storage session files. Filter reset is a deliberate immediate browser action.
 
+The browser-only DISPLAY DEFAULTS action resets panel display preferences; it does not
+claim to reset the hardware settings marked in the manual.
+
 Existing historical face/waveform adapters and their third-party attribution remain intact.
 The new menu renderer is original application code; no playback engine or vendor library
 was replaced in this change.

@@ -139,7 +139,7 @@ export function restoreDeckFace(p){
  button('TRACK −',34,1013,48,48,'metal-search','|◀︎◀︎');button('TRACK +',101,1013,48,48,'metal-search','▶︎▶︎|');
  button('SEARCH −',34,1103,48,48,'metal-search','◀︎◀︎');button('SEARCH +',101,1103,48,48,'metal-search','▶︎▶︎');
  put(p.transportButtons.cue,33,1194,118,118,'big-key cue-key transport-cue');put(p.transportButtons.play,33,1345,118,118,'big-key play-key transport-play','▶︎/II');
- put(p.jog,182,661,724,724);p.jog.className='legacy-jog';
+ put(p.jog,182,661,724,724);p.jog.className='legacy-jog jog-mappable midi-mappable';
  for(const n of [p.jogSpin,p.jogFace]){n.width=n.height=724;n.style.cssText='position:absolute;inset:0;width:724px;height:724px;pointer-events:none';}
  p.jogBase=el('canvas','jog-canvas');p.jogBase.width=p.jogBase.height=724;p.jogBase.style.cssText='position:absolute;inset:0;width:724px;height:724px;pointer-events:none';p.jog.prepend(p.jogBase);
  p.jogCtx=p.jogBase.getContext('2d');p.jogSpinCtx=p.jogSpin.getContext('2d');p.jogFaceCtx=p.jogFace.getContext('2d');

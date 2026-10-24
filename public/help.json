@@ -13,6 +13,14 @@
         ]
       },
       {
+        "id": "keyboard-navigation",
+        "heading": "Keyboard navigation",
+        "body": [
+          "Tab and Shift+Tab move keyboard focus between controls. Enter or Space activates a focused button. Menus also support arrow keys, Home, End and Escape.",
+          "Choose a deck from Equipment, or click its controls, to select it for playback shortcuts. Tab does not switch the selected deck. When a field, button or dialog has focus, its normal keyboard controls take priority."
+        ]
+      },
+      {
         "id": "performance-view",
         "heading": "Performance view",
         "body": [
@@ -511,6 +519,14 @@
           "Akun baru mendapat uji coba 3 hari untuk deck CDJ-3000 dan mixer saja. Perekaman, Mix Moments, sampler, efek eksternal, persiapan trek, cloud, dan alat lain dinonaktifkan selama uji coba dan sesi gratis. Tidak memerlukan kartu pembayaran.",
           "Setelah uji coba, masuk untuk sesi gratis 30 menit yang dapat diulang, atau berlangganan US$3 per bulan untuk akses platform lengkap. Memuat ulang halaman atau membuka tab lain tidak mengatur ulang waktu. Pemutaran berhenti dan akun keluar saat sesi gratis berakhir; masuk lagi untuk 30 menit berikutnya.",
           "Akun lama dengan akses gratis tanpa batas tetap memiliki akses tersebut. Keanggotaan tidak mengaktifkan penyimpanan musik berbayar."
+        ]
+      },
+      {
+        "id": "keyboard-navigation",
+        "heading": "Navigasi keyboard",
+        "body": [
+          "Tab dan Shift+Tab memindahkan fokus keyboard antar kontrol. Enter atau Space mengaktifkan tombol yang fokus. Menu juga mendukung tombol panah, Home, End, dan Escape.",
+          "Pilih deck dari Equipment, atau klik kontrolnya, untuk memilih deck bagi shortcut pemutaran. Tab tidak mengganti deck yang dipilih. Saat kolom, tombol, atau dialog memiliki fokus, kontrol keyboard normalnya diprioritaskan."
         ]
       },
       {

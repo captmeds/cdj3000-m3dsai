@@ -46,8 +46,11 @@ export async function openChangelog(fetchImpl = fetch) {
   box.className = 'changelog-modal'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Changelog');
   box.innerHTML = '<div class="cl-panel"><div class="cl-head"><b>CHANGELOG</b><button type="button" class="cl-close" aria-label="Close">✕</button></div><div class="cl-body">Loading…</div></div>';
   document.body.append(box);
-  const close = () => box.close();
-  box.addEventListener('close', () => { box.remove(); restoreDialogFocus(returnFocus); }, { once: true });
+  let closed = false;
+  const cleanup = () => { if (closed) return; closed = true; box.remove(); restoreDialogFocus(returnFocus); };
+  const close = () => { box.close(); cleanup(); };
+  box.addEventListener('close', cleanup, { once: true });
+  box.addEventListener('cancel', event => { event.preventDefault(); close(); });
   box.addEventListener('click', (e) => { if (e.target === box) close(); });
   box.querySelector('.cl-close').onclick = close; trapDialogFocus(box); box.showModal(); box.querySelector('.cl-close').focus();
   try { const r = await fetchImpl('/CHANGELOG.json', { cache: 'no-cache' }); box.querySelector('.cl-body').innerHTML = renderChangelog(await r.json()); }

@@ -15,7 +15,10 @@
         "CDJ search mode, track filtering, highlighted-track tagging, context menus and BACK behavior.",
         "Audio settings closes with Escape, labels output controls, contains keyboard focus and ignores delayed discovery after closing.",
         "Help, About and Changelog retain keyboard focus and return to the visible menu button.",
-        "Performance uses live logarithmic master meters and keeps action feedback visible with the library collapsed."
+        "Performance uses live logarithmic master meters and keeps action feedback visible with the library collapsed.",
+        "Load Lock now uses its real setting values; brightness controls update the waveform and jog display. Unsupported hardware settings are labelled unavailable.",
+        "Both restored jog wheels are available to MIDI mapping again.",
+        "Tab and Shift+Tab navigate controls without unexpectedly switching decks."
       ]
     },
     {
