@@ -1,5 +1,11 @@
 # HANDOFF: PRODJ3000 / prodj3000.m3dsai.com (to Codex)
 
+## Tempo alignment LIVE — v0.6.1, 2026-10-25 WIB
+
+- Both domains runtime `92e4ee64-f4f0-45d3-9f18-2fa9e67c161f`; frozen `ab495a2f-mvmri28h`, PR71. Rollback `e2c63b53-4fb2-49e0-81e9-fdacbd4486af` recorded. Release tag `live-v111-92e4ee64`.
+- Restored tempo handle was shifted upward twice: historical negative half-height margin plus generic translateY(-50%). Scoped CSS removes only the duplicate transform. Tempo calculations, audio, MIDI and pointer mapping unchanged.
+- Source and frozen native Chrome/WebKit checks pass both decks at390/844/1440 widths: zero alignment, endpoints, pointer drag and double-click zero return. Strict keep-vars dry run/deploy and both health checks pass. Hash comparison changes only adapter CSS and four release metadata files; all other assets identical to v0.6.0. Evidence: `remo/work/rewrite/tempo-v061/`. No physical hardware verification claimed.
+
 ## Workspace cleanup LIVE — v0.6.0, 2026-10-24 WIB
 
 - Both domains at100% runtime `e2c63b53-4fb2-49e0-81e9-fdacbd4486af`; frozen build `685dc668-mvml0sc5`, product source `685dc668`, PR #70. Release tag `live-v110-e2c63b53`. Previous runtime/rollback `254e27a2-5eb4-4744-9064-623e17ab1fc5` is recorded in `ROLLBACK_VERSION.txt`.
