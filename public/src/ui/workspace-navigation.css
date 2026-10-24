@@ -148,3 +148,6 @@ body.workspace-navigation-ready.workspace-navigation-ready .master-rig-controls 
 body[data-ui-theme].workspace-navigation-ready.workspace-navigation-ready .performance-view :is(summary,label,p,h3,h4,small,output),body[data-ui-theme].workspace-navigation-ready.workspace-navigation-ready :is(.perf-library-sources>summary,.perf-peak,.mm-title,.mm-buffered,.mm-help,.mm-status,.mm-duration,.mm-controls>label,.mm-trim>label){color:var(--ui-ink)!important}
 body[data-ui-theme].workspace-navigation-ready.workspace-navigation-ready .planner-warning{color:var(--ui-b)!important}
 body[data-ui-theme].workspace-navigation-ready.workspace-navigation-ready .perf-jumps{background:var(--ui-bg)!important}
+@media(max-width:600px){.workspace-theme select{max-width:124px;padding-inline:5px;font-size:10px}}
+/* Keep the extra visible rig controls from leaving a sticky overlay over short phone workspaces. */
+@media(max-width:600px) and (max-height:700px){body[data-ui-theme] .perf-jumps{position:static}}
