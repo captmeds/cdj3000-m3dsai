@@ -52,7 +52,13 @@ with sync_playwright() as p:
     # The page may still be settling after load on a busy runner: wait for the deck to be idle.
     wait(f"{P}.screen==='WAVE' || {P}.screen==='BROWSE'", 10000); wait("window.__cdj.rig.decks.every(d=>!d.track||d.loaded!==false)", 20000); idle()
     click(menu); wait(f"{P}.screen==='HISTORY'"); chk(scr()=='HISTORY', f'MENU short press opens HISTORY ({scr()})')
-    click(menu); wait(f"{P}.historyMenu===true"); chk(pg.evaluate(f"{P}.historyMenu")==True, 'MENU on HISTORY opens its deletion menu (p.41)')
+    click(menu); wait(f"{P}.screen==='WAVE'"); chk(scr()=='WAVE', 'MENU closes the recent tracks list (p.36)')
+    # The deletable HISTORY category is a separate list reached through BROWSE (p.41).
+    click(deck.get_by_role('button',name='BROWSE',exact=True))
+    cv=deck.locator('canvas.display-canvas'); cb=cv.bounding_box()
+    pg.mouse.click(cb['x']+47/960*cb['width'],cb['y']+301/540*cb['height']); pg.wait_for_timeout(150)
+    chk(scr()=='HISTORY' and not pg.evaluate(f"{P}.recentList"), 'BROWSE HISTORY category is distinct from recent tracks')
+    click(menu); wait(f"{P}.historyMenu===true"); chk(pg.evaluate(f"{P}.historyMenu")==True, 'MENU on History category opens deletion menu (p.41)')
     click(back); click(back)
     while scr()!='WAVE' and scr()!='BROWSE': click(back)
     idle(); hold(menu, 400); chk(scr()!='UTILITY', 'a 0.4 s press does not open UTILITY')
@@ -98,17 +104,21 @@ with sync_playwright() as p:
         seek(0, c); click(sel)            # category
         seek(1, i); click(sel)            # item -> options
         start = pg.evaluate(f"{P}.utilityCursor[2]")
+        before = pg.evaluate(f"{P}.utilityItemsFor({c})[{i}].current")
         for _ in range(5):
           turn(1); pg.wait_for_timeout(150)
           if pg.evaluate(f"{P}.utilityCursor[2]") != start: break
         after=pg.evaluate(f"(()=>{{const p={P}; return p.utilityItemsFor({c})[{i}].current;}})()")
-        results[f"{c}:{label}"]=(cur,after,'OK' if str(after)!=str(cur) else 'NO CHANGE')
+        results[f"{c}:{label}"]=(before,after,'OK' if str(after)!=str(before) else 'NO CHANGE')
         if pg.evaluate("window.__cdj.midiMapMode.active"): pg.evaluate("window.__cdj.midiMapMode.setActive(false)")
         click(menu)  # close
         print(name,'utility item',c,label,'seconds',round(time.monotonic()-item_started,2),'result',results[f'{c}:{label}'],flush=True)
       print(name,'utility category',c,'seconds',round(time.monotonic()-category_started,2),flush=True)
     bad={k:v for k,v in results.items() if v[2]!='OK'}
-    for k in ['3:PLAYER No.','3:DUPLICATION','3:MIDI CHANNEL','3:LINK (BROWSER)','3:MIDI MAP (EXTRA)']: chk(results.get(k,('','','MISSING'))[2]=='OK', f'{k} changed through MENU + selector {results.get(k)}')
+    chk(not bad, f'every editable Utility item changes its actual current value {bad}')
+    for k in ['3:PLAYER No.','3:MIDI CHANNEL','3:LINK (BROWSER)','3:MIDI MAP (EXTRA)']: chk(results.get(k,('','','MISSING'))[2]=='OK', f'{k} changed through MENU + selector {results.get(k)}')
+    unavailable=pg.evaluate(f"(()=>{{const p={P};return [1,2,3,4].flatMap(c=>p.utilityItemsFor(c)).filter(i=>['SCREEN SAVER','SLIP FLASHING','ON AIR DISPLAY','DUPLICATION','AUTO STANDBY'].includes(i.label)).map(i=>[i.label,i.values.length,i.current]);}})()")
+    chk(len(unavailable)==5 and all(n==0 and value=='UNAVAILABLE' for _,n,value in unavailable), f'hardware-only settings are informational {unavailable}')
     pd=pg.evaluate(f"(()=>{{const p={P}; return [p.deck.playerNumber, p.deck.midiChannel, window.__cdj.proLink.enabled, window.__cdj.playerMidi.get(p.deck.id).channel()];}})()")
     chk(str(pd[3])==str(pd[1]), f'MIDI CHANNEL reaches the MIDI engine {pd}')
     chk(pd[2] is True, 'LINK row turned PRO DJ LINK on')

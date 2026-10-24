@@ -1,10 +1,12 @@
 """Controlled sink API fixture; native setup clicks, not physical-device verification."""
+from navigation_support import open_navigation
 from browser_support import CHROME,APP_URL
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
  for name in ['chromium','webkit']:
   b=p.chromium.launch(executable_path=CHROME) if name=='chromium' else p.webkit.launch();g=b.new_page();g.goto(APP_URL);g.wait_for_function('window.__cdj?.cueSetup')
   def press(loc):
+   open_navigation(g,loc)
    loc.scroll_into_view_if_needed();bb=loc.bounding_box();g.mouse.move(bb['x']+bb['width']/2,bb['y']+bb['height']/2);g.mouse.down();g.wait_for_timeout(120);g.mouse.up()
   press(g.locator('[data-control=power-off-rig]'));g.wait_for_function('__cdj.samplerRack.patch.poweredOff && __cdj.engine.ctx?.state!=="running"');press(g.locator('[data-control=cue-setup]'));cold=g.locator('.cue-setup');cold.get_by_label('Routing mode',exact=True).select_option('split');press(cold.get_by_role('button',name='APPLY CUE SETUP',exact=True));g.wait_for_function('document.querySelector(".cue-setup [role=status]").textContent.includes("MASTER ON")');assert g.evaluate('__cdj.engine.ctx?.state!=="running" && __cdj.samplerRack.patch.poweredOff');press(cold.get_by_role('button',name='ADVANCED AUDIO',exact=True));assert cold.is_visible();assert g.evaluate('__cdj.engine.ctx?.state!=="running" && __cdj.samplerRack.patch.poweredOff');press(cold.get_by_role('button',name='DONE',exact=True))
   loc=g.locator('[data-control=power-on-rig]');loc.scroll_into_view_if_needed();bb=loc.bounding_box();g.mouse.move(bb['x']+bb['width']/2,bb['y']+bb['height']/2);g.mouse.down();g.wait_for_timeout(120);g.mouse.up();g.wait_for_function('__cdj.engine.ready');g.wait_for_timeout(200)

@@ -13,6 +13,14 @@
         ]
       },
       {
+        "id": "keyboard-navigation",
+        "heading": "Keyboard navigation",
+        "body": [
+          "Tab and Shift+Tab move keyboard focus between controls. Enter or Space activates a focused button. Menus also support arrow keys, Home, End and Escape.",
+          "Choose a deck from Equipment, or click its controls, to select it for playback shortcuts. Tab does not switch the selected deck. When a field, button or dialog has focus, its normal keyboard controls take priority."
+        ]
+      },
+      {
         "id": "performance-view",
         "heading": "Performance view",
         "body": [
@@ -224,7 +232,7 @@
     ],
     "keyboard": {
       "heading": "Keyboard shortcuts",
-      "note": "Shortcuts work on the focused deck. Press TAB to switch decks.",
+      "note": "Shortcuts work on the focused deck. Select a deck or click its controls to focus it. TAB and SHIFT+TAB move keyboard focus between controls.",
       "cols": [
         "Key",
         "What it does"
@@ -267,7 +275,7 @@
             },
             {
               "key": "TAB",
-              "action": "Focus the other deck"
+              "action": "Move keyboard focus to the next control (SHIFT+TAB goes back)"
             }
           ]
         },
@@ -514,6 +522,14 @@
         ]
       },
       {
+        "id": "keyboard-navigation",
+        "heading": "Navigasi keyboard",
+        "body": [
+          "Tab dan Shift+Tab memindahkan fokus keyboard antar kontrol. Enter atau Space mengaktifkan tombol yang fokus. Menu juga mendukung tombol panah, Home, End, dan Escape.",
+          "Pilih deck dari Equipment, atau klik kontrolnya, untuk memilih deck bagi shortcut pemutaran. Tab tidak mengganti deck yang dipilih. Saat kolom, tombol, atau dialog memiliki fokus, kontrol keyboard normalnya diprioritaskan."
+        ]
+      },
+      {
         "id": "performance-view",
         "heading": "Tampilan Performance",
         "body": [
@@ -725,7 +741,7 @@
     ],
     "keyboard": {
       "heading": "Shortcut keyboard",
-      "note": "Shortcut berlaku untuk deck yang sedang fokus. Tekan TAB untuk pindah deck.",
+      "note": "Shortcut berlaku untuk deck yang sedang fokus. Pilih deck atau klik kontrolnya untuk memfokuskan deck. TAB dan SHIFT+TAB memindahkan fokus keyboard antar kontrol.",
       "cols": [
         "Tombol",
         "Fungsinya"
@@ -768,7 +784,7 @@
             },
             {
               "key": "TAB",
-              "action": "Pindah fokus ke deck satunya"
+              "action": "Pindahkan fokus keyboard ke kontrol berikutnya (SHIFT+TAB untuk kembali)"
             }
           ]
         },

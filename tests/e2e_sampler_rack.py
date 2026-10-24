@@ -1,3 +1,4 @@
+from navigation_support import open_navigation
 # Original sampler rack: real held pointer/touch input, six sizes, both browsers,
 # CH3/FX-return audio, local persistence, project PCM and MIDI-map scope.
 from browser_support import CHROME, TEST_WORKSPACE, APP_URL
@@ -15,6 +16,7 @@ with sync_playwright() as p:
    ctx=browser.new_context(viewport={'width':w,'height':h},has_touch=touch,is_mobile=touch and name=='chromium');pg=ctx.new_page();errors=[];pg.on('pageerror',lambda e:errors.append(str(e)));pg.goto(URL);pg.wait_for_function('window.__cdj?.samplerRack');pg.wait_for_timeout(900)
    cdp=ctx.new_cdp_session(pg) if touch and name=='chromium' else None
    def press(sel):
+    open_navigation(pg,pg.locator(sel).first)
     loc=pg.locator(sel).first;
     if not loc.is_visible():
      print('HIDDEN',sel,pg.evaluate('({page:__cdj.samplerRack.panels.ignite.root.dataset.mobilePage,classes:document.body.className})'),flush=True);pg.screenshot(path=f'{TEST_WORKSPACE}/cdj-mobile/sampler-hidden.png')

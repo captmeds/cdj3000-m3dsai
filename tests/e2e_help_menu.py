@@ -23,6 +23,7 @@ with sync_playwright() as p:
       if not r['helpEsc']: pg.locator('#keys-close').click()
       hrefs=pg.eval_on_selector_all('.manual-link', "els=>els.map(e=>e.href+'|'+e.target)"); r['manual']=len(hrefs)==2 and all(h.startswith('https://support.alphatheta.com/') and h.endswith('|_blank') for h in hrefs)
       btn.click(); pg.locator('#about-btn').click(); pg.wait_for_selector('.about-modal'); t=pg.inner_text('.about-modal'); r['about']=('PRODJ3000 is an independent M3DS AI product' in t) and pg.get_attribute('#about-notices','href')=='/THIRD-PARTY-NOTICES.md'; r['ownership']=pg.locator('.about-ownership').is_visible() and 'proprietary to M3DS AI' in pg.locator('.about-ownership').inner_text(); r['vendorRights']=pg.locator('.about-vendors').is_visible() and 'respective authors' in pg.locator('.about-vendors').inner_text(); pg.keyboard.press('Escape'); r['aboutClosed']=pg.locator('.about-modal').count()==0
+      pg.locator('footer .workspace-legal > summary').click()
       r['footer']='PRODJ3000 is an independent M3DS AI product' in pg.inner_text('footer') and 'PRODJ3000' in pg.title()
       btn.click(); pg.locator('#changelog-btn').click(); pg.wait_for_selector('.cl-entry'); r['changelog']=pg.locator('.cl-entry').count()
       pg.screenshot(path=f'{TEST_WORKSPACE}/cdj-mobile/changelog-{name}-{w}.png'); pg.keyboard.press('Escape'); r['clClosed']=pg.locator('.changelog-modal').count()==0

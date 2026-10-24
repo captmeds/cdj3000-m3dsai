@@ -1,4 +1,5 @@
 """Native full-rig power/patch controls plus signal continuity in both engines."""
+from navigation_support import open_navigation
 from browser_support import CHROME,APP_URL
 from playwright.sync_api import sync_playwright
 import time
@@ -18,8 +19,9 @@ with sync_playwright() as p:
    started=time.monotonic()
    c=b.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=name=='chromium' and w<900)
    g=c.new_page();errors=[];g.on('pageerror',lambda e:errors.append(str(e)));g.goto(APP_URL);g.wait_for_function('window.__cdj?.samplerRack')
-   g.locator('[data-view=djs]').click();g.wait_for_timeout(700)
+   open_navigation(g,'[data-view=djs]').click();g.wait_for_timeout(700)
    def press(control,touch=False):
+    open_navigation(g,g.locator('[data-control="'+control+'"]'))
     loc=g.locator('[data-control="'+control+'"]');loc.scroll_into_view_if_needed();box=loc.bounding_box();x,y=box['x']+box['width']/2,box['y']+box['height']/2
     assert 0<=x<=w and 0<=y<=h,(name,w,h,control,box)
     assert loc.evaluate('(n,[x,y])=>n.contains(document.elementFromPoint(x,y))',[x,y]),(name,w,h,'covered',control)

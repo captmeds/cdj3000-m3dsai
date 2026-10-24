@@ -1,4 +1,5 @@
 """Native tap tempo and transient alignment, with independent timestamp/phase checks."""
+from navigation_support import open_navigation
 from browser_support import CHROME,APP_URL,TEST_WORKSPACE
 from playwright.sync_api import sync_playwright
 from pathlib import Path
@@ -12,6 +13,7 @@ with sync_playwright() as p:
   for w,h in [(390,844),(1440,900)]:
    c=b.new_context(viewport={'width':w,'height':h},has_touch=True);g=c.new_page();g.goto(APP_URL);g.wait_for_function('window.__cdj?.preparationLibrary')
    def press(loc):
+    open_navigation(g,loc)
     loc.scroll_into_view_if_needed();r=loc.bounding_box();x=r['x']+r['width']/2;y=r['y']+r['height']/2
     assert loc.evaluate('(n,[x,y])=>n.contains(document.elementFromPoint(x,y))',[x,y]);g.mouse.move(x,y);g.mouse.down();g.wait_for_timeout(60);g.mouse.up()
    press(g.locator('[data-control=prep-library]'));d=g.locator('.prep-library');d.locator('input[type=file]').set_input_files(str(path));g.wait_for_function('__cdj.preparationLibrary.library.records.length===1&&!__cdj.preparationLibrary.library.busy',timeout=90000)

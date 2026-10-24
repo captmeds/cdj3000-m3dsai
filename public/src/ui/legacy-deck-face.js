@@ -2,6 +2,7 @@
 // Presentation restored from live-v96-4c740d34. Existing rewritten controls keep their handlers.
 import {el,createButton} from './controls.js';
 import {HOT_CUE_COLORS} from '../core/hotcues.js';
+import {SEARCH_INPUT_BOX} from './deck-menu-display.js';
 function place(node, x, y, w, h) {
   node.style.left = `${x}px`;
   node.style.top = `${y}px`;
@@ -106,7 +107,9 @@ export function restoreDeckFace(p){
  button('SEARCH',675,60,98,27,'screen-key blue');put(p.utilityButton,794,60,97,27,'screen-key');
  put(p.display,217,113,656,369);p.display.className='display-canvas';
  put(p.loadLabel,217,485,656,17);p.loadLabel.className='load-label';
- for(const n of [p.searchInput,p.filterInput]){put(n,233,448,420,26);n.className='screen-field';}
+ // Keep the native search field inside the canvas query strip in the face's design coordinates.
+ const search=SEARCH_INPUT_BOX;put(p.searchInput,217+search.x*656/960,113+search.y*369/540,search.w*656/960,search.h*369/540);p.searchInput.className='screen-field';
+ put(p.filterInput,233,448,420,26);p.filterInput.className='screen-field';
  p.sourceLamp=put(el('div','source-lamp'),484,30,118,5);
  const media=()=>p.onInsertMedia?p.onInsertMedia():p.fileInput.click();
  const usb=createButton({label:'',className:'usb-port',onClick:media});put(usb,25,118,68,64,'usb-port');usb.root.append(el('span','usb-socket'));usb.root.setAttribute('aria-label','USB — load music');p.slotUsb=usb;
@@ -139,7 +142,7 @@ export function restoreDeckFace(p){
  button('TRACK −',34,1013,48,48,'metal-search','|◀︎◀︎');button('TRACK +',101,1013,48,48,'metal-search','▶︎▶︎|');
  button('SEARCH −',34,1103,48,48,'metal-search','◀︎◀︎');button('SEARCH +',101,1103,48,48,'metal-search','▶︎▶︎');
  put(p.transportButtons.cue,33,1194,118,118,'big-key cue-key transport-cue');put(p.transportButtons.play,33,1345,118,118,'big-key play-key transport-play','▶︎/II');
- put(p.jog,182,661,724,724);p.jog.className='legacy-jog';
+ put(p.jog,182,661,724,724);p.jog.className='legacy-jog jog-mappable midi-mappable';
  for(const n of [p.jogSpin,p.jogFace]){n.width=n.height=724;n.style.cssText='position:absolute;inset:0;width:724px;height:724px;pointer-events:none';}
  p.jogBase=el('canvas','jog-canvas');p.jogBase.width=p.jogBase.height=724;p.jogBase.style.cssText='position:absolute;inset:0;width:724px;height:724px;pointer-events:none';p.jog.prepend(p.jogBase);
  p.jogCtx=p.jogBase.getContext('2d');p.jogSpinCtx=p.jogSpin.getContext('2d');p.jogFaceCtx=p.jogFace.getContext('2d');
@@ -176,7 +179,7 @@ const jogPresentation={
     // layer). The jog ring illumination (p.76): JOG RING BRIGHTNESS sets how bright it
     // is, JOG RING INDICATOR blinks it through the last thirty seconds of the track,
     // and it takes the SLIP colour while Slip is on.
-    const warn = this.jogRingIndicator === 'ON' && Boolean(deck.track) && deck.remaining <= JOG_RING_WARN_SECONDS;
+    const warn = (this.jogRingIndicator === true || this.jogRingIndicator === 'ON') && Boolean(deck.track) && deck.remaining <= JOG_RING_WARN_SECONDS;
     const blink = !warn || Math.floor(performance.now() / 400) % 2 === 0;
     const ringAlpha = (JOG_RING_ALPHA[this.jogRingBrightness] ?? JOG_RING_ALPHA['2']) * (blink ? 1 : 0.12);
     if (ringAlpha > 0) {

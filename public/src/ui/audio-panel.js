@@ -1,4 +1,5 @@
 // Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
+import { restoreDialogFocus, trapDialogFocus } from './dialog-focus.js';
 /**
  * AUDIO (browser extra, owner request): one panel for where the sound goes.
  * MASTER OUTPUT device (AudioContext.setSinkId), HEADPHONES (CUE) device (the X1
@@ -102,21 +103,23 @@ export function createAudioPanel({ engine, rig, phonesOutput, mixerPanel, button
 
   async function open() {
     close();
-    const box = document.createElement('div');
+    const returnFocus = document.activeElement;
+    const box = document.createElement('dialog');
     box.className = 'audio-panel'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Audio settings');
+    box.style.margin = '0';
     box.innerHTML = `
-      <div class="ap-head"><b>AUDIO</b><span>browser extra · where the sound goes</span><button type="button" class="ap-x" aria-label="Close">✕</button></div>
+      <div class="ap-head"><b>AUDIO</b><span>Outputs, cue monitoring and latency</span><button type="button" class="ap-x" aria-label="Close audio settings">✕</button></div>
       <div class="ap-note" data-k="note"></div>
       <label>MASTER OUTPUT (speakers)</label>
-      <div class="ap-row"><select data-k="master"></select><button type="button" data-k="testMaster">Test</button></div>
+      <div class="ap-row"><select data-k="master" aria-label="Master output device"></select><button type="button" data-k="testMaster" aria-label="Test master output">Test</button></div>
       <label>HEADPHONES (CUE)</label>
-      <div class="ap-row"><select data-k="phones"></select><button type="button" data-k="testPhones">Test</button></div>
+      <div class="ap-row"><select data-k="phones" aria-label="Headphone output device"></select><button type="button" data-k="testPhones" aria-label="Test headphone output">Test</button></div>
       <div class="ap-note ap-bt" data-k="bt" hidden></div>
       <div class="ap-row"><button type="button" data-k="refresh">Refresh devices</button><button type="button" data-k="names">Show device names</button><span class="ap-small">Browsers hide device names until you allow microphone access once. Nothing is recorded.</span></div>
       <label>HEADPHONES MIX <span class="ap-small">CUE ⟷ MASTER (DJM p.31)</span></label>
-      <input type="range" min="0" max="1" step="0.01" data-k="mix">
+      <input type="range" min="0" max="1" step="0.01" data-k="mix" aria-label="Headphone cue to master mix">
       <label>HEADPHONES LEVEL</label>
-      <input type="range" min="0" max="1" step="0.01" data-k="level">
+      <input type="range" min="0" max="1" step="0.01" data-k="level" aria-label="Headphone output level">
       <label class="ap-check"><input type="checkbox" data-k="split"> MONO SPLIT — cue in the left ear, master in the right (one headphone jack)</label>
       <div class="ap-note" data-k="leak" hidden></div>
       <details class="ap-lat"><summary>HEADPHONE LATENCY</summary>
@@ -133,6 +136,11 @@ export function createAudioPanel({ engine, rig, phonesOutput, mixerPanel, button
         <li>MIX at CUE hears only the cued deck; turn towards MASTER to hear both.</li></ol></details>`;
     document.body.append(box);
     state.box = box; state.open = true;
+    state.returnFocus = returnFocus;
+    box.addEventListener('cancel', event => { event.preventDefault(); close(); });
+    box.querySelector('.ap-x').onclick = close;
+    trapDialogFocus(box); box.showModal();
+    box.querySelector('.ap-x').focus();
     if (button) button.setAttribute('aria-expanded', 'true');
     const q = (k) => box.querySelector(`[data-k="${k}"]`);
     const note = q('note');
@@ -142,6 +150,7 @@ export function createAudioPanel({ engine, rig, phonesOutput, mixerPanel, button
       phonesSel.replaceChildren(new Option('Same output as master', ''));
       // Some browsers leave enumerateDevices pending (no devices / no permission): give up after 1.5 s.
       const outs = await Promise.race([engine.listOutputDevices().catch(() => []), new Promise((r) => setTimeout(() => r([]), 1500))]);
+      if (state.box !== box) return;
       for (const d of outs) if (d.deviceId !== 'default') { masterSel.append(new Option(d.label, d.deviceId)); phonesSel.append(new Option(d.label, d.deviceId)); }
       masterSel.value = engine.masterDevice || ''; phonesSel.value = engine.phonesDevice || '';
       masterSel.disabled = !engine.masterOutputSupported(); phonesSel.disabled = !engine.phonesOutputSupported();
@@ -156,6 +165,7 @@ export function createAudioPanel({ engine, rig, phonesOutput, mixerPanel, button
     };
     q('mix').value = mixer.headphones.A.mix; q('level').value = mixer.headphones.A.level; q('split').checked = mixer.headphones.A.monoSplit;
     await fill();
+    if (state.box !== box) return null;
     q('master').onchange = async (e) => { const r = await engine.setMasterOutput(e.target.value); if (r.ok) { writeAudioConfig({ master: r.deviceId || '' }); state.lastNote = ''; await fill(); } else { note.textContent = r.error; note.hidden = false; } };
     q('phones').onchange = async (e) => { const opt = e.target.selectedOptions[0]; const r = await phonesOutput.choose(e.target.value, opt ? opt.textContent : ''); if (!r.ok) { note.textContent = r.error; note.hidden = false; } else { state.lastNote = ''; await fill(); } };
     q('refresh').onclick = () => fill();
@@ -212,7 +222,13 @@ export function createAudioPanel({ engine, rig, phonesOutput, mixerPanel, button
   }
   if (typeof navigator !== 'undefined' && navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener('devicechange', () => { devicesChanged(); });
 
-  function close() { state.refill = null; if (state.box) state.box.remove(); state.box = null; state.open = false; if (button) button.setAttribute('aria-expanded', 'false'); }
+  function close() {
+    const box = state.box, returnFocus = state.returnFocus;
+    state.refill = null; clearInterval(state.leakTimer); state.leakTimer = null;
+    state.box = null; state.open = false; state.returnFocus = null;
+    if (box) { box.close(); box.remove(); restoreDialogFocus(returnFocus); }
+    if (button) button.setAttribute('aria-expanded', 'false');
+  }
   function toggle() { return state.open ? (close(), null) : open(); }
   if (button) button.addEventListener('click', toggle);
   void saved;

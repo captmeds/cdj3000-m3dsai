@@ -1,3 +1,4 @@
+from navigation_support import open_navigation
 from browser_support import CHROME, TEST_WORKSPACE, APP_URL
 # Multiplayer (B2B): two signed-in Chromium users in one room (fake media), against a local
 # Worker (`wrangler dev --local`, BASE, default :8797); WebKit degrades gracefully on a
@@ -42,7 +43,7 @@ with sync_playwright() as p:
     (H, herr), (G, gerr) = pages
     H.goto(BASE + '/'); H.wait_for_function('window.__cdj && window.__cdj.rig', timeout=60000); fixture_tracks.load(H); H.mouse.click(5, 500)
     H.evaluate("window.__cdj.powerOn()"); H.wait_for_function("window.__cdj.rig.decks.every(d=>d.loaded)", timeout=60000)
-    H.click('#mp-toggle'); H.click('[data-mp=create]'); H.wait_for_function("window.__cdj.mpPanel.client && window.__cdj.mpPanel.client.state==='open'", timeout=15000)
+    open_navigation(H,'#mp-toggle').click(); H.click('[data-mp=create]'); H.wait_for_function("window.__cdj.mpPanel.client && window.__cdj.mpPanel.client.state==='open'", timeout=15000)
     H.click('[data-mp=claimA]'); code = H.evaluate("window.__cdj.mpPanel.client.code")
     chk(len(code) == 6, f'host created room {code}')
     G.goto(BASE + f'/?mp={code}'); G.wait_for_function('window.__cdj && window.__cdj.rig', timeout=60000); fixture_tracks.load(G)
@@ -101,7 +102,7 @@ with sync_playwright() as p:
     pg = b.new_page(viewport={'width': 390, 'height': 844}, has_touch=True); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(STATIC); pg.wait_for_function('window.__cdj && window.__cdj.rig')
     chk(pg.evaluate("window.__cdj.mpPanel.client") is None, f'{name}: solo by default')
-    pg.locator('#mp-toggle').click(); chk(pg.locator('.mp-panel').is_visible(), f'{name}: panel opens (mobile size)')
+    open_navigation(pg,pg.locator('#mp-toggle')).click(); chk(pg.locator('.mp-panel').is_visible(), f'{name}: panel opens (mobile size)')
     pg.locator('[data-mp=create]').click(); pg.wait_for_timeout(2500)
     stx = pg.locator('[data-mp=status]').inner_text()
     chk('disconnected' in stx or 'connecting' in stx, f'{name}: no room server -> clear status ({stx[:50]})')

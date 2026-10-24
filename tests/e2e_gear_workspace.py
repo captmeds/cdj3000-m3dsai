@@ -1,4 +1,5 @@
 """Move the actual live panels with native pointers; persist, reset and restore."""
+from navigation_support import open_navigation
 from browser_support import CHROME,APP_URL
 from playwright.sync_api import sync_playwright
 SIZES=[(320,568),(390,844),(430,932),(844,390),(820,1180),(1180,820),(1440,900)]
@@ -14,12 +15,23 @@ def check_stack(g,arranging=False):
  else:
   assert abs(a['y']-m['y'])<1 and abs(b['y']-m['y'])<1,boxes
   assert a['x']+a['w']<m['x'] and m['x']+m['w']<b['x'],boxes
- above=m
- for key in ['efx','rmx','djs','ignite']:
-  unit=boxes[key]
-  assert abs(unit['x']+unit['w']/2-m['x']-m['w']/2)<1,(key,boxes)
-  assert unit['y']>=above['y']+above['h'],(key,boxes)
-  above=unit
+ if not arranging and g.evaluate('innerWidth>760 && document.body.classList.contains("rig-scroll-active")'):
+  # The full studio uses the requested paired rows; custom arrangement retains
+  # its independently saved default stack. Both layouts must remain nonoverlapping.
+  bottom=max(unit['y']+unit['h'] for unit in [a,m,b])
+  for left,right in [('efx','rmx'),('djs','ignite')]:
+   l,r=boxes[left],boxes[right]
+   assert l['y']>=bottom-1 and abs(l['y']-r['y'])<1 and l['x']+l['w']<r['x'],boxes
+   assert abs(l['w']-r['w'])<1 and l['x']>=a['x']-1 and r['x']+r['w']<=b['x']+b['w']+1,boxes
+   assert abs((l['x']+l['w']/2+r['x']+r['w']/2)/2-(m['x']+m['w']/2))<1,boxes
+   bottom=max(l['y']+l['h'],r['y']+r['h'])
+ else:
+  above=m
+  for key in ['efx','rmx','djs','ignite']:
+   unit=boxes[key]
+   assert abs(unit['x']+unit['w']/2-m['x']-m['w']/2)<1,(key,boxes)
+   assert unit['y']>=above['y']+above['h'],(key,boxes)
+   above=unit
  if arranging:
   assert g.evaluate('''()=>[...document.querySelectorAll('.gear-card')].every(card=>{
    const r=card.getBoundingClientRect(),body=card.querySelector('.gear-content>*').getBoundingClientRect();
@@ -31,6 +43,7 @@ with sync_playwright() as p:
   for w,h in SIZES:
    c=b.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=name=='chromium' and w<900);g=c.new_page();errors=[];g.on('pageerror',lambda e:errors.append(str(e)));g.goto(APP_URL);g.wait_for_function('window.__cdj?.samplerRack?.workspace');g.locator('[data-view=all]').click();g.wait_for_timeout(350)
    def press(sel,touch=False):
+    open_navigation(g,g.locator(sel).first)
     loc=g.locator(sel).first;loc.scroll_into_view_if_needed();box=loc.bounding_box();x,y=box['x']+box['width']/2,box['y']+box['height']/2
     assert 0<=x<=w and 0<=y<=h,(name,w,h,sel,box)
     assert loc.evaluate('(n,[x,y])=>n.contains(document.elementFromPoint(x,y))',[x,y]),(name,w,h,'covered',sel)

@@ -1,4 +1,5 @@
 """Native held touch cue plays a separate headphone read head while paused main stays quiet."""
+from navigation_support import open_navigation
 from browser_support import CHROME,APP_URL
 from playwright.sync_api import sync_playwright
 import base64,math,struct
@@ -14,6 +15,7 @@ with sync_playwright() as p:
    page.goto(APP_URL);page.wait_for_function('window.__cdj?.samplerRack')
    page.evaluate('''async text=>{const bytes=Uint8Array.from(atob(text),x=>x.charCodeAt(0));await __cdj.loadFile('A',new File([bytes],'preview-tone.wav',{type:'audio/wav'}));const d=__cdj.rig.deckA;d.pause();d.seek(.4);for(const c of __cdj.rig.mixer.channels){c.cueA=false;c.cueB=false;}const e=__cdj.engine;window.previewMeters={};for(const[k,n]of[['master',e.masterSum],['cue',e.cueSumA]]){const a=e.ctx.createAnalyser();a.fftSize=4096;n.connect(a);previewMeters[k]=a;}}''',encoded)
    def point(loc):
+    open_navigation(page,loc)
     loc.scroll_into_view_if_needed();r=loc.bounding_box();return r['x']+r['width']/2,r['y']+r['height']/2
    x,y=point(page.locator('[data-view=A]'));page.mouse.move(x,y);page.mouse.down();page.wait_for_timeout(110);page.mouse.up();page.wait_for_timeout(200)
    page.get_by_label('Touch preview position (seconds)',exact=True).first.fill('3')

@@ -1,3 +1,4 @@
+from navigation_support import open_navigation
 from browser_support import CHROME, TEST_WORKSPACE, APP_URL
 from playwright.sync_api import sync_playwright
 import fixture_tracks
@@ -8,7 +9,7 @@ with sync_playwright() as p:
     for w in (1440, 390):
       pg=b.new_page(viewport={'width':w,'height':900}); errs=[]; pg.on('pageerror', lambda e: errs.append(str(e)))
       pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig'); fixture_tracks.load(pg); pg.evaluate("window.__cdj.powerOn()"); pg.wait_for_timeout(1500)
-      pg.locator('#audio-toggle').click(); pg.wait_for_selector('.audio-panel')
+      open_navigation(pg,pg.locator('#audio-toggle')).click(); pg.wait_for_selector('.audio-panel')
       pg.locator('.ap-lat summary').click()
       r={}
       r['info']=pg.locator('[data-k=latInfo]').inner_text()[:80]

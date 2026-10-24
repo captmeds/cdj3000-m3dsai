@@ -1,3 +1,4 @@
+from navigation_support import open_navigation
 from browser_support import CHROME, TEST_WORKSPACE, APP_URL
 import os, subprocess, json, base64
 from playwright.sync_api import sync_playwright
@@ -18,18 +19,19 @@ with sync_playwright() as p:
       pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig'); fixture_tracks.load(pg)
       pg.evaluate("window.__cdj.powerOn()"); pg.wait_for_function("window.__cdj.rig.decks.every(d=>d.loaded)", timeout=60000)
       pg.mouse.click(5,500); pg.wait_for_timeout(1500); pg.evaluate("window.__cdj.rig.deck('A').play()")
-      pg.locator('#rec-toggle').click(); pg.wait_for_selector('.rec-dialog')
+      open_navigation(pg,pg.locator('#rec-toggle')).click(); pg.wait_for_selector('.rec-dialog')
       pg.locator(f'input[name=rd-format][value={fmt}]').check(); pg.locator('.'+sel[0]).select_option(sel[1])
       if fmt=='wav': pg.locator('.rd-rate').select_option('44100')
       if name=='chromium' and fmt=='wav':
         # stream-to-disk path: stand an OPFS file in for the save picker
         pg.evaluate("() => { window.showSaveFilePicker = async (o) => (await navigator.storage.getDirectory()).getFileHandle(o.suggestedName, {create:true}); }")
-        pg.locator('#rec-toggle').click(); pg.locator('#rec-toggle').click(); pg.wait_for_selector('.rec-dialog')
+        open_navigation(pg,pg.locator('#rec-toggle')).click(); open_navigation(pg,pg.locator('#rec-toggle')).click(); pg.wait_for_selector('.rec-dialog')
         pg.locator('input[name=rd-format][value=wav]').check()
         pg.locator('.rd-pick').click(); pg.wait_for_timeout(300)
       where=pg.locator('.rd-where').inner_text()
       pg.screenshot(path=f'{TEST_WORKSPACE}/cdj-mobile/rec-dialog-{name}-{fmt}.png')
       pg.locator('.rd-start').click(); pg.wait_for_timeout(4200)
+      assert pg.locator('.workspace-recording-status').is_visible(), 'Recording remains visible with Setup closed'
       label=pg.evaluate("document.getElementById('rec-toggle').textContent")
       path=f'{TEST_WORKSPACE}/cdjw/rec-{name}.{fmt}'
       if name=='chromium' and fmt=='wav':

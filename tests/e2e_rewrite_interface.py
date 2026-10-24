@@ -1,4 +1,5 @@
 """Independent layout contract: named views isolate real instruments; ALL retains every device."""
+from navigation_support import open_navigation
 from browser_support import APP_URL, CHROME
 from playwright.sync_api import sync_playwright
 SIZES=[(390,844),(430,932),(844,390),(820,1180),(1180,820),(1440,900)]
@@ -10,6 +11,7 @@ with sync_playwright() as p:
    errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
    page.goto(APP_URL);page.wait_for_function('window.__cdj?.samplerRack')
    def press(button):
+    open_navigation(page,button)
     button.scroll_into_view_if_needed();page.wait_for_timeout(80)
     r=button.bounding_box();x,y=r['x']+r['width']/2,r['y']+r['height']/2
     if (w<600 or h<500):page.touchscreen.tap(x,y)

@@ -3,6 +3,26 @@
   "entries": [
     {
       "date": "2026-10-24",
+      "version": "0.6.0",
+      "title": "Clearer workspace and corrected CDJ menus",
+      "changed": [
+        "The main navigation keeps PERFORMANCE, DECKS and ALL visible; equipment, music and setup tools are grouped in keyboard-accessible menus.",
+        "Performance keeps essential deck and mixer controls visible, with beat matching, hot cues, loops, effects and Mix Moments in expandable panels.",
+        "Quick playback controls appear when the main transports are out of view or the library is open. Library and set planning have direct workspace shortcuts.",
+        "CDJ SOURCE, browser, SHORT CUT, UTILITY and filter screens follow the CDJ-3000 manual layout and supported browser behavior."
+      ],
+      "fixed": [
+        "CDJ search mode, track filtering, highlighted-track tagging, context menus and BACK behavior.",
+        "Audio settings closes with Escape, labels output controls, contains keyboard focus and ignores delayed discovery after closing.",
+        "Help, About and Changelog retain keyboard focus and return to the visible menu button.",
+        "Performance uses live logarithmic master meters and keeps action feedback visible with the library collapsed.",
+        "Load Lock now uses its real setting values; brightness controls update the waveform and jog display. Unsupported hardware settings are labelled unavailable.",
+        "Both restored jog wheels are available to MIDI mapping again.",
+        "Tab and Shift+Tab navigate controls without unexpectedly switching decks."
+      ]
+    },
+    {
+      "date": "2026-10-24",
       "version": "0.5.0",
       "title": "Explainable smart set planning",
       "added": [

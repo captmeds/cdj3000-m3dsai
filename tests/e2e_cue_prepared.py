@@ -1,4 +1,5 @@
 """Native cue setup and prepared hot cues/loops, Chromium/WebKit at six sizes."""
+from navigation_support import open_navigation
 from browser_support import CHROME,APP_URL,TEST_WORKSPACE
 from playwright.sync_api import sync_playwright
 import os,json,wave,math,struct
@@ -12,6 +13,7 @@ with sync_playwright() as p:
   for w,h in SIZES:
    c=b.new_context(viewport={'width':w,'height':h},has_touch=True);c.route('**/auth/me',lambda r:r.fulfill(status=401,json={'signedIn':False}));g=c.new_page();errors=[];g.on('pageerror',lambda e:errors.append(str(e)));g.goto(APP_URL);g.wait_for_function('window.__cdj?.cueSetup && window.__cdj?.preparationLibrary')
    def press(n,touch=False):
+    open_navigation(g,n)
     n.scroll_into_view_if_needed();bb=n.bounding_box();x,y=bb['x']+bb['width']/2,bb['y']+bb['height']/2;assert n.evaluate('(n,p)=>n.contains(document.elementFromPoint(...p))',[x,y])
     if touch:g.touchscreen.tap(x,y)
     else:g.mouse.move(x,y);g.mouse.down();g.wait_for_timeout(120);g.mouse.up()

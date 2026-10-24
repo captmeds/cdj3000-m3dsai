@@ -1,6 +1,7 @@
 """Native held mouse and touch, both engines and six layouts; local preparation and deck metadata."""
 from browser_support import CHROME, APP_URL, TEST_WORKSPACE
 from playwright.sync_api import sync_playwright
+from navigation_support import open_navigation
 import os, math, wave, struct, subprocess, json
 RATE=22050
 FIX=os.path.join(TEST_WORKSPACE,'prep-fixtures');os.makedirs(FIX,exist_ok=True)
@@ -25,6 +26,7 @@ with sync_playwright() as p:
    page=context.new_page();errors=[];requests=[];page.on('pageerror',lambda e:errors.append(str(e)));page.on('request',lambda r:requests.append((r.method,r.url)))
    context.route('**/auth/me',lambda route:route.fulfill(status=401,json={'signedIn':False}))
    def press(locator,touch=False):
+    open_navigation(page,locator)
     locator.scroll_into_view_if_needed();r=locator.bounding_box();x=r['x']+r['width']/2;y=r['y']+r['height']/2
     if touch:page.touchscreen.tap(x,y)
     else:page.mouse.move(x,y);page.mouse.down();page.wait_for_timeout(120);page.mouse.up()

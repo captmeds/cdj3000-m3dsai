@@ -1,6 +1,7 @@
 """Sampler integration: local file/project roundtrip, CH3 routing and FX return.
 Uses a generated fixture and native held mouse input, Chromium and WebKit.
 """
+from navigation_support import open_navigation
 from browser_support import CHROME, TEST_WORKSPACE, APP_URL
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -15,6 +16,7 @@ with sync_playwright() as p:
   context=browser.new_context(viewport={'width':1440,'height':900},accept_downloads=True);pg=context.new_page();errors=[];pg.on('pageerror',lambda e:errors.append(str(e)))
   pg.goto(APP_URL);pg.wait_for_function('window.__cdj?.samplerRack')
   def press(sel):
+   open_navigation(pg,pg.locator(sel).first)
    loc=pg.locator(sel).first;loc.scroll_into_view_if_needed()
    # The fitted panel may still be settling after initialisation or a view switch.
    # Wait for a stable native hit target; retain the centre-point assertion below.

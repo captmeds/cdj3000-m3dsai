@@ -1,5 +1,6 @@
 """Native master-only retrospective capture and real vertical file export."""
 from browser_support import CHROME, APP_URL, TEST_WORKSPACE
+from navigation_support import open_navigation
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import os,json,math,struct,wave,subprocess
@@ -25,6 +26,7 @@ with sync_playwright() as p:
    ctx.add_init_script('''window.shareCalls=[];Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>false});Object.defineProperty(navigator,'share',{configurable:true,value:async d=>{shareCalls.push({name:d.files[0].name,size:d.files[0].size,title:d.title,text:d.text});}});''')
    page=ctx.new_page();errors=[];writes=[];page.on('pageerror',lambda e:errors.append(str(e)));page.on('request',lambda r:writes.append(r.url) if r.method in ['POST','PUT','DELETE'] else None)
    def press(loc,touch=False):
+    open_navigation(page, loc)
     loc.scroll_into_view_if_needed();b=loc.bounding_box();x=b['x']+b['width']/2;y=b['y']+b['height']/2
     assert loc.evaluate('(n,p)=>n.contains(document.elementFromPoint(...p))',[x,y]),('covered',engine,w,h,str(loc))
     if touch:page.touchscreen.tap(x,y)

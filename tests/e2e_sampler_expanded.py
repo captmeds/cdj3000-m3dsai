@@ -1,4 +1,5 @@
 """Expanded sampler native dialogs, live THROUGH/capture and local PCM24 render."""
+from navigation_support import open_navigation
 from browser_support import CHROME,APP_URL,TEST_WORKSPACE
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -8,8 +9,9 @@ with sync_playwright() as p:
  for name in ['chromium','webkit']:
   b=p.chromium.launch(executable_path=CHROME,args=['--autoplay-policy=no-user-gesture-required']) if name=='chromium' else p.webkit.launch()
   for w,h in SIZES:
-   c=b.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=name=='chromium' and w<900,accept_downloads=True);g=c.new_page();errors=[];g.on('pageerror',lambda e:errors.append(str(e)));g.goto(APP_URL);g.wait_for_function('window.__cdj?.samplerRack');g.locator('[data-view=djs]').click();g.wait_for_timeout(600)
+   c=b.new_context(viewport={'width':w,'height':h},has_touch=True,is_mobile=name=='chromium' and w<900,accept_downloads=True);g=c.new_page();errors=[];g.on('pageerror',lambda e:errors.append(str(e)));g.goto(APP_URL);g.wait_for_function('window.__cdj?.samplerRack');open_navigation(g,'[data-view=djs]').click();g.wait_for_timeout(600)
    def press(sel,touch=False):
+    open_navigation(g,g.locator(sel).first)
     loc=g.locator(sel).first;loc.scroll_into_view_if_needed();bb=loc.bounding_box();x,y=bb['x']+bb['width']/2,bb['y']+bb['height']/2
     assert 0<=x<=w and 0<=y<=h,(name,w,h,sel,bb)
     assert loc.evaluate('(n,[x,y])=>n.contains(document.elementFromPoint(x,y))',[x,y]),(name,w,h,'covered',sel)

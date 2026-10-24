@@ -2,6 +2,7 @@
 Prepared metadata/output devices are controlled fixtures, not detection/hardware proof.
 """
 from browser_support import CHROME, APP_URL, TEST_WORKSPACE
+from navigation_support import open_navigation
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 import json, math, os, struct, wave
@@ -32,6 +33,7 @@ with sync_playwright() as p:
    context.add_init_script('''window.deviceReads=0;if(navigator.mediaDevices){const enumerate=navigator.mediaDevices.enumerateDevices.bind(navigator.mediaDevices);navigator.mediaDevices.enumerateDevices=(...a)=>{deviceReads++;return enumerate(...a);};}''')
    page=context.new_page();errors=[];writes=[];page.on('pageerror',lambda e:errors.append(str(e)));page.on('request',lambda r:writes.append(r.url) if r.method in ['POST','PUT','DELETE'] else None)
    def press(loc,touch=False):
+    open_navigation(page, loc)
     loc.scroll_into_view_if_needed();bb=loc.bounding_box();x,y=bb['x']+bb['width']/2,bb['y']+bb['height']/2
     assert 0<=x<w and 0<=y<h,(browser_name,w,h,'outside',bb)
     assert loc.evaluate('(n,p)=>n.contains(document.elementFromPoint(...p))',[x,y]),(browser_name,w,h,'covered',loc,bb)

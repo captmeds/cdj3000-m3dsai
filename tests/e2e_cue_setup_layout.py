@@ -1,4 +1,5 @@
 """Open cue setup from the visible menu and keep close controls in the viewport."""
+from navigation_support import open_navigation
 from browser_support import CHROME, APP_URL, TEST_WORKSPACE
 from playwright.sync_api import sync_playwright
 from pathlib import Path
@@ -10,6 +11,7 @@ with sync_playwright() as p:
    c=b.new_context(viewport={'width':w,'height':h},has_touch=w<1200);g=c.new_page();errors=[];g.on('pageerror',lambda e:errors.append(str(e)))
    g.goto(APP_URL);g.wait_for_function('window.__cdj?.cueSetup')
    def press(loc):
+    open_navigation(g,loc)
     r=loc.bounding_box();assert r
     x,y=r['x']+r['width']/2,r['y']+r['height']/2
     assert 0<=x<w and 0<=y<h,(name,w,h,'outside viewport',r)

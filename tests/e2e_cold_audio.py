@@ -1,5 +1,6 @@
 """Native cold hardware isolation, explicit ON PCM, and raw context resume lifecycle."""
 from browser_support import CHROME, APP_URL
+from navigation_support import open_navigation
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
  for name in ['chromium','webkit']:
@@ -12,7 +13,7 @@ with sync_playwright() as p:
      def state():return g.evaluate('()=>({state:__cdj.engine.ctx.state,time:__cdj.engine.ctx.currentTime,edges:[__cdj.engine.localOut,__cdj.engine.splitMerger,__cdj.engine.boothMonitor,__cdj.engine.digitalMonitor,__cdj.engine.phonesBus].map(n=>__cdj.engine.outputGates.has(n))})')
      cold=state();assert cold['state']=='suspended' and cold['time']==0 and not any(cold['edges']),(name,width,cold)
      # A genuine unrelated UI gesture must not unlock policy-suspended audio.
-     g.locator('[data-view=mixer]').click();g.wait_for_timeout(200);assert state()==cold,(name,width,'view gesture',state())
+     open_navigation(g,'[data-view=mixer]').click();g.wait_for_timeout(200);assert state()==cold,(name,width,'view gesture',state())
      g.locator('[data-control=power-off-rig]').click();g.wait_for_timeout(200);assert state()==cold,(name,width,state())
      g.locator('[data-control=power-on-rig]').click();g.wait_for_function('__cdj.engine.ctx.state==="running"');g.wait_for_timeout(150)
      assert all(state()['edges']),(name,width,state())

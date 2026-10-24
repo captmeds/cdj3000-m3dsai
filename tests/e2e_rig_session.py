@@ -1,4 +1,5 @@
 """Native sampler-master, rig preset and final-master recording flows."""
+from navigation_support import open_navigation
 from browser_support import CHROME,APP_URL,TEST_WORKSPACE
 from playwright.sync_api import sync_playwright,expect
 from pathlib import Path
@@ -16,6 +17,7 @@ with sync_playwright() as p:
    def trace():g.evaluate('''()=>{window.inputTrace=[];for(const name of ['pointerdown','pointerup','click'])document.addEventListener(name,e=>inputTrace.push([name,e.target.dataset.control||e.target.textContent.slice(0,24)]),true);}''')
    trace()
    def press(sel,touch=False):
+    open_navigation(g,g.locator(sel).first)
     n=g.locator(sel).first
     expect(n).to_be_enabled(timeout=8000)
     try:n.scroll_into_view_if_needed(timeout=8000)
