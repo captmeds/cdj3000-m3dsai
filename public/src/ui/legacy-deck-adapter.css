@@ -9,3 +9,6 @@
 .deck.legacy-deck-face .screen-field.shown{display:block}
 /* Override the new control kit's important transport corner radius. */
 .deck.legacy-deck-face .hw.big-key{border-radius:50%!important}
+
+/* The historical cap already centres itself with margin-top; do not offset twice. */
+.deck.legacy-deck-face .tempo-slider .slider-cap{transform:none}
