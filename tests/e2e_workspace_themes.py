@@ -2,11 +2,12 @@
 from browser_support import CHROME,APP_URL,TEST_WORKSPACE
 from playwright.sync_api import sync_playwright
 from pathlib import Path
+import os,json
 out=Path(TEST_WORKSPACE)/'themes';out.mkdir(parents=True,exist_ok=True)
 with sync_playwright() as p:
- for name in ['chromium','webkit']:
+ for name in os.environ.get('BROWSERS','chromium webkit').split():
   b=p.chromium.launch(executable_path=CHROME) if name=='chromium' else p.webkit.launch()
-  for w,h in [(320,568),(390,844),(844,390),(1440,900)]:
+  for w,h in json.loads(os.environ.get('THEME_SIZES','[[320,568],[390,844],[844,390],[1440,900]]')):
    c=b.new_context(viewport={'width':w,'height':h});g=c.new_page();errors=[];g.on('pageerror',lambda e:errors.append(str(e)));g.goto(APP_URL);g.wait_for_function('window.__cdj?.samplerRack');g.wait_for_timeout(300)
    selector=g.get_by_label('Workspace theme',exact=True)
    def reachable(loc):
