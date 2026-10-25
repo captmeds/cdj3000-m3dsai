@@ -52,7 +52,7 @@ export function createMidiMapMode({ store, button, onInvalidate = () => {}, open
 
   const status = () => {
     if (typeof navigator === 'undefined' || typeof navigator.requestMIDIAccess !== 'function') return 'This browser has no Web MIDI (Safari). Use Chrome or Edge to map a controller; the map can still be edited and saved here.';
-    return inputs.length ? `MIDI in: ${inputs.join(', ')}` : 'No MIDI controller found. Plug one in (and allow MIDI if the browser asks).';
+    return inputs.length ? `MIDI in: ${inputs.join(', ')}` : 'Open HARDWARE to connect and select an input, then choose Control onscreen rig.';
   };
 
   function paint() {

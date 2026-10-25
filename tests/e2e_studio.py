@@ -30,7 +30,7 @@ with sync_playwright() as p:
    def button(text):return g.get_by_role('button',name=text,exact=True)
    press('[data-control=studio]');dialog=g.get_by_role('dialog',name='Studio setup and recovery');assert dialog.locator('.studio-card').count()==8
    r=dialog.bounding_box();assert r['x']>=0 and r['y']>=0 and r['x']+r['width']<=w+1 and r['y']+r['height']<=h+1
-   press(button('CONTROLLERS'));press(button('CONNECT MIDI'));assert g.evaluate('testMidiPorts.length>=2&&testMidiPorts.slice(0,-1).every(p=>p.onmidimessage===null)');press(button('START GUIDED MAPPING'))
+   press(button('CONTROLLERS'));press(button('CONNECT MIDI'));press(button('CONNECT MIDI'));assert g.evaluate('testMidiPorts.length>=2&&testMidiPorts.slice(0,-1).every(p=>p.onmidimessage===null)');press(button('START GUIDED MAPPING'))
    for i in range(4):g.evaluate('i=>{testMidi([0x90,i,127]);testMidi([0x80,i,0]);}',i);g.wait_for_timeout(60)
    for n in [20,21,22]:g.evaluate('n=>{testMidi([0xb0,n,20]);testMidi([0xb0,n,40]);testMidi([0xb0,n,60]);}',n);g.wait_for_timeout(60)
    assert 'All seven' in dialog.inner_text();assert g.evaluate('Object.keys(__cdj.midiMapMode.learn.devices["Studio test controller"]).length')==7
