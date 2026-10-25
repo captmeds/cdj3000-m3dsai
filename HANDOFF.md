@@ -1,10 +1,10 @@
 # HANDOFF: PRODJ3000 / prodj3000.m3dsai.com (to Codex)
 
-## USB MIDI hardware candidate — v0.8.0, 2026-10-25 WIB
+## USB MIDI hardware LIVE — v0.8.0, 2026-10-25 WIB
 
 - HARDWARE in top navigation: explicit connection permission, chosen input, monitor/control/off, learned mapping or opt-in generic map, live message activity. Reload starts monitor with no input. Hot-unplug clears selection and releases held mappings; mode/input change, blur and power-off release held mappings. Existing rig audio is not automatically powered on. MIDI output is not auto-selected. Sampler connect buttons share the existing coordinator.
 - Native Chrome/WebKit hardware fixture 4 source and 4 frozen cases pass at390/1440. Existing MIDI mapping cases pass both engines. Studio guided setup/session recovery passes 4 source cases. Three MIDI unit suites pass. Six frozen hardware dialog axe snapshots across 320/1440 and all themes have zero A/AA violations. Physical MIDI/USB equipment remains unverified; no HID, standalone metadata/waveform, network Pro DJ Link or hardware feedback claim.
-- Frozen24ce798c-mvn8l13g, strict keep-vars dry run passes; preflight main0e37c5a and live679225b8 at100%. Worker/access config unchanged. Evidence ../rewrite/hardware-v080/. Deployment follows.
+- Frozen24ce798c-mvn8l13g, strict keep-vars dry run passes; preflight main0e37c5a and live679225b8 at100%. Worker/access config unchanged. Evidence ../rewrite/hardware-v080/. Both domains now100% runtime a1dd04c9-3eb4-4840-af59-4f16900c16ee; PR76, taglive-v114-a1dd04c9. Health/login/register/notices200 on both domains; notices byte-identical. Hosted CI40156457116 started zero steps due to account billing/spending restrictions; not green. No physical-device verification. No required implementation remains for the general MIDI option; exact-model full telemetry remains unsupported.
 
 
 ## Workspace themes LIVE — v0.7.0, 2026-10-25 WIB
