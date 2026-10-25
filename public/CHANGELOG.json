@@ -3,6 +3,22 @@
   "entries": [
     {
       "date": "2026-10-25",
+      "version": "0.8.0",
+      "title": "USB MIDI hardware control",
+      "added": [
+        "Top HARDWARE panel: explicit USB MIDI permission, input selection, monitor-only and control modes, and live message activity.",
+        "Learned controller mappings with pickup, guided setup and an optional generic starter profile."
+      ],
+      "changed": [
+        "Disconnected devices require reselection; held mapped controls release when input or mode changes.",
+        "MIDI access is requested by Connect rather than automatically at startup."
+      ],
+      "notes": [
+        "Physical equipment compatibility depends on its MIDI messages. This is not full standalone CDJ/DJM telemetry or HID/Pro DJ Link integration."
+      ]
+    },
+    {
+      "date": "2026-10-25",
       "version": "0.7.0",
       "title": "Three workspace themes and visible rig controls",
       "added": [

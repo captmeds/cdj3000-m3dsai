@@ -27,6 +27,8 @@ with sync_playwright() as p:
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.add_init_script(MOCK if name == 'chromium' else NOMIDI)
     pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig'); fixture_tracks.load(pg); pg.wait_for_timeout(1200)
+    if name == 'chromium':
+      pg.evaluate("async()=>{await __cdj.efxLink.connect();__cdj.hardware.selectInput('Mock Ctrl')}")
     open_navigation(pg,pg.locator('#midimap-toggle')).click()
     check(pg.evaluate("document.body.classList.contains('midi-map-mode')"), f'{name}: map mode on')
     n = pg.evaluate("document.querySelectorAll('[data-midi-scope] .midi-mappable').length")
