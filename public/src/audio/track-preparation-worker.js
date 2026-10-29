@@ -1,4 +1,5 @@
 // Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
+import '../core/browser-compat.js';
 import {openSource} from './sources.js';
 import {estimatePlanningEnergy} from '../core/planning-analysis.js';
 import {analyseWindows} from '../core/track-analysis.js';

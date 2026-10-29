@@ -1,4 +1,5 @@
 // Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
+import '../core/browser-compat.js';
 // Track worker: opens, decodes and analyses tracks off the page thread and keeps the
 // deck worklet supplied with 16-bit blocks over a dedicated MessagePort ("feed"); if
 // the port is not confirmed in time, messages are relayed through the page instead.
