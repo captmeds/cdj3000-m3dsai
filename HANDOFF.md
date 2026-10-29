@@ -1,5 +1,12 @@
 # HANDOFF: PRODJ3000 / prodj3000.m3dsai.com (to Codex)
 
+## Android startup compatibility LIVE — v0.8.1, 2026-10-29 WIB
+
+- User reported Chrome on Android signs in but shows only the top icons. Reproduced an empty stage by removing native Array.at: first deck construction throws `this.screenStack.at is not a function`. Added missing Array.at and Array.findLast support before app startup and in both track-analysis worker entries; existing native methods stay untouched.
+- PR #77 merged as c6ac347. Source and frozen build each pass Chrome/WebKit at six sizes (12 cases each) with the array APIs removed, validating both decks, mixer, touch view navigation and cold audio. Existing 329 units plus two compatibility tests pass; strict keep-vars dry run passes. Hosted CI ran zero steps; physical Android retest remains pending.
+- Tested build 5e307967-mvtpp0an deployed to both domains, runtime 37ae6d83-0545-492c-a650-5ee7e6f2feb2. Rollback a1dd04c9-3eb4-4840-af59-4f16900c16ee. No access, billing, resources or audio-engine changes.
+
+
 ## USB MIDI hardware LIVE — v0.8.0, 2026-10-25 WIB
 
 - HARDWARE in top navigation: explicit connection permission, chosen input, monitor/control/off, learned mapping or opt-in generic map, live message activity. Reload starts monitor with no input. Hot-unplug clears selection and releases held mappings; mode/input change, blur and power-off release held mappings. Existing rig audio is not automatically powered on. MIDI output is not auto-selected. Sampler connect buttons share the existing coordinator.
