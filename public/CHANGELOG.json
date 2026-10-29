@@ -2,6 +2,16 @@
   "title": "PRODJ3000 changelog",
   "entries": [
     {
+      "date": "2026-10-29",
+      "version": "0.8.1",
+      "title": "Android workspace startup compatibility",
+      "fixed": [
+        "Older Android browsers can initialize both decks and the mixer when native Array.at is unavailable.",
+        "Deck screen touch hit testing supports browsers without native Array.findLast.",
+        "Track analysis workers load the same array compatibility support."
+      ]
+    },
+    {
       "date": "2026-10-25",
       "version": "0.8.0",
       "title": "USB MIDI hardware control",

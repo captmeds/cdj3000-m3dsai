@@ -1,4 +1,5 @@
 // Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
+import '../core/browser-compat.js';
 import {createClassicBooth} from './classic-booth.js';
 import {attachHardwareControl} from './hardware-control.js';
 import {attachWorkspaceNavigation} from './workspace-navigation.js';
