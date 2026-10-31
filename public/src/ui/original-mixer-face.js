@@ -220,6 +220,7 @@ class OriginalMixerFace {
       onInput: (value) => this.mixer.setCrossfader(value),
     });
     put(this.crossfaderFace.root, 476, 1146, 171, 70);
+    this.crossfaderFace.root.dataset.breakdown = 'crossfader';
 
     // ------------------------------------------------------------- MASTER
     s('MASTER', 882, 35, 'head'); s('LEVEL', 882, 57, 'small');
@@ -347,6 +348,7 @@ class OriginalMixerFace {
     knob(this.fxTime, 1068, 955, 24, 'endless');
     s('LEVEL / DEPTH', 1068, 1011, 'label');
     knob(this.fxLevel, 1068, 1047, 24);
+    this.fxLevel.root.dataset.breakdown = 'beatfx.level';
     s('MIN', 1043, 1088, 'tiny'); s('MAX', 1094, 1088, 'tiny');
     s('ON/OFF', 1068, 1117, 'label');
     key(this.fxOn, 1038, 1130, 60, 60, 'fx-on');
@@ -397,11 +399,13 @@ class OriginalMixerFace {
     for (const [label, band, labelY, knobY] of eqRows) {
       s(label, cx, labelY, 'label');
       knob(strip.eq[band], cx, knobY, 25, 'ring');
+      strip.eq[band].root.dataset.breakdown = 'ch' + (index + 1) + '.eq.' + band;
       s('−26/−∞', cx - 12, knobY + 34, 'micro'); s('+6', cx + 26, knobY + 34, 'micro');
     }
     if (index < 3) put(el('div', 'silk-rule'), cx + 62, 80, 2, 460);
     s('COLOR', cx, 556, 'label'); s('LOCK', cx, 576, 'chip');
     knob(strip.colorFx, cx, 618, 34, 'color');
+    strip.colorFx.root.dataset.breakdown = 'ch' + (index + 1) + '.color';
     s('LOW', cx - 38, 657, 'micro'); s('HI', cx + 38, 657, 'micro');
     s('A', cx - 38, 697, 'small'); s('B', cx + 26, 697, 'small');
     strip.cues.A.root.classList.add('hw', 'cue-key');
@@ -419,6 +423,7 @@ class OriginalMixerFace {
       onInput: (value) => channel.setFader(value),
     });
     put(strip.faceFader.root, cx - 42, 843, 84, 150);
+    strip.faceFader.root.dataset.breakdown = 'ch' + (index + 1) + '.fader';
     for (let step = 0; step <= 10; step += 1) s(String(10 - step), cx + 62, 853 + step * 13, 'tiny');
     // CROSSFADER ASSIGN: a three-position switch, A, THRU, B (p25 item 10).
     s('A  THRU  B', cx, 1043, 'small');
