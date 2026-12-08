@@ -29,7 +29,7 @@ test('Google callback checks state and creates one verified, CRM-pending account
   const fetchMock = t.mock.method(globalThis, 'fetch', async url => url.endsWith('/token')
     ? Response.json({ access_token: 'fixture' })
     : Response.json(profile));
-  assert.equal(await finishGoogle(request(), callback, env, null, true), null);
+  await assert.rejects(finishGoogle(request(), callback, env, null, true), /google_state_mismatch/);
   assert.equal(fetchMock.mock.callCount(), 0);
   callback.searchParams.set('state', authorization.searchParams.get('state'));
   const first = await finishGoogle(request(), callback, env, null, true);

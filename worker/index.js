@@ -217,11 +217,11 @@ export default {
     if (p === '/terms' && (req.method === 'GET' || req.method === 'HEAD')) return termsPage(env);
     // Uptime check (Uptime Kuma): 200 'ok', nothing else, no session read.
     if (p === '/healthz' && (req.method === 'GET' || req.method === 'HEAD')) return new Response(req.method === 'HEAD' ? null : 'ok', { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
-    if (useGoogle && p === '/auth/login' && ['GET', 'HEAD'].includes(req.method)) {
+    if (googleSignup && p === '/auth/login' && ['GET', 'HEAD'].includes(req.method) && (useGoogle || url.searchParams.get('legacy') !== '1')) {
       const next = esc(nextParam(url.searchParams.get('next')));
-      return page('Sign in to PRODJ3000', `<h1>Your decks are ready</h1><p>Use your Google account to open PRODJ3000. Recording and all DJ tools are included.</p><form method="post" action="/auth/google"><input type="hidden" name="next" value="${next}"><label class="optin"><input type="checkbox" name="marketing_opt_in" value="1"> Email me PRODJ3000 news and product updates. I can unsubscribe anytime.</label><button type="submit">Continue with Google</button></form><p class="alt"><a href="/terms">Terms of use</a> · <a href="https://m3dsai.com/privacy-policy/">Privacy policy</a></p>`);
+      return page('Sign in to PRODJ3000', `<h1>Your decks are ready</h1><p>Use your Google account to open PRODJ3000. Recording and all DJ tools are included.</p><form method="post" action="/auth/google"><input type="hidden" name="next" value="${next}"><label class="optin"><input type="checkbox" name="marketing_opt_in" value="1"> Email me PRODJ3000 news and product updates. I can unsubscribe anytime.</label><button type="submit">Continue with Google</button></form>${useGoogle ? '' : '<p class="alt"><a href="/auth/login?legacy=1">Sign in to an existing email account</a></p>'}<p class="alt"><a href="/terms">Terms of use</a> · <a href="https://m3dsai.com/privacy-policy/">Privacy policy</a></p>`);
     }
-    if (useGoogle && p === '/auth/google' && req.method === 'POST') {
+    if (googleSignup && p === '/auth/google' && req.method === 'POST') {
       if (req.headers.get('origin') !== url.origin) return new Response('Forbidden', { status: 403 });
       const form = await req.formData();
       url.searchParams.set('next', nextParam(form.get('next')));
@@ -231,11 +231,11 @@ export default {
     if (hasGoogle && p === '/auth/google/callback' && req.method === 'GET') {
       let result;
       try { result = await finishGoogle(req, url, env, await currentUser(req, env), googleSignup); }
-      catch { result = null; }
+      catch (error) { result = { failure: /^google_[a-z0-9_]+$/.test(error.message) ? error.message : 'google_account_store' }; }
       if (!result?.account) {
         const message = result?.needsLink
           ? 'This address is already registered. Connect Google from an existing signed-in session or contact meds@m3dsai.com for help.'
-          : 'Google sign-in could not be completed. Please try again.';
+          : `Google sign-in could not be completed. Please try again. Reference: ${result?.failure || 'google_account_match'}.`;
         return page('Google sign-in', `<h1>Sign-in needs another step</h1><p>${message}</p><p><a href="/auth/login">Back to sign in</a></p>`, 400, {
           'set-cookie': clearGoogleCookie, 'referrer-policy': 'no-referrer',
         });
@@ -264,6 +264,7 @@ export default {
       if (!u.phone) return startSession(env, u.id, '/auth/phone');
       return startSession(env, u.id, next);
     }
+    if (googleSignup && p === '/auth/register') return new Response(null, { status: 303, headers: { ...SEC, location: '/auth/login' } });
     if (p === '/auth/register') {
       if (req.method === 'GET') return renderRegister();
       if (req.method !== 'POST' || !sameOrigin(req, url)) return new Response('Forbidden', { status: 403 });
