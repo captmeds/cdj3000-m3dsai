@@ -25,9 +25,10 @@ test('Google callback checks state and creates one verified, CRM-pending account
   assert.equal(authorization.searchParams.get('code_challenge_method'), 'S256');
   const callback = new URL('https://prodj3000.m3dsai.com/auth/google/callback?code=fixture&state=invalid');
   const request = () => new Request(callback, { headers: { cookie } });
+  let profile = { sub: 'google-subject', email: 'dj@example.com', email_verified: true, name: 'Test DJ' };
   const fetchMock = t.mock.method(globalThis, 'fetch', async url => url.endsWith('/token')
     ? Response.json({ access_token: 'fixture' })
-    : Response.json({ sub: 'google-subject', email: 'dj@example.com', email_verified: true, name: 'Test DJ' }));
+    : Response.json(profile));
   assert.equal(await finishGoogle(request(), callback, env, null, true), null);
   assert.equal(fetchMock.mock.callCount(), 0);
   callback.searchParams.set('state', authorization.searchParams.get('state'));
@@ -42,4 +43,16 @@ test('Google callback checks state and creates one verified, CRM-pending account
   assert.equal(user.marketing_opt_in, 0);
   assert.equal(user.crm_sync_pending, 1);
   assert.deepEqual(await finishGoogle(request(), callback, env, null, false), { needsLink: true });
+
+  const optedInStart = await startGoogle(new URL('https://prodj3000.m3dsai.com/auth/google'), env, {}, true);
+  callback.searchParams.set('state', new URL(optedInStart.headers.get('location')).searchParams.get('state'));
+  const optedInRequest = new Request(callback, { headers: { cookie: optedInStart.headers.get('set-cookie').split(';')[0] } });
+  await finishGoogle(optedInRequest, callback, env, null, true);
+  assert.equal(db.prepare('SELECT marketing_opt_in FROM users WHERE id = ?').get(first.account.id).marketing_opt_in, 0);
+  profile = { ...profile, sub: 'other-google-subject', email: 'other@example.com' };
+  const optedIn = await finishGoogle(optedInRequest, callback, env, null, true);
+  const subscribed = db.prepare('SELECT marketing_opt_in, opt_in_at, crm_sync_pending FROM users WHERE id = ?').get(optedIn.account.id);
+  assert.equal(subscribed.marketing_opt_in, 1);
+  assert.ok(subscribed.opt_in_at);
+  assert.equal(subscribed.crm_sync_pending, 1);
 });

@@ -9,7 +9,7 @@ const redirectUri = url => `${url.origin}/auth/google/callback`;
 export const googleAvailable = env => Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
 export const clearGoogleCookie = `${COOKIE}=; ${cookieSettings}; Max-Age=0`;
 
-export async function startGoogle(url, env, headers) {
+export async function startGoogle(url, env, headers, marketingOptIn = false) {
   const state = random();
   const verifier = random();
   const challenge = btoa(String.fromCharCode(...new Uint8Array(
@@ -21,7 +21,7 @@ export async function startGoogle(url, env, headers) {
     response_type: 'code', scope: 'openid email profile', state,
     code_challenge: challenge, code_challenge_method: 'S256',
   });
-  const payload = encodeURIComponent(JSON.stringify({ state, verifier, next: nextParam(url.searchParams.get('next')) }));
+  const payload = encodeURIComponent(JSON.stringify({ state, verifier, marketingOptIn, next: nextParam(url.searchParams.get('next')) }));
   return new Response(null, { status: 302, headers: {
     ...headers, location: google.href, 'set-cookie': `${COOKIE}=${payload}; ${cookieSettings}; Max-Age=600`,
     'referrer-policy': 'no-referrer',
@@ -77,8 +77,9 @@ export async function finishGoogle(req, url, env, existingSession, allowSignup) 
       ]);
     } else {
       const name = (typeof profile.name === 'string' ? profile.name.trim().slice(0, 120) : '') || email.split('@')[0].slice(0, 120);
-      await db.prepare("INSERT OR IGNORE INTO users (id,email,full_name,pw_hash,pw_salt,pw_iter,email_verified_at,google_subject,marketing_opt_in,crm_sync_pending) VALUES (?,?,?,'','',100000,CURRENT_TIMESTAMP,?,0,1)")
-        .bind(`usr_${crypto.randomUUID()}`, email, name, profile.sub).run();
+      await db.prepare("INSERT OR IGNORE INTO users (id,email,full_name,pw_hash,pw_salt,pw_iter,email_verified_at,google_subject,marketing_opt_in,opt_in_at,crm_sync_pending) VALUES (?,?,?,'','',100000,CURRENT_TIMESTAMP,?,?,?,1)")
+        .bind(`usr_${crypto.randomUUID()}`, email, name, profile.sub, attempt.marketingOptIn === true ? 1 : 0,
+          attempt.marketingOptIn === true ? new Date().toISOString() : null).run();
     }
     account = await bySubject();
   }

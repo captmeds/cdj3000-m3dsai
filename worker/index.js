@@ -218,7 +218,13 @@ export default {
     if (p === '/healthz' && (req.method === 'GET' || req.method === 'HEAD')) return new Response(req.method === 'HEAD' ? null : 'ok', { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
     if (useGoogle && p === '/auth/login' && ['GET', 'HEAD'].includes(req.method)) {
       const next = esc(nextParam(url.searchParams.get('next')));
-      return page('Sign in to PRODJ3000', `<h1>Your decks are ready</h1><p>Use your Google account to open PRODJ3000. Recording and all DJ tools are included.</p><form method="get" action="/auth/google"><input type="hidden" name="next" value="${next}"><button type="submit">Continue with Google</button></form><p class="alt"><a href="/terms">Terms of use</a> · <a href="https://m3dsai.com/privacy-policy/">Privacy policy</a></p>`);
+      return page('Sign in to PRODJ3000', `<h1>Your decks are ready</h1><p>Use your Google account to open PRODJ3000. Recording and all DJ tools are included.</p><form method="post" action="/auth/google"><input type="hidden" name="next" value="${next}"><label class="optin"><input type="checkbox" name="marketing_opt_in" value="1"> Email me PRODJ3000 news and product updates. I can unsubscribe anytime.</label><button type="submit">Continue with Google</button></form><p class="alt"><a href="/terms">Terms of use</a> · <a href="https://m3dsai.com/privacy-policy/">Privacy policy</a></p>`);
+    }
+    if (useGoogle && p === '/auth/google' && req.method === 'POST') {
+      if (req.headers.get('origin') !== url.origin) return new Response('Forbidden', { status: 403 });
+      const form = await req.formData();
+      url.searchParams.set('next', nextParam(form.get('next')));
+      return startGoogle(url, env, SEC, form.get('marketing_opt_in') === '1');
     }
     if (hasGoogle && p === '/auth/google' && req.method === 'GET') return startGoogle(url, env, SEC);
     if (hasGoogle && p === '/auth/google/callback' && req.method === 'GET') {
