@@ -1,3 +1,4 @@
+import { clearGoogleCookie, finishGoogle, googleAvailable, startGoogle } from './google-auth.js';
 import { trialEnabled, trialAccess, freeApiAllowed, paidToolAsset } from './trial-access.js';
 import { appAccess, appBillingEnabled, appCheckout } from './app-billing.js';
 import { nextParam } from './auth-redirect.js';
@@ -185,10 +186,10 @@ async function sendReset(env, origin, user) {
   });
 }
 
-function accountPage(me, msg = '') {
+function accountPage(me, msg = '', useGoogle = false) {
   const on = !!me.marketing_opt_in;
   const since = on ? me.opt_in_at : me.opt_out_at;
-  return page('Account', `<h1>Your account</h1>${msg ? `<div class="ok" style="background:#1d3b2a;border:1px solid #2e7a4f;color:#b4ffd0;padding:9px 12px;border-radius:8px;font-size:14px">${esc(msg)}</div>` : ''}<p style="font-size:14px;color:#b9b3c7">${esc(me.full_name || '')}<br>${esc(me.email)}</p><form method="post" action="/auth/account"><label class="optin" style="display:flex;gap:8px;align-items:flex-start;font-size:14px;color:#eaf2ff"><input type="checkbox" id="marketing_opt_in" name="marketing_opt_in" value="1" style="width:auto;margin-top:3px"${on ? ' checked' : ''}> <span>Send me PRODJ3000 product updates and news (unsubscribe anytime)</span></label>${since ? `<p class="alt" style="font-size:12px">${on ? 'Subscribed' : 'Unsubscribed'} on ${esc(String(since).slice(0, 10))}.</p>` : ''}<button type="submit">Save</button></form><div class="alt"><a href="/auth/subscription">Subscription &amp; renewal</a> · <a href="/">Back to PRODJ3000</a> · <a href="/auth/logout">Sign out</a></div>`);
+  return page('Account', `<h1>Your account</h1>${msg ? `<div class="ok" style="background:#1d3b2a;border:1px solid #2e7a4f;color:#b4ffd0;padding:9px 12px;border-radius:8px;font-size:14px">${esc(msg)}</div>` : ''}<p style="font-size:14px;color:#b9b3c7">${esc(me.full_name || '')}<br>${esc(me.email)}</p><form method="post" action="/auth/account"><label class="optin" style="display:flex;gap:8px;align-items:flex-start;font-size:14px;color:#eaf2ff"><input type="checkbox" id="marketing_opt_in" name="marketing_opt_in" value="1" style="width:auto;margin-top:3px"${on ? ' checked' : ''}> <span>Send me PRODJ3000 product updates and news (unsubscribe anytime)</span></label>${since ? `<p class="alt" style="font-size:12px">${on ? 'Subscribed' : 'Unsubscribed'} on ${esc(String(since).slice(0, 10))}.</p>` : ''}<button type="submit">Save</button></form><div class="alt">${useGoogle ? '<a href="/auth/google?next=%2Fauth%2Faccount">Connect Google</a> · ' : ''}<a href="/auth/subscription">Subscription &amp; renewal</a> · <a href="/">Back to PRODJ3000</a> · <a href="/auth/logout">Sign out</a></div>`);
 }
 
 
@@ -199,6 +200,9 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const p = url.pathname;
+    const hasGoogle = googleAvailable(env);
+    const useGoogle = hasGoogle && env.GOOGLE_AUTH_ENABLED === '1';
+    if (useGoogle) env = { ...env, APP_TRIAL_ENABLED: '0', APP_BILLING_ENABLED: '0' };
     const renderRegister = (err = '', values = {}) => registerForm(err, values, appBillingEnabled(env), trialEnabled(env));
     if(p==='/api/subscription/webhook')return subscriptionWebhook(req,env,ctx);
     if(p==='/api/music-billing/webhook')return stripeWebhook(req,env);
@@ -212,6 +216,32 @@ export default {
     if (p === '/terms' && (req.method === 'GET' || req.method === 'HEAD')) return termsPage(env);
     // Uptime check (Uptime Kuma): 200 'ok', nothing else, no session read.
     if (p === '/healthz' && (req.method === 'GET' || req.method === 'HEAD')) return new Response(req.method === 'HEAD' ? null : 'ok', { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
+    if (useGoogle && p === '/auth/login' && ['GET', 'HEAD'].includes(req.method)) {
+      const next = esc(nextParam(url.searchParams.get('next')));
+      return page('Sign in to PRODJ3000', `<h1>Your decks are ready</h1><p>Use your Google account to open PRODJ3000. Recording and all DJ tools are included.</p><form method="get" action="/auth/google"><input type="hidden" name="next" value="${next}"><button type="submit">Continue with Google</button></form><p class="alt"><a href="/terms">Terms of use</a> · <a href="https://m3dsai.com/privacy-policy/">Privacy policy</a></p>`);
+    }
+    if (hasGoogle && p === '/auth/google' && req.method === 'GET') return startGoogle(url, env, SEC);
+    if (hasGoogle && p === '/auth/google/callback' && req.method === 'GET') {
+      let result;
+      try { result = await finishGoogle(req, url, env, await currentUser(req, env), useGoogle); }
+      catch { result = null; }
+      if (!result?.account) {
+        const message = result?.needsLink
+          ? 'This address is already registered. Connect Google from an existing signed-in session or contact meds@m3dsai.com for help.'
+          : 'Google sign-in could not be completed. Please try again.';
+        return page('Google sign-in', `<h1>Sign-in needs another step</h1><p>${message}</p><p><a href="/auth/login">Back to sign in</a></p>`, 400, {
+          'set-cookie': clearGoogleCookie, 'referrer-policy': 'no-referrer',
+        });
+      }
+      if (result.account.crm_sync_pending) ctx.waitUntil(pushToCrm(env, result.account));
+      const session = await startSession(env, result.account.id, result.next);
+      session.headers.append('set-cookie', clearGoogleCookie);
+      session.headers.set('referrer-policy', 'no-referrer');
+      return session;
+    }
+    if (useGoogle && ['/auth/login', '/auth/register', '/auth/forgot', '/auth/reset', '/auth/check-email', '/auth/verify', '/auth/phone'].includes(p)) {
+      return new Response(null, { status: 303, headers: { ...SEC, location: '/auth/login' } });
+    }
     if (p === '/auth/login') {
       if (req.method === 'GET') return loginForm('', '', nextParam(url.searchParams.get('next')), resetEnabled(env), url.searchParams.get('session') === 'expired' ? 'Your 30-minute free session has ended. Sign in for another free session, or subscribe for unlimited full access.' : '');
       if (req.method !== 'POST' || !sameOrigin(req, url)) return new Response('Forbidden', { status: 403 });
@@ -354,7 +384,7 @@ export default {
         ctx.waitUntil((async () => {
           if (!(await limited(env, 'crm-reconcile', 1, 60))) await retryCrmSync(env);
         })());
-        return accountPage(me);
+        return accountPage(me, '', hasGoogle);
       }
       if (req.method !== 'POST' || !sameOrigin(req, url)) return new Response('Forbidden', { status: 403 });
       if (await limited(env, `account:${me.id}`, 20, 3600)) return page('Slow down', '<h1>Too many changes</h1><p>Please try again later.</p>', 429);
@@ -365,9 +395,9 @@ export default {
         if (want) { await env.DB.prepare('UPDATE users SET marketing_opt_in = 1, opt_in_at = ?, crm_consent_pending = 1, crm_sync_pending = 1, crm_sync_version = crm_sync_version + 1 WHERE id = ?').bind(now, me.id).run(); Object.assign(me, { marketing_opt_in: 1, opt_in_at: now }); }
         else { await env.DB.prepare('UPDATE users SET marketing_opt_in = 0, opt_out_at = ?, crm_consent_pending = 1, crm_sync_pending = 1, crm_sync_version = crm_sync_version + 1 WHERE id = ?').bind(now, me.id).run(); Object.assign(me, { marketing_opt_in: 0, opt_out_at: now }); }
         ctx.waitUntil(syncConsent(env, me));
-        return accountPage(me, want ? 'You will get PRODJ3000 product updates. You can unsubscribe here anytime.' : 'You are unsubscribed from PRODJ3000 product updates.');
+        return accountPage(me, want ? 'You will get PRODJ3000 product updates. You can unsubscribe here anytime.' : 'You are unsubscribed from PRODJ3000 product updates.', hasGoogle);
       }
-      return accountPage(me, 'Saved.');
+      return accountPage(me, 'Saved.', hasGoogle);
     }
     if (p === '/auth/me') {
       const me = await currentUser(req, env);
@@ -391,7 +421,7 @@ export default {
     const user = await currentUser(req, env);
     if (p.startsWith('/api/subscription') && user) {
       if (verifyRequired(env) && !isVerified(user)) return Response.json({error:'Verify your email before subscribing.'},{status:403});
-      if (!user.phone) return Response.json({error:'Complete your phone details before subscribing.'},{status:403});
+      if (!useGoogle && !user.phone) return Response.json({error:'Complete your phone details before subscribing.'},{status:403});
     }
     const membershipResponse = await subscriptionRoutes(req, env, user, url);
     if (membershipResponse) return membershipResponse;
@@ -418,7 +448,7 @@ export default {
     if (p === '/link/ws') {
       if (!user) return new Response('Sign in required', { status: 401, headers: SEC });
       if (verifyRequired(env) && !isVerified(user)) return new Response(null, { status: 403, headers: SEC });
-      if (!user.phone) return new Response(null, { status: 403, headers: SEC });
+      if (!useGoogle && !user.phone) return new Response(null, { status: 403, headers: SEC });
       if (req.headers.get('origin') !== url.origin) return new Response('Bad origin', { status: 403, headers: SEC });
       const room = url.searchParams.get('room') || '';
       let name;
@@ -439,7 +469,7 @@ export default {
     if (p === '/mp/ws') {
       if (!user) return new Response('Sign in required', { status: 401, headers: SEC });
       if (verifyRequired(env) && !isVerified(user)) return new Response(null, { status: 403, headers: SEC });
-      if (!user.phone) return new Response(null, { status: 403, headers: SEC });
+      if (!useGoogle && !user.phone) return new Response(null, { status: 403, headers: SEC });
       if (req.headers.get('origin') !== url.origin) return new Response('Bad origin', { status: 403, headers: SEC });
       const room = url.searchParams.get('room') || '';
       if (!/^[A-HJ-NP-Z2-9]{6}$/.test(room)) return new Response('Bad room code', { status: 400, headers: SEC });
@@ -449,7 +479,7 @@ export default {
       headers.set('x-mp-uid', String(user.id)); headers.set('x-mp-name', String(user.full_name || user.email.split('@')[0]));
       return env.MP.get(env.MP.idFromName(`mp:${room}`)).fetch(new Request(req.url, { headers, method: 'GET' }));
     }
-    if (user && !user.phone && !(verifyRequired(env) && !isVerified(user))) {
+    if (!useGoogle && user && !user.phone && !(verifyRequired(env) && !isVerified(user))) {
       if (req.method === 'GET' && (req.headers.get('accept') || '').includes('text/html')) return Response.redirect(`${url.origin}/auth/phone`, 302);
       return new Response(JSON.stringify({ error: 'phone_required', location: '/auth/phone' }), { status: 403, headers: { 'content-type': 'application/json', ...SEC } });
     }
