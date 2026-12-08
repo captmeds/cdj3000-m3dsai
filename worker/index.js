@@ -38,17 +38,33 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const SEC = { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'same-origin', 'content-security-policy': CSP, 'permissions-policy': 'camera=(), geolocation=(), payment=()' };
 
 function page(title, body, status = 200, extra = {}) {
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · PRODJ3000</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#14121c"><meta name="robots" content="noindex">
-<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;isolation:isolate;background:#0b0b0d;color:#eaf2ff;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;padding:24px}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(/brand/wallpaper/tile-m3dsai.svg) 0 0 / 360px 280px repeat;opacity:.34}
-.logo{display:block;text-align:center;margin:0 auto 18px}.logo img{display:inline-block;max-width:100%;height:auto;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))}.card{width:100%;max-width:400px;background:#1c1926;border:1px solid #2e2939;border-radius:14px;padding:28px}
-.brand{display:flex;justify-content:center;align-items:center;gap:10px;font-weight:700;font-size:20px;margin-bottom:6px}.brand b{color:#e8845a}
-h1{font-size:18px;margin:14px 0 16px}label{display:block;font-size:13px;color:#b9b3c7;margin:12px 0 4px}
-input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #3a3448;background:#14121c;color:#fff;font-size:15px}input:focus{outline:2px solid #e8845a;border-color:transparent}
-button{margin-top:18px;width:100%;padding:11px;border:0;border-radius:8px;background:#e8845a;color:#14121c;font-weight:700;font-size:15px;cursor:pointer}button:hover{background:#c96442}
-.err{background:#3b1d22;border:1px solid #7a2e3a;color:#ffb4bf;padding:9px 12px;border-radius:8px;font-size:14px;margin-bottom:6px}
-.alt{margin-top:16px;font-size:14px;color:#b9b3c7}a{color:#e8845a}.foot{margin-top:22px;padding-top:14px;border-top:1px solid #2e2939;font-size:12px;color:#8f889e}</style></head>
-<body><main class="card"><picture class="logo"><source type="image/webp" srcset="/brand/m3dsai-dj-logo-160.webp 1x, /brand/m3dsai-dj-logo-320.webp 2x"><img src="/brand/m3dsai-dj-logo-160.png" srcset="/brand/m3dsai-dj-logo-160.png 1x, /brand/m3dsai-dj-logo-320.png 2x" width="204" height="160" alt="PRODJ3000"></picture><div class="brand"><img src="/favicon.svg" width="32" height="32" alt=""></div>${body}
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · PRODJ3000</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#f7f8fa"><meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#f7f8fa;color:#0f1b2e;font:16px/1.55 system-ui,-apple-system,sans-serif}
+.site-head{background:#fff;border-bottom:1px solid #e2e5e9;padding:15px clamp(20px,5vw,72px);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.site-head a{font-size:25px;font-weight:750;letter-spacing:-.065em;color:#0f1b2e;text-decoration:none}
+.site-head a span{color:#b92e2b}
+.site-head p{margin:0;color:#4c535d;font-size:14px;font-weight:650}
+.card{width:min(100% - 32px,560px);margin:clamp(24px,7vw,90px) auto;padding:clamp(22px,5vw,48px);background:#fff;border:1px solid #e2e5e9;border-radius:16px;box-shadow:0 18px 48px -34px #0f1b2e50}
+.product-label{margin:0 0 10px;color:#9f2422;font-size:13px;font-weight:750;letter-spacing:.08em;text-transform:uppercase}
+h1{font-size:clamp(28px,6vw,45px);line-height:1.08;letter-spacing:-.055em;margin:0 0 16px}
+p{color:#4c535d}
+label{display:block;font-size:14px;color:#334155;margin:14px 0 6px}
+input:not([type=checkbox]):not([type=hidden]),select{max-width:100%;padding:10px 12px;border:1px solid #8993a1;border-radius:7px;background:#fff;color:#0f1b2e;font:inherit}
+input:not([type=checkbox]):not([type=hidden]){width:100%}
+.optin{display:flex;align-items:flex-start;gap:10px;border:1px solid #e2e5e9;background:#f7f8fa;padding:10px 12px;border-radius:7px;color:#334155}
+.optin input{accent-color:#b92e2b;flex:none;width:17px;height:17px;margin:3px 0 0}
+button{margin-top:14px;width:100%;min-height:46px;padding:10px 15px;border:0;border-radius:7px;background:#b92e2b;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+button:hover{background:#9f2422}
+a{color:#9f2422;text-underline-offset:3px}
+:focus-visible{outline:3px solid #b92e2b;outline-offset:3px}
+.err,.ok{background:#fff1f0!important;border:1px solid #edc8c2!important;color:#862322!important;padding:9px 12px;border-radius:7px;font-size:14px}
+.ok{background:#e8f5ef!important;border-color:#aedac4!important;color:#155e40!important}
+.alt{margin-top:14px;font-size:14px;color:#4c535d}
+.foot{margin-top:18px;padding-top:12px;border-top:1px solid #e2e5e9;font-size:12px;color:#4c535d}
+</style></head>
+<body><header class="site-head"><a href="https://www.m3dsai.com/" aria-label="M3DS AI home">m3DS<span>ai</span></a><p>DJ workspace</p></header><main class="card"><p class="product-label">PRODJ3000</p>${body}
 <div class="foot m3-ownership">© 2026 M3DS AI (<a href="https://www.m3dsai.com/">www.m3dsai.com</a>). Source available for noncommercial use.<br><a href="/LICENSE">Licence</a> · <a href="/NOTICE">Attribution</a> · <a href="https://github.com/captmeds/cdj3000-m3dsai">GitHub source</a> · <a href="/THIRD-PARTY-NOTICES.md">Third-party licences</a></div><div class="foot">One-time commercial licence: USD $29.95. <a href="https://m3dsai.com/contact/?goal=PRODJ3000">Contact us for licensing or support</a></div><div class="foot m3-disclaimer" style="font-size:10px;opacity:.8;margin-top:4px">CDJ, DJM and rekordbox are trademarks of AlphaTheta Corporation (Pioneer DJ). PRODJ3000 is an independent M3DS AI product and is not affiliated with, endorsed or sponsored by them.<br><a href="https://m3dsai.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="https://m3dsai.com/terms-of-service" target="_blank" rel="noopener">Terms</a></div></main></body></html>`;
   return new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8', ...SEC, ...extra } });
 }
@@ -189,7 +205,7 @@ async function sendReset(env, origin, user) {
 function accountPage(me, msg = '', useGoogle = false) {
   const on = !!me.marketing_opt_in;
   const since = on ? me.opt_in_at : me.opt_out_at;
-  return page('Account', `<h1>Your account</h1>${msg ? `<div class="ok" style="background:#1d3b2a;border:1px solid #2e7a4f;color:#b4ffd0;padding:9px 12px;border-radius:8px;font-size:14px">${esc(msg)}</div>` : ''}<p style="font-size:14px;color:#b9b3c7">${esc(me.full_name || '')}<br>${esc(me.email)}</p><form method="post" action="/auth/account"><label class="optin" style="display:flex;gap:8px;align-items:flex-start;font-size:14px;color:#eaf2ff"><input type="checkbox" id="marketing_opt_in" name="marketing_opt_in" value="1" style="width:auto;margin-top:3px"${on ? ' checked' : ''}> <span>Send me PRODJ3000 product updates and news (unsubscribe anytime)</span></label>${since ? `<p class="alt" style="font-size:12px">${on ? 'Subscribed' : 'Unsubscribed'} on ${esc(String(since).slice(0, 10))}.</p>` : ''}<button type="submit">Save</button></form><div class="alt">${useGoogle ? '<a href="/auth/google?next=%2Fauth%2Faccount">Connect Google</a> · ' : ''}<a href="/auth/subscription">Subscription &amp; renewal</a> · <a href="/">Back to PRODJ3000</a> · <a href="/auth/logout">Sign out</a></div>`);
+  return page('Account', `<h1>Your account</h1>${msg ? `<div class="ok" style="background:#1d3b2a;border:1px solid #2e7a4f;color:#b4ffd0;padding:9px 12px;border-radius:8px;font-size:14px">${esc(msg)}</div>` : ''}<p style="font-size:14px;color:#b9b3c7">${esc(me.full_name || '')}<br>${esc(me.email)}</p><form method="post" action="/auth/account"><label class="optin" style="display:flex;gap:8px;align-items:flex-start;font-size:14px;color:#334155"><input type="checkbox" id="marketing_opt_in" name="marketing_opt_in" value="1" style="width:auto;margin-top:3px"${on ? ' checked' : ''}> <span>Send me PRODJ3000 product updates and news (unsubscribe anytime)</span></label>${since ? `<p class="alt" style="font-size:12px">${on ? 'Subscribed' : 'Unsubscribed'} on ${esc(String(since).slice(0, 10))}.</p>` : ''}<button type="submit">Save</button></form><div class="alt">${useGoogle ? '<a href="/auth/google?next=%2Fauth%2Faccount">Connect Google</a> · ' : ''}<a href="/auth/subscription">Subscription &amp; renewal</a> · <a href="/">Back to PRODJ3000</a> · <a href="/auth/logout">Sign out</a></div>`);
 }
 
 

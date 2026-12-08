@@ -102,18 +102,18 @@ export function attachWorkspaceNavigation(app) {
     link.href = href;
     account.panel.append(link);
   }
-  const themeLabel = make('label', 'workspace-theme', 'THEME');
+  const themeLabel = make('label', 'workspace-theme', 'Theme');
   const themeSelect = document.createElement('select');
   themeSelect.setAttribute('aria-label', 'Workspace theme');
   const themes = ['dark', 'light', 'neon'];
   for (const [value, title] of [['light', 'Light'], ['dark', 'Dark'], ['neon', 'Cyberpunk Neon']]) themeSelect.append(new Option(title, value));
   const applyTheme = value => {
-    const theme = themes.includes(value) ? value : 'dark';
+    const theme = themes.includes(value) ? value : 'light';
     document.body.dataset.uiTheme = theme;
     themeSelect.value = theme;
   };
-  let savedTheme = 'dark';
-  try { savedTheme = localStorage.getItem('prodj:workspace-theme') || 'dark'; } catch {}
+  let savedTheme = 'light';
+  try { savedTheme = localStorage.getItem('prodj:workspace-theme') || 'light'; } catch {}
   applyTheme(savedTheme);
   themeSelect.addEventListener('change', () => {
     applyTheme(themeSelect.value);
