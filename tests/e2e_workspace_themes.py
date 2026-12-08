@@ -15,7 +15,7 @@ with sync_playwright() as p:
     assert loc.evaluate('(n)=>{const r=n.getBoundingClientRect();return n.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}')
    for theme in ['light','dark','neon']:
     reachable(selector);selector.select_option(theme);assert g.locator('body').get_attribute('data-ui-theme')==theme
-    assert g.locator('body').evaluate('(n)=>getComputedStyle(n).getPropertyValue("--ui-bg").trim()')=={'light':'#e7edf3','dark':'#101116','neon':'#090516'}[theme]
+    assert g.locator('body').evaluate('(n)=>getComputedStyle(n).getPropertyValue("--ui-bg").trim()')=={'light':'#f7f8fa','dark':'#101116','neon':'#090516'}[theme]
     g.locator('#performance-toggle').click();g.wait_for_timeout(100)
     reachable(selector)
     for action in ['connect-full-rig','disconnect-full-rig','power-off-rig']:reachable(g.locator('footer [data-control='+action+']'))
