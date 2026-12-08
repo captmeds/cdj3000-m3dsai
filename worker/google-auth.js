@@ -38,8 +38,9 @@ export async function finishGoogle(req, url, env, existingSession, allowSignup) 
   if (!/^[a-f0-9]{64}$/.test(attempt?.state) || attempt.state !== url.searchParams.get('state') ||
       !/^[a-f0-9]{64}$/.test(attempt.verifier)) throw new Error('google_state_mismatch');
 
+  // Use manual redirects so OAuth credentials stay on the original Google endpoint.
   const token = await fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST', redirect: 'error',
+    method: 'POST', redirect: 'manual',
     body: new URLSearchParams({
       code, client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET,
       redirect_uri: redirectUri(url), grant_type: 'authorization_code', code_verifier: attempt.verifier,
@@ -54,7 +55,7 @@ export async function finishGoogle(req, url, env, existingSession, allowSignup) 
   const { access_token: accessToken } = await token.json();
   if (typeof accessToken !== 'string' || !accessToken) throw new Error('google_token_missing');
   const response = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
-    redirect: 'error', headers: { authorization: `Bearer ${accessToken}` }, signal: AbortSignal.timeout(10000),
+    redirect: 'manual', headers: { authorization: `Bearer ${accessToken}` }, signal: AbortSignal.timeout(10000),
   });
   if (!response.ok) throw new Error('google_userinfo_rejected');
   const profile = await response.json();
