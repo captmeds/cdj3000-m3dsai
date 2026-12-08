@@ -9,9 +9,13 @@ const hooks = registerHooks({ resolve(specifier, context, next) {
 const { default: worker } = await import('../worker/index.js');
 hooks.deregister();
 
-test('public notice uses UTF-8 without changing its bytes or other asset responses', async () => {
-  const notice = readFileSync(new URL('../public/THIRD-PARTY-NOTICES.md', import.meta.url), 'utf8');
-  const legalFiles = new Map([['/THIRD-PARTY-NOTICES.md', notice], ['/vendor/flac-decoder-0.2.11/LICENSES.txt', readFileSync(new URL('../public/vendor/flac-decoder-0.2.11/LICENSES.txt', import.meta.url), 'utf8')]]);
+test('public licence assets use UTF-8 without changing their bytes or other asset responses', async () => {
+  const licencePaths = [
+    '/LICENSE', '/LICENSE.txt', '/NOTICE', '/THIRD-PARTY-NOTICES.md',
+    '/vendor/audiobox/LICENSE', '/vendor/flac-decoder-0.2.11/LICENSES.txt',
+    '/vendor/mediabunny-1.56.2/LICENSE', '/vendor/mpg123-decoder-1.0.3/LICENSES.txt',
+  ];
+  const legalFiles = new Map(licencePaths.map(path => [path, readFileSync(new URL('../public' + path, import.meta.url), 'utf8')]));
   const requests = [];
   const env = { ASSETS: { fetch: async request => {
     requests.push([new URL(request.url).pathname, request.method]);
@@ -29,6 +33,8 @@ test('public notice uses UTF-8 without changing its bytes or other asset respons
   assert.equal(await ordinary.text(), 'ordinary asset');
   const login = await worker.fetch(new Request('https://prodj3000.m3dsai.com/auth/login'), env, {});
   assert.equal(login.status, 200);
-  assert.ok((await login.text()).includes('© 2026 M3DS AI. All rights reserved. Proprietary application code.'));
+  const loginPage = await login.text();
+  assert.ok(loginPage.includes('Source available for noncommercial use.'));
+  assert.ok(loginPage.includes('href="/NOTICE">Attribution</a>'));
   assert.deepEqual(requests, [...legalFiles.keys()].flatMap(path => [[path, 'GET'], [path, 'HEAD']]).concat([['/favicon.svg', 'GET']]));
 });

@@ -18,14 +18,16 @@ console.log('x12 about/notices/rename ok');
   const text = aboutHtml('9.8.7').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
   for (const s of ['PRODJ3000', 'Version 9.8.7 · A Meds product. © 2026 m3dsai.com. All rights reserved.', D,
     'Hardware manuals: CDJ-3000 · DJM-A9 (official AlphaTheta downloads).',
-    'Third-party notices · Terms of use · Licence · Account & product updates · Subscription & renewal · Privacy Policy · Terms', 'Support: meds@m3dsai.com']) assert.ok(text.includes(s), s);
+    'Third-party notices · Terms of use · Licence · Attribution · Account & product updates · Subscription & renewal · Privacy Policy · Terms', 'Support: meds@m3dsai.com']) assert.ok(text.includes(s), s);
   const html = aboutHtml('1');
-  for (const href of ['https://support.alphatheta.com/en-us/articles/4404617347865', 'https://support.alphatheta.com/en-us/articles/15916598774553', '/THIRD-PARTY-NOTICES.md', '/terms', '/LICENSE.txt', '/auth/account', 'https://m3dsai.com/privacy-policy', 'https://m3dsai.com/terms-of-service', 'mailto:meds@m3dsai.com']) assert.ok(html.includes(`href="${href}"`), href);
+  for (const href of ['https://support.alphatheta.com/en-us/articles/4404617347865', 'https://support.alphatheta.com/en-us/articles/15916598774553', '/THIRD-PARTY-NOTICES.md', '/terms', '/LICENSE.txt', '/NOTICE', '/auth/account', 'https://m3dsai.com/privacy-policy', 'https://m3dsai.com/terms-of-service', 'mailto:meds@m3dsai.com']) assert.ok(html.includes(`href="${href}"`), href);
 }
 
-assert.ok(h.includes(OWNERSHIP) && h.includes(VENDOR_RIGHTS), 'About distinguishes proprietary application code from vendor rights');
+assert.ok(h.includes(OWNERSHIP) && h.includes(VENDOR_RIGHTS), 'About distinguishes first-party licensing from vendor rights');
 for (const page of [idx, w]) {
-  assert.ok(page.includes('© 2026 M3DS AI. All rights reserved. Proprietary application code.'), 'visible ownership notice');
+  assert.ok(page.includes('© 2026 M3DS AI'), 'visible ownership notice');
   assert.ok(page.includes('href="/THIRD-PARTY-NOTICES.md">Third-party licences</a>'), 'vendor licence access remains visible');
   assert.ok(!/100% (?:my|M3DS AI|our) code/i.test(page), 'no blanket ownership claim over vendor code');
 }
+assert.ok(idx.includes('href="/terms">Licence and attribution</a>'));
+assert.ok(w.includes('href="/NOTICE">Attribution</a>'));

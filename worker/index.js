@@ -14,7 +14,17 @@ import { normalizePhone, phoneFields } from './phone.js';
 import { mintBoot, hostOk, CSP, corsHeaders, getCloudBlob, putCloudBlob, featureFlags, parseRekordboxXmlMeta } from './protect.js';
 // Per-isolate memo of a day whose relay budget is spent: refuse without touching a Durable Object.
 let linkLimitDay = null;
-const PUBLIC = new Set(['/brand/wallpaper/tile-m3dsai.svg', '/brand/m3dsai-dj-logo-160.webp', '/brand/m3dsai-dj-logo-320.webp', '/brand/m3dsai-dj-logo-160.png', '/brand/m3dsai-dj-logo-320.png', '/brand/m3dsai-logo-160.webp', '/brand/m3dsai-logo-320.webp', '/brand/m3dsai-logo-160.png', '/brand/m3dsai-logo-320.png', '/icon-512.png', '/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png', '/robots.txt', '/LICENSE', '/LICENSE.txt', '/THIRD-PARTY-NOTICES.md', '/NOTICE', '/og-image.png']);
+const PUBLIC = new Set(['/brand/wallpaper/tile-m3dsai.svg', '/brand/m3dsai-dj-logo-160.webp', '/brand/m3dsai-dj-logo-320.webp', '/brand/m3dsai-dj-logo-160.png', '/brand/m3dsai-dj-logo-320.png', '/brand/m3dsai-logo-160.webp', '/brand/m3dsai-logo-320.webp', '/brand/m3dsai-logo-160.png', '/brand/m3dsai-logo-320.png', '/icon-512.png', '/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png', '/robots.txt', '/og-image.png']);
+const PUBLIC_LEGAL = new Set([
+  '/LICENSE',
+  '/LICENSE.txt',
+  '/NOTICE',
+  '/THIRD-PARTY-NOTICES.md',
+  '/vendor/audiobox/LICENSE',
+  '/vendor/flac-decoder-0.2.11/LICENSES.txt',
+  '/vendor/mediabunny-1.56.2/LICENSE',
+  '/vendor/mpg123-decoder-1.0.3/LICENSES.txt',
+]);
 const COOKIE = '__Host-m3sess';
 const SESSION_TTL = 60 * 60 * 24 * 14;
 const ITER = 100000;
@@ -224,7 +234,12 @@ export default {
     if(p==='/api/subscription/webhook')return subscriptionWebhook(req,env,ctx);
     if(p==='/api/music-billing/webhook')return stripeWebhook(req,env);
     const ip = req.headers.get('cf-connecting-ip') || 'unknown';
-    if (p === '/NOTICE' || p === '/THIRD-PARTY-NOTICES.md' || p === '/vendor/flac-decoder-0.2.11/LICENSES.txt') { const r = await env.ASSETS.fetch(req); const o = new Response(r.body, r); o.headers.set('content-type', 'text/plain; charset=utf-8'); return o; }
+    if (PUBLIC_LEGAL.has(p)) {
+      const asset = await env.ASSETS.fetch(req);
+      const response = new Response(asset.body, asset);
+      response.headers.set('content-type', 'text/plain; charset=utf-8');
+      return response;
+    }
     if (PUBLIC.has(p)) return env.ASSETS.fetch(req);
 
     // The Pioneer DJ manuals are no longer hosted here; old links go to the official AlphaTheta pages.
