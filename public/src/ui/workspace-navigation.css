@@ -124,7 +124,7 @@ body[data-ui-theme=neon].workspace-navigation-ready.workspace-navigation-ready {
 .workspace-theme select {min-height:40px;max-width:170px;font:600 12px system-ui;padding:7px 9px;cursor:pointer}
 body[data-ui-theme].workspace-navigation-ready.workspace-navigation-ready :is(.app-header,.performance-view,.perf-library-dock,.perf-quick-controls,.rig-playback,.m3-credit){background:var(--ui-bg)!important;color:var(--ui-ink)!important;border-color:var(--ui-line)!important}
 body[data-ui-theme].workspace-navigation-ready.workspace-navigation-ready :is(.workspace-nav-panel,.workspace-legal-panel,.help-menu-list,.help-panel,.cl-panel,.audio-panel,.rec-dialog,.midi-map-panel,.mp-panel,.tracks-sheet,.sampler-dialog,.gear-workspace,.perf-deck,.perf-mixer,.perf-library,.perf-effects,.perf-tool-panel,.set-planner,.planner-card,.perf-moments){background:var(--ui-panel)!important;color:var(--ui-ink)!important;border-color:var(--ui-line)!important;box-shadow:var(--ui-glow)}
-body[data-ui-theme].workspace-navigation-ready.workspace-navigation-ready :is(.app-header,.performance-view,.perf-library-dock,.perf-quick-controls,.rig-playback,.master-rig-controls,.workspace-legal-panel,.help-panel,.help-menu-list,.cl-panel,.audio-panel,.rec-dialog,.midi-map-panel,.mp-panel,.tracks-sheet,.sampler-dialog) :is(button,select,input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea){background:var(--ui-raised)!important;color:var(--ui-ink)!important;border-color:var(--ui-line)!important}
+body[data-ui-theme].workspace-navigation-ready.workspace-navigation-ready :is(.app-header,.performance-view,.perf-library-dock,.perf-quick-controls,.rig-playback,.master-rig-controls,.workspace-legal-panel,.help-panel,.help-menu-list,.cl-panel,.audio-panel,.rec-dialog,.midi-map-panel,.mp-panel,.tracks-sheet,.sampler-dialog) :is(button,select,input:not([type=range]):not([type=checkbox]):not([type=radio]),textarea):not(.workspace-load){background:var(--ui-raised)!important;color:var(--ui-ink)!important;border-color:var(--ui-line)!important}
 body[data-ui-theme].workspace-navigation-ready.workspace-navigation-ready :is(.app-header,.performance-view,.perf-library-dock,.perf-quick-controls,.rig-playback,.master-rig-controls) button:is([aria-pressed=true],[aria-expanded=true],.has-current){background:var(--ui-active)!important;color:var(--ui-accent)!important;border-color:var(--ui-accent)!important;box-shadow:inset 0 -2px var(--ui-accent)!important}
 body[data-ui-theme].workspace-navigation-ready.workspace-navigation-ready :is(.app-header,.performance-view,.m3-credit,.rig-playback,.help-panel,.cl-panel,.audio-panel,.tracks-sheet) a{color:var(--ui-link)!important}
 body[data-ui-theme].workspace-navigation-ready.workspace-navigation-ready :is(.perf-artist,.perf-eyebrow,.perf-audio-state,.perf-deck-badge,.perf-range-label,.perf-range output,.perf-readouts span,.perf-phase-title,.perf-phase-value,.perf-phase-hint,.perf-pad-type,.perf-pad-name,.perf-panel-description,.perf-tool-status,.perf-track-info,.perf-quick-track,.perf-quick-title,.perf-library-count,.perf-library-status,.perf-empty,.planner-status,.planner-summary,.workspace-legal>summary,.master-rig-state,.ap-small,.ap-note){color:var(--ui-muted)!important}
@@ -157,3 +157,86 @@ body[data-ui-theme].workspace-navigation-ready.workspace-navigation-ready .perf-
 .hardware-dialog select{max-width:100%;padding:8px}
 .hardware-dialog button{margin:4px;padding:10px}
 .hardware-dialog pre{padding:12px;overflow-wrap:anywhere}
+
+/* Workspace controls use their own palette so the instrument faces keep theirs. */
+body[data-ui-theme].workspace-navigation-ready.workspace-navigation-ready .app-header {
+  --load-fill: #a42d3a;
+  --load-hover: #8b2430;
+  --chrome-edge: color-mix(in srgb, var(--ui-line) 65%, var(--ui-bg));
+  background-image: linear-gradient(110deg, var(--ui-panel), var(--ui-bg) 65%) !important;
+  gap: 8px 12px;
+}
+body[data-ui-theme=neon].workspace-navigation-ready.workspace-navigation-ready .app-header {
+  --load-fill: #62308a;
+  --load-hover: #4e2176;
+}
+body[data-ui-theme].workspace-navigation-ready.workspace-navigation-ready .app-header .wordmark {
+  font-size: 17px;
+  letter-spacing: .06em;
+}
+body[data-ui-theme].workspace-navigation-ready.workspace-navigation-ready .app-header .workspace-load {
+  flex: none;
+  min-height: 42px;
+  padding: 8px 15px;
+  border: 1px solid transparent !important;
+  border-radius: 8px;
+  background: var(--load-fill) !important;
+  color: #fff !important;
+  font: 700 12px/1.25 system-ui, sans-serif;
+}
+body[data-ui-theme].workspace-navigation-ready.workspace-navigation-ready .app-header .workspace-load:hover {
+  background: var(--load-hover) !important;
+}
+body[data-ui-theme].workspace-navigation-ready.workspace-navigation-ready .app-header :is(.view-switch, .header-meta) button:hover:not(:disabled):not([aria-pressed=true]) {
+  background: var(--ui-active) !important;
+  border-color: var(--ui-accent) !important;
+}
+body[data-ui-theme].workspace-navigation-ready.workspace-navigation-ready .app-header .view-switch {
+  justify-content: flex-start;
+  border-top: 1px solid var(--chrome-edge);
+  padding-top: 7px;
+}
+body[data-ui-theme].workspace-navigation-ready.workspace-navigation-ready .app-header .view-switch > button[aria-pressed=true] {
+  box-shadow: inset 0 -2px var(--ui-accent);
+}
+body[data-ui-theme].workspace-navigation-ready.workspace-navigation-ready .rig-playback-deck[data-deck=A] .rig-playback-title {
+  color: var(--ui-a);
+}
+body[data-ui-theme].workspace-navigation-ready.workspace-navigation-ready .rig-playback-deck[data-deck=B] .rig-playback-title {
+  color: var(--ui-b);
+}
+body[data-ui-theme].workspace-navigation-ready.workspace-navigation-ready .rig-playback-track,
+body[data-ui-theme].workspace-navigation-ready.workspace-navigation-ready .rig-playback-mix label {
+  color: var(--ui-muted);
+}
+body[data-ui-theme].workspace-navigation-ready.workspace-navigation-ready .rig-playback-mix input {
+  accent-color: var(--ui-accent);
+}
+body[data-ui-theme].workspace-navigation-ready.workspace-navigation-ready .workspace-legal-panel {
+  border-radius: 12px;
+}
+@media (max-width: 760px) {
+  body[data-ui-theme].workspace-navigation-ready.workspace-navigation-ready .app-header .wordmark {
+    flex: 1 1 0;
+    font-size: 13px;
+  }
+  body[data-ui-theme].workspace-navigation-ready.workspace-navigation-ready .app-header .workspace-load {
+    min-height: 38px;
+    padding-inline: 12px;
+  }
+  body[data-ui-theme].workspace-navigation-ready.workspace-navigation-ready .app-header .header-meta {
+    flex: 1 1 100%;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  body[data-ui-theme].workspace-navigation-ready.workspace-navigation-ready .app-header .workspace-theme {
+    font-size: 0;
+    gap: 0;
+  }
+  body[data-ui-theme].workspace-navigation-ready.workspace-navigation-ready .app-header .workspace-theme select {
+    width: 80px;
+  }
+  body[data-ui-theme].workspace-navigation-ready.workspace-navigation-ready .app-header .header-meta :is(.workspace-nav-toggle, .meta-btn) {
+    padding-inline: 6px;
+  }
+}

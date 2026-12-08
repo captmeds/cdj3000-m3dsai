@@ -68,11 +68,4 @@ for (const file of walk(join(OUT, 'src')).filter((f) => f.endsWith('.js') && !f.
 }
 for (const f of walk(OUT)) if (f.endsWith('.map')) rmSync(f);
 writeFileSync(join(MAPS, 'BUILD_ID'), BUILD_ID + '\n');
-// Embed build id into watermark + version (non-functional; for leak tracing).
-const wm = join(OUT, 'src/core/watermark.js');
-if (statSync(wm).isFile()) writeFileSync(wm, readFileSync(wm, 'utf8').replace(/'dev'/g, JSON.stringify(BUILD_ID)));
-const vj = join(OUT, 'version.json');
-try { const v = JSON.parse(readFileSync(vj, 'utf8')); v.buildId = BUILD_ID; writeFileSync(vj, JSON.stringify(v)); } catch {}
-const idx = join(OUT, 'index.html');
-writeFileSync(idx, readFileSync(idx, 'utf8').replace('</head>', `<script>window.__DJ_BUILD_ID=${JSON.stringify(BUILD_ID)}</script></head>`));
 console.log(`build ${BUILD_ID}: ${stats.hot} minified, ${stats.obf} obfuscated, ${stats.cff} obfuscated+CFF; src ${(stats.inBytes / 1024) | 0} KB -> ${(stats.outBytes / 1024) | 0} KB`);

@@ -147,7 +147,15 @@ export class DeckPanel {
  loadLockOn(){return this.deck.loadLock==='LOCK';}
  setLoadLock(on){return this.deck.setLoadLock(typeof on==='boolean'?(on?'LOCK':'UNLOCK'):on);}
  loadRefused(){if(this.deck.loadLockRefuses()){this.note('LOAD LOCK: pause the deck before loading');return true;}return false;}
- async loadEntry(entry){if(!entry||this.loadRefused(entry))return false;if(this.onFileEntry){const result=await this.onFileEntry(entry);if(result!==false){this.closeScreens();this.onTrackInstalled?.();return result;}}const out=await this.deck.loadEntry(entry);this.closeScreens();return out;}
+ async loadEntry(entry) {
+  if (!entry || this.loadRefused(entry)) return false;
+  // The deck's media loader can route back to this panel.
+  const result = this.onFileEntry ? await this.onFileEntry(entry) : await this.deck.loadEntry(entry);
+  if (!result) return false;
+  this.closeScreens();
+  if (this.onFileEntry) this.onTrackInstalled?.();
+  return result;
+ }
  loadListEntry(entry){return this.loadEntry(entry);}
  confirmBrowse(){if(this.screen==='FILTER EDIT')return false;if(this.screen==='SOURCE'){this.sourceItems()[this.cursor]?.run();return;}if(this.screen==='PLAYLIST'&&!this.playlistLevel){const entry=this.highlightedEntry();if(entry){this.deck.selectPlaylist(entry.id);this.playlistLevel=1;this.cursor=0;this.render();}return;}return this.loadEntry(this.highlightedEntry());}
  confirmListRow(){return this.confirmBrowse();}

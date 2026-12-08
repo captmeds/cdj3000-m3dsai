@@ -1,6 +1,6 @@
 // Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
 // Move the existing controls, preserving their listeners, state and access locks.
-export function attachWorkspaceNavigation(app) {
+export function attachWorkspaceNavigation(app, pickTracks) {
   const header = document.querySelector('.app-header');
   const nav = header?.querySelector('.view-switch');
   if (!nav) return null;
@@ -96,7 +96,13 @@ export function attachWorkspaceNavigation(app) {
   const equipment = createGroup('equipment', 'EQUIPMENT');
   const music = createGroup('music', 'MUSIC');
   const setup = createGroup('setup', 'SETUP');
-  const account = createGroup('account', 'ACCOUNT', header.querySelector('.header-meta'));
+  const utilities = header.querySelector('.header-meta');
+  const loadTracks = make('button', 'workspace-load', 'Load music');
+  loadTracks.type = 'button';
+  loadTracks.addEventListener('click', pickTracks);
+  header.insertBefore(loadTracks, nav);
+  header.insertBefore(utilities, nav);
+  const account = createGroup('account', 'ACCOUNT', utilities);
   for (const [href, label] of [['/auth/account', 'Manage account'], ['/auth/subscription', 'Subscription']]) {
     const link = make('a', 'workspace-account-link', label);
     link.href = href;
@@ -106,14 +112,14 @@ export function attachWorkspaceNavigation(app) {
   const themeSelect = document.createElement('select');
   themeSelect.setAttribute('aria-label', 'Workspace theme');
   const themes = ['dark', 'light', 'neon'];
-  for (const [value, title] of [['light', 'Light'], ['dark', 'Dark'], ['neon', 'Cyberpunk Neon']]) themeSelect.append(new Option(title, value));
+  for (const [value, title] of [['light', 'Light'], ['dark', 'Dark'], ['neon', 'Neon']]) themeSelect.append(new Option(title, value));
   const applyTheme = value => {
-    const theme = themes.includes(value) ? value : 'light';
+    const theme = themes.includes(value) ? value : 'dark';
     document.body.dataset.uiTheme = theme;
     themeSelect.value = theme;
   };
-  let savedTheme = 'light';
-  try { savedTheme = localStorage.getItem('prodj:workspace-theme') || 'light'; } catch {}
+  let savedTheme = 'dark';
+  try { savedTheme = localStorage.getItem('prodj:workspace-theme') || savedTheme; } catch {}
   applyTheme(savedTheme);
   themeSelect.addEventListener('change', () => {
     applyTheme(themeSelect.value);
@@ -121,13 +127,13 @@ export function attachWorkspaceNavigation(app) {
   });
   window.addEventListener('storage', event => { if (event.key === 'prodj:workspace-theme') applyTheme(event.newValue); });
   themeLabel.append(themeSelect);
-  header.querySelector('.header-meta').prepend(themeLabel);
+  utilities.prepend(themeLabel);
   const quickRecording = make('span', 'workspace-recording-status', '● QUICK REC');
   quickRecording.setAttribute('role', 'status');
   quickRecording.hidden = true;
-  header.querySelector('.header-meta').prepend(quickRecording);
+  utilities.prepend(quickRecording);
   const help = header.querySelector('.help-menu');
-  if (help) header.querySelector('.header-meta').append(help);
+  if (help) utilities.append(help);
   nav.setAttribute('aria-label', 'Workspace navigation');
   document.body.classList.add('workspace-navigation-ready');
   const footer = document.querySelector('footer');
@@ -205,9 +211,15 @@ export function attachWorkspaceNavigation(app) {
   legal?.addEventListener('keydown', event => {
     if (event.key === 'Escape') { legal.open = false; legal.querySelector('summary').focus(); }
   });
+  document.addEventListener('keydown', event => {
+    // Safari pointer activation can leave focus outside the toolbar.
+    if (event.key !== 'Escape' || !opened) return;
+    event.preventDefault();
+    event.stopPropagation();
+    close({restore: true});
+  }, true);
   header.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && opened) { event.preventDefault(); close({restore: true}); }
-    else if (event.key === 'Escape' && app.helpMenu?.isOpen) {
+    if (event.key === 'Escape' && app.helpMenu?.isOpen) {
       event.preventDefault(); app.helpMenu.close(); header.querySelector('#help-menu-btn')?.focus();
     }
     else if (event.key === 'Escape') return; // Nonmodal tools also use global Escape.
