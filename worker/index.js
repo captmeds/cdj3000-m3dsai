@@ -49,15 +49,15 @@ button{margin-top:18px;width:100%;padding:11px;border:0;border-radius:8px;backgr
 .err{background:#3b1d22;border:1px solid #7a2e3a;color:#ffb4bf;padding:9px 12px;border-radius:8px;font-size:14px;margin-bottom:6px}
 .alt{margin-top:16px;font-size:14px;color:#b9b3c7}a{color:#e8845a}.foot{margin-top:22px;padding-top:14px;border-top:1px solid #2e2939;font-size:12px;color:#8f889e}</style></head>
 <body><main class="card"><picture class="logo"><source type="image/webp" srcset="/brand/m3dsai-dj-logo-160.webp 1x, /brand/m3dsai-dj-logo-320.webp 2x"><img src="/brand/m3dsai-dj-logo-160.png" srcset="/brand/m3dsai-dj-logo-160.png 1x, /brand/m3dsai-dj-logo-320.png 2x" width="204" height="160" alt="PRODJ3000"></picture><div class="brand"><img src="/favicon.svg" width="32" height="32" alt=""></div>${body}
-<div class="foot m3-ownership">© 2026 M3DS AI. Source available for noncommercial use.<br><a href="/LICENSE">Licence</a> · <a href="/NOTICE">Attribution</a> · <a href="https://github.com/captmeds/cdj3000-m3dsai">GitHub source</a> · <a href="/THIRD-PARTY-NOTICES.md">Third-party licences</a></div><div class="foot">One-time commercial licence: USD $29.95. <a href="https://m3dsai.com/contact/?goal=PRODJ3000">Contact us for licensing or support</a></div><div class="foot m3-disclaimer" style="font-size:10px;opacity:.8;margin-top:4px">CDJ, DJM and rekordbox are trademarks of AlphaTheta Corporation (Pioneer DJ). PRODJ3000 is an independent M3DS AI product and is not affiliated with, endorsed or sponsored by them.<br><a href="https://m3dsai.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="https://m3dsai.com/terms-of-service" target="_blank" rel="noopener">Terms</a></div></main></body></html>`;
+<div class="foot m3-ownership">© 2026 M3DS AI (<a href="https://www.m3dsai.com/">www.m3dsai.com</a>). Source available for noncommercial use.<br><a href="/LICENSE">Licence</a> · <a href="/NOTICE">Attribution</a> · <a href="https://github.com/captmeds/cdj3000-m3dsai">GitHub source</a> · <a href="/THIRD-PARTY-NOTICES.md">Third-party licences</a></div><div class="foot">One-time commercial licence: USD $29.95. <a href="https://m3dsai.com/contact/?goal=PRODJ3000">Contact us for licensing or support</a></div><div class="foot m3-disclaimer" style="font-size:10px;opacity:.8;margin-top:4px">CDJ, DJM and rekordbox are trademarks of AlphaTheta Corporation (Pioneer DJ). PRODJ3000 is an independent M3DS AI product and is not affiliated with, endorsed or sponsored by them.<br><a href="https://m3dsai.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="https://m3dsai.com/terms-of-service" target="_blank" rel="noopener">Terms</a></div></main></body></html>`;
   return new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8', ...SEC, ...extra } });
 }
 
-function loginForm(err = '', email = '', next = '/', resetOn = false, notice = '') {
+function loginForm(err = '', email = '', next = '/', resetOn = false, notice = '', googleSignup = false) {
   return page('Sign in', `<h1>Sign in</h1>${notice ? `<p role="status">${esc(notice)}</p>` : ''}${err ? `<div class="err">${esc(err)}</div>` : ''}<form method="post" action="/auth/login"><input type="hidden" name="next" value="${esc(next)}">
 <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="254" value="${esc(email)}">
 <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="200">
-<button type="submit">Sign in</button></form><div class="alt">${resetOn ? '<a href="/auth/forgot">Forgot password?</a>' : 'Forgot password? Contact <a href="mailto:meds@m3dsai.com">meds@m3dsai.com</a>'}</div><div class="alt">New here? <a href="/auth/register">Create an account</a></div>`, err ? 400 : 200);
+<button type="submit">Sign in</button></form>${googleSignup ? `<div class="alt"><a href="/auth/google?next=${encodeURIComponent(next)}">Continue with Google</a><p>Google registration records your verified email in the M3DS AI CRM. It does not subscribe you to marketing.</p></div>` : ''}<div class="alt">${resetOn ? '<a href="/auth/forgot">Forgot password?</a>' : 'Forgot password? Contact <a href="mailto:meds@m3dsai.com">meds@m3dsai.com</a>'}</div><div class="alt">New here? <a href="/auth/register">Create an account</a></div>`, err ? 400 : 200);
 }
 function registerForm(err = '', v = {}, paid = false, trial = false) {
   return page('Create account', `<h1>Create your account</h1>${trial ? '<p><strong>Try the CDJ-3000 decks and mixer free for 3 days.</strong> No card required. Then subscribe for US$3 per month for full access, or keep using CDJs and mixer only in repeatable 30-minute signed-in free sessions. Recording and all other features are disabled on the free plan.</p>' : paid ? '<p><strong>$3 USD per month</strong> for new accounts. After creating your account, subscribe securely through Stripe to open the app. Renews monthly until canceled. Applicable tax is shown at checkout. Existing users keep free access.</p>' : '<p><strong>Free membership with full platform access.</strong> Create an account to use recording and every tool. No card required and no 30-minute session limit. Paid membership is paused while the platform is being completed.</p>'}${err ? `<div class="err">${esc(err)}</div>` : ''}<form method="post" action="/auth/register">
@@ -85,7 +85,7 @@ function cookieOf(req) {
   return m ? m[1] : null;
 }
 const TERMS_HTML = `<h1>PRODJ3000 terms of use</h1>
-<p style="font-size:13px">Copyright (c) 2026 M3DS AI (m3dsai.com). All rights reserved.</p>
+<p style="font-size:13px">Copyright (c) 2026 M3DS AI (<a href="https://www.m3dsai.com/">www.m3dsai.com</a>). All rights reserved.</p>
 <p style="font-size:13px">M3DS AI owns the original PRODJ3000 application code. Third-party components and trademarks retain their respective ownership.</p>
 <p style="font-size:13px"><b>App membership:</b> A 3-day CDJ-and-mixer trial requires no card. After the trial, full access is US$3 per month; unpaid accounts can sign in for repeatable 30-minute CDJ-and-mixer sessions without recording or other features. Existing accounts with free access keep their unlimited full access. Membership is US$3 per month, billed monthly and renewed until canceled. Any applicable tax is shown before payment. Manage renewal and payment details from <a href="/auth/subscription">Subscription</a>. Cancel before the next renewal to stop future charges; access continues for the paid period shown in your account. Music storage upgrades are separate. Your applicable statutory rights are unaffected.</p>
 <ol style="font-size:13px;padding-left:18px">
@@ -101,7 +101,7 @@ const TERMS_HTML = `<h1>PRODJ3000 terms of use</h1>
 const termsPage = (env) => page('Terms of use', !appBillingEnabled(env) && !trialEnabled(env) ? TERMS_HTML.replace(/<p style="font-size:13px"><b>App membership:<\/b>.*?<\/p>/, '<p style="font-size:13px"><b>App membership:</b> Signup and sign-in are required. Membership currently includes free full platform access, including recording and all tools, without a trial countdown or 30-minute session limit. Paid membership is paused while the platform is being completed. No card is required. Music storage upgrades remain separate. Your applicable statutory rights are unaffected.</p>') : TERMS_HTML);
 async function currentUser(req, env) {
   const tok = cookieOf(req); if (!tok) return null;
-  const row = await env.DB.prepare('SELECT u.id, u.email, u.full_name, u.phone, u.email_verified_at, u.created_at, u.marketing_opt_in, u.opt_in_at, u.opt_out_at, u.crm_consent_pending, u.crm_sync_pending, s.expires_at, s.id_hash AS sessionHash FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ?').bind(await sha(tok)).first();
+  const row = await env.DB.prepare('SELECT u.id, u.email, u.full_name, u.phone, u.email_verified_at, u.google_subject, u.created_at, u.marketing_opt_in, u.opt_in_at, u.opt_out_at, u.crm_consent_pending, u.crm_sync_pending, s.expires_at, s.id_hash AS sessionHash FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.id_hash = ?').bind(await sha(tok)).first();
   if (!row || row.expires_at < Math.floor(Date.now() / 1000)) return null;
   return row;
 }
@@ -202,6 +202,7 @@ export default {
     const p = url.pathname;
     const hasGoogle = googleAvailable(env);
     const useGoogle = hasGoogle && env.GOOGLE_AUTH_ENABLED === '1';
+    const googleSignup = hasGoogle && (useGoogle || env.GOOGLE_SIGNUP_ENABLED === '1');
     if (useGoogle) env = { ...env, APP_TRIAL_ENABLED: '0', APP_BILLING_ENABLED: '0' };
     const renderRegister = (err = '', values = {}) => registerForm(err, values, appBillingEnabled(env), trialEnabled(env));
     if(p==='/api/subscription/webhook')return subscriptionWebhook(req,env,ctx);
@@ -229,7 +230,7 @@ export default {
     if (hasGoogle && p === '/auth/google' && req.method === 'GET') return startGoogle(url, env, SEC);
     if (hasGoogle && p === '/auth/google/callback' && req.method === 'GET') {
       let result;
-      try { result = await finishGoogle(req, url, env, await currentUser(req, env), useGoogle); }
+      try { result = await finishGoogle(req, url, env, await currentUser(req, env), googleSignup); }
       catch { result = null; }
       if (!result?.account) {
         const message = result?.needsLink
@@ -249,7 +250,7 @@ export default {
       return new Response(null, { status: 303, headers: { ...SEC, location: '/auth/login' } });
     }
     if (p === '/auth/login') {
-      if (req.method === 'GET') return loginForm('', '', nextParam(url.searchParams.get('next')), resetEnabled(env), url.searchParams.get('session') === 'expired' ? 'Your 30-minute free session has ended. Sign in for another free session, or subscribe for unlimited full access.' : '');
+      if (req.method === 'GET') return loginForm('', '', nextParam(url.searchParams.get('next')), resetEnabled(env), url.searchParams.get('session') === 'expired' ? 'Your 30-minute free session has ended. Sign in for another free session, or subscribe for unlimited full access.' : '', googleSignup);
       if (req.method !== 'POST' || !sameOrigin(req, url)) return new Response('Forbidden', { status: 403 });
       if (await limited(env, `login:${ip}`, 10, 900)) return page('Slow down', '<h1>Too many attempts</h1><p>Please wait 15 minutes and try again.</p>', 429);
       const f = await req.formData();
@@ -258,7 +259,7 @@ export default {
       const next = nextParam(String(f.get('next') || '/'));
       const u = await env.DB.prepare('SELECT id, pw_hash, pw_salt, pw_iter, email_verified_at, created_at, phone FROM users WHERE email = ?').bind(email).first();
       const ok = u ? safeEq(await pbkdf2(pw, u.pw_salt, u.pw_iter), u.pw_hash) : (await pbkdf2(pw, 'AAAAAAAAAAAAAAAAAAAAAA==', ITER), false);
-      if (!ok) return loginForm('Email or password is incorrect.', email, next, resetEnabled(env));
+      if (!ok) return loginForm('Email or password is incorrect.', email, next, resetEnabled(env), '', googleSignup);
       if (verifyRequired(env) && !isVerified(u)) return startSession(env, u.id, '/auth/check-email');
       if (!u.phone) return startSession(env, u.id, '/auth/phone');
       return startSession(env, u.id, next);
@@ -425,6 +426,7 @@ export default {
     if (p.startsWith('/auth/')) return new Response('Not found', { status: 404 });
 
     const user = await currentUser(req, env);
+    const canSkipPhone = useGoogle || Boolean(googleSignup && user?.google_subject && !appBillingEnabled(env) && !trialEnabled(env));
     if (p.startsWith('/api/subscription') && user) {
       if (verifyRequired(env) && !isVerified(user)) return Response.json({error:'Verify your email before subscribing.'},{status:403});
       if (!useGoogle && !user.phone) return Response.json({error:'Complete your phone details before subscribing.'},{status:403});
@@ -454,7 +456,7 @@ export default {
     if (p === '/link/ws') {
       if (!user) return new Response('Sign in required', { status: 401, headers: SEC });
       if (verifyRequired(env) && !isVerified(user)) return new Response(null, { status: 403, headers: SEC });
-      if (!useGoogle && !user.phone) return new Response(null, { status: 403, headers: SEC });
+      if (!canSkipPhone && !user.phone) return new Response(null, { status: 403, headers: SEC });
       if (req.headers.get('origin') !== url.origin) return new Response('Bad origin', { status: 403, headers: SEC });
       const room = url.searchParams.get('room') || '';
       let name;
@@ -475,7 +477,7 @@ export default {
     if (p === '/mp/ws') {
       if (!user) return new Response('Sign in required', { status: 401, headers: SEC });
       if (verifyRequired(env) && !isVerified(user)) return new Response(null, { status: 403, headers: SEC });
-      if (!useGoogle && !user.phone) return new Response(null, { status: 403, headers: SEC });
+      if (!canSkipPhone && !user.phone) return new Response(null, { status: 403, headers: SEC });
       if (req.headers.get('origin') !== url.origin) return new Response('Bad origin', { status: 403, headers: SEC });
       const room = url.searchParams.get('room') || '';
       if (!/^[A-HJ-NP-Z2-9]{6}$/.test(room)) return new Response('Bad room code', { status: 400, headers: SEC });
@@ -485,7 +487,7 @@ export default {
       headers.set('x-mp-uid', String(user.id)); headers.set('x-mp-name', String(user.full_name || user.email.split('@')[0]));
       return env.MP.get(env.MP.idFromName(`mp:${room}`)).fetch(new Request(req.url, { headers, method: 'GET' }));
     }
-    if (!useGoogle && user && !user.phone && !(verifyRequired(env) && !isVerified(user))) {
+    if (!canSkipPhone && user && !user.phone && !(verifyRequired(env) && !isVerified(user))) {
       if (req.method === 'GET' && (req.headers.get('accept') || '').includes('text/html')) return Response.redirect(`${url.origin}/auth/phone`, 302);
       return new Response(JSON.stringify({ error: 'phone_required', location: '/auth/phone' }), { status: 403, headers: { 'content-type': 'application/json', ...SEC } });
     }
