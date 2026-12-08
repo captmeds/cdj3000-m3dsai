@@ -26,4 +26,4 @@ Hardware manuals: [CDJ-3000](https://support.alphatheta.com/en-us/articles/44046
 
 Original application code is available under the [PolyForm Noncommercial License 1.0.0](LICENSE). Preserve the [required M3DS AI attribution notice](NOTICE) when redistributing it. [Third-party components](THIRD-PARTY-NOTICES.md) retain their own licences. A separate M3DS AI licence is required for commercial use of the original code. The one-time fee is USD $29.95. [Request licensing or support](https://m3dsai.com/contact/?goal=PRODJ3000).
 
-© 2026 M3DS AI. Support: meds@m3dsai.com
+© 2026 M3DS AI. Support: https://m3dsai.com/contact

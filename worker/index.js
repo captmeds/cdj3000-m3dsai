@@ -83,7 +83,7 @@ function loginForm(err = '', email = '', next = '/', resetOn = false, notice = '
   return page('Sign in', `<h1>Sign in</h1>${notice ? `<p role="status">${esc(notice)}</p>` : ''}${err ? `<div class="err">${esc(err)}</div>` : ''}<form method="post" action="/auth/login"><input type="hidden" name="next" value="${esc(next)}">
 <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="254" value="${esc(email)}">
 <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="200">
-<button type="submit">Sign in</button></form>${googleSignup ? `<div class="alt"><a href="/auth/google?next=${encodeURIComponent(next)}">Continue with Google</a><p>Google registration records your verified email in the M3DS AI CRM. It does not subscribe you to marketing.</p></div>` : ''}<div class="alt">${resetOn ? '<a href="/auth/forgot">Forgot password?</a>' : 'Forgot password? Contact <a href="mailto:meds@m3dsai.com">meds@m3dsai.com</a>'}</div><div class="alt">New here? <a href="/auth/register">Create an account</a></div>`, err ? 400 : 200);
+<button type="submit">Sign in</button></form>${googleSignup ? `<div class="alt"><a href="/auth/google?next=${encodeURIComponent(next)}">Continue with Google</a><p>Google registration records your verified email in the M3DS AI CRM. It does not subscribe you to marketing.</p></div>` : ''}<div class="alt">${resetOn ? '<a href="/auth/forgot">Forgot password?</a>' : 'Forgot password? Visit <a href="https://m3dsai.com/contact">m3dsai.com</a>'}</div><div class="alt">New here? <a href="/auth/register">Create an account</a></div>`, err ? 400 : 200);
 }
 function registerForm(err = '', v = {}, paid = false, trial = false) {
   return page('Create account', `<h1>Create your account</h1>${trial ? '<p><strong>Try the CDJ-3000 decks and mixer free for 3 days.</strong> No card required. Then subscribe for US$3 per month for full access, or keep using CDJs and mixer only in repeatable 30-minute signed-in free sessions. Recording and all other features are disabled on the free plan.</p>' : paid ? '<p><strong>$3 USD per month</strong> for new accounts. After creating your account, subscribe securely through Stripe to open the app. Renews monthly until canceled. Applicable tax is shown at checkout. Existing users keep free access.</p>' : '<p><strong>Free membership with full platform access.</strong> Create an account to use recording and every tool. No card required and no 30-minute session limit. Paid membership is paused while the platform is being completed.</p>'}${err ? `<div class="err">${esc(err)}</div>` : ''}<form method="post" action="/auth/register">
@@ -173,12 +173,12 @@ async function sendVerification(env, origin, user) {
   return sendMail(env, user.id, 'verify', {
     from: 'PRODJ3000 <noreply@m3dsai.com>', reply_to: 'meds@m3dsai.com', to: [user.email],
     subject: 'Verify your email for PRODJ3000',
-    text: `Hi ${user.full_name || ''},\n\nPlease confirm your email to start using PRODJ3000:\n${link}\n\nThis link works once and expires in 24 hours. If you didn't sign up, ignore this email.\n\nNeed help? Reply to this email or write to meds@m3dsai.com\n\n- PRODJ3000, prodj3000.m3dsai.com`,
-    html: `<p>Hi ${name},</p><p>Please confirm your email to start using PRODJ3000:</p><p><a href="${link}" style="background:#e8845a;color:#14121c;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold">Verify my email</a></p><p style="color:#666;font-size:13px">Or paste this link: ${link}<br>It works once and expires in 24 hours. If you didn't sign up, ignore this email.</p><p style="color:#666;font-size:13px">Need help? Reply to this email or write to meds@m3dsai.com</p>`,
+    text: `Hi ${user.full_name || ''},\n\nPlease confirm your email to start using PRODJ3000:\n${link}\n\nThis link works once and expires in 24 hours. If you didn't sign up, ignore this email.\n\nNeed help? Reply to this email or visit https://m3dsai.com/contact\n\n- PRODJ3000, prodj3000.m3dsai.com`,
+    html: `<p>Hi ${name},</p><p>Please confirm your email to start using PRODJ3000:</p><p><a href="${link}" style="background:#e8845a;color:#14121c;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold">Verify my email</a></p><p style="color:#666;font-size:13px">Or paste this link: ${link}<br>It works once and expires in 24 hours. If you didn't sign up, ignore this email.</p><p style="color:#666;font-size:13px">Need help? Reply to this email or visit <a href="https://m3dsai.com/contact">m3dsai.com</a></p>`,
   });
 }
-function checkEmailPage(email, note = '', status = 200) {
-  return page('Check your email', `<h1>Check your email</h1>${note ? `<div class="err" style="background:#1f2a1f;border-color:#3d6b3d;color:#cfe9cf">${esc(note)}</div>` : ''}<p>We sent a verification link to <b>${esc(email)}</b>. Open it to activate your account. The link expires in 24 hours.</p>
+function checkEmailPage(email, note = '', status = 200, showSupport = false) {
+  return page('Check your email', `<h1>Check your email</h1>${note ? `<div class="err" style="background:#1f2a1f;border-color:#3d6b3d;color:#cfe9cf">${esc(note)}${showSupport ? ' Contact <a href="https://m3dsai.com/contact">m3dsai.com</a> for help.' : ''}</div>` : ''}<p>We sent a verification link to <b>${esc(email)}</b>. Open it to activate your account. The link expires in 24 hours.</p>
 <form method="post" action="/auth/check-email"><button type="submit">Resend verification email</button></form><div class="alt">Wrong address? <a href="/auth/logout">Sign out</a> and register again.</div>`, status);
 }
 
@@ -207,8 +207,8 @@ async function sendReset(env, origin, user) {
   return sendMail(env, user.id, 'reset', {
     from: 'PRODJ3000 <noreply@m3dsai.com>', reply_to: 'meds@m3dsai.com', to: [user.email],
     subject: 'Reset your PRODJ3000 password',
-    text: `Hi ${user.full_name || ''},\n\nSomeone asked to reset the password for your PRODJ3000 account. To choose a new one, open:\n${link}\n\nThis link works once and expires in 30 minutes. If it wasn't you, ignore this email; your password stays the same.\n\nNeed help? Reply to this email or write to meds@m3dsai.com\n\n- PRODJ3000, prodj3000.m3dsai.com`,
-    html: `<p>Hi ${esc(user.full_name || '')},</p><p>Someone asked to reset the password for your PRODJ3000 account.</p><p><a href="${link}" style="background:#e8845a;color:#14121c;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold">Choose a new password</a></p><p style="color:#666;font-size:13px">Or paste this link: ${link}<br>It works once and expires in 30 minutes. If it wasn't you, ignore this email.</p><p style="color:#666;font-size:13px">Need help? Reply to this email or write to meds@m3dsai.com</p>`,
+    text: `Hi ${user.full_name || ''},\n\nSomeone asked to reset the password for your PRODJ3000 account. To choose a new one, open:\n${link}\n\nThis link works once and expires in 30 minutes. If it wasn't you, ignore this email; your password stays the same.\n\nNeed help? Reply to this email or visit https://m3dsai.com/contact\n\n- PRODJ3000, prodj3000.m3dsai.com`,
+    html: `<p>Hi ${esc(user.full_name || '')},</p><p>Someone asked to reset the password for your PRODJ3000 account.</p><p><a href="${link}" style="background:#e8845a;color:#14121c;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold">Choose a new password</a></p><p style="color:#666;font-size:13px">Or paste this link: ${link}<br>It works once and expires in 30 minutes. If it wasn't you, ignore this email.</p><p style="color:#666;font-size:13px">Need help? Reply to this email or visit <a href="https://m3dsai.com/contact">m3dsai.com</a></p>`,
   });
 }
 
@@ -267,7 +267,7 @@ export default {
       catch (error) { result = { failure: /^google_[a-z0-9_]+$/.test(error.message) ? error.message : 'google_account_store' }; }
       if (!result?.account) {
         const message = result?.needsLink
-          ? 'This address is already registered. Connect Google from an existing signed-in session or contact meds@m3dsai.com for help.'
+          ? 'This address is already registered. Connect Google from an existing signed-in session or contact <a href="https://m3dsai.com/contact">m3dsai.com</a> for help.'
           : `Google sign-in could not be completed. Please try again. Reference: ${result?.failure || 'google_account_match'}.`;
         return page('Google sign-in', `<h1>Sign-in needs another step</h1><p>${message}</p><p><a href="/auth/login">Back to sign in</a></p>`, 400, {
           'set-cookie': clearGoogleCookie, 'referrer-policy': 'no-referrer',
@@ -346,12 +346,12 @@ export default {
         if (!sameOrigin(req, url)) return new Response('Forbidden', { status: 403 });
         if (await limited(env, `resend:${me.id}`, 3, 3600) || await limited(env, `resendip:${ip}`, 10, 3600)) return checkEmailPage(me.email, 'Resend limit reached. Please wait an hour and check your spam folder.', 429);
         const ok = await sendVerification(env, url.origin, me);
-        return checkEmailPage(me.email, ok ? 'A new verification email is on its way.' : 'We could not send the email right now. Please try again later or contact meds@m3dsai.com.');
+        return checkEmailPage(me.email, ok ? 'A new verification email is on its way.' : 'We could not send the email right now. Please try again later.', 200, !ok);
       }
       return checkEmailPage(me.email);
     }
     if (p === '/auth/forgot') {
-      if (!resetEnabled(env)) return page('Reset password', '<h1>Forgot your password?</h1><p>Email <a href="mailto:meds@m3dsai.com">meds@m3dsai.com</a> from the address you registered with and we will help you get back in.</p><div class="alt"><a href="/auth/login">Back to sign in</a></div>');
+      if (!resetEnabled(env)) return page('Reset password', '<h1>Forgot your password?</h1><p>Contact <a href="https://m3dsai.com/contact">m3dsai.com</a> and use the email address you registered with so we can help you get back in.</p><div class="alt"><a href="/auth/login">Back to sign in</a></div>');
       if (req.method === 'GET') return forgotForm();
       if (req.method !== 'POST' || !sameOrigin(req, url)) return new Response('Forbidden', { status: 403 });
       const f = await req.formData();
