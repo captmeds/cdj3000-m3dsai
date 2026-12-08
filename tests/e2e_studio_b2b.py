@@ -14,7 +14,7 @@ config=STATE/'studio-local.json';config.write_text(json.dumps(cfg))
 pinned=Path('/Users/neo/.npm/_npx/0367877225b26254/node_modules/.bin/wrangler')
 exe=[os.environ['WRANGLER_BIN']] if os.environ.get('WRANGLER_BIN') else [str(pinned)] if pinned.exists() else [shutil.which('npx') or 'npx','--yes','wrangler@4.86.0']
 queries=[]
-for name in ['schema.sql','migrate-003.sql','migrate-004.sql','migrate-005.sql','migrate-006.sql','migrate-007.sql','migrate-008.sql','migrate-009.sql','migrate-010.sql']:queries.append((ROOT/name).read_text())
+for name in ['schema.sql','migrate-003.sql','migrate-004.sql','migrate-005.sql','migrate-006.sql','migrate-007.sql','migrate-008.sql','migrate-009.sql','migrate-010.sql','migrate-011.sql']:queries.append((ROOT/name).read_text())
 users=[]
 for uid in ['studio-host','studio-guest']:
  token=secrets.token_hex(32);digest=hashlib.sha256(token.encode()).hexdigest();users.append((uid,token));queries.append(f"INSERT INTO users(id,email,full_name,phone,pw_hash,pw_salt,pw_iter,email_verified_at) VALUES('{uid}','{uid}@example.invalid','{uid}','+62800000000','fixture','fixture',100000,CURRENT_TIMESTAMP); INSERT INTO sessions(id_hash,user_id,expires_at) VALUES('{digest}','{uid}',{int(time.time())+7200}); INSERT INTO app_free_accounts(user_id) VALUES('{uid}');")

@@ -26,12 +26,25 @@ test('Google callback checks state and creates one verified, CRM-pending account
   const callback = new URL('https://prodj3000.m3dsai.com/auth/google/callback?code=fixture&state=invalid');
   const request = () => new Request(callback, { headers: { cookie } });
   let profile = { sub: 'google-subject', email: 'dj@example.com', email_verified: true, name: 'Test DJ' };
-  const fetchMock = t.mock.method(globalThis, 'fetch', async url => url.endsWith('/token')
-    ? Response.json({ access_token: 'fixture' })
-    : Response.json(profile));
+  let redirectedEndpoint;
+  const fetchMock = t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(options.redirect, 'manual');
+    if (url === redirectedEndpoint) return Response.redirect('https://example.invalid/');
+    return url.endsWith('/token') ? Response.json({ access_token: 'fixture' }) : Response.json(profile);
+  });
   await assert.rejects(finishGoogle(request(), callback, env, null, true), /google_state_mismatch/);
   assert.equal(fetchMock.mock.callCount(), 0);
   callback.searchParams.set('state', authorization.searchParams.get('state'));
+
+  redirectedEndpoint = 'https://oauth2.googleapis.com/token';
+  await assert.rejects(finishGoogle(request(), callback, env, null, true), /google_token_rejected/);
+  assert.equal(fetchMock.mock.callCount(), 1);
+  redirectedEndpoint = 'https://openidconnect.googleapis.com/v1/userinfo';
+  await assert.rejects(finishGoogle(request(), callback, env, null, true), /google_userinfo_rejected/);
+  assert.equal(fetchMock.mock.callCount(), 3);
+  assert.equal(db.prepare('SELECT count(*) AS count FROM users').get().count, 0);
+  redirectedEndpoint = undefined;
+
   const first = await finishGoogle(request(), callback, env, null, true);
   const second = await finishGoogle(request(), callback, env, null, true);
   assert.equal(first.next, '/auth/account');

@@ -9,7 +9,7 @@ ROOT=Path(__file__).resolve().parent.parent
 STATE=Path(tempfile.mkdtemp(prefix='trial-sessions-',dir=TEST_WORKSPACE))
 BASE='https://localhost:8837';TLS=ssl._create_unverified_context()
 def sql(query):return d1_sql(query,persist_to=STATE)
-setup='\n'.join((ROOT/f).read_text() for f in ['schema.sql','migrate-003.sql','migrate-004.sql','migrate-005.sql','migrate-006.sql','migrate-007.sql','migrate-008.sql','migrate-009.sql','migrate-010.sql'])
+setup='\n'.join((ROOT/f).read_text() for f in ['schema.sql','migrate-003.sql','migrate-004.sql','migrate-005.sql','migrate-006.sql','migrate-007.sql','migrate-008.sql','migrate-009.sql','migrate-010.sql','migrate-011.sql'])
 users={};at=int(time.time())
 for uid in ['legacy','trial','free','paid','expired','short_chromium','short_webkit']:
  token=secrets.token_hex(32);digest=hashlib.sha256(token.encode()).hexdigest();users[uid]=(token,digest)

@@ -21,7 +21,8 @@ def user(uid):
     sql(f"INSERT INTO users(id,email,full_name,phone,pw_hash,pw_salt,pw_iter,email_verified_at) VALUES('{uid}','{uid}@example.invalid','Local Subscription Fixture','+628123456789','fixture','fixture',100000,CURRENT_TIMESTAMP); INSERT INTO sessions(id_hash,user_id,expires_at) VALUES('{digest}','{uid}',{int(time.time())+3600});")
     users.append((uid, token))
 user('old_fixture')
-sql('\n'.join(line for line in (ROOT/'migrate-009.sql').read_text().splitlines() if not line.lstrip().startswith('--')))
+for name in ['migrate-009.sql', 'migrate-010.sql', 'migrate-011.sql']:
+    sql('\n'.join(line for line in (ROOT/name).read_text().splitlines() if not line.lstrip().startswith('--')))
 sql("INSERT INTO app_subscriptions(user_id,stripe_customer) VALUES('old_fixture','cus_local_legacy');")
 user('new_fixture')
 user('paid_fixture')
