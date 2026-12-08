@@ -29,7 +29,15 @@ function slideSwitch({ title, positions, get, set, className = '' }) {
   const step = () => { const i = positions.indexOf(get()); set(positions[(i + 1) % positions.length]); invalidate(); };
   body.addEventListener('click', step);
   midiHandle(body, { kind: 'button', label: title, press: step, release: () => {} });
-  return { root, render() { const i = positions.indexOf(get()); body.dataset.pos = String(i); knob.style.top = `${(i / Math.max(1, positions.length - 1)) * 100}%`; [...legend.children].forEach((n, k) => n.classList.toggle('sel', k === i)); } };
+  return { root, render() {
+    const position = get();
+    const index = positions.indexOf(position);
+    const name = `${title}: ${position}`;
+    if (body.getAttribute('aria-label') !== name) body.setAttribute('aria-label', name);
+    body.dataset.pos = String(index);
+    knob.style.top = `${(index / Math.max(1, positions.length - 1)) * 100}%`;
+    [...legend.children].forEach((node, key) => node.classList.toggle('sel', key === index));
+  } };
 }
 
 /** OFF / ON (momentary, pulled) / ON-LOCK (pushed) lever (p17 item 18, p18 item 38). */

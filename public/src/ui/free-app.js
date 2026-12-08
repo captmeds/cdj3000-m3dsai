@@ -39,7 +39,7 @@ async function start(){
  // Block advanced mixer actions, including MIDI/link and microphone capture.
  mixerPanel.micButton.root.disabled=true; // The restored face labels this physical key ON.
  for(const b of mixerPanel.root.querySelectorAll('button'))if(['MIDI','MIDI START','MIDI STOP','LINK','EFX MIDI / FADER','MY SETTINGS FILE','MIC ON','UTILITY'].includes(b.textContent.trim()))b.disabled=true;
- await engine.init();if(engine.ctx.state==='running')await engine.ctx.suspend();window.__cdj=app;document.body.dataset.access='free';app.navigation=attachWorkspaceNavigation(app);attachSheetFocus();app.mobile.show('booth');
+ await engine.init();if(engine.ctx.state==='running')await engine.ctx.suspend();window.__cdj=app;document.body.dataset.access='free';app.navigation=attachWorkspaceNavigation(app,()=>panels.get(focus)?.fileInput.click());attachSheetFocus();app.mobile.show('booth');
  let last=null;function frame(){const time=engine.ctx.currentTime,dt=engine.ctx.state==='running'&&last!==null?Math.max(0,time-last):0;last=engine.ctx.state==='running'?time:null;rig.advance(dt);engine.update(dt,time);for(const p of panels.values())p.render();mixerPanel.render();requestAnimationFrame(frame);}requestAnimationFrame(frame);
  window.addEventListener('keydown',e=>{if(e.target.closest?.('input,select,textarea,button,a[href],summary,[role=button],[role=slider],[contenteditable],dialog,[role=dialog]'))return;if(e.code==='Space'){e.preventDefault();powerOn().then(()=>rig.deck(focus).togglePlay());}});
 }

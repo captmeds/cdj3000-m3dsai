@@ -3,7 +3,9 @@ from navigation_support import open_navigation
 from browser_support import CHROME,APP_URL
 from playwright.sync_api import sync_playwright
 import os
+from pathlib import Path
 SIZES=[(390,844),(430,932),(844,390),(820,1180),(1180,820),(1440,900),(1512,982)]
+FIXTURES=Path(__file__).parent/'fixtures'
 fails=[]
 with sync_playwright() as p:
  for name in os.environ.get('BROWSERS','chromium webkit').split():
@@ -26,5 +28,26 @@ with sync_playwright() as p:
    print(('PASS' if ok else 'FAIL'),name,w,h,r,errors[:2],flush=True)
    if not ok:fails.append((name,w,h));g.screenshot(path=f'/tmp/tracks-{name}-{w}.png')
    c.close()
+  g=b.new_page(viewport={'width':1440,'height':900});errors=[];g.on('pageerror',lambda e:errors.append(str(e)))
+  g.goto(APP_URL);g.wait_for_function('window.__cdj?.navigation')
+  open_navigation(g,'#rbx-toggle').click()
+  g.locator('#rbx-xml-input').set_input_files(str(FIXTURES/'sample-rekordbox.xml'))
+  g.wait_for_function('__cdj.rig.deckA.media.entries.length===3')
+  g.locator('#rbx-close').click()
+  sheet=g.locator('#tracks-sheet')
+  open_navigation(g,'#tracks-toggle').click()
+  sheet.locator('li').filter(has_text='Deep & Low').locator('[data-load=A]').click()
+  g.wait_for_function('document.querySelector(".tracks-status").textContent.includes("Reconnect the music folder")')
+  assert sheet.is_visible() and not g.evaluate('__cdj.rig.deckA.loaded'),(name,'missing audio was reported as loaded')
+  sheet.locator('.tracks-close').click()
+  g.locator('.deck[data-midi-scope=deckA] input[type=file]').set_input_files(str(FIXTURES/'s3/audio/a.mp3'))
+  g.wait_for_function('__cdj.rig.deckA.loaded')
+  open_navigation(g,'#tracks-toggle').click()
+  sheet.locator('li').last.locator('[data-load=B]').click()
+  sheet.wait_for(state='hidden')
+  assert g.evaluate('__cdj.rig.deckB.loaded && __cdj.rig.deckB.track.name===__cdj.rig.deckA.track.name'),(name,'connected track did not load')
+  assert not errors,errors
+  print('PASS',name,'Tracks reconnect feedback and connected file loading',flush=True)
+  g.close()
   b.close()
 print('FAILS',len(fails));assert not fails

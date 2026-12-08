@@ -9,7 +9,7 @@ const redirectUri = url => `${url.origin}/auth/google/callback`;
 export const googleAvailable = env => Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
 export const clearGoogleCookie = `${COOKIE}=; ${cookieSettings}; Max-Age=0`;
 
-export async function startGoogle(url, env, headers) {
+export async function startGoogle(url, env, headers, marketingOptIn = false) {
   const state = random();
   const verifier = random();
   const challenge = btoa(String.fromCharCode(...new Uint8Array(
@@ -21,7 +21,7 @@ export async function startGoogle(url, env, headers) {
     response_type: 'code', scope: 'openid email profile', state,
     code_challenge: challenge, code_challenge_method: 'S256',
   });
-  const payload = encodeURIComponent(JSON.stringify({ state, verifier, next: nextParam(url.searchParams.get('next')) }));
+  const payload = encodeURIComponent(JSON.stringify({ state, verifier, marketingOptIn, next: nextParam(url.searchParams.get('next')) }));
   return new Response(null, { status: 302, headers: {
     ...headers, location: google.href, 'set-cookie': `${COOKIE}=${payload}; ${cookieSettings}; Max-Age=600`,
     'referrer-policy': 'no-referrer',
@@ -29,34 +29,39 @@ export async function startGoogle(url, env, headers) {
 }
 
 export async function finishGoogle(req, url, env, existingSession, allowSignup) {
-  const raw = (req.headers.get('cookie') || '').split('; ').find(value => value.startsWith(`${COOKIE}=`));
+  const raw = (req.headers.get('cookie') || '').split(';').map(value => value.trim()).find(value => value.startsWith(`${COOKIE}=`));
   const code = url.searchParams.get('code');
-  if (!raw || !code) return null;
+  if (!raw || !code) throw new Error('google_attempt_missing');
   let attempt;
   try { attempt = JSON.parse(decodeURIComponent(raw.slice(COOKIE.length + 1))); }
-  catch { return null; }
+  catch { throw new Error('google_attempt_invalid'); }
   if (!/^[a-f0-9]{64}$/.test(attempt?.state) || attempt.state !== url.searchParams.get('state') ||
-      !/^[a-f0-9]{64}$/.test(attempt.verifier)) return null;
+      !/^[a-f0-9]{64}$/.test(attempt.verifier)) throw new Error('google_state_mismatch');
 
+  // Use manual redirects so OAuth credentials stay on the original Google endpoint.
   const token = await fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST', redirect: 'error',
+    method: 'POST', redirect: 'manual',
     body: new URLSearchParams({
       code, client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET,
       redirect_uri: redirectUri(url), grant_type: 'authorization_code', code_verifier: attempt.verifier,
     }),
     signal: AbortSignal.timeout(10000),
   });
-  if (!token.ok) return null;
+  if (!token.ok) {
+    const { error } = await token.json().catch(() => ({}));
+    const reason = ['invalid_client', 'invalid_grant', 'redirect_uri_mismatch'].includes(error) ? error : 'rejected';
+    throw new Error(`google_token_${reason}`);
+  }
   const { access_token: accessToken } = await token.json();
-  if (typeof accessToken !== 'string' || !accessToken) return null;
+  if (typeof accessToken !== 'string' || !accessToken) throw new Error('google_token_missing');
   const response = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
-    redirect: 'error', headers: { authorization: `Bearer ${accessToken}` }, signal: AbortSignal.timeout(10000),
+    redirect: 'manual', headers: { authorization: `Bearer ${accessToken}` }, signal: AbortSignal.timeout(10000),
   });
-  if (!response.ok) return null;
+  if (!response.ok) throw new Error('google_userinfo_rejected');
   const profile = await response.json();
   const email = typeof profile.email === 'string' ? profile.email.trim().toLowerCase() : '';
   if (typeof profile.sub !== 'string' || !profile.sub || profile.sub.length > 255 ||
-      profile.email_verified !== true || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
+      profile.email_verified !== true || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('google_profile_unverified');
 
   if (!allowSignup && (!existingSession || existingSession.email !== email)) return { needsLink: true };
 
@@ -77,8 +82,9 @@ export async function finishGoogle(req, url, env, existingSession, allowSignup) 
       ]);
     } else {
       const name = (typeof profile.name === 'string' ? profile.name.trim().slice(0, 120) : '') || email.split('@')[0].slice(0, 120);
-      await db.prepare("INSERT OR IGNORE INTO users (id,email,full_name,pw_hash,pw_salt,pw_iter,email_verified_at,google_subject,marketing_opt_in,crm_sync_pending) VALUES (?,?,?,'','',100000,CURRENT_TIMESTAMP,?,0,1)")
-        .bind(`usr_${crypto.randomUUID()}`, email, name, profile.sub).run();
+      await db.prepare("INSERT OR IGNORE INTO users (id,email,full_name,pw_hash,pw_salt,pw_iter,email_verified_at,google_subject,marketing_opt_in,opt_in_at,crm_sync_pending) VALUES (?,?,?,'','',100000,CURRENT_TIMESTAMP,?,?,?,1)")
+        .bind(`usr_${crypto.randomUUID()}`, email, name, profile.sub, attempt.marketingOptIn === true ? 1 : 0,
+          attempt.marketingOptIn === true ? new Date().toISOString() : null).run();
     }
     account = await bySubject();
   }

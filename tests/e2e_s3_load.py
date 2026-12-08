@@ -25,6 +25,14 @@ with sync_playwright() as pw:
   for name in os.environ.get('BROWSERS', 'chromium webkit').split():
     b = pw.chromium.launch(executable_path=CHROME, args=['--autoplay-policy=no-user-gesture-required']) if name == 'chromium' else pw.webkit.launch()
     pg = b.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.route('**/__fx/*', serve)
+    if sys.platform == 'darwin' and name == 'webkit':
+      # The Darwin FLAC fallback golden was recorded with a 96 kHz output device.
+      pg.add_init_script('''(() => {
+        const NativeAudioContext = window.AudioContext;
+        window.AudioContext = class extends NativeAudioContext {
+          constructor(options) { super({ sampleRate: 96000, ...options }); }
+        };
+      })()''')
     pg.goto(URL); pg.wait_for_function('window.__cdj && window.__cdj.rig', timeout=30000); pg.mouse.click(5, 500); pg.evaluate('window.__cdj.powerOn && window.__cdj.powerOn()'); pg.wait_for_timeout(2500)
     for n in (names if name == 'chromium' else names[1:3]): got[f'{name}/{n}'] = pg.evaluate(JS, n)
     got[name + '/errors'] = errs[:3]; b.close()

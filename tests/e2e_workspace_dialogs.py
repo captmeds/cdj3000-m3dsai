@@ -2,12 +2,26 @@
 from browser_support import CHROME, APP_URL
 from navigation_support import open_navigation
 from playwright.sync_api import sync_playwright
+from pathlib import Path
+
+MUSIC_FIXTURE = Path(__file__).parent / 'fixtures' / 'music-tone.mp3'
 with sync_playwright() as p:
  for name in ['chromium','webkit']:
   browser=p.chromium.launch(executable_path=CHROME) if name=='chromium' else p.webkit.launch()
   for w,h in [(390,844),(1440,900)]:
    g=browser.new_page(viewport={'width':w,'height':h});errors=[];g.on('pageerror',lambda e:errors.append(str(e)))
    g.goto(APP_URL);g.wait_for_function('window.__cdj?.audioPanel && window.__cdj?.samplerRack');g.wait_for_timeout(300)
+   open_navigation(g,'[data-view=B]').click()
+   with g.expect_file_chooser() as chooser:
+    g.get_by_role('button',name='Load music',exact=True).click()
+   chooser.value.set_files(MUSIC_FIXTURE)
+   g.wait_for_function("__cdj.rig.deck('B').loaded && !__cdj.rig.deck('A').loaded")
+   tracks=open_navigation(g,'#tracks-toggle')
+   tracks.focus();g.keyboard.press('Enter')
+   assert g.locator('.tracks-close').evaluate('(button)=>button===document.activeElement')
+   g.keyboard.press('Escape')
+   assert g.locator('#tracks-sheet').is_hidden()
+   assert g.evaluate('document.activeElement.id==="nav-music-toggle"')
    def audio():
     open_navigation(g,g.locator('#audio-toggle')).click();d=g.get_by_role('dialog',name='Audio settings',exact=True);d.wait_for();return d
    def focus_inside(d):

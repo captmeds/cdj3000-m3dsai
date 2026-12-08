@@ -1,4 +1,6 @@
 // Copyright (c) 2026 M3DS AI. All rights reserved. See LICENSE.
+import {restoreDialogFocus} from './dialog-focus.js';
+
 /**
  * Phones. Upright, the screen shows one unit at a time (Deck 1 | Mixer | FX | RMX | Deck 2),
  * picked from a segmented bar at the bottom or with a horizontal swipe over the
@@ -58,6 +60,7 @@ export function attachMobile({ rig, deckPanels, fit, viewPart, setFocus, order =
   // The TRACKS sheet.
   const toggle = document.getElementById('tracks-toggle');
   const sheet = document.getElementById('tracks-sheet');
+  const closeButton = sheet.querySelector('.tracks-close');
   const list = sheet.querySelector('.tracks-list');
   const label = (e) => `${e.name || e.title || 'Untitled'}${e.artist ? ' — ' + e.artist : ''}`;
   const twin = (deck, entry) => deck.media.entries.find((e) => (entry.rb && e.rb === entry.rb) || (label(e) === label(entry))) || null;
@@ -65,10 +68,18 @@ export function attachMobile({ rig, deckPanels, fit, viewPart, setFocus, order =
     const deck = rig.deck(id);
     const panel = deckPanels.get(id);
     const target = twin(deck, entry);
-    if (!target || !panel) return false;
-    if (!deck.loadFromMedia(deck.media.indexOf(target.id))) {
-      if (panel.loadRefused(target)) { status(`DECK ${id === 'A' ? 1 : 2}: LOAD LOCK while playing`); return false; }
-      await panel.loadEntry(target);
+    if (!target || !panel) {
+      status('This track is unavailable on the selected deck.');
+      return false;
+    }
+    try {
+      if (!await panel.loadEntry(target)) {
+        status(panel.message || 'Could not load this track.');
+        return false;
+      }
+    } catch (error) {
+      status(error.message || 'Could not load this track.');
+      return false;
     }
     status(`Loaded to Deck ${id === 'A' ? 1 : 2}: ${label(target)}`);
     close();
@@ -99,10 +110,26 @@ export function attachMobile({ rig, deckPanels, fit, viewPart, setFocus, order =
       list.append(row);
     }
   }
-  function open() { render(); sheet.hidden = false; toggle.setAttribute('aria-expanded', 'true'); }
-  function close() { sheet.hidden = true; toggle.setAttribute('aria-expanded', 'false'); }
+  function open() {
+    render();
+    status('');
+    sheet.hidden = false;
+    toggle.setAttribute('aria-expanded', 'true');
+    closeButton.focus();
+  }
+  function close() {
+    sheet.hidden = true;
+    toggle.setAttribute('aria-expanded', 'false');
+    restoreDialogFocus(toggle);
+  }
   toggle.addEventListener('click', () => (sheet.hidden ? open() : close()));
-  sheet.querySelector('.tracks-close').addEventListener('click', close);
+  closeButton.addEventListener('click', close);
+  sheet.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    event.stopPropagation();
+    close();
+  });
 
   apply();
   return { show, open, close, loadTo, get current() { return current; } };

@@ -14,7 +14,17 @@ import { normalizePhone, phoneFields } from './phone.js';
 import { mintBoot, hostOk, CSP, corsHeaders, getCloudBlob, putCloudBlob, featureFlags, parseRekordboxXmlMeta } from './protect.js';
 // Per-isolate memo of a day whose relay budget is spent: refuse without touching a Durable Object.
 let linkLimitDay = null;
-const PUBLIC = new Set(['/brand/wallpaper/tile-m3dsai.svg', '/brand/m3dsai-dj-logo-160.webp', '/brand/m3dsai-dj-logo-320.webp', '/brand/m3dsai-dj-logo-160.png', '/brand/m3dsai-dj-logo-320.png', '/brand/m3dsai-logo-160.webp', '/brand/m3dsai-logo-320.webp', '/brand/m3dsai-logo-160.png', '/brand/m3dsai-logo-320.png', '/icon-512.png', '/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png', '/robots.txt', '/LICENSE', '/LICENSE.txt', '/THIRD-PARTY-NOTICES.md', '/NOTICE', '/og-image.png']);
+const PUBLIC = new Set(['/brand/wallpaper/tile-m3dsai.svg', '/brand/m3dsai-dj-logo-160.webp', '/brand/m3dsai-dj-logo-320.webp', '/brand/m3dsai-dj-logo-160.png', '/brand/m3dsai-dj-logo-320.png', '/brand/m3dsai-logo-160.webp', '/brand/m3dsai-logo-320.webp', '/brand/m3dsai-logo-160.png', '/brand/m3dsai-logo-320.png', '/icon-512.png', '/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png', '/robots.txt', '/og-image.png']);
+const PUBLIC_LEGAL = new Set([
+  '/LICENSE',
+  '/LICENSE.txt',
+  '/NOTICE',
+  '/THIRD-PARTY-NOTICES.md',
+  '/vendor/audiobox/LICENSE',
+  '/vendor/flac-decoder-0.2.11/LICENSES.txt',
+  '/vendor/mediabunny-1.56.2/LICENSE',
+  '/vendor/mpg123-decoder-1.0.3/LICENSES.txt',
+]);
 const COOKIE = '__Host-m3sess';
 const SESSION_TTL = 60 * 60 * 24 * 14;
 const ITER = 100000;
@@ -38,17 +48,33 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const SEC = { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'x-frame-options': 'DENY', 'referrer-policy': 'same-origin', 'content-security-policy': CSP, 'permissions-policy': 'camera=(), geolocation=(), payment=()' };
 
 function page(title, body, status = 200, extra = {}) {
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · PRODJ3000</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#14121c"><meta name="robots" content="noindex">
-<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;isolation:isolate;background:#0b0b0d;color:#eaf2ff;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;padding:24px}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url(/brand/wallpaper/tile-m3dsai.svg) 0 0 / 360px 280px repeat;opacity:.34}
-.logo{display:block;text-align:center;margin:0 auto 18px}.logo img{display:inline-block;max-width:100%;height:auto;filter:drop-shadow(0 6px 18px rgba(0,0,0,.5))}.card{width:100%;max-width:400px;background:#1c1926;border:1px solid #2e2939;border-radius:14px;padding:28px}
-.brand{display:flex;justify-content:center;align-items:center;gap:10px;font-weight:700;font-size:20px;margin-bottom:6px}.brand b{color:#e8845a}
-h1{font-size:18px;margin:14px 0 16px}label{display:block;font-size:13px;color:#b9b3c7;margin:12px 0 4px}
-input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid #3a3448;background:#14121c;color:#fff;font-size:15px}input:focus{outline:2px solid #e8845a;border-color:transparent}
-button{margin-top:18px;width:100%;padding:11px;border:0;border-radius:8px;background:#e8845a;color:#14121c;font-weight:700;font-size:15px;cursor:pointer}button:hover{background:#c96442}
-.err{background:#3b1d22;border:1px solid #7a2e3a;color:#ffb4bf;padding:9px 12px;border-radius:8px;font-size:14px;margin-bottom:6px}
-.alt{margin-top:16px;font-size:14px;color:#b9b3c7}a{color:#e8845a}.foot{margin-top:22px;padding-top:14px;border-top:1px solid #2e2939;font-size:12px;color:#8f889e}</style></head>
-<body><main class="card"><picture class="logo"><source type="image/webp" srcset="/brand/m3dsai-dj-logo-160.webp 1x, /brand/m3dsai-dj-logo-320.webp 2x"><img src="/brand/m3dsai-dj-logo-160.png" srcset="/brand/m3dsai-dj-logo-160.png 1x, /brand/m3dsai-dj-logo-320.png 2x" width="204" height="160" alt="PRODJ3000"></picture><div class="brand"><img src="/favicon.svg" width="32" height="32" alt=""></div>${body}
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} · PRODJ3000</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#f7f8fa"><meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#f7f8fa;color:#0f1b2e;font:16px/1.55 system-ui,-apple-system,sans-serif}
+.site-head{background:#fff;border-bottom:1px solid #e2e5e9;padding:15px clamp(20px,5vw,72px);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.site-head a{font-size:25px;font-weight:750;letter-spacing:-.065em;color:#0f1b2e;text-decoration:none}
+.site-head a span{color:#b92e2b}
+.site-head p{margin:0;color:#4c535d;font-size:14px;font-weight:650}
+.card{width:min(100% - 32px,560px);margin:clamp(24px,7vw,90px) auto;padding:clamp(22px,5vw,48px);background:#fff;border:1px solid #e2e5e9;border-radius:16px;box-shadow:0 18px 48px -34px #0f1b2e50}
+.product-label{margin:0 0 10px;color:#9f2422;font-size:13px;font-weight:750;letter-spacing:.08em;text-transform:uppercase}
+h1{font-size:clamp(28px,6vw,45px);line-height:1.08;letter-spacing:-.055em;margin:0 0 16px}
+p{color:#4c535d}
+label{display:block;font-size:14px;color:#334155;margin:14px 0 6px}
+input:not([type=checkbox]):not([type=hidden]),select{max-width:100%;padding:10px 12px;border:1px solid #8993a1;border-radius:7px;background:#fff;color:#0f1b2e;font:inherit}
+input:not([type=checkbox]):not([type=hidden]){width:100%}
+.optin{display:flex;align-items:flex-start;gap:10px;border:1px solid #e2e5e9;background:#f7f8fa;padding:10px 12px;border-radius:7px;color:#334155}
+.optin input{accent-color:#b92e2b;flex:none;width:17px;height:17px;margin:3px 0 0}
+button{margin-top:14px;width:100%;min-height:46px;padding:10px 15px;border:0;border-radius:7px;background:#b92e2b;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+button:hover{background:#9f2422}
+a{color:#9f2422;text-underline-offset:3px}
+:focus-visible{outline:3px solid #b92e2b;outline-offset:3px}
+.err,.ok{background:#fff1f0!important;border:1px solid #edc8c2!important;color:#862322!important;padding:9px 12px;border-radius:7px;font-size:14px}
+.ok{background:#e8f5ef!important;border-color:#aedac4!important;color:#155e40!important}
+.alt{margin-top:14px;font-size:14px;color:#4c535d}
+.foot{margin-top:18px;padding-top:12px;border-top:1px solid #e2e5e9;font-size:12px;color:#4c535d}
+</style></head>
+<body><header class="site-head"><a href="https://www.m3dsai.com/" aria-label="M3DS AI home">m3DS<span>ai</span></a><p>DJ workspace</p></header><main class="card"><p class="product-label">PRODJ3000</p>${body}
 <div class="foot m3-ownership">© 2026 M3DS AI (<a href="https://www.m3dsai.com/">www.m3dsai.com</a>). Source available for noncommercial use.<br><a href="/LICENSE">Licence</a> · <a href="/NOTICE">Attribution</a> · <a href="https://github.com/captmeds/cdj3000-m3dsai">GitHub source</a> · <a href="/THIRD-PARTY-NOTICES.md">Third-party licences</a></div><div class="foot">One-time commercial licence: USD $29.95. <a href="https://m3dsai.com/contact/?goal=PRODJ3000">Contact us for licensing or support</a></div><div class="foot m3-disclaimer" style="font-size:10px;opacity:.8;margin-top:4px">CDJ, DJM and rekordbox are trademarks of AlphaTheta Corporation (Pioneer DJ). PRODJ3000 is an independent M3DS AI product and is not affiliated with, endorsed or sponsored by them.<br><a href="https://m3dsai.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="https://m3dsai.com/terms-of-service" target="_blank" rel="noopener">Terms</a></div></main></body></html>`;
   return new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8', ...SEC, ...extra } });
 }
@@ -57,7 +83,7 @@ function loginForm(err = '', email = '', next = '/', resetOn = false, notice = '
   return page('Sign in', `<h1>Sign in</h1>${notice ? `<p role="status">${esc(notice)}</p>` : ''}${err ? `<div class="err">${esc(err)}</div>` : ''}<form method="post" action="/auth/login"><input type="hidden" name="next" value="${esc(next)}">
 <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required maxlength="254" value="${esc(email)}">
 <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="200">
-<button type="submit">Sign in</button></form>${googleSignup ? `<div class="alt"><a href="/auth/google?next=${encodeURIComponent(next)}">Continue with Google</a><p>Google registration records your verified email in the M3DS AI CRM. It does not subscribe you to marketing.</p></div>` : ''}<div class="alt">${resetOn ? '<a href="/auth/forgot">Forgot password?</a>' : 'Forgot password? Contact <a href="mailto:meds@m3dsai.com">meds@m3dsai.com</a>'}</div><div class="alt">New here? <a href="/auth/register">Create an account</a></div>`, err ? 400 : 200);
+<button type="submit">Sign in</button></form>${googleSignup ? `<div class="alt"><a href="/auth/google?next=${encodeURIComponent(next)}">Continue with Google</a><p>Google registration records your verified email in the M3DS AI CRM. It does not subscribe you to marketing.</p></div>` : ''}<div class="alt">${resetOn ? '<a href="/auth/forgot">Forgot password?</a>' : 'Forgot password? Visit <a href="https://m3dsai.com/contact">m3dsai.com</a>'}</div><div class="alt">New here? <a href="/auth/register">Create an account</a></div>`, err ? 400 : 200);
 }
 function registerForm(err = '', v = {}, paid = false, trial = false) {
   return page('Create account', `<h1>Create your account</h1>${trial ? '<p><strong>Try the CDJ-3000 decks and mixer free for 3 days.</strong> No card required. Then subscribe for US$3 per month for full access, or keep using CDJs and mixer only in repeatable 30-minute signed-in free sessions. Recording and all other features are disabled on the free plan.</p>' : paid ? '<p><strong>$3 USD per month</strong> for new accounts. After creating your account, subscribe securely through Stripe to open the app. Renews monthly until canceled. Applicable tax is shown at checkout. Existing users keep free access.</p>' : '<p><strong>Free membership with full platform access.</strong> Create an account to use recording and every tool. No card required and no 30-minute session limit. Paid membership is paused while the platform is being completed.</p>'}${err ? `<div class="err">${esc(err)}</div>` : ''}<form method="post" action="/auth/register">
@@ -147,12 +173,12 @@ async function sendVerification(env, origin, user) {
   return sendMail(env, user.id, 'verify', {
     from: 'PRODJ3000 <noreply@m3dsai.com>', reply_to: 'meds@m3dsai.com', to: [user.email],
     subject: 'Verify your email for PRODJ3000',
-    text: `Hi ${user.full_name || ''},\n\nPlease confirm your email to start using PRODJ3000:\n${link}\n\nThis link works once and expires in 24 hours. If you didn't sign up, ignore this email.\n\nNeed help? Reply to this email or write to meds@m3dsai.com\n\n- PRODJ3000, prodj3000.m3dsai.com`,
-    html: `<p>Hi ${name},</p><p>Please confirm your email to start using PRODJ3000:</p><p><a href="${link}" style="background:#e8845a;color:#14121c;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold">Verify my email</a></p><p style="color:#666;font-size:13px">Or paste this link: ${link}<br>It works once and expires in 24 hours. If you didn't sign up, ignore this email.</p><p style="color:#666;font-size:13px">Need help? Reply to this email or write to meds@m3dsai.com</p>`,
+    text: `Hi ${user.full_name || ''},\n\nPlease confirm your email to start using PRODJ3000:\n${link}\n\nThis link works once and expires in 24 hours. If you didn't sign up, ignore this email.\n\nNeed help? Reply to this email or visit https://m3dsai.com/contact\n\n- PRODJ3000, prodj3000.m3dsai.com`,
+    html: `<p>Hi ${name},</p><p>Please confirm your email to start using PRODJ3000:</p><p><a href="${link}" style="background:#e8845a;color:#14121c;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold">Verify my email</a></p><p style="color:#666;font-size:13px">Or paste this link: ${link}<br>It works once and expires in 24 hours. If you didn't sign up, ignore this email.</p><p style="color:#666;font-size:13px">Need help? Reply to this email or visit <a href="https://m3dsai.com/contact">m3dsai.com</a></p>`,
   });
 }
-function checkEmailPage(email, note = '', status = 200) {
-  return page('Check your email', `<h1>Check your email</h1>${note ? `<div class="err" style="background:#1f2a1f;border-color:#3d6b3d;color:#cfe9cf">${esc(note)}</div>` : ''}<p>We sent a verification link to <b>${esc(email)}</b>. Open it to activate your account. The link expires in 24 hours.</p>
+function checkEmailPage(email, note = '', status = 200, showSupport = false) {
+  return page('Check your email', `<h1>Check your email</h1>${note ? `<div class="err" style="background:#1f2a1f;border-color:#3d6b3d;color:#cfe9cf">${esc(note)}${showSupport ? ' Contact <a href="https://m3dsai.com/contact">m3dsai.com</a> for help.' : ''}</div>` : ''}<p>We sent a verification link to <b>${esc(email)}</b>. Open it to activate your account. The link expires in 24 hours.</p>
 <form method="post" action="/auth/check-email"><button type="submit">Resend verification email</button></form><div class="alt">Wrong address? <a href="/auth/logout">Sign out</a> and register again.</div>`, status);
 }
 
@@ -181,15 +207,15 @@ async function sendReset(env, origin, user) {
   return sendMail(env, user.id, 'reset', {
     from: 'PRODJ3000 <noreply@m3dsai.com>', reply_to: 'meds@m3dsai.com', to: [user.email],
     subject: 'Reset your PRODJ3000 password',
-    text: `Hi ${user.full_name || ''},\n\nSomeone asked to reset the password for your PRODJ3000 account. To choose a new one, open:\n${link}\n\nThis link works once and expires in 30 minutes. If it wasn't you, ignore this email; your password stays the same.\n\nNeed help? Reply to this email or write to meds@m3dsai.com\n\n- PRODJ3000, prodj3000.m3dsai.com`,
-    html: `<p>Hi ${esc(user.full_name || '')},</p><p>Someone asked to reset the password for your PRODJ3000 account.</p><p><a href="${link}" style="background:#e8845a;color:#14121c;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold">Choose a new password</a></p><p style="color:#666;font-size:13px">Or paste this link: ${link}<br>It works once and expires in 30 minutes. If it wasn't you, ignore this email.</p><p style="color:#666;font-size:13px">Need help? Reply to this email or write to meds@m3dsai.com</p>`,
+    text: `Hi ${user.full_name || ''},\n\nSomeone asked to reset the password for your PRODJ3000 account. To choose a new one, open:\n${link}\n\nThis link works once and expires in 30 minutes. If it wasn't you, ignore this email; your password stays the same.\n\nNeed help? Reply to this email or visit https://m3dsai.com/contact\n\n- PRODJ3000, prodj3000.m3dsai.com`,
+    html: `<p>Hi ${esc(user.full_name || '')},</p><p>Someone asked to reset the password for your PRODJ3000 account.</p><p><a href="${link}" style="background:#e8845a;color:#14121c;padding:10px 16px;border-radius:6px;text-decoration:none;font-weight:bold">Choose a new password</a></p><p style="color:#666;font-size:13px">Or paste this link: ${link}<br>It works once and expires in 30 minutes. If it wasn't you, ignore this email.</p><p style="color:#666;font-size:13px">Need help? Reply to this email or visit <a href="https://m3dsai.com/contact">m3dsai.com</a></p>`,
   });
 }
 
 function accountPage(me, msg = '', useGoogle = false) {
   const on = !!me.marketing_opt_in;
   const since = on ? me.opt_in_at : me.opt_out_at;
-  return page('Account', `<h1>Your account</h1>${msg ? `<div class="ok" style="background:#1d3b2a;border:1px solid #2e7a4f;color:#b4ffd0;padding:9px 12px;border-radius:8px;font-size:14px">${esc(msg)}</div>` : ''}<p style="font-size:14px;color:#b9b3c7">${esc(me.full_name || '')}<br>${esc(me.email)}</p><form method="post" action="/auth/account"><label class="optin" style="display:flex;gap:8px;align-items:flex-start;font-size:14px;color:#eaf2ff"><input type="checkbox" id="marketing_opt_in" name="marketing_opt_in" value="1" style="width:auto;margin-top:3px"${on ? ' checked' : ''}> <span>Send me PRODJ3000 product updates and news (unsubscribe anytime)</span></label>${since ? `<p class="alt" style="font-size:12px">${on ? 'Subscribed' : 'Unsubscribed'} on ${esc(String(since).slice(0, 10))}.</p>` : ''}<button type="submit">Save</button></form><div class="alt">${useGoogle ? '<a href="/auth/google?next=%2Fauth%2Faccount">Connect Google</a> · ' : ''}<a href="/auth/subscription">Subscription &amp; renewal</a> · <a href="/">Back to PRODJ3000</a> · <a href="/auth/logout">Sign out</a></div>`);
+  return page('Account', `<h1>Your account</h1>${msg ? `<div class="ok" style="background:#1d3b2a;border:1px solid #2e7a4f;color:#b4ffd0;padding:9px 12px;border-radius:8px;font-size:14px">${esc(msg)}</div>` : ''}<p style="font-size:14px;color:#b9b3c7">${esc(me.full_name || '')}<br>${esc(me.email)}</p><form method="post" action="/auth/account"><label class="optin" style="display:flex;gap:8px;align-items:flex-start;font-size:14px;color:#334155"><input type="checkbox" id="marketing_opt_in" name="marketing_opt_in" value="1" style="width:auto;margin-top:3px"${on ? ' checked' : ''}> <span>Send me PRODJ3000 product updates and news (unsubscribe anytime)</span></label>${since ? `<p class="alt" style="font-size:12px">${on ? 'Subscribed' : 'Unsubscribed'} on ${esc(String(since).slice(0, 10))}.</p>` : ''}<button type="submit">Save</button></form><div class="alt">${useGoogle ? '<a href="/auth/google?next=%2Fauth%2Faccount">Connect Google</a> · ' : ''}<a href="/auth/subscription">Subscription &amp; renewal</a> · <a href="/">Back to PRODJ3000</a> · <a href="/auth/logout">Sign out</a></div>`);
 }
 
 
@@ -208,7 +234,12 @@ export default {
     if(p==='/api/subscription/webhook')return subscriptionWebhook(req,env,ctx);
     if(p==='/api/music-billing/webhook')return stripeWebhook(req,env);
     const ip = req.headers.get('cf-connecting-ip') || 'unknown';
-    if (p === '/NOTICE' || p === '/THIRD-PARTY-NOTICES.md' || p === '/vendor/flac-decoder-0.2.11/LICENSES.txt') { const r = await env.ASSETS.fetch(req); const o = new Response(r.body, r); o.headers.set('content-type', 'text/plain; charset=utf-8'); return o; }
+    if (PUBLIC_LEGAL.has(p)) {
+      const asset = await env.ASSETS.fetch(req);
+      const response = new Response(asset.body, asset);
+      response.headers.set('content-type', 'text/plain; charset=utf-8');
+      return response;
+    }
     if (PUBLIC.has(p)) return env.ASSETS.fetch(req);
 
     // The Pioneer DJ manuals are no longer hosted here; old links go to the official AlphaTheta pages.
@@ -217,19 +248,27 @@ export default {
     if (p === '/terms' && (req.method === 'GET' || req.method === 'HEAD')) return termsPage(env);
     // Uptime check (Uptime Kuma): 200 'ok', nothing else, no session read.
     if (p === '/healthz' && (req.method === 'GET' || req.method === 'HEAD')) return new Response(req.method === 'HEAD' ? null : 'ok', { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
-    if (useGoogle && p === '/auth/login' && ['GET', 'HEAD'].includes(req.method)) {
+    if (googleSignup && p === '/auth/login' && ['GET', 'HEAD'].includes(req.method) && (useGoogle || url.searchParams.get('legacy') !== '1')) {
       const next = esc(nextParam(url.searchParams.get('next')));
-      return page('Sign in to PRODJ3000', `<h1>Your decks are ready</h1><p>Use your Google account to open PRODJ3000. Recording and all DJ tools are included.</p><form method="get" action="/auth/google"><input type="hidden" name="next" value="${next}"><button type="submit">Continue with Google</button></form><p class="alt"><a href="/terms">Terms of use</a> · <a href="https://m3dsai.com/privacy-policy/">Privacy policy</a></p>`);
+      return page('Sign in to PRODJ3000', `<h1>Your decks are ready</h1><p>Use your Google account to open PRODJ3000. Recording and all DJ tools are included.</p><form method="post" action="/auth/google"><input type="hidden" name="next" value="${next}"><label class="optin"><input type="checkbox" name="marketing_opt_in" value="1"> Email me PRODJ3000 news and product updates. I can unsubscribe anytime.</label><button type="submit">Continue with Google</button></form>${useGoogle ? '' : '<p class="alt"><a href="/auth/login?legacy=1">Sign in to an existing email account</a></p>'}<p class="alt"><a href="/terms">Terms of use</a> · <a href="https://m3dsai.com/privacy-policy/">Privacy policy</a></p>`, 200, {
+        'content-security-policy': CSP.replace("form-action 'self'", "form-action 'self' https://accounts.google.com"),
+      });
+    }
+    if (googleSignup && p === '/auth/google' && req.method === 'POST') {
+      if (req.headers.get('origin') !== url.origin) return new Response('Forbidden', { status: 403 });
+      const form = await req.formData();
+      url.searchParams.set('next', nextParam(form.get('next')));
+      return startGoogle(url, env, SEC, form.get('marketing_opt_in') === '1');
     }
     if (hasGoogle && p === '/auth/google' && req.method === 'GET') return startGoogle(url, env, SEC);
     if (hasGoogle && p === '/auth/google/callback' && req.method === 'GET') {
       let result;
       try { result = await finishGoogle(req, url, env, await currentUser(req, env), googleSignup); }
-      catch { result = null; }
+      catch (error) { result = { failure: /^google_[a-z0-9_]+$/.test(error.message) ? error.message : 'google_account_store' }; }
       if (!result?.account) {
         const message = result?.needsLink
-          ? 'This address is already registered. Connect Google from an existing signed-in session or contact meds@m3dsai.com for help.'
-          : 'Google sign-in could not be completed. Please try again.';
+          ? 'This address is already registered. Connect Google from an existing signed-in session or contact <a href="https://m3dsai.com/contact">m3dsai.com</a> for help.'
+          : `Google sign-in could not be completed. Please try again. Reference: ${result?.failure || 'google_account_match'}.`;
         return page('Google sign-in', `<h1>Sign-in needs another step</h1><p>${message}</p><p><a href="/auth/login">Back to sign in</a></p>`, 400, {
           'set-cookie': clearGoogleCookie, 'referrer-policy': 'no-referrer',
         });
@@ -258,6 +297,7 @@ export default {
       if (!u.phone) return startSession(env, u.id, '/auth/phone');
       return startSession(env, u.id, next);
     }
+    if (googleSignup && p === '/auth/register') return new Response(null, { status: 303, headers: { ...SEC, location: '/auth/login' } });
     if (p === '/auth/register') {
       if (req.method === 'GET') return renderRegister();
       if (req.method !== 'POST' || !sameOrigin(req, url)) return new Response('Forbidden', { status: 403 });
@@ -306,12 +346,12 @@ export default {
         if (!sameOrigin(req, url)) return new Response('Forbidden', { status: 403 });
         if (await limited(env, `resend:${me.id}`, 3, 3600) || await limited(env, `resendip:${ip}`, 10, 3600)) return checkEmailPage(me.email, 'Resend limit reached. Please wait an hour and check your spam folder.', 429);
         const ok = await sendVerification(env, url.origin, me);
-        return checkEmailPage(me.email, ok ? 'A new verification email is on its way.' : 'We could not send the email right now. Please try again later or contact meds@m3dsai.com.');
+        return checkEmailPage(me.email, ok ? 'A new verification email is on its way.' : 'We could not send the email right now. Please try again later.', 200, !ok);
       }
       return checkEmailPage(me.email);
     }
     if (p === '/auth/forgot') {
-      if (!resetEnabled(env)) return page('Reset password', '<h1>Forgot your password?</h1><p>Email <a href="mailto:meds@m3dsai.com">meds@m3dsai.com</a> from the address you registered with and we will help you get back in.</p><div class="alt"><a href="/auth/login">Back to sign in</a></div>');
+      if (!resetEnabled(env)) return page('Reset password', '<h1>Forgot your password?</h1><p>Contact <a href="https://m3dsai.com/contact">m3dsai.com</a> and use the email address you registered with so we can help you get back in.</p><div class="alt"><a href="/auth/login">Back to sign in</a></div>');
       if (req.method === 'GET') return forgotForm();
       if (req.method !== 'POST' || !sameOrigin(req, url)) return new Response('Forbidden', { status: 403 });
       const f = await req.formData();

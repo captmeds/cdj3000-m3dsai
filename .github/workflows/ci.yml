@@ -35,7 +35,13 @@ jobs:
       - name: Unit tests (node)
         run: |
           set -e
-          for t in tests/*.test.mjs; do echo "== $t"; node "$t" > /dev/null; done
+          for t in tests/*.test.mjs; do
+            echo "== $t"
+            if ! node "$t" > unit-test.log 2>&1; then
+              cat unit-test.log
+              exit 1
+            fi
+          done
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -66,10 +72,12 @@ jobs:
       - name: Start the Worker locally for auth tests (wrangler dev --local, no secrets)
         timeout-minutes: 8
         run: |
-          for f in schema.sql migrate-003.sql migrate-004.sql migrate-005.sql migrate-006.sql migrate-007.sql migrate-008.sql; do timeout 60 npx -y wrangler@4.86.0 d1 execute cdj3000-users --local --file $f > /dev/null 2>&1 || true; done
           # Disposable CI database only: snapshot before browser tests create new registrations.
           # Never run the one-time production launch migration during ordinary deploys.
-          timeout 60 npx -y wrangler@4.86.0 d1 execute cdj3000-users --local --file migrate-009.sql > /dev/null 2>&1
+          for f in schema.sql migrate-003.sql migrate-004.sql migrate-005.sql migrate-006.sql migrate-007.sql migrate-008.sql migrate-009.sql migrate-010.sql migrate-011.sql; do
+            echo "== $f"
+            timeout 60 npx -y wrangler@4.86.0 d1 execute cdj3000-users --local --file "$f"
+          done
           # Own process group so the teardown step can kill npx, esbuild and workerd together.
           # dist/ was built in the Build step. wrangler.jsonc's build command (watching public/ and build/,
           # where the build itself writes build/.maps) re-ran and re-triggered the build under wrangler dev,
@@ -78,14 +86,18 @@ jobs:
           setsid nohup npx -y wrangler@4.86.0 dev -c wrangler.ci.json --local --port 8797 > wrangler-dev.log 2>&1 < /dev/null &
           echo $! > wrangler-dev.pid
           # -m 5: a request to a workerd still starting (build step from wrangler.jsonc) can hang without a timeout
-          ok=0; for i in $(seq 1 90); do curl -sf -m 5 http://localhost:8797/healthz && { ok=1; break; }; sleep 2; done
-          [ $ok = 1 ] || { echo 'wrangler dev did not come up'; tail -50 wrangler-dev.log; }
+          ok=0
+          for ((attempt = 0; attempt < 90; attempt++)); do
+            curl -sf -m 5 http://localhost:8797/healthz && { ok=1; break; }
+            sleep 2
+          done
+          [ $ok = 1 ] || { echo 'wrangler dev did not come up'; tail -50 wrangler-dev.log; exit 1; }
           cp -R dist dist-static
       - name: Browser tests (Chromium + WebKit)
         timeout-minutes: 55
         run: |
           set -o pipefail
-          sudo mkdir -p /workspace/cdj-mobile /workspace/cdjw/fixtures && sudo chown -R $USER /workspace
+          sudo mkdir -p /workspace/cdj-mobile /workspace/cdjw/fixtures && sudo chown -R "$USER" /workspace
           cp tests/fixtures/own-wall.png /workspace/cdjw/fixtures/
           mkdir -p artifacts
           setsid python -m http.server 8766 -d dist-static > /dev/null 2>&1 < /dev/null &
@@ -99,8 +111,9 @@ jobs:
             browser_tests+=("$t")
           done
           for t in "${browser_tests[@]}"; do
+            test_name=${t##*/}
             # Keep every test while balancing measured Linux runtimes below the step cap.
-            case "$(basename "$t")" in
+            case "$test_name" in
               e2e_efx*|e2e_full_rig.py|e2e_scroll_rig.py|e2e_performance_view.py|e2e_performance_fx.py|e2e_mix_moments.py|e2e_performance_tools.py|e2e_performance_library.py|e2e_set_preparation.py|e2e_rig_session.py|e2e_gear_workspace.py|e2e_fx_banks.py|e2e_rmx1000.py|e2e_sampler*|e2e_music.py|e2e_hotcues.py) group=performance ;;
               *) group=core ;;
             esac
@@ -109,16 +122,16 @@ jobs:
             shard=$(( group_index % 2 )); group_index=$(( group_index + 1 ))
             [ "$shard" = "$BROWSER_SHARD" ] || continue
             # QUARANTINE: tests listed in tests/ci-quarantine.txt run but do not fail the build.
-            if grep -qx "$(basename $t)" tests/ci-quarantine.txt 2>/dev/null; then
-              echo "== $t (quarantined)"; timeout -k 15 300 python "$t" > "artifacts/$(basename $t).log" 2>&1 || echo "quarantined test failed: $t"; continue
+            if grep -Fqx "$test_name" tests/ci-quarantine.txt 2>/dev/null; then
+              echo "== $t (quarantined)"; timeout -k 15 300 python "$t" > "artifacts/$test_name.log" 2>&1 || echo "quarantined test failed: $t"; continue
             fi
             echo "== $t"
             # Per-test cap: 5 min, then SIGKILL (exit 124/137 = timed out, reported as a failure).
             start=$SECONDS
-            limit=300; case "$(basename $t)" in e2e_efx_click.py|e2e_sampler_rack.py|e2e_rmx1000.py|e2e_sync_precision.py|e2e_music.py|e2e_scroll_rig.py|e2e_performance_view.py|e2e_performance_fx.py|e2e_mix_moments.py|e2e_performance_tools.py|e2e_performance_library.py|e2e_set_preparation.py|e2e_rig_session.py|e2e_full_rig.py|e2e_cue_prepared.py|e2e_utility_items.py) limit=600 ;; esac
-            rc=0; timeout -k 15 $limit python "$t" 2>&1 | tee "artifacts/$(basename $t).log" || rc=$?
+            limit=300; case "$test_name" in e2e_efx_click.py|e2e_sampler_rack.py|e2e_rmx1000.py|e2e_sync_precision.py|e2e_music.py|e2e_scroll_rig.py|e2e_performance_view.py|e2e_performance_fx.py|e2e_mix_moments.py|e2e_performance_tools.py|e2e_performance_library.py|e2e_set_preparation.py|e2e_rig_session.py|e2e_full_rig.py|e2e_cue_prepared.py|e2e_utility_items.py) limit=600 ;; esac
+            rc=0; timeout -k 15 "$limit" python "$t" 2>&1 | tee "artifacts/$test_name.log" || rc=$?
             echo "   ($((SECONDS-start)) s, exit $rc)"
-            if [ $rc -ne 0 ]; then [ $rc -ge 124 ] && echo "TIMED OUT: $t"; echo "FAILED: $t"; tail -25 "artifacts/$(basename $t).log"; fail=1; fi
+            if [ "$rc" -ne 0 ]; then [ "$rc" -ge 124 ] && echo "TIMED OUT: $t"; echo "FAILED: $t"; tail -25 "artifacts/$test_name.log"; fail=1; fi
             pkill -f 'ms-playwright|google-chrome.*--headless' 2>/dev/null || true  # no stray browsers between files
           done
           exit $fail
@@ -131,7 +144,7 @@ jobs:
         if: always()
         timeout-minutes: 1
         run: |
-          for f in wrangler-dev.pid static.pid; do [ -f $f ] && kill -TERM -- -$(cat $f) 2>/dev/null || true; done
+          for f in wrangler-dev.pid static.pid; do [ -f "$f" ] && kill -TERM -- "-$(< "$f")" 2>/dev/null || true; done
           sleep 2; pkill -9 -f 'wrangler|workerd|http.server 8766' 2>/dev/null || true
           mkdir -p artifacts; cp wrangler-dev.log artifacts/ 2>/dev/null || true
       - name: Upload logs and screenshots on failure

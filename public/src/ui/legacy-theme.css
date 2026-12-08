@@ -501,13 +501,13 @@
   pointer-events: none;
 }
 
-.deck.legacy-deck-face .jog-mode-lamp .vinyl { color: #28405a; }
+.deck.legacy-deck-face .jog-mode-lamp .vinyl { color: #829bb2; }
 
 .deck.legacy-deck-face .jog-mode-lamp .cdj { color: #e6f25a; }
 
 .deck.legacy-deck-face .jog-mode-lamp.vinyl-on .vinyl { color: #3aa6ff; text-shadow: 0 0 8px #3aa6ff; }
 
-.deck.legacy-deck-face .jog-mode-lamp.vinyl-on .cdj { color: #4a4f24; }
+.deck.legacy-deck-face .jog-mode-lamp.vinyl-on .cdj { color: #a2a977; }
 
 .deck.legacy-deck-face .lever-handle {
   border-radius: 3px;

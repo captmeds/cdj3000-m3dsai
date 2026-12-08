@@ -5,7 +5,7 @@ import { restoreDialogFocus, trapDialogFocus } from './dialog-focus.js';
  * licences of the third-party code it ships with are listed.
  */
 export const DISCLAIMER = "CDJ, DJM and rekordbox are trademarks of AlphaTheta Corporation (Pioneer DJ). PRODJ3000 is an independent M3DS AI product and is not affiliated with, endorsed or sponsored by them.";
-export const OWNERSHIP = 'PRODJ3000 original application code is proprietary to M3DS AI. All rights reserved.';
+export const OWNERSHIP = 'M3DS AI makes its original PRODJ3000 code available under the PolyForm Noncommercial License 1.0.0.';
 export const VENDOR_RIGHTS = 'Third-party libraries remain owned by their respective authors and are used under their own licences.';
 export function aboutHtml(version = '') {
   const safeVersion = String(version).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -14,8 +14,8 @@ export function aboutHtml(version = '') {
     + `<p class="about-ownership">${OWNERSHIP}</p><p class="about-vendors">${VENDOR_RIGHTS}</p>`
     + `<p class="about-disclaimer">${DISCLAIMER}</p>`
     + `<p>Hardware manuals: <a href="https://support.alphatheta.com/en-us/articles/4404617347865" target="_blank" rel="noopener noreferrer">CDJ-3000</a> · <a href="https://support.alphatheta.com/en-us/articles/15916598774553" target="_blank" rel="noopener noreferrer">DJM-A9</a> (official AlphaTheta downloads).</p>`
-    + `<p><a id="about-notices" href="/THIRD-PARTY-NOTICES.md" target="_blank" rel="noopener">Third-party notices</a> · <a id="about-terms" href="/terms" target="_blank" rel="noopener">Terms of use</a> · <a href="/LICENSE.txt" target="_blank" rel="noopener">Licence</a> · <a id="about-account" href="/auth/account">Account &amp; product updates</a> · <a href="/auth/subscription">Subscription &amp; renewal</a> · <a href="https://m3dsai.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="https://m3dsai.com/terms-of-service" target="_blank" rel="noopener">Terms</a></p>`
-    + `<p>Support: <a href="mailto:meds@m3dsai.com">meds@m3dsai.com</a></p></div></div>`;
+    + `<p><a id="about-notices" href="/THIRD-PARTY-NOTICES.md" target="_blank" rel="noopener">Third-party notices</a> · <a id="about-terms" href="/terms" target="_blank" rel="noopener">Terms of use</a> · <a href="/LICENSE.txt" target="_blank" rel="noopener">Licence</a> · <a href="/NOTICE" target="_blank" rel="noopener">Attribution</a> · <a id="about-account" href="/auth/account">Account &amp; product updates</a> · <a href="/auth/subscription">Subscription &amp; renewal</a> · <a href="https://m3dsai.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="https://m3dsai.com/terms-of-service" target="_blank" rel="noopener">Terms</a></p>`
+    + `<p>Support: <a href="https://m3dsai.com/contact">m3dsai.com</a></p></div></div>`;
 }
 export async function openAbout(fetchImpl = fetch) {
   const returnFocus = document.activeElement;
