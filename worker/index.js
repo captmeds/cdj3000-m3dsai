@@ -13,7 +13,7 @@ import { normalizePhone, phoneFields } from './phone.js';
 import { mintBoot, hostOk, CSP, corsHeaders, getCloudBlob, putCloudBlob, featureFlags, parseRekordboxXmlMeta } from './protect.js';
 // Per-isolate memo of a day whose relay budget is spent: refuse without touching a Durable Object.
 let linkLimitDay = null;
-const PUBLIC = new Set(['/brand/wallpaper/tile-m3dsai.svg', '/brand/m3dsai-dj-logo-160.webp', '/brand/m3dsai-dj-logo-320.webp', '/brand/m3dsai-dj-logo-160.png', '/brand/m3dsai-dj-logo-320.png', '/brand/m3dsai-logo-160.webp', '/brand/m3dsai-logo-320.webp', '/brand/m3dsai-logo-160.png', '/brand/m3dsai-logo-320.png', '/icon-512.png', '/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png', '/robots.txt', '/LICENSE', '/LICENSE.txt', '/THIRD-PARTY-NOTICES.md', '/og-image.png']);
+const PUBLIC = new Set(['/brand/wallpaper/tile-m3dsai.svg', '/brand/m3dsai-dj-logo-160.webp', '/brand/m3dsai-dj-logo-320.webp', '/brand/m3dsai-dj-logo-160.png', '/brand/m3dsai-dj-logo-320.png', '/brand/m3dsai-logo-160.webp', '/brand/m3dsai-logo-320.webp', '/brand/m3dsai-logo-160.png', '/brand/m3dsai-logo-320.png', '/icon-512.png', '/favicon.svg', '/favicon-32.png', '/apple-touch-icon.png', '/robots.txt', '/LICENSE', '/LICENSE.txt', '/THIRD-PARTY-NOTICES.md', '/NOTICE', '/og-image.png']);
 const COOKIE = '__Host-m3sess';
 const SESSION_TTL = 60 * 60 * 24 * 14;
 const ITER = 100000;
@@ -48,7 +48,7 @@ button{margin-top:18px;width:100%;padding:11px;border:0;border-radius:8px;backgr
 .err{background:#3b1d22;border:1px solid #7a2e3a;color:#ffb4bf;padding:9px 12px;border-radius:8px;font-size:14px;margin-bottom:6px}
 .alt{margin-top:16px;font-size:14px;color:#b9b3c7}a{color:#e8845a}.foot{margin-top:22px;padding-top:14px;border-top:1px solid #2e2939;font-size:12px;color:#8f889e}</style></head>
 <body><main class="card"><picture class="logo"><source type="image/webp" srcset="/brand/m3dsai-dj-logo-160.webp 1x, /brand/m3dsai-dj-logo-320.webp 2x"><img src="/brand/m3dsai-dj-logo-160.png" srcset="/brand/m3dsai-dj-logo-160.png 1x, /brand/m3dsai-dj-logo-320.png 2x" width="204" height="160" alt="PRODJ3000"></picture><div class="brand"><img src="/favicon.svg" width="32" height="32" alt=""></div>${body}
-<div class="foot m3-ownership">© 2026 M3DS AI. All rights reserved. Proprietary application code.<br><a href="/LICENSE">Licence</a> · <a href="/THIRD-PARTY-NOTICES.md">Third-party licences</a></div><div class="foot">Need help? Contact <a href="mailto:meds@m3dsai.com">meds@m3dsai.com</a></div><div class="foot m3-disclaimer" style="font-size:10px;opacity:.8;margin-top:4px">CDJ, DJM and rekordbox are trademarks of AlphaTheta Corporation (Pioneer DJ). PRODJ3000 is an independent M3DS AI product and is not affiliated with, endorsed or sponsored by them.<br><a href="https://m3dsai.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="https://m3dsai.com/terms-of-service" target="_blank" rel="noopener">Terms</a></div></main></body></html>`;
+<div class="foot m3-ownership">© 2026 M3DS AI. Source available for noncommercial use.<br><a href="/LICENSE">Licence</a> · <a href="/NOTICE">Attribution</a> · <a href="https://github.com/captmeds/cdj3000-m3dsai">GitHub source</a> · <a href="/THIRD-PARTY-NOTICES.md">Third-party licences</a></div><div class="foot">One-time commercial licence: USD $29.95. <a href="https://m3dsai.com/contact/?goal=PRODJ3000">Contact us for licensing or support</a></div><div class="foot m3-disclaimer" style="font-size:10px;opacity:.8;margin-top:4px">CDJ, DJM and rekordbox are trademarks of AlphaTheta Corporation (Pioneer DJ). PRODJ3000 is an independent M3DS AI product and is not affiliated with, endorsed or sponsored by them.<br><a href="https://m3dsai.com/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a> · <a href="https://m3dsai.com/terms-of-service" target="_blank" rel="noopener">Terms</a></div></main></body></html>`;
   return new Response(html, { status, headers: { 'content-type': 'text/html; charset=utf-8', ...SEC, ...extra } });
 }
 
@@ -85,12 +85,12 @@ function cookieOf(req) {
 }
 const TERMS_HTML = `<h1>PRODJ3000 terms of use</h1>
 <p style="font-size:13px">Copyright (c) 2026 M3DS AI (m3dsai.com). All rights reserved.</p>
-<p style="font-size:13px">PRODJ3000, including its source code, design, graphics and documentation (the "Software"), is the property of M3DS AI.</p>
+<p style="font-size:13px">M3DS AI owns the original PRODJ3000 application code. Third-party components and trademarks retain their respective ownership.</p>
 <p style="font-size:13px"><b>App membership:</b> A 3-day CDJ-and-mixer trial requires no card. After the trial, full access is US$3 per month; unpaid accounts can sign in for repeatable 30-minute CDJ-and-mixer sessions without recording or other features. Existing accounts with free access keep their unlimited full access. Membership is US$3 per month, billed monthly and renewed until canceled. Any applicable tax is shown before payment. Manage renewal and payment details from <a href="/auth/subscription">Subscription</a>. Cancel before the next renewal to stop future charges; access continues for the paid period shown in your account. Music storage upgrades are separate. Your applicable statutory rights are unaffected.</p>
 <ol style="font-size:13px;padding-left:18px">
-<li>You may use the Software only as an end user through the service M3DS AI provides, under these terms.</li>
-<li>You may not copy, modify, adapt, translate, reverse engineer (except where the law expressly allows it), distribute, publish, sublicense, sell, rent or make any commercial use of the Software or any part of it, unless you hold a paid, written commercial licence signed by M3DS AI.</li>
-<li>Licensing enquiries: <a href="mailto:meds@m3dsai.com">meds@m3dsai.com</a>.</li>
+<li>You may use, modify and share the original application code for permitted noncommercial purposes under the <a href="/LICENSE.txt">PolyForm Noncommercial License 1.0.0</a>. Keep the <a href="/NOTICE">M3DS AI attribution notice</a> with redistributed copies and modifications. See the <a href="https://github.com/captmeds/cdj3000-m3dsai">source on GitHub</a>.</li>
+<li>Commercial use of the original application requires a separate licence from M3DS AI. The fee is a one-time USD $29.95.</li>
+<li><a href="https://m3dsai.com/contact/?goal=PRODJ3000">Contact M3DS AI for licensing or support</a>.</li>
 <li>Third-party components remain under their own licences, listed in <a href="/THIRD-PARTY-NOTICES.md">Third-party notices</a>. Nothing here limits the rights those licences give you for those components.</li>
 </ol>
 <p style="font-size:12px"><b>No warranty.</b> The Software is provided "as is" and "as available", without warranty of any kind, express or implied, including merchantability, fitness for a particular purpose, title and non-infringement.</p>
@@ -203,12 +203,12 @@ export default {
     if(p==='/api/subscription/webhook')return subscriptionWebhook(req,env,ctx);
     if(p==='/api/music-billing/webhook')return stripeWebhook(req,env);
     const ip = req.headers.get('cf-connecting-ip') || 'unknown';
-    if (p === '/THIRD-PARTY-NOTICES.md' || p === '/vendor/flac-decoder-0.2.11/LICENSES.txt') { const r = await env.ASSETS.fetch(req); const o = new Response(r.body, r); o.headers.set('content-type', 'text/plain; charset=utf-8'); return o; }
+    if (p === '/NOTICE' || p === '/THIRD-PARTY-NOTICES.md' || p === '/vendor/flac-decoder-0.2.11/LICENSES.txt') { const r = await env.ASSETS.fetch(req); const o = new Response(r.body, r); o.headers.set('content-type', 'text/plain; charset=utf-8'); return o; }
     if (PUBLIC.has(p)) return env.ASSETS.fetch(req);
 
     // The Pioneer DJ manuals are no longer hosted here; old links go to the official AlphaTheta pages.
     if (p.startsWith('/manuals/')) return new Response(null, { status: 301, headers: { location: /DJM/i.test(p) ? 'https://support.alphatheta.com/en-us/articles/15916598774553' : 'https://support.alphatheta.com/en-us/articles/4404617347865', ...SEC } });
-    // In-app terms of use (public): the same proprietary terms as /LICENSE.
+    // In-app terms of use (public): the same licence terms as /LICENSE.
     if (p === '/terms' && (req.method === 'GET' || req.method === 'HEAD')) return termsPage(env);
     // Uptime check (Uptime Kuma): 200 'ok', nothing else, no session read.
     if (p === '/healthz' && (req.method === 'GET' || req.method === 'HEAD')) return new Response(req.method === 'HEAD' ? null : 'ok', { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
